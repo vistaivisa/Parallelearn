@@ -1,1 +1,1 @@
-# CPSC259
+Parallelearn
