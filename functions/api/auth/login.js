@@ -1,0 +1,25 @@
+import { verifyPassword, signJWT } from '../../_utils/crypto.js';
+
+export async function onRequestPost({ request, env }) {
+  const { identifier, password } = await request.json(); // 支持用户名或邮箱登录
+  const user = await env.DB.prepare(
+    'SELECT id, username, email, password_hash, role, is_banned FROM users WHERE username = ? OR email = ?'
+  ).bind(identifier, identifier.toLowerCase()).first();
+
+  if (!user || !(await verifyPassword(password, user.password_hash))) {
+    return Response.json({ error: '账号或密码错误' }, { status: 401 });
+  }
+  if (user.is_banned === 1) {
+    return Response.json({ error: '该账号已被封禁' }, { status: 403 });
+  }
+
+  const token = await signJWT({ uid: user.id }, env.JWT_SECRET);
+  return Response.json(
+    { user: { id: user.id, username: user.username, role: user.role } },
+    {
+      headers: {
+        'Set-Cookie': `pl_token=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800`
+      }
+    }
+  );
+}
