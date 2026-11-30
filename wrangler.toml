@@ -1,0 +1,13 @@
+name = "parallelearn"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "parallelearn-db"
+database_id = "替换为你的-D1-DATABASE-ID"
+
+# 可选：后续接入一次性防作弊 Token 时取消注释
+# [[kv_namespaces]]
+# binding = "EXAM_KV"
+# id = "替换为你的-KV-NAMESPACE-ID"
