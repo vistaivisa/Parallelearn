@@ -1,6 +1,6 @@
 PRAGMA foreign_keys = ON;
 
--- 1. 用户表
+-- 1. 用户表手动部署
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   username TEXT NOT NULL UNIQUE,
