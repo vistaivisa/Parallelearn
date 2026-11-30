@@ -1,7 +1,7 @@
 import { syncCoursesToDB } from '../../_utils/sync-courses.js';
 
 export async function onRequestGet({ env, data }) {
-  await syncCoursesToDB(env.DB); // ← 只加这一行
+  await syncCoursesToDB(env.DB); 
 
   // 下面保持你原来的 RBAC 查询代码完全不变
   const { user } = data;
