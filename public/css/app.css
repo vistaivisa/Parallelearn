@@ -1,0 +1,7 @@
+body { background-color: #f8f9fa; color: #212529; }
+.navbar-pl { background-color: #212529; }
+.badge-role-admin { background-color: #dc3545; }
+.badge-role-beta  { background-color: #6f42c1; }
+.badge-role-user  { background-color: #0d6efd; }
+.focus-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 992px) { .focus-layout { grid-template-columns: 1fr; } }
