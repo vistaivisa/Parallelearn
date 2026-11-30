@@ -13,27 +13,19 @@ export async function syncCoursesToDB(db) {
   const missing = COURSE_FILES.filter(f => !existingPaths.has(f.path));
 
   if (missing.length > 0) {
-    // 默认归属给平台第一个管理员账号
     const owner = await db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').first();
     if (!owner) return;
 
-    const stmts = missing.map(f => {
-      const isBetaOnly = /\.beta$/i.test(f.title);
-      const cleanTitle = f.title.replace(/\.beta$/i, '');
-      const visibility = isBetaOnly ? 'private' : 'public';
-      const status = isBetaOnly ? 'testing' : 'published';
-
-      return db.prepare(`
+    const stmts = missing.map(f =>
+      db.prepare(`
         INSERT INTO contents (author_id, title, description, body_json, visibility, status)
-        VALUES (?, ?, '', ?, ?, ?)
+        VALUES (?, ?, '', ?, 'private', 'draft')
       `).bind(
         owner.id,
-        cleanTitle,
-        JSON.stringify({ course: f.course, path: f.path }),
-        visibility,
-        status
-      );
-    });
+        f.title,
+        JSON.stringify({ course: f.course, path: f.path })
+      )
+    );
 
     await db.batch(stmts);
   }
