@@ -7,6 +7,13 @@ function getCookie(request, name) {
   return match ? match[1] : null;
 }
 
+// 统一标准化路径：解码空格、去掉末尾斜杠、去掉 .html、转小写
+function normalizePath(p = '') {
+  let s = p;
+  try { s = decodeURIComponent(s); } catch {}
+  return s.trim().replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase();
+}
+
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
@@ -31,27 +38,35 @@ export async function onRequest(context) {
     return new Response('账号无权访问或已被封禁', { status: 403 });
   }
 
-  // 3. 管理员直接放行（方便预览尚未登记到数据库的测试文件）
+  // 3. 管理员直接放行
   if (user.role === 'admin') {
     return next();
   }
 
-  // 4. 按路径反查 D1 权限（解码空格与特殊字符）
-  const decodedPath = decodeURIComponent(url.pathname);
-  const content = await env.DB.prepare(
-    `SELECT * FROM contents WHERE json_extract(body_json, '$.path') = ?`
-  ).bind(decodedPath).first();
+  // 4. 标准化比对路径（无视 .html 后缀、大小写、空格编码差异）
+  const reqNorm = normalizePath(url.pathname);
+  const { results } = await env.DB.prepare(
+    'SELECT id, author_id, visibility, status, body_json FROM contents'
+  ).all();
+
+  const content = results.find(row => {
+    try {
+      const meta = JSON.parse(row.body_json || '{}');
+      return normalizePath(meta.path) === reqNorm;
+    } catch {
+      return false;
+    }
+  });
 
   if (!content) {
-    return new Response('该题目尚未发布或无权访问', { status: 403 });
+    return new Response(`该题目尚未发布或无权访问 [req=${reqNorm}]`, { status: 403 });
   }
 
-  // 5. 复用 RBAC 规则（自动兼容 beta 全量视角与 user 白名单）
+  // 5. 校验 RBAC 权限
   const allowed = await canReadContent(env.DB, user, content);
   if (!allowed) {
-    return new Response('无权访问该内容（请联系作者加入白名单）', { status: 403 });
+    return new Response(`无权访问该内容 [status=${content.status}, visibility=${content.visibility}]`, { status: 403 });
   }
 
-  // 校验通过，放行并返回 public/courses/ 下的真实静态 HTML
   return next();
 }
