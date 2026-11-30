@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>ParallelLearn - 管理员控制台</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/css/app.css" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar navbar-dark navbar-pl px-3">
+    <a class="navbar-brand fw-semibold" href="/dashboard.html">ParallelLearn <span class="badge badge-role-admin ms-1">ADMIN</span></a>
+    <a href="/dashboard.html" class="btn btn-outline-light btn-sm ms-auto">返回学习工作台</a>
+  </nav>
+
+  <main class="container py-4">
+    <ul class="nav nav-tabs mb-3">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pane-users">用户与权限管理</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pane-contents">全站题库治理</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <div id="pane-users" class="tab-pane fade show active">
+        <div class="card shadow-sm border-0">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>ID</th><th>用户名 / 邮箱</th><th>角色标签</th><th>状态</th><th class="text-end">操作</th></tr>
+            </thead>
+            <tbody id="admin-user-list"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="pane-contents" class="tab-pane fade">
+        <div class="card shadow-sm border-0">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>ID</th><th>标题</th><th>作者</th><th>可见性 / 状态</th><th class="text-end">操作</th></tr>
+            </thead>
+            <tbody id="admin-content-list"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
