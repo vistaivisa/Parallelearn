@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LAB Quiz 2 Part A — CPSC 259 | ParallelLearn</title>
+<title>LAB Quiz 2 Part A — CPSC 259 | Parallelearn</title>
 <style>
   :root {
     --pl-dark: #212529;
@@ -37,7 +37,7 @@
     font-size: 15px;
   }
 
-  /* PrairieLearn Top Dark Navbar */
+  /* Parallelearn Top Dark Navbar */
   .pl-navbar {
     background-color: var(--pl-dark);
     color: #fff;
@@ -110,7 +110,7 @@
     padding: 0 1rem;
   }
 
-  /* Generic PrairieLearn Card */
+  /* Generic Parallelearn Card */
   .pl-card {
     background: var(--pl-card);
     border: 1px solid var(--pl-border);
@@ -170,7 +170,7 @@
     gap: 0.75rem;
   }
 
-  /* Buttons (Bootstrap 5 / PrairieLearn style) */
+  /* Buttons (Bootstrap 5 / Parallelearn style) */
   .btn {
     display: inline-flex;
     align-items: center;
@@ -241,7 +241,7 @@
     background: rgba(255, 255, 255, 0.28);
     color: #fff;
   }
-  /* Question footer buttons (PrairieLearn single-attempt style) */
+  /* Question footer buttons (Parallelearn single-attempt style) */
   .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
   .pl-card-footer .footer-left { gap: 0.25rem; }
   .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
@@ -277,7 +277,7 @@
   .badge-info { background: var(--pl-info); color: #000; }
   .badge-secondary { background: var(--pl-secondary); color: #fff; }
 
-  /* Progress Bar (PrairieLearn Scorebar) */
+  /* Progress Bar (Parallelearn Scorebar) */
   .pl-progress {
     position: relative;
     height: 22px;
@@ -377,7 +377,7 @@
     overflow-x: auto;
   }
 
-  /* Focus Mode Two-Column Layout (PrairieLearn ~72% / ~28%) */
+  /* Focus Mode Two-Column Layout (Parallelearn ~72% / ~28%) */
   .pl-quiz-grid {
     display: grid;
     grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
@@ -561,7 +561,7 @@
     height: auto;
   }
 
-  /* Answer Inputs (PrairieLearn Style) */
+  /* Answer Inputs (Parallelearn Style) */
   .answer-area { margin-top: 0.9rem; }
   .mcq-list {
     display: flex;
@@ -670,10 +670,11 @@
 
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
-    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
-    <span class="pl-nav-course">CPSC 259, 2026W1</span>
+    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
+    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="text-decoration:none;">← Course Portal</a></li>
       <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Practice 4 Coding — CPSC 259 | ParallelLearn</title>
+<title>Practice 4 Coding — CPSC 259 | Parallelearn</title>
 <style>
   :root {
     --pl-dark: #212529;
@@ -42,7 +42,7 @@
     font-size: 15px;
   }
 
-  /* PrairieLearn Top Dark Navbar */
+  /* Parallelearn Top Dark Navbar */
   .pl-navbar {
     background-color: var(--pl-dark);
     color: #fff;
@@ -431,7 +431,7 @@
     gap: 0.5rem;
   }
 
-  /* PrairieLearn Test Results Accordion */
+  /* Parallelearn Test Results Accordion */
   .score-banner {
     font-size: 1.35rem;
     font-weight: 700;
@@ -652,10 +652,11 @@
 
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
-    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
-    <span class="pl-nav-course">CPSC 259, 2026W1</span>
+    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
+    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="text-decoration:none;">← Course Portal</a></li>
       <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>
@@ -698,7 +699,7 @@
     return [nd.data, cloneSpec(nd.left), cloneSpec(nd.right)];
   }
 
-  // CPSC 259 PrairieLearn 90°-CCW rotated tree print (right top, root left, left bottom)
+  // CPSC 259 Parallelearn 90°-CCW rotated tree print (right top, root left, left bottom)
   function formatRotatedTree(nd, depth = 0, visited = new Set()) {
     if (!nd) return depth === 0 ? '(empty)' : '';
     if (visited.has(nd)) return '    '.repeat(depth) + '[CYCLE DETECTED]';
