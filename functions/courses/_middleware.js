@@ -7,7 +7,6 @@ function getCookie(request, name) {
   return match ? match[1] : null;
 }
 
-// 统一标准化路径：解码空格、去掉末尾斜杠、去掉 .html、转小写
 function normalizePath(p = '') {
   let s = p;
   try { s = decodeURIComponent(s); } catch {}
@@ -43,7 +42,7 @@ export async function onRequest(context) {
     return next();
   }
 
-  // 4. 标准化比对路径（无视 .html 后缀、大小写、空格编码差异）
+  // 4. 标准化比对路径
   const reqNorm = normalizePath(url.pathname);
   const { results } = await env.DB.prepare(
     'SELECT id, author_id, visibility, status, body_json FROM contents'
@@ -66,6 +65,20 @@ export async function onRequest(context) {
   const allowed = await canReadContent(env.DB, user, content);
   if (!allowed) {
     return new Response(`无权访问该内容 [status=${content.status}, visibility=${content.visibility}]`, { status: 403 });
+  }
+
+  // 6. 校验自动收发卷时间窗口（仅限制普通用户）
+  if (user.role === 'user' && content.author_id !== user.id) {
+    try {
+      const meta = JSON.parse(content.body_json || '{}');
+      const now = Date.now();
+      if (meta.release_at && now < Date.parse(meta.release_at)) {
+        return new Response('该试卷尚未到发卷时间，请稍后再试', { status: 403 });
+      }
+      if (meta.retract_at && now >= Date.parse(meta.retract_at)) {
+        return new Response('该试卷已到收卷时间，通道已关闭', { status: 403 });
+      }
+    } catch {}
   }
 
   return next();
