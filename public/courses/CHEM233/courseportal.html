@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHEM 233, 2026W | ParallelLearn Course Portal</title>
+  <title>CHEM 233, 2026W | Parallelearn Course Portal</title>
   <style>
     :root { --pl-dark:#212529; --pl-primary:#0d6efd; --pl-bg:#f8f9fa; --pl-card:#fff; --pl-border:#dee2e6; --pl-success:#198754; --pl-danger:#dc3545; }
     * { box-sizing:border-box; }
@@ -23,21 +23,38 @@
     .portal-card-title { font-weight:700; font-size:0.98rem; color:#0d6efd; }
     .portal-card-desc { font-size:0.84rem; color:#6c757d; margin-bottom:0.5rem; }
     .portal-card-status { font-size:0.78rem; font-weight:600; color:#495057; background:#f8f9fa; padding:0.2rem 0.5rem; border-radius:4px; display:inline-block; }
+
+    .portal-card.is-locked-upcoming { background: #f8f9fa; border-style: dashed; cursor: not-allowed; opacity: 0.88; }
+    .portal-card.is-locked-upcoming:hover { border-color: var(--pl-border); box-shadow: none; transform: none; }
+    .portal-card.is-locked-upcoming .portal-card-title { color: #6c757d; }
+    .portal-sched-tag { display: inline-block; margin-left: 0.4rem; font-size: 0.76rem; font-weight: 600; color: #0a58ca; background: #e7f1ff; padding: 0.12rem 0.45rem; border-radius: 4px; }
+    .portal-sched-tag.is-upcoming { color: #664d03; background: #fff3cd; }
+    @media (max-width: 768px) {
+      .pl-navbar { padding: 0.65rem 0.9rem; }
+      .pl-container { margin: 1rem auto; padding: 0 0.75rem; }
+      .pl-card-header { padding: 0.65rem 0.9rem; font-size: 0.95rem; }
+      .pl-card-body { padding: 0.85rem; }
+      .portal-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+    }
+    @media (max-width: 480px) {
+      .pl-brand { font-size: 1.08rem; }
+      .pl-nav-link { font-size: 0.85rem; padding: 0.2rem 0.4rem; }
+      .portal-card { padding: 0.8rem 0.85rem; }
+    }
   </style>
 </head>
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" href="https://bis-songjiang.pages.dev/onlinestudyplatform/">ParallelLearn</a>
-      <a class="pl-nav-link active" href="https://bis-songjiang.pages.dev/onlinestudyplatform/CHEM233/courseportal.html">CHEM 233, 2026W</a>
-      <a class="pl-nav-link" href="https://bis-songjiang.pages.dev/onlinestudyplatform/">← Platform Home</a>
+      <a class="pl-brand" href="/dashboard.html">Parallelearn</a>
+      <a class="pl-nav-link active" href="./courseportal.html">CHEM 233, 2026W</a>
+      <a class="pl-nav-link" href="/dashboard.html">← Dashboard</a>
     </div>
     <div style="font-size:0.85rem;opacity:0.85;">UBC CHEM 233 · 34 Interactive Study Modules</div>
   </nav>
   <main class="pl-container">
     <div style="background:#e7f1ff;border:1px solid #b6d4fe;color:#084298;padding:0.9rem 1.15rem;border-radius:0.375rem;margin-bottom:1.25rem;font-size:0.93rem;">
-      <strong>Welcome to CHEM 233 ParallelLearn!</strong> Select any module below to begin practicing or take a timed exam. All pages run offline with inline SVG chemistry structures, interactive drawing pads, and bilingual step-by-step explanations.
-    </div>
+      <strong>CHEM 233 — Organic Chemistry</strong> · Select a module below to begin.</div>
     
     <div class="pl-card">
       <div class="pl-card-header">
@@ -314,25 +331,97 @@
     </div>
   </main>
   <script>
-    document.querySelectorAll('.portal-card').forEach(card => {
-      const cid = card.getAttribute('data-cid');
+    (async () => {
+      const fmtTime = iso => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      };
+
+      const normPath = p => {
+        try { p = decodeURIComponent(p); } catch {}
+        return p.replace(/^\.\//, '').replace(/^\//, '').toLowerCase();
+      };
+
+      const metaByHref = new Map();
       try {
-        const raw = localStorage.getItem('pl_chem233_full_' + cid) || localStorage.getItem('pl_chem233_' + cid);
-        if (!raw) return;
-        const st = JSON.parse(raw);
-        const el = document.getElementById('st_' + cid);
-        if (!st || !st.questions) return;
-        const done = st.questions.filter(q => q.status !== 'unanswered').length;
-        const total = st.questions.length;
-        if (st.locked) {
-          el.textContent = `✓ Submitted (${done}/${total} answered)`;
-          el.style.background = '#d1e7dd'; el.style.color = '#0f5132';
-        } else if (done > 0) {
-          el.textContent = `In progress: ${done}/${total} answered`;
-          el.style.background = '#fff3cd'; el.style.color = '#664d03';
+        const res = await fetch('/courses/manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          for (const course of (data.courses || [])) {
+            for (const item of (course.items || [])) {
+              const key = normPath(item.href || '');
+              if (key) metaByHref.set(key, item);
+            }
+          }
         }
-      } catch(e) {}
-    });
+      } catch (e) {}
+
+      const now = Date.now();
+
+      document.querySelectorAll('.portal-card').forEach(card => {
+        const cid = card.getAttribute('data-cid');
+        const rawHref = card.getAttribute('href') || '';
+        const fullKey = normPath('CHEM233/' + rawHref);
+        const meta = metaByHref.get(fullKey);
+
+        const releaseAt = meta?.releaseAt || null;
+        const retractAt = meta?.retractAt || null;
+        const canPreview = Boolean(meta?.canPreview);
+        const isUpcoming = Boolean(releaseAt && now < Date.parse(releaseAt));
+        const isClosed = Boolean(retractAt && now >= Date.parse(retractAt));
+
+        if (isClosed && !canPreview) {
+          card.remove();
+          return;
+        }
+
+        let schedText = '';
+        if (isClosed) schedText = `Closed ${fmtTime(retractAt)}`;
+        else if (isUpcoming && retractAt) schedText = `Opens ${fmtTime(releaseAt)} · Closes ${fmtTime(retractAt)}`;
+        else if (isUpcoming) schedText = `Opens ${fmtTime(releaseAt)}`;
+        else if (retractAt) schedText = `Closes ${fmtTime(retractAt)}`;
+
+        if (schedText) {
+          const titleRow = card.querySelector('.portal-card-title')?.parentElement;
+          if (titleRow && !titleRow.querySelector('.portal-sched-tag')) {
+            const tag = document.createElement('span');
+            tag.className = 'portal-sched-tag' + (isUpcoming ? ' is-upcoming' : '');
+            tag.textContent = schedText;
+            titleRow.append(tag);
+          }
+        }
+
+        if (isUpcoming && !canPreview) {
+          card.classList.add('is-locked-upcoming');
+          card.setAttribute('aria-disabled', 'true');
+          card.addEventListener('click', ev => ev.preventDefault());
+        }
+
+        try {
+          const raw = localStorage.getItem('pl_chem233_full_' + cid) || localStorage.getItem('pl_chem233_' + cid);
+          if (!raw) return;
+          const st = JSON.parse(raw);
+          const el = document.getElementById('st_' + cid);
+          if (!st || !st.questions) return;
+          const done = st.questions.filter(q => q.status !== 'unanswered').length;
+          const total = st.questions.length;
+          if (st.locked) {
+            el.textContent = `✓ Submitted (${done}/${total} answered)`;
+            el.style.background = '#d1e7dd'; el.style.color = '#0f5132';
+          } else if (done > 0) {
+            el.textContent = `In progress: ${done}/${total} answered`;
+            el.style.background = '#fff3cd'; el.style.color = '#664d03';
+          }
+        } catch (e) {}
+      });
+    })();
   </script>
 </body>
 </html>
