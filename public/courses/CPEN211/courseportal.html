@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CPEN 211 | ParallelLearn</title>
+<title>CPEN 211 | Parallelearn</title>
 <style>
-/* ===== Tokens (values taken from PrairieLearn's Bootstrap 5.3 build + local.css) ==== */
+/* ===== Tokens (values taken from Parallelearn's Bootstrap 5.3 build + local.css) ==== */
 :root {
   --bs-primary: #0d6efd;
   --bs-dark: #212529;
@@ -173,6 +173,22 @@ td a { overflow-wrap: anywhere; }
 .alert-danger { color: #58151c; background-color: #f8d7da; border-color: #f1aeb5; }
 .alert code { color: inherit; background: rgba(255, 255, 255, .55); }
 
+
+.sched-meta { margin-left: .5rem; font-size: .875rem; color: #6c757d; }
+.sched-upcoming { color: #6c757d; }
+@media (max-width: 768px) {
+  .home-wrap { padding-top: 1.5rem; }
+  .navbar-inner { gap: .35rem; }
+  .table > tbody > tr > td:first-child { padding-left: .85rem; }
+  .table > tbody > tr > td:last-child { padding-right: .85rem; }
+}
+@media (max-width: 480px) {
+  .navbar-brand { font-size: 1.1rem; }
+  .nav-link { padding: .4rem .35rem; font-size: .9rem; }
+  .card-header { padding: .45rem .75rem; }
+  .sched-meta { display: block; margin-left: 0; margin-top: .15rem; font-size: .8rem; }
+}
+
 /* ===== Footer (footer py-3 bg-light border-top) ===== */
 .footer { padding: 1rem 0; background-color: #f8f9fa; border-top: 1px solid var(--bs-border-color); }
 .footer-inner {
@@ -198,12 +214,12 @@ td a { overflow-wrap: anywhere; }
 
     <nav class="navbar" aria-label="Global navigation">
       <div class="navbar-inner">
-        <a class="navbar-brand" href="../" aria-label="Homepage">
-          <span class="navbar-brand-label">ParallelLearn</span>
+        <a class="navbar-brand" href="/dashboard.html" aria-label="Homepage">
+          <span class="navbar-brand-label">Parallelearn</span>
           <span class="navbar-brand-hover-label">Go home ›</span>
         </a>
         <ul class="navbar-nav" id="main-nav">
-          <li><a class="nav-link" href="../">Home</a></li>
+          <li><a class="nav-link" href="/dashboard.html">Home</a></li>
           <li><a class="nav-link active" id="nav-course" href="courseportal.html" aria-current="page">CPEN 211</a></li>
         </ul>
       </div>
@@ -223,7 +239,7 @@ td a { overflow-wrap: anywhere; }
 
 <footer class="footer">
   <div class="footer-inner">
-    <a href="../" class="page-footer-text">ParallelLearn</a>
+    <a href="/dashboard.html" class="page-footer-text">Parallelearn</a>
     <span class="footer-meta" id="foot"></span>
   </div>
 </footer>
@@ -256,7 +272,7 @@ td a { overflow-wrap: anywhere; }
     ? decodeURIComponent(pathParts[pathParts.length - 2])
     : 'CPEN211';
 
-  // Fetch root ../manifest.json first (ParallelLearn standard), fallback to local manifest.json
+  // Fetch root ../manifest.json first (Parallelearn standard), fallback to local manifest.json
   let data = null;
   let fromRoot = true;
   for (const candidate of ['../manifest.json', 'manifest.json']) {
@@ -271,7 +287,7 @@ td a { overflow-wrap: anywhere; }
   }
 
   if (!data) {
-    note('Could not load <code>manifest.json</code>. Run <code>node scripts/generate-manifest.mjs</code> first, and open this page through a local server (not by double-clicking the file).', 'danger');
+    note('Unable to load course assessments.', 'danger');
     return;
   }
 
@@ -293,7 +309,7 @@ td a { overflow-wrap: anywhere; }
     rawItems = data.items;
   }
 
-  document.title = `${courseLabel} | ParallelLearn`;
+  document.title = `${courseLabel} | Parallelearn`;
   navCourse.textContent = courseLabel;
   pageH1.textContent = `${courseLabel} Course Portal`;
 
@@ -326,7 +342,10 @@ td a { overflow-wrap: anywhere; }
       title: displayTitle,
       prefix: innerDirs.length ? innerDirs.join(' / ') : '',
       href: relSegs.join('/'),
-      locked: !!item.locked
+      locked: !!item.locked,
+      releaseAt: item.releaseAt || null,
+      retractAt: item.retractAt || null,
+      canPreview: !!item.canPreview
     });
   }
 
@@ -340,7 +359,7 @@ td a { overflow-wrap: anywhere; }
 
   const totalCount = grouped.practice.length + grouped.final.length;
   if (!totalCount) {
-    note('Nothing here yet. Add <code>.html</code> files inside the <code>practice/</code> or <code>Final/</code> subfolders, then run <code>node scripts/generate-manifest.mjs</code>.');
+    note('No assessments available yet.');
     return;
   }
 
@@ -383,6 +402,19 @@ td a { overflow-wrap: anywhere; }
       table.setAttribute('aria-label', sec.label);
 
       const tbody = document.createElement('tbody');
+      const fmtTime = iso => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      };
+
+      const now = Date.now();
       for (const item of items) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
@@ -392,16 +424,42 @@ td a { overflow-wrap: anywhere; }
           sp.textContent = item.prefix + ' / ';
           td.append(sp);
         }
-        const a = document.createElement('a');
-        a.href = item.href;
-        a.textContent = item.title;
-        td.append(a);
+
+        const isUpcoming = Boolean(item.releaseAt && now < Date.parse(item.releaseAt));
+        const isClosed = Boolean(item.retractAt && now >= Date.parse(item.retractAt));
+
+        if (isUpcoming && !item.canPreview) {
+          const span = document.createElement('span');
+          span.className = 'sched-upcoming';
+          span.textContent = item.title;
+          td.append(span);
+        } else {
+          const a = document.createElement('a');
+          a.href = item.href;
+          a.textContent = item.title;
+          td.append(a);
+        }
+
         if (item.locked) {
           const tag = document.createElement('span');
           tag.textContent = ' 🔒';
           tag.title = 'Access code required';
           td.append(tag);
         }
+
+        let schedText = '';
+        if (isClosed) schedText = `Closed ${fmtTime(item.retractAt)}`;
+        else if (isUpcoming && item.retractAt) schedText = `Opens ${fmtTime(item.releaseAt)} · Closes ${fmtTime(item.retractAt)}`;
+        else if (isUpcoming) schedText = `Opens ${fmtTime(item.releaseAt)}`;
+        else if (item.retractAt) schedText = `Closes ${fmtTime(item.retractAt)}`;
+
+        if (schedText) {
+          const meta = document.createElement('span');
+          meta.className = 'sched-meta';
+          meta.textContent = `(${schedText})`;
+          td.append(meta);
+        }
+
         tr.append(td);
         tbody.append(tr);
       }
