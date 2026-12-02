@@ -1,15 +1,16 @@
 import { syncCoursesToDB } from '../../_utils/sync-courses.js';
 
-function isWithinSchedule(bodyJson, now = Date.now()) {
+function isNotRetracted(bodyJson, now = Date.now()) {
   try {
     const meta = JSON.parse(bodyJson || '{}');
-    if (meta.release_at && now < Date.parse(meta.release_at)) return false;
     if (meta.retract_at && now >= Date.parse(meta.retract_at)) return false;
     return true;
   } catch {
     return true;
   }
 }
+
+
 
 export async function onRequestGet({ env, data }) {
   await syncCoursesToDB(env.DB);
@@ -45,7 +46,7 @@ export async function onRequestGet({ env, data }) {
 
   const { results } = await stmt.all();
   const visible = user.role === 'user'
-    ? results.filter(c => c.author_id === user.id || isWithinSchedule(c.body_json))
+    ? results.filter(c => c.author_id === user.id || isNotRetracted(c.body_json))
     : results;
 
   return Response.json({ contents: visible });
