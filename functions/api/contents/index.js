@@ -1,9 +1,19 @@
 import { syncCoursesToDB } from '../../_utils/sync-courses.js';
 
-export async function onRequestGet({ env, data }) {
-  await syncCoursesToDB(env.DB); 
+function isWithinSchedule(bodyJson, now = Date.now()) {
+  try {
+    const meta = JSON.parse(bodyJson || '{}');
+    if (meta.release_at && now < Date.parse(meta.release_at)) return false;
+    if (meta.retract_at && now >= Date.parse(meta.retract_at)) return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
 
-  // 下面保持你原来的 RBAC 查询代码完全不变
+export async function onRequestGet({ env, data }) {
+  await syncCoursesToDB(env.DB);
+
   const { user } = data;
   let stmt;
 
@@ -34,7 +44,11 @@ export async function onRequestGet({ env, data }) {
   }
 
   const { results } = await stmt.all();
-  return Response.json({ contents: results });
+  const visible = user.role === 'user'
+    ? results.filter(c => c.author_id === user.id || isWithinSchedule(c.body_json))
+    : results;
+
+  return Response.json({ contents: visible });
 }
 
 export async function onRequestPost({ request, env, data }) {
