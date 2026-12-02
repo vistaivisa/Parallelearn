@@ -37,11 +37,18 @@ export async function onRequest(context) {
     return new Response('账号无权访问或已被封禁', { status: 403 });
   }
 
+  // 把用户信息传递给下游（如 manifest.json.js）
+  context.data.user = user;
+
+  // 放行动态 manifest.json 接口
+  if (url.pathname.toLowerCase() === '/courses/manifest.json') {
+    return next();
+  }
+
   // 3. 管理员直接放行
   if (user.role === 'admin') {
     return next();
   }
-
   // 4. 标准化比对路径
   const reqNorm = normalizePath(url.pathname);
   const { results } = await env.DB.prepare(
