@@ -4,7 +4,7 @@ const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout
 
 function getCookie(request, name) {
   const cookieHeader = request.headers.get('Cookie') || '';
-  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+  const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));//123
   return match ? match[1] : null;
 }
 
