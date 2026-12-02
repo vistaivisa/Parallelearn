@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHEM 233 Quiz 1 — Structure, Hybridization &amp; Aromaticity | ParallelLearn CHEM 233</title>
+  <title>CHEM 233 Quiz 1 — Structure, Hybridization &amp; Aromaticity | Parallelearn CHEM 233</title>
   <style>
     :root {
       --pl-dark: #212529;
@@ -362,10 +362,11 @@
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" href="../index.html">ParallelLearn</a>
+      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
       <span class="pl-course-badge">CHEM 233, 2026W</span>
       <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
-      <a class="pl-nav-link" href="../index.html">← Course Portal</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html">← Course Portal</a>
     </div>
     <div class="pl-nav-right">
       <span id="nav-mode-pill" class="mode-pill"></span>
@@ -378,7 +379,7 @@
       <div class="overview-header">
         <div>
           <div style="margin-bottom:0.35rem;">
-            <span id="overview-mode-badge" class="mode-pill" style="font-size:0.78rem;"></span>
+            <span id="overview-mode-badge" class="mode-pill" style="display:none;"></span>
           </div>
           <h1 class="overview-title" id="assessment-title"></h1>
           <p class="overview-subtitle" id="assessment-desc"></p>
@@ -390,7 +391,7 @@
         </div>
       </div>
 
-      <div id="overview-info-banner" class="alert-banner alert-info"></div>
+      <div id="overview-info-banner" class="alert-banner alert-info hidden" style="display:none;"></div>
       <div id="overview-lock-banner" class="alert-banner alert-success hidden"></div>
 
       
@@ -768,7 +769,7 @@
 
     function renderAll() {
       const isModeA = CONFIG.mode === "A";
-      const modeText = isModeA ? "Mode A: Formal Exam (Single Attempt)" : "Mode B: Practice & Diagnostics (Manual Submit)";
+      const modeText = isModeA ? "Timed Assessment" : "Practice";
       const modeCls = isModeA ? "mode-a" : "mode-b";
 
       const navPill = document.getElementById("nav-mode-pill");
@@ -799,9 +800,9 @@
 
       const infoBanner = document.getElementById("overview-info-banner");
       if (isModeA) {
-        infoBanner.innerHTML = `<strong>Mode A — Formal Assessment Rules:</strong> 1 attempt per question. Solutions and scores stay hidden until you manually click <strong>Finish &amp; Submit Exam</strong> (or time expires).`;
+        infoBanner.innerHTML = "";
       } else {
-        infoBanner.innerHTML = `<strong>Mode B — Practice &amp; Diagnostics Rules:</strong> Completing all questions will <strong>NOT</strong> auto-submit or auto-grade. Use <strong>Save only</strong> while working, then manually click <strong>Save &amp; Grade</strong> (single question) or <strong>Submit &amp; Grade All</strong> (entire set) whenever you are ready to score. You can click <strong>New Variant</strong> or <strong>Reset All Practice</strong> anytime.`;
+        infoBanner.innerHTML = "";
       }
 
       const gradeAllBtn = document.getElementById("btn-overview-grade-all");

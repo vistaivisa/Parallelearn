@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHEM 233: 15 Mechanisms · 225 Practice Questions (Draw + MCQ) | ParallelLearn</title>
+  <title>CHEM 233: 15 Mechanisms · 225 Practice Questions (Draw + MCQ) | Parallelearn</title>
   <style>
     :root {
       --pl-dark: #212529; --pl-primary: #0d6efd; --pl-primary-hover: #0b5ed7;
@@ -90,8 +90,9 @@
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" onclick="switchView('overview')">ParallelLearn</a>
-      <span style="color:rgba(255,255,255,0.7);font-size:0.88rem;font-weight:600;">CHEM 233 · 225-Question Drill (15 Types × [10 Draw + 5 MCQ])</span>
+      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;text-decoration:none;">CHEM 233, 2026W</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="text-decoration:none;">← Course Portal</a>
       <button id="nav-overview" class="pl-nav-link active" onclick="switchView('overview')">Overview / 題庫總覽</button>
       <button id="nav-focus" class="pl-nav-link" onclick="switchView('focus')">Practice Mode / 畫圖與刷題</button>
     </div>
@@ -111,10 +112,6 @@
           <button class="btn btn-primary" onclick="openQ(0)">▶ Start / Resume</button>
           <button class="btn btn-outline-secondary" onclick="resetAll()">↻ Reset Progress</button>
         </div>
-      </div>
-
-      <div class="alert-info">
-        <strong>Practice Rules:</strong> Select any of the 15 reaction categories below. Questions <strong>#1–#10</strong> are interactive <strong>Draw &amp; Compare</strong> skeletal-structure problems (draw on the canvas, then click <em>Reveal Standard Answer</em> to compare and self-grade); Questions <strong>#11–#15</strong> are auto-graded <strong>Mechanism MCQs</strong>.
       </div>
 
       <div class="cat-pills" id="cat-pills"></div>

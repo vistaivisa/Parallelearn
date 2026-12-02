@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHEM 233 Reaction Mechanisms Explorer | ParallelLearn</title>
+  <title>CHEM 233 Reaction Mechanisms Explorer | Parallelearn</title>
   <style>
     :root {
       --pl-dark: #212529;
@@ -337,8 +337,9 @@
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" onclick="switchView('overview')">ParallelLearn</a>
-      <span style="color:rgba(255,255,255,0.65);font-size:0.88rem;font-weight:600;">CHEM 233 · Reaction Mechanisms</span>
+      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;text-decoration:none;">CHEM 233, 2026W</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="text-decoration:none;">← Course Portal</a>
       <button id="nav-overview" class="pl-nav-link active" onclick="switchView('overview')">Overview / 反應總覽</button>
       <button id="nav-focus" class="pl-nav-link" onclick="switchView('focus')">Mechanism Explorer / 機理逐步解析</button>
       <button id="nav-matrix" class="pl-nav-link" onclick="switchView('matrix')">Competition Matrix / 競爭與環境分析</button>
@@ -360,10 +361,6 @@
           <button class="btn btn-primary" onclick="openMech(currentIdx)">▶ Start / Resume Explorer</button>
           <button class="btn btn-outline-secondary" onclick="switchView('matrix')">⚖ Competition Simulator</button>
         </div>
-      </div>
-
-      <div class="alert-info">
-        <strong>How to use:</strong> Filter by module or search any reagent/reaction name below. Click <strong>Explore</strong> to step through skeletal curved-arrow mechanisms one electron push at a time, inspect electronic/steric environments, and compare competing pathways.
       </div>
 
       <div class="filter-bar">
