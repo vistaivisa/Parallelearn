@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECE 201 Lab #5 — 客製化 TL081CP 麵包板接線模型（電阻跨中槽版）</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .bb-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .bb-svg {
+      min-width: 820px;
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .interactive-item {
+      cursor: pointer;
+      transition: opacity 0.15s ease, filter 0.15s ease;
+    }
+    .interactive-item:hover {
+      filter: drop-shadow(0 0 5px rgba(14, 116, 144, 0.85));
+    }
+    .node-glow {
+      animation: pulseGlow 1.5s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.48; }
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold tracking-wide text-cyan-700 uppercase">UBC ECE 201 · Lab #5 · 依你的麵包板習慣客製化（TL081CP 單通道）</div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5">TL081CP 互動式麵包板模型（Col 16–19 ＋ 跨中槽直排電阻）</h1>
+        <p class="text-sm text-slate-600 mt-1">完全對齊你的 EIC 麵包板（上排 J–F / 下排 E–A、頂藍 GND / 頂紅 +15V / 底藍 −15V / 底紅 +5V、電阻跨接中槽在 Col 24, 26, 28）。</p>
+      </div>
+      <!-- Part Switcher Tabs -->
+      <div class="flex flex-wrap gap-2" id="part-tabs" role="tablist">
+        <button type="button" data-part="B" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap">Part B 開迴路短路</button>
+        <button type="button" data-part="C" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap">Part C 飽和模式</button>
+        <button type="button" data-part="D" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap">Part D 反相放大器</button>
+        <button type="button" data-part="E" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap">Part E 反相加法器</button>
+      </div>
+    </header>
+
+    <!-- Controls & Quick Metrics Bar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-xl shadow-sm p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="toggle-strips" class="w-4 h-4 accent-cyan-700 rounded">
+            <span>顯示內部連通銅片</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="toggle-voltages" class="w-4 h-4 accent-cyan-700 rounded" checked>
+            <span>顯示節點電壓標註</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer">
+            <input type="checkbox" id="toggle-pins" class="w-4 h-4 accent-cyan-700 rounded" checked>
+            <span>顯示 TL081 腳位編號</span>
+          </label>
+        </div>
+        <button type="button" id="clear-select-btn" class="text-xs font-semibold px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700">清除高亮選取</button>
+      </div>
+      <div class="lg:col-span-4 bg-slate-900 text-white rounded-xl shadow-sm p-3.5 sm:p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs text-slate-400">Pin 6 (OUT) 預期輸出</div>
+          <div id="metric-vout" class="text-lg font-bold text-amber-300 mt-0.5">−10.0 V</div>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400">關鍵量測儀器</div>
+          <div id="metric-inst" class="text-sm font-semibold text-cyan-300 mt-0.5">DMM 電壓 / 電流檔</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Breadboard Canvas -->
+    <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-3 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span id="part-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-cyan-100 text-cyan-900">Part D</span>
+          <h2 id="part-title" class="text-base font-bold text-slate-800">反相放大器（Gain = −2, Vin = +5V, RL = 1kΩ）</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-800 inline-block"></span>頂藍 GND</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>頂紅 +15V</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block"></span>底藍 −15V</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>底紅 +5V</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>Pin 6 輸出</span>
+        </div>
+      </div>
+
+      <div class="bb-wrap rounded-lg border border-slate-200 bg-slate-50 p-2">
+        <svg id="breadboard-svg" class="bb-svg" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </section>
+
+    <!-- Bottom Info Grid: Node Inspector + Wiring Checklist -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Node / Component Inspector -->
+      <section class="lg:col-span-5 bg-white border border-slate-200 rounded-xl shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">元件與節點檢測器（點擊麵包板檢視）</h3>
+          <span id="inspector-badge" class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">未選取</span>
+        </div>
+        <div id="inspector-body" class="rounded-lg bg-slate-50 border border-slate-200 p-3.5 text-sm text-slate-700 space-y-2">
+          <p class="text-slate-500">點擊上方麵包板中的 <strong>TL081CP 腳位</strong>、<strong>跨中槽直排電阻</strong>、<strong>跳線</strong> 或 <strong>任意插孔</strong>，此處會顯示精確孔位座標與預期電壓。</p>
+        </div>
+
+        <!-- TL081 Pinout Quick Reminder + Resistor Color Code -->
+        <div class="rounded-lg bg-cyan-50 border border-cyan-200 p-2.5 text-xs text-cyan-950">
+          <div class="font-bold mb-1">TL081CP 腳位防呆（缺口朝左，跨 Col 16–19）：</div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5">
+            <div><strong class="text-red-700">Pin 7 (F17)</strong>：+15 V 供電</div>
+            <div><strong class="text-emerald-700">Pin 6 (F18)</strong>：OUT 輸出</div>
+            <div><strong class="text-cyan-800">Pin 2 (E17)</strong>：IN− 反相輸入</div>
+            <div><strong class="text-cyan-800">Pin 3 (E18)</strong>：IN+ 同相輸入</div>
+            <div><strong class="text-purple-700">Pin 4 (E19)</strong>：−15 V 供電</div>
+            <div class="text-slate-500">Pin 1 / 5 / 8：空著不接</div>
+          </div>
+        </div>
+
+        <div class="pt-0.5">
+          <div class="text-xs font-bold text-slate-700 mb-1.5">本實驗電阻色碼速查（4 環 5%）</div>
+          <div class="grid grid-cols-3 gap-2 text-xs">
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50">
+              <div class="font-bold text-slate-800">1 kΩ (×2)</div>
+              <div class="flex gap-1 my-1">
+                <span class="w-3 h-3 rounded-sm" style="background:#7c2d12" title="棕 1"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#111827" title="黑 0"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#dc2626" title="紅 ×100"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#ca8a04" title="金 ±5%"></span>
+              </div>
+              <div class="text-slate-500">棕-黑-紅-金</div>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50">
+              <div class="font-bold text-slate-800">2 kΩ (×1)</div>
+              <div class="flex gap-1 my-1">
+                <span class="w-3 h-3 rounded-sm" style="background:#dc2626" title="紅 2"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#111827" title="黑 0"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#dc2626" title="紅 ×100"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#ca8a04" title="金 ±5%"></span>
+              </div>
+              <div class="text-slate-500">紅-黑-紅-金</div>
+            </div>
+            <div class="border border-slate-200 rounded-lg p-2 bg-slate-50">
+              <div class="font-bold text-slate-800">5.1 kΩ (×2)</div>
+              <div class="flex gap-1 my-1">
+                <span class="w-3 h-3 rounded-sm" style="background:#15803d" title="綠 5"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#7c2d12" title="棕 1"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#dc2626" title="紅 ×100"></span>
+                <span class="w-3 h-3 rounded-sm" style="background:#ca8a04" title="金 ±5%"></span>
+              </div>
+              <div class="text-slate-500">綠-棕-紅-金</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step-by-Step Interactive Wiring Checklist -->
+      <section class="lg:col-span-7 bg-white border border-slate-200 rounded-xl shadow-sm p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-bold text-slate-900">實體插線步驟檢查表（點文字可高亮對應元件）</h3>
+            <div class="flex items-center gap-2">
+              <span id="checklist-progress" class="text-xs font-semibold text-cyan-800">0 / 0 完成</span>
+              <button type="button" id="reset-checklist-btn" class="text-xs px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600">重設</button>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-3">
+            <div id="checklist-bar" class="h-full bg-cyan-600 transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <ul id="wiring-checklist" class="space-y-2 text-sm"></ul>
+        </div>
+        <div id="part-tip" class="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs text-amber-950"></div>
+      </section>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // User's Exact EIC Breadboard Geometry (Cols 1-35, J-F on top, E-A on bottom)
+    // Power Rails matching user's real board:
+    //   top-gnd (Top outer BLUE)  = GND (0V)
+    //   top-15  (Top inner RED)   = +15V
+    //   bot-n15 (Bot inner BLUE)  = -15V
+    //   bot-5   (Bot outer RED)   = +5V
+    // =========================================================================
+    const COLS = 35;
+    const X_START = 74;
+    const COL_STEP = 25.0;
+
+    const Y_TOP_GND = 38;     // Top outer BLUE rail: GND
+    const Y_TOP_15  = 62;     // Top inner RED rail: +15V
+    const TOP_ROWS = ['J', 'I', 'H', 'G', 'F']; // Top to trench
+    const BOT_ROWS = ['E', 'D', 'C', 'B', 'A']; // Trench to bottom
+    const ROW_Y = {
+      J: 108, I: 130, H: 152, G: 174, F: 196,
+      E: 244, D: 266, C: 288, B: 310, A: 332
+    };
+    const Y_BOT_N15 = 378;    // Bottom inner BLUE rail: -15V
+    const Y_BOT_5   = 402;    // Bottom outer RED rail: +5V
+
+    function colX(c) {
+      return X_START + (c - 1) * COL_STEP;
+    }
+
+    function holeXY(coord) {
+      if (coord.startsWith('top-gnd:')) return { x: colX(parseInt(coord.split(':')[1], 10)), y: Y_TOP_GND, rail: 'top-gnd' };
+      if (coord.startsWith('top-15:'))  return { x: colX(parseInt(coord.split(':')[1], 10)), y: Y_TOP_15,  rail: 'top-15' };
+      if (coord.startsWith('bot-n15:')) return { x: colX(parseInt(coord.split(':')[1], 10)), y: Y_BOT_N15, rail: 'bot-n15' };
+      if (coord.startsWith('bot-5:'))   return { x: colX(parseInt(coord.split(':')[1], 10)), y: Y_BOT_5,   rail: 'bot-5' };
+      const r = coord[0].toUpperCase();
+      const c = parseInt(coord.slice(1), 10);
+      return { x: colX(c), y: ROW_Y[r], row: r, col: c };
+    }
+
+    function stripIdOf(coord) {
+      if (coord.startsWith('top-gnd:')) return 'rail-top-gnd';
+      if (coord.startsWith('top-15:'))  return 'rail-top-15';
+      if (coord.startsWith('bot-n15:')) return 'rail-bot-n15';
+      if (coord.startsWith('bot-5:'))   return 'rail-bot-5';
+      const r = coord[0].toUpperCase();
+      const c = parseInt(coord.slice(1), 10);
+      const half = TOP_ROWS.includes(r) ? 'top' : 'bot';
+      return `strip-${half}-${c}`;
+    }
+
+    // =========================================================================
+    // TL081CP Pinout (Straddling Cols 16-19, Notch LEFT)
+    //   Bottom (Row E): Pin 1=E16 (NC/OFF1), Pin 2=E17 (IN-), Pin 3=E18 (IN+), Pin 4=E19 (VCC- = -15V)
+    //   Top    (Row F): Pin 8=F16 (NC),      Pin 7=F17 (+15V), Pin 6=F18 (OUT), Pin 5=F19 (OFF2)
+    // =========================================================================
+    const IC_PINS = [
+      { pin: 1, coord: 'E16', name: 'Pin 1 (OFFSET N1)', role: '調零腳（TL081 專用，本實驗空著不接！）', side: 'bot', active: false },
+      { pin: 2, coord: 'E17', name: 'Pin 2 (IN−)', role: '反相輸入端 V−', side: 'bot', active: true },
+      { pin: 3, coord: 'E18', name: 'Pin 3 (IN+)', role: '同相輸入端 V+', side: 'bot', active: true },
+      { pin: 4, coord: 'E19', name: 'Pin 4 (VCC−)', role: '負電源供電腳（接底藍 −15 V）', side: 'bot', active: true, power: 'neg' },
+      { pin: 5, coord: 'F19', name: 'Pin 5 (OFFSET N2)', role: '調零腳（空著不接）', side: 'top', active: false },
+      { pin: 6, coord: 'F18', name: 'Pin 6 (OUT)', role: '輸出端 Vout（TL081 的輸出在這支！）', side: 'top', active: true, out: true },
+      { pin: 7, coord: 'F17', name: 'Pin 7 (VCC+)', role: '正電源供電腳（接頂紅 +15 V）', side: 'top', active: true, power: 'pos' },
+      { pin: 8, coord: 'F16', name: 'Pin 8 (NC)', role: '空腳（No Connection，不要接電源！）', side: 'top', active: false }
+    ];
+
+    const RESISTOR_BANDS = {
+      '1k':   ['#7c2d12', '#111827', '#dc2626', '#ca8a04'],
+      '2k':   ['#dc2626', '#111827', '#dc2626', '#ca8a04'],
+      '5.1k': ['#15803d', '#7c2d12', '#dc2626', '#ca8a04']
+    };
+
+    const COMMON_POWER_WIRES = [
+      {
+        id: 'w-vcc-pos', from: 'J17', to: 'top-15:17', color: '#dc2626', route: 'straight',
+        name: 'Pin 7 (+15 V) 正電源紅線', voltage: '+15.0 V',
+        desc: '連接頂部內側紅色 +15 V 電源軌至 J17（連通至 F17 = TL081 Pin 7）。注意不是 Col 16！'
+      },
+      {
+        id: 'w-vcc-neg', from: 'A19', to: 'bot-n15:19', color: '#7c3aed', route: 'straight',
+        name: 'Pin 4 (−15 V) 負電源黑／紫線', voltage: '−15.0 V',
+        desc: '連接底部內側藍色 −15 V 電源軌至 A19（連通至 E19 = TL081 Pin 4）。'
+      }
+    ];
+
+    const PARTS = {
+      B: {
+        badge: 'Part B',
+        title: 'TL081CP 開迴路輸入短路測試（Pin 2 接 Pin 3）',
+        vout: '≈ +13.5 V 或 −13.5 V',
+        inst: 'DMM 直流電壓檔 (量 Pin 6)',
+        tip: 'TL081 提醒：保留 Pin 7 (+15 V) 與 Pin 4 (−15 V) 供電，用短線把 Pin 2 (D17) 與 Pin 3 (D18) 短接並接地，DMM 紅棒量上排 Pin 6 (I18)，黑棒接頂藍 GND。',
+        wires: [
+          ...COMMON_POWER_WIRES,
+          {
+            id: 'w-b-short', from: 'D17', to: 'D18', color: '#0e7490', route: 'u-down', offset: 11,
+            name: 'Pin 2 ↔ Pin 3 短路跳線', voltage: '0.0 V',
+            desc: '將反相輸入 Pin 2 (E17) 與同相輸入 Pin 3 (E18) 短接，使差動輸入理論為 0 V。'
+          },
+          {
+            id: 'w-b-gnd', from: 'C18', to: 'top-gnd:21', color: '#1e293b', route: 'hv',
+            name: '輸入端接地參考線', voltage: '0.0 V (GND)',
+            desc: '將短接後的輸入端拉到頂部最外側藍色 GND 軌，避免腳位浮接。'
+          }
+        ],
+        resistors: [],
+        probes: [
+          { coord: 'I18', label: 'DMM 紅棒 (Pin 6 OUT)', value: '≈ ±13.5 ~ 14.2 V', color: '#059669', dx: 68, dy: -36 }
+        ],
+        voltageTags: [
+          { x: colX(17), y: 20, text: 'Pin 7 = +15V', color: '#dc2626' },
+          { x: colX(19), y: 428, text: 'Pin 4 = −15V', color: '#7c3aed' },
+          { x: colX(17.5), y: 356, text: 'V+ = V− = 0V', color: '#0e7490' }
+        ],
+        steps: [
+          { id: 'b1', text: '確認 TL081CP 跨中槽插在 Col 16–19（缺口朝左）。', highlight: 'ic' },
+          { id: 'b2', text: '紅線接 Pin 7：J17 → 頂部內側紅排 (+15 V)。', highlight: 'w-vcc-pos' },
+          { id: 'b3', text: '黑／紫線接 Pin 4：A19 → 底部內側藍排 (−15 V)。', highlight: 'w-vcc-neg' },
+          { id: 'b4', text: '短線短接 D17 ↔ D18（Pin 2 接 Pin 3），再接一條黑線從 C18 到頂藍 GND 軌。', highlight: 'w-b-short' },
+          { id: 'b5', text: '開電用 DMM 紅棒量 Pin 6（I18）、黑棒接頂藍 GND，記下飽和電壓（約 ±13.5–14.2 V）。', highlight: 'probe-0' }
+        ]
+      },
+
+      C: {
+        badge: 'Part C',
+        title: 'TL081CP 開迴路大差動輸入與飽和模式（V+ = +15V, V− = −15V）',
+        vout: '≈ +13.5 V ~ +14.2 V',
+        inst: 'DMM 直流電壓檔 (量 Pin 6)',
+        tip: 'TL081 提醒：將 Pin 3 (V+) 接頂紅 +15 V、Pin 2 (V−) 接底藍 −15 V，此時 Pin 6 (OUT) 會直接進入正向飽和（+13.5 V ~ +14.2 V），不會是理論的 6 MV。',
+        wires: [
+          ...COMMON_POWER_WIRES,
+          {
+            id: 'w-c-vp', from: 'C18', to: 'top-15:21', color: '#ef4444', route: 'hv',
+            name: 'Pin 3 (V+) 接 +15 V', voltage: '+15.0 V',
+            desc: '將 Pin 3 (E18) 經由 C18 接到頂部內側紅色 +15 V 電源軌。'
+          },
+          {
+            id: 'w-c-vm', from: 'B17', to: 'bot-n15:17', color: '#6366f1', route: 'straight',
+            name: 'Pin 2 (V−) 接 −15 V', voltage: '−15.0 V',
+            desc: '將 Pin 2 (E17) 經由 B17 接到底部內側藍色 −15 V 電源軌。'
+          }
+        ],
+        resistors: [],
+        probes: [
+          { coord: 'I18', label: 'DMM 紅棒 (Pin 6 OUT)', value: '≈ +13.5 ~ +14.2 V', color: '#dc2626', dx: 68, dy: -36 }
+        ],
+        voltageTags: [
+          { x: colX(17), y: 20, text: 'Pin 7 = +15V', color: '#dc2626' },
+          { x: colX(21), y: 20, text: 'Pin 3 → +15V', color: '#ef4444' },
+          { x: colX(17), y: 428, text: 'Pin 2 → −15V', color: '#6366f1' },
+          { x: colX(19), y: 428, text: 'Pin 4 = −15V', color: '#7c3aed' }
+        ],
+        steps: [
+          { id: 'c1', text: '先關電源！拔除 Part B 的短路跳線與接地線，保留 Pin 7 (+15V) 與 Pin 4 (−15V)。', highlight: 'w-vcc-pos' },
+          { id: 'c2', text: '紅線將 C18（Pin 3, V+）接到頂部內側紅排 (+15 V)。', highlight: 'w-c-vp' },
+          { id: 'c3', text: '藍／紫線將 B17（Pin 2, V−）接到底部內側藍排 (−15 V)。', highlight: 'w-c-vm' },
+          { id: 'c4', text: '開電用 DMM 量 Pin 6（I18）對頂藍 GND，確認卡在正向飽和約 +13.5–14.2 V。', highlight: 'probe-0' }
+        ]
+      },
+
+      D: {
+        badge: 'Part D',
+        title: '反相放大器（三顆電阻跨中槽插在 Col 24, 26, 28）',
+        vout: '−10.0 V  (Iin = 5mA, Iout = −10mA)',
+        inst: 'DMM 電壓檔 & 串聯 mA 電流檔',
+        tip: '超好測電流設計：量 Iin 時直接拔起 B24 橘線串聯電表（≈ 5 mA）；量 Iout 時直接拔起 J28 黑線串聯電表（≈ −10 mA），完全不用拔任何電阻！',
+        wires: [
+          ...COMMON_POWER_WIRES,
+          {
+            id: 'w-d-vp-gnd', from: 'B18', to: 'top-gnd:21', color: '#1e293b', route: 'hv',
+            name: 'Pin 3 (V+) 接地黑線', voltage: '0.0 V (GND)',
+            desc: '將 Pin 3 (E18) 接到頂部最外側藍色 GND 軌，建立 Pin 2 虛接地 (0 V)。'
+          },
+          {
+            id: 'w-d-pin2-bus', from: 'C17', to: 'H24', color: '#0e7490', route: 'hvh', midCol: 22,
+            name: 'Pin 2 (V−) 連接至電阻上排 (Col 24)', voltage: '0.0 V (虛接地)',
+            desc: '將反相輸入端 Pin 2 (E17) 連至 Col 24 上排（R1 頂端），與 Rf 頂端匯合。'
+          },
+          {
+            id: 'w-d-top-bridge', from: 'I24', to: 'I26', color: '#0e7490', route: 'u-up', offset: 11,
+            name: 'R1 與 Rf 上排橋接線 (Pin 2 節點)', voltage: '0.0 V (虛接地)',
+            desc: '將 Col 24 (R1 上端) 與 Col 26 (Rf 上端) 連在一起，共同接到 Pin 2。'
+          },
+          {
+            id: 'w-d-vout-bus', from: 'G18', to: 'C26', color: '#059669', route: 'hvh', midCol: 23,
+            name: 'Pin 6 (Vout) 輸出線至 Col 26 下排', voltage: '−10.0 V',
+            desc: '從 TL081 輸出腳 Pin 6 (F18) 拉至 Col 26 下排（Rf 下端），並橋接至 RL 下端。'
+          },
+          {
+            id: 'w-d-bot-bridge', from: 'B26', to: 'B28', color: '#059669', route: 'u-down', offset: 11,
+            name: 'Rf 與 RL 下排橋接線 (Vout 節點)', voltage: '−10.0 V',
+            desc: '將 Col 26 (Rf 下端) 與 Col 28 (RL 下端) 連在一起，共同接到 Pin 6 輸出。'
+          },
+          {
+            id: 'w-d-vin', from: 'B24', to: 'bot-5:24', color: '#f59e0b', route: 'straight',
+            name: '+5 V 輸入電源線（量 Iin 拔這條！）', voltage: '+5.0 V',
+            desc: '將底部外側紅排 (+5 V) 接到 B24 (R1 = 1 kΩ 下端)。量 Iin 時拔起 B24 端串聯電表即可。'
+          },
+          {
+            id: 'w-d-rl-gnd', from: 'J28', to: 'top-gnd:28', color: '#1e293b', route: 'straight',
+            name: 'RL 負載接地黑線（量 Iout 拔這條！）', voltage: '0.0 V (GND)',
+            desc: '將 Col 28 上排 (RL = 1 kΩ 上端) 接到頂藍 GND 軌。量 Iout 時拔起 J28 端串聯電表即可。'
+          }
+        ],
+        resistors: [
+          {
+            id: 'r-d-r1', col: 24, type: '1k', label: 'R1 1k',
+            name: '輸入電阻 R1 = 1 kΩ（棕-黑-紅-金，跨 E24–F24）', voltage: '壓降 5 V (Iin = 5 mA)',
+            desc: '垂直跨中槽插在 E24 ↔ F24。下腳接 +5 V，上腳接 Pin 2 虛接地。'
+          },
+          {
+            id: 'r-d-rf', col: 26, type: '2k', label: 'Rf 2k',
+            name: '回授電阻 Rf = 2 kΩ（紅-黑-紅-金，跨 E26–F26）', voltage: '壓降 10 V (Av = −2)',
+            desc: '垂直跨中槽插在 E26 ↔ F26。上腳接 Pin 2，下腳接 Pin 6 輸出 (Vout = −10 V)。'
+          },
+          {
+            id: 'r-d-rl', col: 28, type: '1k', label: 'RL 1k',
+            name: '負載電阻 RL = 1 kΩ（棕-黑-紅-金，跨 E28–F28）', voltage: '壓降 10 V (|Iout| = 10 mA)',
+            desc: '垂直跨中槽插在 E28 ↔ F28。下腳接 Vout (−10 V)，上腳接頂藍 GND。'
+          }
+        ],
+        probes: [
+          { coord: 'D26', label: 'DMM 量測 Vout', value: '−10.0 V', color: '#059669', dx: 64, dy: 44 }
+        ],
+        voltageTags: [
+          { x: colX(17), y: 20, text: 'Pin 7 = +15V', color: '#dc2626' },
+          { x: colX(24), y: 428, text: 'Vin = +5V', color: '#d97706' },
+          { x: colX(25), y: 90, text: 'Pin 2 虛接地 0V', color: '#0e7490' },
+          { x: colX(28), y: 20, text: 'RL 接地 0V', color: '#334155' }
+        ],
+        steps: [
+          { id: 'd1', text: '保留 Pin 7 (+15V, J17) 與 Pin 4 (−15V, A19)；黑線把 Pin 3 (B18) 接頂藍 GND 軌。', highlight: 'w-d-vp-gnd' },
+          { id: 'd2', text: '依序跨中槽直插三顆電阻：Col 24 = 1 kΩ (R1)、Col 26 = 2 kΩ (Rf)、Col 28 = 1 kΩ (RL)。', highlight: 'r-d-rf' },
+          { id: 'd3', text: '青色線把 Pin 2 (C17) 接到 H24，再用短線橋接上排 I24 ↔ I26（讓 R1、Rf 上腳共接 Pin 2）。', highlight: 'w-d-pin2-bus' },
+          { id: 'd4', text: '綠色線把 Pin 6 輸出 (G18) 接到 C26，再用短線橋接下排 B26 ↔ B28（讓 Rf、RL 下腳共接 Vout）。', highlight: 'w-d-vout-bus' },
+          { id: 'd5', text: '橘線接輸入：B24 → 底紅 +5 V 軌；黑線接負載地：J28 → 頂藍 GND 軌。', highlight: 'w-d-vin' },
+          { id: 'd6', text: '開電量 D26 (Vout) 應為 −10.0 V；接著分別拔起 B24 橘線量 Iin (5 mA)、拔起 J28 黑線量 Iout (−10 mA)。', highlight: 'probe-0' }
+        ]
+      },
+
+      E: {
+        badge: 'Part E',
+        title: '反相加法器（Vout = −V1 − 2.55 V2，三顆電阻跨中槽在 Col 24, 26, 28）',
+        vout: '−5 − 2.55 sin(2π·1000t) V',
+        inst: '示波器 CH1 & CH2（皆設 DC 耦合）',
+        tip: '從 Part D 改 Part E 超快：只要換掉三顆電阻（Col 24=5.1k, Col 26=5.1k, Col 28=2k），把 Col 28 的橋接線從下排移到上排（I26 ↔ I28），再把 J28 接地黑線拔掉改成接訊號產生器在 C28！',
+        wires: [
+          ...COMMON_POWER_WIRES,
+          {
+            id: 'w-e-vp-gnd', from: 'B18', to: 'top-gnd:21', color: '#1e293b', route: 'hv',
+            name: 'Pin 3 (V+) 接地黑線', voltage: '0.0 V (GND)',
+            desc: '將 Pin 3 (E18) 接到頂部藍色 GND 軌，建立 Pin 2 虛接地加總節點 (0 V)。'
+          },
+          {
+            id: 'w-e-pin2-bus', from: 'C17', to: 'H24', color: '#0e7490', route: 'hvh', midCol: 22,
+            name: 'Pin 2 (V−) 連接至加總上排 (Col 24)', voltage: '0.0 V (加總節點)',
+            desc: '將 Pin 2 (E17) 連至 Col 24 上排，並與 Col 26、Col 28 上排全部連通。'
+          },
+          {
+            id: 'w-e-top-b1', from: 'I24', to: 'I26', color: '#0e7490', route: 'u-up', offset: 11,
+            name: '加總節點橋接 1 (I24 ↔ I26)', voltage: '0.0 V',
+            desc: '連接 R1 (5.1 kΩ) 與 Rf (5.1 kΩ) 上端至 Pin 2。'
+          },
+          {
+            id: 'w-e-top-b2', from: 'I26', to: 'I28', color: '#0e7490', route: 'u-up', offset: 11,
+            name: '加總節點橋接 2 (I26 ↔ I28)', voltage: '0.0 V',
+            desc: '連接 Rf (5.1 kΩ) 與 R2 (2 kΩ) 上端至 Pin 2，三顆電阻上排全部匯合在 Pin 2！'
+          },
+          {
+            id: 'w-e-vout-bus', from: 'G18', to: 'C26', color: '#059669', route: 'hvh', midCol: 23,
+            name: 'Pin 6 (Vout) 輸出線至 Col 26 下排', voltage: '−2.45 V ~ −7.55 V',
+            desc: '從 TL081 輸出腳 Pin 6 (F18) 連至 Col 26 下排（Rf 下端），並在此量測 CH2。'
+          },
+          {
+            id: 'w-e-v1', from: 'B24', to: 'bot-5:24', color: '#f59e0b', route: 'straight',
+            name: 'V1 (+5 V 直流) 電源線', voltage: '+5.0 V DC',
+            desc: '底部外側紅排 (+5 V) 接 B24 (R1 = 5.1 kΩ 下端)，產生 −1 倍增益（−5 V 偏置）。'
+          }
+        ],
+        resistors: [
+          {
+            id: 'r-e-r1', col: 24, type: '5.1k', label: 'R1 5.1k',
+            name: '直流輸入電阻 R1 = 5.1 kΩ（綠-棕-紅-金，跨 E24–F24）', voltage: '增益 −Rf/R1 = −1',
+            desc: '跨中槽插在 E24 ↔ F24。下腳接 +5 V，上腳接 Pin 2 加總節點。'
+          },
+          {
+            id: 'r-e-rf', col: 26, type: '5.1k', label: 'Rf 5.1k',
+            name: '回授電阻 Rf = 5.1 kΩ（綠-棕-紅-金，跨 E26–F26）', voltage: '負回授基準電阻',
+            desc: '跨中槽插在 E26 ↔ F26。上腳接 Pin 2，下腳接 Pin 6 輸出 (Vout)。'
+          },
+          {
+            id: 'r-e-r2', col: 28, type: '2k', label: 'R2 2k',
+            name: '交流輸入電阻 R2 = 2 kΩ（紅-黑-紅-金，跨 E28–F28）', voltage: '增益 −Rf/R2 = −2.55',
+            desc: '跨中槽插在 E28 ↔ F28。上腳接 Pin 2，下腳接訊號產生器 (1 Vpeak, 1 kHz)。'
+          }
+        ],
+        probes: [
+          { coord: 'C28', label: '訊號產生器 + CH1 (V2)', value: '1 Vpeak, 1 kHz', color: '#0284c7', dx: 64, dy: 44 },
+          { coord: 'I18', label: '示波器 CH2 (Pin 6 Vout)', value: '−5 ± 2.55 V (DC耦合)', color: '#dc2626', dx: -88, dy: 8 }
+        ],
+        voltageTags: [
+          { x: colX(17), y: 20, text: 'Pin 7 = +15V', color: '#dc2626' },
+          { x: colX(24), y: 428, text: 'V1 = +5V DC', color: '#d97706' },
+          { x: colX(26), y: 90, text: '三電阻上排共接 Pin 2 (0V)', color: '#0e7490' }
+        ],
+        steps: [
+          { id: 'e1', text: '斷電後拔掉 Part D 的下排橋接 (B26–B28) 與 J28 接地線；保留 Pin 7/4 供電與 Pin 3 接地。', highlight: 'w-e-vp-gnd' },
+          { id: 'e2', text: '跨中槽換上三顆電阻：Col 24 = 5.1 kΩ (R1)、Col 26 = 5.1 kΩ (Rf)、Col 28 = 2 kΩ (R2)。', highlight: 'r-e-rf' },
+          { id: 'e3', text: '把三顆電阻的上排全部連在一起並接到 Pin 2：C17→H24、I24↔I26、I26↔I28。', highlight: 'w-e-top-b2' },
+          { id: 'e4', text: '確認綠線將 Pin 6 輸出 (G18) 連至 C26（Rf 下腳），橘線將 +5 V 連至 B24（R1 下腳）。', highlight: 'w-e-vout-bus' },
+          { id: 'e5', text: '訊號產生器紅夾（先校準 1 kHz, 2 Vpp）與示波器 CH1 同接 C28（R2 下腳）；所有黑夾接頂藍 GND。', highlight: 'probe-0' },
+          { id: 'e6', text: '示波器 CH2 接 I18（Pin 6 輸出，或 B26 皆可），確認兩通道 Probe 倍率與探棒一致且皆為 DC 耦合，即可看到完美波形！', highlight: 'probe-1' }
+        ]
+      }
+    };
+
+    const state = {
+      part: 'E',
+      showStrips: false,
+      showVoltages: true,
+      showPins: true,
+      selectedStripIds: new Set(),
+      selectedItemId: null,
+      checkedSteps: {}
+    };
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function renderBreadboard() {
+      const svg = document.getElementById('breadboard-svg');
+      svg.innerHTML = '';
+      const part = PARTS[state.part];
+
+      // 1. Breadboard Base
+      svg.appendChild(svgEl('rect', {
+        x: 14, y: 20, width: 972, height: 400, rx: 14,
+        fill: '#f8fafc', stroke: '#cbd5e1', 'stroke-width': 2
+      }));
+
+      // Power Rail Lines (Matching User's Real EIC Board!)
+      svg.appendChild(svgEl('line', { x1: 60, y1: 28,  x2: 942, y2: 28,  stroke: '#2563eb', 'stroke-width': 2.2, opacity: 0.9 })); // Top outer BLUE = GND
+      svg.appendChild(svgEl('line', { x1: 60, y1: 72,  x2: 942, y2: 72,  stroke: '#dc2626', 'stroke-width': 2.2, opacity: 0.9 })); // Top inner RED = +15V
+      svg.appendChild(svgEl('line', { x1: 60, y1: 368, x2: 942, y2: 368, stroke: '#2563eb', 'stroke-width': 2.2, opacity: 0.9 })); // Bot inner BLUE = -15V
+      svg.appendChild(svgEl('line', { x1: 60, y1: 412, x2: 942, y2: 412, stroke: '#dc2626', 'stroke-width': 2.2, opacity: 0.9 })); // Bot outer RED = +5V
+
+      // Rail Left Labels
+      [
+        { y: Y_TOP_GND + 4, text: 'GND',  fill: '#1e293b' },
+        { y: Y_TOP_15 + 4,  text: '+15V', fill: '#dc2626' },
+        { y: Y_BOT_N15 + 4, text: '−15V', fill: '#7c3aed' },
+        { y: Y_BOT_5 + 4,   text: '+5V',  fill: '#d97706' }
+      ].forEach(rl => {
+        svg.appendChild(svgEl('text', {
+          x: 52, y: rl.y, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: rl.fill
+        }, rl.text));
+      });
+
+      // Center IC Trench
+      svg.appendChild(svgEl('rect', {
+        x: 56, y: 212, width: 892, height: 16, rx: 4,
+        fill: '#e2e8f0', stroke: '#cbd5e1', 'stroke-width': 1
+      }));
+
+      // 2. Internal Metal Strips Overlay
+      const stripsGroup = svgEl('g', { id: 'strips-layer' });
+      [
+        { id: 'rail-top-gnd', y: Y_TOP_GND, color: '#cbd5e1' },
+        { id: 'rail-top-15',  y: Y_TOP_15,  color: '#fca5a5' },
+        { id: 'rail-bot-n15', y: Y_BOT_N15, color: '#d8b4fe' },
+        { id: 'rail-bot-5',   y: Y_BOT_5,   color: '#fde68a' }
+      ].forEach(rd => {
+        const isSel = state.selectedStripIds.has(rd.id);
+        if (state.showStrips || isSel) {
+          stripsGroup.appendChild(svgEl('rect', {
+            x: colX(1) - 8, y: rd.y - 7, width: colX(COLS) - colX(1) + 16, height: 14, rx: 5,
+            fill: isSel ? '#fde047' : rd.color,
+            stroke: isSel ? '#ca8a04' : 'none',
+            'stroke-width': isSel ? 2 : 0,
+            opacity: isSel ? 0.85 : 0.45,
+            class: isSel ? 'node-glow' : ''
+          }));
+        }
+      });
+
+      for (let c = 1; c <= COLS; c++) {
+        ['top', 'bot'].forEach(half => {
+          const sid = `strip-${half}-${c}`;
+          const isSel = state.selectedStripIds.has(sid);
+          if (state.showStrips || isSel) {
+            const yTop = half === 'top' ? ROW_Y.J - 8 : ROW_Y.E - 8;
+            const yBot = half === 'top' ? ROW_Y.F + 8 : ROW_Y.A + 8;
+            stripsGroup.appendChild(svgEl('rect', {
+              x: colX(c) - 6.5, y: yTop, width: 13, height: yBot - yTop, rx: 5,
+              fill: isSel ? '#38bdf8' : '#cbd5e1',
+              stroke: isSel ? '#0284c7' : 'none',
+              'stroke-width': isSel ? 2 : 0,
+              opacity: isSel ? 0.72 : 0.45,
+              class: isSel ? 'node-glow' : ''
+            }));
+          }
+        });
+      }
+      svg.appendChild(stripsGroup);
+
+      // 3. Column Numbers & Row Letters (J-F top, E-A bottom)
+      for (let c = 1; c <= COLS; c++) {
+        const x = colX(c);
+        const isIC = (c >= 16 && c <= 19);
+        const isRes = (c === 24 || c === 26 || c === 28);
+        const isTick = (c === 1 || c % 5 === 0);
+        const fill = isIC ? '#0e7490' : (isRes ? '#b45309' : (isTick ? '#334155' : '#94a3b8'));
+        const fw = (isIC || isRes || isTick) ? 700 : 500;
+        svg.appendChild(svgEl('text', { x, y: 92,  'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': fw, fill }, String(c)));
+        svg.appendChild(svgEl('text', { x, y: 354, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': fw, fill }, String(c)));
+      }
+      [...TOP_ROWS, ...BOT_ROWS].forEach(r => {
+        svg.appendChild(svgEl('text', { x: 48,  y: ROW_Y[r] + 3.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#64748b' }, r));
+        svg.appendChild(svgEl('text', { x: 954, y: ROW_Y[r] + 3.5, 'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 700, fill: '#64748b' }, r));
+      });
+
+      // 4. Holes
+      const holesGroup = svgEl('g', { id: 'holes-layer' });
+      const allRails = [
+        { key: 'top-gnd', y: Y_TOP_GND },
+        { key: 'top-15',  y: Y_TOP_15 },
+        { key: 'bot-n15', y: Y_BOT_N15 },
+        { key: 'bot-5',   y: Y_BOT_5 }
+      ];
+      for (let c = 1; c <= COLS; c++) {
+        const x = colX(c);
+        allRails.forEach(rail => {
+          const coord = `${rail.key}:${c}`;
+          const h = svgEl('rect', {
+            x: x - 3.3, y: rail.y - 3.3, width: 6.6, height: 6.6, rx: 1.4,
+            fill: '#334155', class: 'interactive-item'
+          });
+          h.addEventListener('click', () => selectHole(coord));
+          holesGroup.appendChild(h);
+        });
+        [...TOP_ROWS, ...BOT_ROWS].forEach(r => {
+          const coord = `${r}${c}`;
+          const h = svgEl('rect', {
+            x: x - 3.3, y: ROW_Y[r] - 3.3, width: 6.6, height: 6.6, rx: 1.4,
+            fill: '#334155', class: 'interactive-item'
+          });
+          h.addEventListener('click', () => selectHole(coord));
+          holesGroup.appendChild(h);
+        });
+      }
+      svg.appendChild(holesGroup);
+
+      // 5. TL081CP 8-Pin DIP IC (Cols 16-19, straddling trench)
+      const icGroup = svgEl('g', { id: 'ic-layer', class: 'interactive-item' });
+      const icLeft = colX(16) - 10;
+      const icRight = colX(19) + 10;
+      const icW = icRight - icLeft;
+      const icTop = ROW_Y.F + 2;
+      const icBot = ROW_Y.E - 2;
+      const icH = icBot - icTop;
+
+      IC_PINS.forEach(p => {
+        const pt = holeXY(p.coord);
+        const legG = svgEl('g', { class: 'interactive-item' });
+        const legY = p.side === 'top' ? pt.y - 3 : icBot;
+        const legH = p.side === 'top' ? (icTop - pt.y + 4) : (pt.y - icBot + 3);
+        legG.appendChild(svgEl('rect', {
+          x: pt.x - 3.8, y: legY, width: 7.6, height: legH, rx: 1.4,
+          fill: p.active ? '#cbd5e1' : '#64748b', stroke: '#334155', 'stroke-width': 1
+        }));
+        legG.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPin(p);
+        });
+        icGroup.appendChild(legG);
+      });
+
+      icGroup.appendChild(svgEl('rect', {
+        x: icLeft, y: icTop, width: icW, height: icH, rx: 4,
+        fill: '#1e293b', stroke: state.selectedItemId === 'ic' ? '#facc15' : '#0f172a',
+        'stroke-width': state.selectedItemId === 'ic' ? 3 : 2
+      }));
+      // Left notch
+      icGroup.appendChild(svgEl('path', {
+        d: `M ${icLeft} ${icTop + icH/2 - 8} A 8 8 0 0 1 ${icLeft} ${icTop + icH/2 + 8}`,
+        fill: '#475569', stroke: '#0f172a', 'stroke-width': 1.2
+      }));
+      // Pin 1 dot
+      icGroup.appendChild(svgEl('circle', {
+        cx: icLeft + 5.5, cy: icBot - 15, r: 2.5, fill: '#94a3b8'
+      }));
+      icGroup.appendChild(svgEl('text', {
+        x: (icLeft + icRight) / 2 + 3, y: (icTop + icBot) / 2 + 4,
+        'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#f8fafc'
+      }, 'TL081CP'));
+
+      if (state.showPins) {
+        IC_PINS.forEach(p => {
+          const pt = holeXY(p.coord);
+          const ty = p.side === 'top' ? icTop + 11 : icBot - 4;
+          let color = '#64748b';
+          if (p.power) color = '#fca5a5';
+          else if (p.out) color = '#6ee7b7';
+          else if (p.active) color = '#7dd3fc';
+          icGroup.appendChild(svgEl('text', {
+            x: pt.x, y: ty, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: color
+          }, String(p.pin)));
+        });
+      }
+      icGroup.addEventListener('click', () => {
+        state.selectedStripIds = new Set(['strip-top-17', 'strip-top-18', 'strip-bot-17', 'strip-bot-18', 'strip-bot-19']);
+        state.selectedItemId = 'ic';
+        showInspector('TL081CP 單通道運算放大器', 'Col 16–19（缺口朝左）', 'Pin 7 = +15V, Pin 4 = −15V',
+          '切記 TL081 與 TL082 腳位不同！Pin 7 (F17) 接 +15 V、Pin 6 (F18) 是輸出 Vout、Pin 2 (E17) 是 V−、Pin 3 (E18) 是 V+、Pin 4 (E19) 接 −15 V；Pin 1, 5, 8 空著不接。');
+        renderBreadboard();
+      });
+      svg.appendChild(icGroup);
+
+      // 6. Jumper Wires
+      const wiresGroup = svgEl('g', { id: 'wires-layer' });
+      part.wires.forEach(w => {
+        const p1 = holeXY(w.from);
+        const p2 = holeXY(w.to);
+        const g = svgEl('g', { class: 'interactive-item' });
+
+        let pts = [p1, p2];
+        if (w.route === 'hv') {
+          pts = [p1, { x: p2.x, y: p1.y }, p2];
+        } else if (w.route === 'vh') {
+          pts = [p1, { x: p1.x, y: p2.y }, p2];
+        } else if (w.route === 'hvh') {
+          const mx = colX(w.midCol);
+          pts = [p1, { x: mx, y: p1.y }, { x: mx, y: p2.y }, p2];
+        } else if (w.route === 'u-up') {
+          const dy = -(w.offset || 11);
+          pts = [p1, { x: p1.x, y: p1.y + dy }, { x: p2.x, y: p2.y + dy }, p2];
+        } else if (w.route === 'u-down') {
+          const dy = (w.offset || 11);
+          pts = [p1, { x: p1.x, y: p1.y + dy }, { x: p2.x, y: p2.y + dy }, p2];
+        }
+        // Build crisp 90-degree orthogonal SVG path with small 5px bend radius
+        let d = `M ${pts[0].x} ${pts[0].y}`;
+        for (let i = 1; i < pts.length - 1; i++) {
+          const prev = pts[i - 1], curr = pts[i], next = pts[i + 1];
+          const v1x = curr.x - prev.x, v1y = curr.y - prev.y;
+          const v2x = next.x - curr.x, v2y = next.y - curr.y;
+          const len1 = Math.hypot(v1x, v1y), len2 = Math.hypot(v2x, v2y);
+          const r = Math.min(5, len1 / 2, len2 / 2);
+          const pA = { x: curr.x - (v1x / len1) * r, y: curr.y - (v1y / len1) * r };
+          const pB = { x: curr.x + (v2x / len2) * r, y: curr.y + (v2y / len2) * r };
+          d += ` L ${pA.x} ${pA.y} Q ${curr.x} ${curr.y} ${pB.x} ${pB.y}`;
+        }
+        d += ` L ${pts[pts.length - 1].x} ${pts[pts.length - 1].y}`;
+
+        const isSel = state.selectedItemId === w.id;
+        g.appendChild(svgEl('path', {
+          d, fill: 'none', stroke: isSel ? '#facc15' : 'rgba(15,23,42,0.22)',
+          'stroke-width': isSel ? 8.5 : 5.5, 'stroke-linecap': 'round'
+        }));
+        g.appendChild(svgEl('path', {
+          d, fill: 'none', stroke: w.color, 'stroke-width': 4.0, 'stroke-linecap': 'round'
+        }));
+        g.appendChild(svgEl('path', {
+          d, fill: 'none', stroke: 'rgba(255,255,255,0.35)', 'stroke-width': 1.1, 'stroke-linecap': 'round'
+        }));
+        [p1, p2].forEach(pt => {
+          g.appendChild(svgEl('circle', { cx: pt.x, cy: pt.y, r: 3.8, fill: w.color, stroke: '#ffffff', 'stroke-width': 1.2 }));
+        });
+
+        g.addEventListener('click', () => {
+          state.selectedStripIds = new Set([stripIdOf(w.from), stripIdOf(w.to)]);
+          state.selectedItemId = w.id;
+          showInspector(w.name, `${w.from} ↔ ${w.to}`, w.voltage, w.desc);
+          renderBreadboard();
+        });
+        wiresGroup.appendChild(g);
+      });
+      svg.appendChild(wiresGroup);
+
+      // 7. Vertical Trench-Straddling Resistors (User's exact habit: F{col} <-> E{col})
+      const resGroup = svgEl('g', { id: 'resistors-layer' });
+      part.resistors.forEach(r => {
+        const pTop = holeXY(`F${r.col}`);
+        const pBot = holeXY(`E${r.col}`);
+        const g = svgEl('g', { class: 'interactive-item' });
+        const isSel = state.selectedItemId === r.id;
+
+        // Vertical metal leads
+        g.appendChild(svgEl('line', {
+          x1: pTop.x, y1: pTop.y, x2: pBot.x, y2: pBot.y,
+          stroke: '#94a3b8', 'stroke-width': 3.0, 'stroke-linecap': 'round'
+        }));
+        [pTop, pBot].forEach(pt => {
+          g.appendChild(svgEl('circle', { cx: pt.x, cy: pt.y, r: 3.5, fill: '#64748b', stroke: '#ffffff', 'stroke-width': 1.1 }));
+        });
+
+        const mx = pTop.x;
+        const my = (pTop.y + pBot.y) / 2;
+        const bw = 15;
+        const bh = 36;
+        if (isSel) {
+          g.appendChild(svgEl('rect', {
+            x: mx - bw/2 - 3, y: my - bh/2 - 3, width: bw + 6, height: bh + 6, rx: 6,
+            fill: 'none', stroke: '#facc15', 'stroke-width': 3
+          }));
+        }
+        g.appendChild(svgEl('rect', {
+          x: mx - bw/2, y: my - bh/2, width: bw, height: bh, rx: 5,
+          fill: '#e7cfa6', stroke: '#9a7b4f', 'stroke-width': 1.3
+        }));
+
+        // 4 horizontal color bands along vertical body
+        const bands = RESISTOR_BANDS[r.type] || RESISTOR_BANDS['1k'];
+        const bandOffsets = [-11, -4, 3, 11];
+        bands.forEach((col, idx) => {
+          g.appendChild(svgEl('rect', {
+            x: mx - bw/2 + 0.8, y: my + bandOffsets[idx] - 1.8,
+            width: bw - 1.6, height: 3.6, fill: col
+          }));
+        });
+
+        // Compact label pill above/below resistor
+        const ly = r.col === 26 ? my - bh/2 - 22 : my + bh/2 + 17;
+        g.appendChild(svgEl('rect', {
+          x: mx - 22, y: ly - 10, width: 44, height: 13, rx: 3,
+          fill: 'rgba(255,255,255,0.95)', stroke: '#cbd5e1', 'stroke-width': 0.8
+        }));
+        g.appendChild(svgEl('text', {
+          x: mx, y: ly, 'text-anchor': 'middle', 'font-size': 8.5, 'font-weight': 700, fill: '#0f172a'
+        }, r.label));
+
+        g.addEventListener('click', () => {
+          state.selectedStripIds = new Set([`strip-top-${r.col}`, `strip-bot-${r.col}`]);
+          state.selectedItemId = r.id;
+          showInspector(r.name, `F${r.col} ↔ E${r.col}`, r.voltage, r.desc);
+          renderBreadboard();
+        });
+        resGroup.appendChild(g);
+      });
+      svg.appendChild(resGroup);
+
+      // 8. Measurement Probes
+      const probesGroup = svgEl('g', { id: 'probes-layer' });
+      part.probes.forEach((pr, idx) => {
+        const pt = holeXY(pr.coord);
+        const g = svgEl('g', { class: 'interactive-item' });
+        const pid = `probe-${idx}`;
+        const isSel = state.selectedItemId === pid;
+        const bx = pt.x + pr.dx;
+        const by = pt.y + pr.dy;
+
+        g.appendChild(svgEl('path', {
+          d: `M ${pt.x} ${pt.y} L ${pt.x} ${by} L ${bx} ${by}`,
+          fill: 'none', stroke: pr.color, 'stroke-width': 2.2, 'stroke-dasharray': '4,2'
+        }));
+        g.appendChild(svgEl('circle', {
+          cx: pt.x, cy: pt.y, r: 5.2, fill: pr.color, stroke: isSel ? '#facc15' : '#ffffff', 'stroke-width': 2
+        }));
+
+        const boxW = 148;
+        const boxH = 34;
+        const rx = pr.dx < 0 ? bx - boxW : bx;
+        const ry = by - boxH / 2;
+        g.appendChild(svgEl('rect', {
+          x: rx, y: ry, width: boxW, height: boxH, rx: 6,
+          fill: '#ffffff', stroke: pr.color, 'stroke-width': isSel ? 2.6 : 1.6
+        }));
+        g.appendChild(svgEl('text', {
+          x: rx + boxW / 2, y: ry + 13.5, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: '#0f172a'
+        }, pr.label));
+        g.appendChild(svgEl('text', {
+          x: rx + boxW / 2, y: ry + 27, 'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': 700, fill: pr.color
+        }, pr.value));
+
+        g.addEventListener('click', () => {
+          state.selectedStripIds = new Set([stripIdOf(pr.coord)]);
+          state.selectedItemId = pid;
+          showInspector(pr.label, `量測孔位：${pr.coord}`, pr.value, '探棒紅夾（訊號端）接此孔位，黑色接地夾接至頂部最外側藍色 GND (0 V) 軌。');
+          renderBreadboard();
+        });
+        probesGroup.appendChild(g);
+      });
+      svg.appendChild(probesGroup);
+
+      // 9. Voltage Tags
+      if (state.showVoltages) {
+        const vtGroup = svgEl('g', { id: 'voltage-tags-layer' });
+        part.voltageTags.forEach(vt => {
+          const w = Math.max(76, vt.text.length * 7.2 + 12);
+          vtGroup.appendChild(svgEl('rect', {
+            x: vt.x - w/2, y: vt.y - 11, width: w, height: 15, rx: 4,
+            fill: vt.color, opacity: 0.92
+          }));
+          vtGroup.appendChild(svgEl('text', {
+            x: vt.x, y: vt.y, 'text-anchor': 'middle', 'font-size': 9.0, 'font-weight': 700, fill: '#ffffff'
+          }, vt.text));
+        });
+        svg.appendChild(vtGroup);
+      }
+    }
+
+    function showInspector(title, coords, voltage, desc) {
+      document.getElementById('inspector-badge').textContent = coords;
+      document.getElementById('inspector-badge').className = 'text-xs font-semibold px-2.5 py-0.5 rounded bg-cyan-100 text-cyan-900';
+      document.getElementById('inspector-body').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="font-bold text-slate-900">${title}</div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${voltage}</span>
+        </div>
+        <p class="text-slate-600 leading-relaxed">${desc}</p>
+      `;
+    }
+
+    function selectPin(p) {
+      const sid = stripIdOf(p.coord);
+      state.selectedStripIds = new Set([sid]);
+      state.selectedItemId = `pin-${p.pin}`;
+      const col = p.coord.slice(1);
+      const stripLabel = p.side === 'top' ? `F${col}–J${col}` : `A${col}–E${col}`;
+      showInspector(
+        p.name,
+        `孔位 ${p.coord}（同排 ${stripLabel}）`,
+        p.power === 'pos' ? '+15 V' : p.power === 'neg' ? '−15 V' : (p.out ? 'Vout' : (p.active ? '輸入腳' : '空腳不接')),
+        `${p.role}。在你的麵包板上，${stripLabel} 這 5 個垂直孔位彼此相通。`
+      );
+      renderBreadboard();
+    }
+
+    function selectHole(coord) {
+      const sid = stripIdOf(coord);
+      state.selectedStripIds = new Set([sid]);
+      state.selectedItemId = `hole-${coord}`;
+      let title = `麵包板插孔 ${coord}`;
+      let voltage = '視接線而定';
+      let desc = '';
+      if (coord.startsWith('top-gnd:')) {
+        title = '頂部外側藍色 GND 軌'; voltage = '0.0 V';
+        desc = '整條頂部藍色水平排彼此連通，作為電源供應器、訊號產生器與示波器的共用接地。';
+      } else if (coord.startsWith('top-15:')) {
+        title = '頂部內側紅色 +15 V 軌'; voltage = '+15.0 V';
+        desc = '整條頂部紅色水平排彼此連通，負責供電給 TL081 Pin 7 (F17)。';
+      } else if (coord.startsWith('bot-n15:')) {
+        title = '底部內側藍色 −15 V 軌'; voltage = '−15.0 V';
+        desc = '整條底部藍色水平排彼此連通，負責供電給 TL081 Pin 4 (E19)。';
+      } else if (coord.startsWith('bot-5:')) {
+        title = '底部外側紅色 +5 V 軌'; voltage = '+5.0 V';
+        desc = '整條底部紅色水平排彼此連通，作為 Part D 與 Part E 的 +5 V 直流輸入源。';
+      } else {
+        const r = coord[0].toUpperCase();
+        const c = coord.slice(1);
+        const half = TOP_ROWS.includes(r) ? `F${c}–J${c}` : `A${c}–E${c}`;
+        desc = `主工作區插孔 ${coord}。此垂直條（${half} 共 5 孔）在麵包板內部相通，與中央溝槽另一側絕緣。`;
+      }
+      showInspector(title, coord, voltage, desc);
+      renderBreadboard();
+    }
+
+    function renderChecklist() {
+      const part = PARTS[state.part];
+      const ul = document.getElementById('wiring-checklist');
+      ul.innerHTML = '';
+      let doneCount = 0;
+
+      part.steps.forEach((step, idx) => {
+        const key = `${state.part}-${step.id}`;
+        const checked = !!state.checkedSteps[key];
+        if (checked) doneCount++;
+
+        const li = document.createElement('li');
+        li.className = `flex items-start gap-2.5 p-2 rounded-lg border transition-colors ${checked ? 'bg-emerald-50 border-emerald-200 text-slate-500 line-through' : 'bg-slate-50 border-slate-200 text-slate-800 hover:border-cyan-300'}`;
+
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = checked;
+        cb.className = 'mt-0.5 w-4 h-4 accent-emerald-600 cursor-pointer flex-shrink-0';
+        cb.addEventListener('change', () => {
+          state.checkedSteps[key] = cb.checked;
+          renderChecklist();
+        });
+
+        const span = document.createElement('span');
+        span.className = 'flex-1 cursor-pointer';
+        span.innerHTML = `<strong class="text-cyan-800 no-underline">步驟 ${idx + 1}：</strong>${step.text}`;
+        span.addEventListener('click', () => highlightItemById(step.highlight));
+
+        li.appendChild(cb);
+        li.appendChild(span);
+        ul.appendChild(li);
+      });
+
+      const total = part.steps.length;
+      document.getElementById('checklist-progress').textContent = `${doneCount} / ${total} 完成`;
+      document.getElementById('checklist-bar').style.width = `${total ? Math.round((doneCount / total) * 100) : 0}%`;
+    }
+
+    function highlightItemById(id) {
+      const part = PARTS[state.part];
+      if (id === 'ic') {
+        state.selectedStripIds = new Set(['strip-top-17', 'strip-top-18', 'strip-bot-17', 'strip-bot-18', 'strip-bot-19']);
+        state.selectedItemId = 'ic';
+        showInspector('TL081CP 單通道運算放大器', 'Col 16–19', 'Pin 7 = +15V, Pin 4 = −15V', '確認缺口朝左跨中槽；Pin 6 (F18) 是輸出，Pin 7 (F17) 接 +15 V。');
+        renderBreadboard();
+        return;
+      }
+      const w = part.wires.find(x => x.id === id);
+      if (w) {
+        state.selectedStripIds = new Set([stripIdOf(w.from), stripIdOf(w.to)]);
+        state.selectedItemId = w.id;
+        showInspector(w.name, `${w.from} ↔ ${w.to}`, w.voltage, w.desc);
+        renderBreadboard();
+        return;
+      }
+      const r = part.resistors.find(x => x.id === id);
+      if (r) {
+        state.selectedStripIds = new Set([`strip-top-${r.col}`, `strip-bot-${r.col}`]);
+        state.selectedItemId = r.id;
+        showInspector(r.name, `F${r.col} ↔ E${r.col}`, r.voltage, r.desc);
+        renderBreadboard();
+        return;
+      }
+      if (id && id.startsWith('probe-')) {
+        const idx = parseInt(id.split('-')[1], 10);
+        const pr = part.probes[idx];
+        if (pr) {
+          state.selectedStripIds = new Set([stripIdOf(pr.coord)]);
+          state.selectedItemId = id;
+          showInspector(pr.label, `量測孔位：${pr.coord}`, pr.value, '紅夾接此孔位，黑夾接頂部外側藍色 GND 軌。');
+          renderBreadboard();
+        }
+      }
+    }
+
+    function renderApp() {
+      const part = PARTS[state.part];
+      document.getElementById('part-badge').textContent = part.badge;
+      document.getElementById('part-title').textContent = part.title;
+      document.getElementById('metric-vout').textContent = part.vout;
+      document.getElementById('metric-inst').textContent = part.inst;
+      document.getElementById('part-tip').innerHTML = `<strong>⚡ ${part.badge} 實作提醒：</strong>${part.tip}`;
+
+      document.querySelectorAll('#part-tabs button').forEach(btn => {
+        const active = btn.dataset.part === state.part;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap bg-slate-900 text-white border-slate-900 shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border whitespace-nowrap bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+      });
+
+      renderBreadboard();
+      renderChecklist();
+    }
+
+    document.querySelectorAll('#part-tabs button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.part = btn.dataset.part;
+        state.selectedStripIds = new Set();
+        state.selectedItemId = null;
+        document.getElementById('inspector-badge').textContent = '未選取';
+        document.getElementById('inspector-badge').className = 'text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+        document.getElementById('inspector-body').innerHTML = '<p class="text-slate-500">已切換至 <strong>' + PARTS[state.part].badge + '</strong>。點擊麵包板元件或步驟清單即可高亮對應孔位。</p>';
+        renderApp();
+      });
+    });
+
+    document.getElementById('toggle-strips').addEventListener('change', (e) => {
+      state.showStrips = e.target.checked;
+      renderBreadboard();
+    });
+    document.getElementById('toggle-voltages').addEventListener('change', (e) => {
+      state.showVoltages = e.target.checked;
+      renderBreadboard();
+    });
+    document.getElementById('toggle-pins').addEventListener('change', (e) => {
+      state.showPins = e.target.checked;
+      renderBreadboard();
+    });
+    document.getElementById('clear-select-btn').addEventListener('click', () => {
+      state.selectedStripIds = new Set();
+      state.selectedItemId = null;
+      document.getElementById('inspector-badge').textContent = '未選取';
+      document.getElementById('inspector-badge').className = 'text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600';
+      document.getElementById('inspector-body').innerHTML = '<p class="text-slate-500">已清除選取。點擊麵包板中的任意元件或孔位即可檢視詳情。</p>';
+      renderBreadboard();
+    });
+    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+      PARTS[state.part].steps.forEach(step => {
+        delete state.checkedSteps[`${state.part}-${step.id}`];
+      });
+      renderChecklist();
+    });
+
+    renderApp();
+  </script>
+</body>
+</html>

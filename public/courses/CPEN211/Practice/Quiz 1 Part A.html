@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 1 Part A — CPEN 211, 2026W1 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic PrairieLearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons (Bootstrap 5 / PrairieLearn style) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-outline-secondary {
+    background: #fff;
+    border-color: var(--pl-secondary);
+    color: var(--pl-secondary);
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: var(--pl-secondary);
+    color: #fff;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
+  .pl-card-footer .footer-left { gap: 0.25rem; }
+  .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (~72% / ~28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col { min-width: 0; }
+  .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td {
+    border-top: none;
+  }
+  .side-table td:first-child {
+    color: #495057;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover {
+    border-color: var(--pl-primary);
+    color: var(--pl-primary);
+  }
+  .jump-btn.correct {
+    background: #d1e7dd;
+    border-color: var(--pl-success);
+    color: #0f5132;
+  }
+  .jump-btn.wrong {
+    background: #f8d7da;
+    border-color: var(--pl-danger);
+    color: #842029;
+  }
+  .jump-btn.current {
+    box-shadow: 0 0 0 2px var(--pl-primary);
+    border-color: var(--pl-primary);
+    font-weight: 700;
+  }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt {
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+  .q-prompt p { margin: 0 0 0.6rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .mini-tbl {
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.85rem 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86rem;
+  }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--pl-border);
+    padding: 5px 11px;
+    text-align: center;
+  }
+  .mini-tbl th { background: #f1f5f9; font-weight: 700; }
+
+  /* Answer Inputs */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+  }
+  .mcq-opt.selected {
+    background: #e7f1ff;
+    border-color: var(--pl-primary);
+  }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 0.25rem;
+    flex-shrink: 0;
+  }
+  .mcq-opt pre {
+    margin: 2px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+  }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint {
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--pl-muted);
+  }
+
+  /* Grading / Correct Answer Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en {
+    margin: 0 0 0.65rem 0;
+    font-size: 0.93rem;
+  }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPEN 211, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  const WELCOME_TITLE = 'CPEN 211 — Quiz 1 Part A (Ch 1–2 & Lab 3)';
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz1-partA:v1';
+
+  const ASSESSMENTS = [
+    { key: 'all',  title: 'All Topics — Comprehensive Practice', shortTitle: 'All Topics', desc: 'Number Systems & Overflow, Static Discipline & CMOS, Boolean Algebra & K-Maps, Combinational Blocks & Timing' },
+    { key: 'num',  title: 'Number Systems & Overflow', shortTitle: 'Number Systems', desc: 'Binary/Hex/Dec conversions, Two\'s Complement, Sign/Zero extension & Overflow' },
+    { key: 'cmos', title: 'Static Discipline & CMOS', shortTitle: 'CMOS & Power', desc: 'Noise margins (NMH/NML), nMOS/pMOS duality, transistor count & Dynamic/Static power' },
+    { key: 'bool', title: 'Boolean Algebra & K-Maps', shortTitle: 'Boolean & K-Map', desc: 'SOP/POS, De Morgan\'s, Bubble Pushing, 3/4-variable K-Maps & Don\'t Cares' },
+    { key: 'comb', title: 'Combinational Blocks & Timing', shortTitle: 'Blocks & Timing', desc: 'Mux as LUT, Decoders, tpd/tcd path analysis, Glitches & Lab 3 Active-Low HEX' }
+  ];
+
+
+  const TOPIC_LABELS = { num: 'Number Systems & Overflow', cmos: 'Static Discipline & CMOS', bool: 'Boolean Algebra & K-Maps', comb: 'Combinational Blocks & Timing' };
+
+
+  const TEMPLATES = [
+    // -------- TOPIC 1: NUMBER SYSTEMS & OVERFLOW (10) --------
+    {
+      id: 'N-01', topic: 'num', type: 'fill', answerMode: 'bin',
+      generate() {
+        const dec = randInt(37, 245);
+        const ans = toBin(dec, 8);
+        return {
+          vars: { decimal: dec, bits: 8 },
+          prompt: `<p>Convert the unsigned decimal integer <code class="inline">${dec}</code> into an <strong>8-bit binary</strong> number.</p>`,
+          answer: ans, hint: 'Enter 8 bits (e.g., 10110101)',
+          explainEn: `Repeated division by 2 (or subtracting powers of 2 from ${dec}) gives <code class="inline">${ans}</code>.`,
+          explainCn: `將十進位 ${dec} 連續除以 2 取餘數（或減去最大 2 的冪次），得 8 位二進位 <code class="inline">${ans}</code>。`
+        };
+      }
+    },
+    {
+      id: 'N-02', topic: 'num', type: 'fill', answerMode: 'hex',
+      generate() {
+        const val = randInt(0x120, 0xFEF);
+        const bin = toBin(val, 12);
+        const ans = toHex(val, 3);
+        return {
+          vars: { binary_12b: bin },
+          prompt: `<p>Convert the 12-bit binary value <code class="inline">${bin.slice(0,4)}_${bin.slice(4,8)}_${bin.slice(8,12)}</code> to <strong>Hexadecimal</strong>.</p>`,
+          answer: ans, hint: 'Enter hex (e.g., 0x4AF or 4AF)',
+          explainEn: `Group into 4-bit nibbles from right to left: ${bin.slice(0,4)}=${ans[2]}, ${bin.slice(4,8)}=${ans[3]}, ${bin.slice(8,12)}=${ans[4]} → <strong>${ans}</strong>.`,
+          explainCn: `每 4 位二進位對應 1 位十六進位，分段轉換得 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-03', topic: 'num', type: 'fill', answerMode: 'number',
+      generate() {
+        const bits = pick([6, 8]);
+        const minV = -(1 << (bits - 1));
+        const val = randInt(minV, -1);
+        const bin = toBin(val, bits);
+        return {
+          vars: { width: bits, binary: bin },
+          prompt: `<p>What is the signed decimal value of the <strong>${bits}-bit Two's Complement</strong> number <code class="inline">${bin}</code>?</p>`,
+          answer: String(val), hint: 'Enter a negative integer (e.g., -21)',
+          explainEn: `The MSB has weight -2<sup>${bits-1}</sup> = ${minV}. Summing the remaining 1-bits yields <strong>${val}</strong>.`,
+          explainCn: `${bits} 位二補數最高位權重為 ${minV}，加上其餘為 1 的正權重位，得十進位 <strong>${val}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-04', topic: 'num', type: 'fill', answerMode: 'bin',
+      generate() {
+        const mag = randInt(5, 62);
+        const neg = -mag;
+        const ans = toBin(neg, 8);
+        return {
+          vars: { decimal: neg, width: 8 },
+          prompt: `<p>Represent the signed integer <code class="inline">${neg}</code> in <strong>8-bit Two's Complement</strong> binary.</p>`,
+          answer: ans, hint: 'Enter 8 bits',
+          explainEn: `+${mag} = ${toBin(mag,8)}. Invert all bits (${toBin(~mag,8)}) and add 1 → <strong>${ans}</strong>.`,
+          explainCn: `先寫出 +${mag} = ${toBin(mag,8)}，按位取反加 1 得 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-05', topic: 'num', type: 'fill', answerMode: 'bin',
+      generate() {
+        const val = randInt(-8, -1);
+        const b4 = toBin(val, 4);
+        const isSign = Math.random() < 0.5;
+        const ans = isSign ? ('1111' + b4) : ('0000' + b4);
+        return {
+          vars: { input_4b: b4, mode: isSign ? 'Sign-Extension' : 'Zero-Extension' },
+          prompt: `<p>Widen the 4-bit value <code class="inline">${b4}</code> to 8 bits using <strong>${isSign ? 'Sign-Extension (Two\'s Complement)' : 'Zero-Extension (Unsigned)'}</strong>.</p>`,
+          answer: ans, hint: 'Enter 8 bits',
+          explainEn: isSign ? `Copy MSB (1) four times to preserve value (${val}): <strong>${ans}</strong>.` : `Pad four 0s on the left for unsigned extension: <strong>${ans}</strong>.`,
+          explainCn: isSign ? `符號擴展複製最高位 (1) 補齊高 4 位，維持數值 ${val} 不變：<strong>${ans}</strong>。` : `無號數零擴展直接在高位補 0：<strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-06', topic: 'num', type: 'mcq',
+      generate() {
+        const a = randInt(-8, 7), b = randInt(-8, 7);
+        const sum = a + b;
+        const sOvf = (sum < -8 || sum > 7);
+        const ua = a & 0xF, ub = b & 0xF;
+        const uOvf = (ua + ub) > 15;
+        const ans = sOvf && uOvf ? 'Both signed and unsigned overflow occur'
+                  : sOvf ? 'Signed overflow ONLY (no unsigned overflow)'
+                  : uOvf ? 'Unsigned overflow ONLY (no signed overflow)'
+                  : 'Neither signed nor unsigned overflow occurs';
+        return {
+          vars: { A: toBin(a,4), B: toBin(b,4) },
+          prompt: `<p>Add the two 4-bit binary numbers <code class="inline">A = ${toBin(a,4)}</code> and <code class="inline">B = ${toBin(b,4)}</code>. Which overflow condition occurs?</p>`,
+          options: shuffle(['Both signed and unsigned overflow occur', 'Signed overflow ONLY (no unsigned overflow)', 'Unsigned overflow ONLY (no signed overflow)', 'Neither signed nor unsigned overflow occurs']),
+          answer: ans,
+          explainEn: `Signed: ${a} + ${b} = ${sum} (4-bit range [-8,7] → ${sOvf?'overflow':'OK'}). Unsigned: ${ua} + ${ub} = ${ua+ub} (range [0,15] → ${uOvf?'overflow':'OK'}).`,
+          explainCn: `有號數：${a} + ${b} = ${sum}（範圍 [-8,7]，${sOvf?'溢位':'正常'}）；無號數：${ua} + ${ub} = ${ua+ub}（範圍 [0,15]，${uOvf?'溢位':'正常'}）。`
+        };
+      }
+    },
+    {
+      id: 'N-07', topic: 'num', type: 'fill', answerMode: 'number',
+      generate() {
+        const N = randInt(5, 10);
+        const askMin = Math.random() < 0.5;
+        const ans = askMin ? -(1 << (N - 1)) : ((1 << (N - 1)) - 1);
+        return {
+          vars: { N, bound: askMin ? 'minimum' : 'maximum' },
+          prompt: `<p>What is the <strong>${askMin ? 'most negative (minimum)' : 'most positive (maximum)'}</strong> integer representable in <strong>${N}-bit Two's Complement</strong>?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: `${N}-bit Two's Complement range is [-2<sup>${N-1}</sup>, 2<sup>${N-1}</sup>-1] = [${-(1<<(N-1))}, ${(1<<(N-1))-1}].`,
+          explainCn: `${N} 位二補數範圍為 [-2<sup>${N-1}</sup>, 2<sup>${N-1}</sup>-1]，故所求為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-08', topic: 'num', type: 'mcq',
+      generate() {
+        const expK = pick([20, 30]);
+        const rem = randInt(2, 7);
+        const totalExp = expK + rem;
+        const factor = 1 << rem;
+        const unit = expK === 20 ? 'million (M)' : 'billion (G)';
+        const ans = `${factor} ${unit}`;
+        return {
+          vars: { power: `2^${totalExp}` },
+          prompt: `<p>Using the course powers-of-two estimation rule (<code class="inline">2<sup>10</sup>≈10<sup>3</sup>, 2<sup>20</sup>≈10<sup>6</sup>, 2<sup>30</sup>≈10<sup>9</sup></code>), what is the approximate decimal value of <code class="inline">2<sup>${totalExp}</sup></code>?</p>`,
+          options: makeDistinctOpts(ans, [`${factor*2} ${unit}`, `${Math.max(2, factor/2)} ${unit}`, `${factor} ${expK===20?'billion (G)':'million (M)'}`]),
+          answer: ans,
+          explainEn: `2<sup>${totalExp}</sup> = 2<sup>${rem}</sup> × 2<sup>${expK}</sup> ≈ ${factor} × 10<sup>${expK===20?6:9}</sup> = <strong>${ans}</strong>.`,
+          explainCn: `拆解指數 2<sup>${totalExp}</sup> = 2<sup>${rem}</sup> × 2<sup>${expK}</sup> ≈ <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-09', topic: 'num', type: 'fill', answerMode: 'hex',
+      generate() {
+        const r = pick([0, 15, 31]), g = pick([0, 31, 63]), b = pick([0, 15, 31]);
+        const val = (r << 11) | (g << 5) | b;
+        const ans = toHex(val, 4);
+        return {
+          vars: { r5: r, g6: g, b5: b },
+          prompt: `<p><em>(Lab 9 RGB565 Packing)</em> A 16-bit VGA pixel packs 5-bit Red (<code class="inline">[15:11]</code>), 6-bit Green (<code class="inline">[10:5]</code>), and 5-bit Blue (<code class="inline">[4:0]</code>). Compute the 4-digit hex value for <code class="inline">R=${r}, G=${g}, B=${b}</code>.</p>`,
+          answer: ans, hint: 'Enter 4-digit hex (e.g., 0xF800)',
+          explainEn: `(${r} << 11) | (${g} << 5) | ${b} = <strong>${ans}</strong>.`,
+          explainCn: `按位左移拼接 (${r} << 11) | (${g} << 5) | ${b} = <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'N-10', topic: 'num', type: 'mcq',
+      generate() {
+        const bits = pick([4, 5, 6]);
+        const minV = -(1 << (bits - 1));
+        const ans = `${toBin(minV, bits)} (represents ${minV} again — overflow!)`;
+        return {
+          vars: { width: bits, value: minV },
+          prompt: `<p>In <strong>${bits}-bit Two's Complement</strong>, what happens when you apply negation (<code class="inline">~A + 1</code>) to the minimum value <code class="inline">${minV}</code> (<code class="inline">${toBin(minV, bits)}</code>)?</p>`,
+          options: makeDistinctOpts(ans, [`${toBin(-minV - 1, bits)} (represents ${-minV - 1})`, `${toBin(0, bits)} (represents 0)`, `${toBin(-1, bits)} (represents -1)`]),
+          answer: ans,
+          explainEn: `Inverting ${toBin(minV,bits)} gives ${toBin(~minV,bits)}; adding 1 wraps back to ${toBin(minV,bits)} (${minV}) because +${-minV} does not fit in ${bits} signed bits.`,
+          explainCn: `對最小負數 ${minV} 取反加 1 會溢位回到自身 ${toBin(minV,bits)}，因為 +${-minV} 超出 ${bits} 位二補數上限。`
+        };
+      }
+    },
+
+    // -------- TOPIC 2: STATIC DISCIPLINE & CMOS (10) --------
+    {
+      id: 'C-01', topic: 'cmos', type: 'fill', answerMode: 'number',
+      generate() {
+        const voh = Number((randInt(25, 32) / 10).toFixed(1));
+        const vih = Number((randInt(18, 24) / 10).toFixed(1));
+        const vil = Number((randInt(8, 13) / 10).toFixed(1));
+        const vol = Number((randInt(1, 5) / 10).toFixed(1));
+        const askH = Math.random() < 0.5;
+        const ans = Number((askH ? (voh - vih) : (vil - vol)).toFixed(1));
+        return {
+          vars: { VOH: voh+'V', VIH: vih+'V', VIL: vil+'V', VOL: vol+'V', ask: askH?'NM_H':'NM_L' },
+          prompt: `<p>A logic family has <code class="inline">V<sub>OH</sub>=${voh}V, V<sub>IH</sub>=${vih}V, V<sub>IL</sub>=${vil}V, V<sub>OL</sub>=${vol}V</code>. Compute the <strong>${askH ? 'High Noise Margin (NM<sub>H</sub>)' : 'Low Noise Margin (NM<sub>L</sub>)'}</strong> in Volts.</p>`,
+          answer: String(ans), hint: 'Enter number in Volts (e.g., 0.9)',
+          explainEn: askH ? `NM_H = V_OH - V_IH = ${voh} - ${vih} = <strong>${ans} V</strong>.` : `NM_L = V_IL - V_OL = ${vil} - ${vol} = <strong>${ans} V</strong>.`,
+          explainCn: askH ? `高電位雜訊邊限 NM_H = V_OH - V_IH = ${voh} - ${vih} = <strong>${ans} V</strong>。` : `低電位雜訊邊限 NM_L = V_IL - V_OL = ${vil} - ${vol} = <strong>${ans} V</strong>。`
+        };
+      }
+    },
+    {
+      id: 'C-02', topic: 'cmos', type: 'mcq',
+      generate() {
+        const okH = Math.random() < 0.5, okL = Math.random() < 0.5;
+        const voh = okH ? 2.8 : 2.1, vih = 2.4;
+        const vol = okL ? 0.3 : 0.9, vil = 0.7;
+        const ans = (okH && okL) ? 'Compatible (both NM_H > 0 and NM_L > 0)'
+                  : (!okH && !okL) ? 'Incompatible: violates BOTH High and Low noise margins'
+                  : !okH ? 'Incompatible: fails High level (V_OH_driver < V_IH_receiver)'
+                  : 'Incompatible: fails Low level (V_OL_driver > V_IL_receiver)';
+        return {
+          vars: { Driver_VOH: voh, Driver_VOL: vol, Recv_VIH: vih, Recv_VIL: vil },
+          prompt: `<p>Logic Family A (<code class="inline">V<sub>OH</sub>=${voh}V, V<sub>OL</sub>=${vol}V</code>) drives Logic Family B (<code class="inline">V<sub>IH</sub>=${vih}V, V<sub>IL</sub>=${vil}V</code>). Are they directly compatible?</p>`,
+          options: shuffle(['Compatible (both NM_H > 0 and NM_L > 0)', 'Incompatible: violates BOTH High and Low noise margins', 'Incompatible: fails High level (V_OH_driver < V_IH_receiver)', 'Incompatible: fails Low level (V_OL_driver > V_IL_receiver)']),
+          answer: ans,
+          explainEn: `NM_H = ${voh} - ${vih} = ${(voh-vih).toFixed(1)}V; NM_L = ${vil} - ${vol} = ${(vil-vol).toFixed(1)}V. Both must be > 0.`,
+          explainCn: `跨家族連接須同時滿足 V_OH(驅動) > V_IH(接收) 且 V_OL(驅動) < V_IL(接收)。`
+        };
+      }
+    },
+    {
+      id: 'C-03', topic: 'cmos', type: 'mcq',
+      generate() {
+        const bank = [
+          { q: 'Why are <strong>pMOS</strong> transistors always placed in the Pull-Up Network (connected to V<sub>DD</sub>) and <strong>nMOS</strong> in the Pull-Down Network (connected to GND)?',
+            ans: 'pMOS passes strong 1s (weak 0s), while nMOS passes strong 0s (weak 1s).',
+            dist: ['nMOS passes strong 1s, while pMOS passes strong 0s.', 'pMOS conducts when gate=1, nMOS conducts when gate=0.', 'Both pass 0 and 1 identically; placement is purely convention.'],
+            en: 'nMOS passes strong 0s (GND) but degrades 1s by V_th; pMOS passes strong 1s (V_DD) but degrades 0s.',
+            cn: 'pMOS 傳遞強 1（接 V_DD 上拉網路），nMOS 傳遞強 0（接 GND 下拉網路）。' },
+          { q: 'What is the purpose of a <strong>CMOS Transmission Gate</strong> (an nMOS and a pMOS in parallel with complementary enables)?',
+            ans: 'To pass both logic 0 and logic 1 strongly without threshold voltage drop.',
+            dist: ['To invert the input signal with zero delay.', 'To double the output voltage above V_DD.', 'To replace both pull-up and pull-down networks in a NAND gate.'],
+            en: 'Parallel nMOS (strong 0) + pMOS (strong 1) passes both logic levels cleanly.',
+            cn: '並聯 nMOS 與 pMOS 構成傳輸閘，可同時無損傳遞強 0 與強 1。' }
+        ];
+        const c = pick(bank);
+        return { vars: { concept: bank.indexOf(c)+1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'C-04', topic: 'cmos', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = randInt(2, 5);
+        const type = pick(['NAND', 'NOR', 'AND', 'OR']);
+        const tCount = (type === 'NAND' || type === 'NOR') ? 2 * k : (2 * k + 2);
+        return {
+          vars: { gate: `${k}-input ${type}` },
+          prompt: `<p>How many total MOSFET transistors (nMOS + pMOS) are required to build a standard static CMOS <strong>${k}-input ${type}</strong> gate?</p>`,
+          answer: String(tCount), hint: 'Enter an integer',
+          explainEn: `A ${k}-input inverting gate (NAND/NOR) uses ${k} nMOS + ${k} pMOS = ${2*k} transistors. Non-inverting AND/OR adds a 2-transistor CMOS inverter → <strong>${tCount}</strong>.`,
+          explainCn: `${k} 輸入反相閘（NAND/NOR）需 ${2*k} 顆電晶體；非反相閘（AND/OR）需再串 1 個 2 電晶體反相器，共 <strong>${tCount}</strong> 顆。`
+        };
+      }
+    },
+    {
+      id: 'C-05', topic: 'cmos', type: 'mcq',
+      generate() {
+        const gates = [
+          { pdn: 'nMOS A in series with nMOS B', eq: 'Y = ~(A & B)  (NAND2)', pun: 'pMOS A in parallel with pMOS B' },
+          { pdn: 'nMOS A in parallel with nMOS B', eq: 'Y = ~(A | B)  (NOR2)', pun: 'pMOS A in series with pMOS B' },
+          { pdn: 'nMOS A in parallel with (nMOS B in series with nMOS C)', eq: 'Y = ~(A | (B & C))', pun: 'pMOS A in series with (pMOS B in parallel with pMOS C)' },
+          { pdn: 'nMOS A in series with (nMOS B in parallel with nMOS C)', eq: 'Y = ~(A & (B | C))', pun: 'pMOS A in parallel with (pMOS B in series with pMOS C)' }
+        ];
+        const g = pick(gates);
+        const askPUN = Math.random() < 0.5;
+        const ans = askPUN ? g.pun : g.eq;
+        const pool = gates.map(x => askPUN ? x.pun : x.eq).filter(x => x !== ans);
+        return {
+          vars: { PDN: g.pdn, ask: askPUN ? 'PUN topology' : 'Boolean function' },
+          prompt: `<p>A static CMOS gate has Pull-Down Network (PDN): <strong>${g.pdn}</strong>. What is its <strong>${askPUN ? 'dual Pull-Up Network (PUN)' : 'output Boolean function Y'}</strong>?</p>`,
+          options: shuffle([ans, ...pool]),
+          answer: ans,
+          explainEn: `By CMOS duality (series ↔ parallel), PUN is "${g.pun}" and output is inverted PDN: <strong>${g.eq}</strong>.`,
+          explainCn: `依 CMOS 對偶律（串聯 ↔ 並聯），PUN 為「${g.pun}」，輸出為下拉網路取反：<strong>${g.eq}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'C-06', topic: 'cmos', type: 'fill', answerMode: 'number',
+      generate() {
+        const alpha = pick([0.2, 0.5, 1.0, 2.0]);
+        const c_pf = pick([10, 20, 40, 50]); // pF
+        const vdd = pick([1, 2]);
+        const f_mhz = pick([100, 200, 500]); // MHz
+        // P = 0.5 * alpha * (c_pf * 1e-12) * vdd^2 * (f_mhz * 1e6) in mW = 0.5 * alpha * c_pf * vdd^2 * f_mhz * 1e-3
+        const p_mw = Number((0.5 * alpha * c_pf * vdd * vdd * f_mhz * 1e-3).toFixed(3));
+        return {
+          vars: { alpha, C: c_pf+' pF', VDD: vdd+' V', f: f_mhz+' MHz' },
+          prompt: `<p>Calculate the <strong>Dynamic Power</strong> (<code class="inline">P<sub>dynamic</sub> = ½ α C V<sub>DD</sub>² f</code>) in <strong>milliwatts (mW)</strong> for <code class="inline">α=${alpha}, C=${c_pf} pF, V<sub>DD</sub>=${vdd} V, f=${f_mhz} MHz</code>.</p>`,
+          answer: String(p_mw), hint: 'Enter value in mW (e.g., 2.5)',
+          explainEn: `0.5 × ${alpha} × (${c_pf}×10<sup>-12</sup>) × ${vdd}² × (${f_mhz}×10<sup>6</sup>) = ${p_mw}×10<sup>-3</sup> W = <strong>${p_mw} mW</strong>.`,
+          explainCn: `代入公式 0.5 × ${alpha} × ${c_pf}pF × ${vdd}² × ${f_mhz}MHz = <strong>${p_mw} mW</strong>。`
+        };
+      }
+    },
+    {
+      id: 'C-07', topic: 'cmos', type: 'fill', answerMode: 'number',
+      generate() {
+        const pOld = pick([16, 24, 32, 48]);
+        const vRatio = pick([2, 4]); // V_old / V_new
+        const fRatio = pick([1, 2]); // f_old / f_new
+        const pNew = pOld / (vRatio * vRatio * fRatio);
+        return {
+          vars: { P_old: pOld+' W', V_scale: `1/${vRatio}`, f_scale: `1/${fRatio}` },
+          prompt: `<p>A processor consumes <code class="inline">P<sub>dynamic</sub> = ${pOld} W</code>. If <code class="inline">V<sub>DD</sub></code> is reduced by a factor of <strong>${vRatio}</strong> and clock frequency <code class="inline">f</code> is reduced by a factor of <strong>${fRatio}</strong>, what is the new dynamic power in <strong>Watts (W)</strong>?</p>`,
+          answer: String(pNew), hint: 'Enter a number in W',
+          explainEn: `Since P<sub>dynamic</sub> ∝ V<sub>DD</sub>² · f, scaling gives ${pOld} / (${vRatio}² × ${fRatio}) = <strong>${pNew} W</strong>.`,
+          explainCn: `動態功耗與 V<sub>DD</sub>² · f 成正比，新功耗為 ${pOld} / (${vRatio}² × ${fRatio}) = <strong>${pNew} W</strong>。`
+        };
+      }
+    },
+    {
+      id: 'C-08', topic: 'cmos', type: 'fill', answerMode: 'number',
+      generate() {
+        const idd_ma = pick([2, 5, 10, 20, 50]);
+        const vdd = pick([1.0, 1.2, 1.5, 3.3]);
+        const p_mw = Number((idd_ma * vdd).toFixed(2));
+        return {
+          vars: { I_DD: idd_ma+' mA', V_DD: vdd+' V' },
+          prompt: `<p>A CMOS chip has quiescent leakage current <code class="inline">I<sub>DD</sub> = ${idd_ma} mA</code> at <code class="inline">V<sub>DD</sub> = ${vdd} V</code>. What is its <strong>Static Power</strong> (<code class="inline">P<sub>static</sub></code>) in <strong>mW</strong>?</p>`,
+          answer: String(p_mw), hint: 'Enter number in mW',
+          explainEn: `P<sub>static</sub> = I<sub>DD</sub> × V<sub>DD</sub> = ${idd_ma} mA × ${vdd} V = <strong>${p_mw} mW</strong>.`,
+          explainCn: `靜態功耗 P<sub>static</sub> = I<sub>DD</sub> · V<sub>DD</sub> = ${idd_ma} mA × ${vdd} V = <strong>${p_mw} mW</strong>。`
+        };
+      }
+    },
+    {
+      id: 'C-09', topic: 'cmos', type: 'mcq',
+      generate() {
+        const bank = [
+          { q: 'On a DC Voltage Transfer Characteristic (VTC) curve, how are the legal voltage thresholds <code class="inline">V<sub>IL</sub></code> and <code class="inline">V<sub>IH</sub></code> formally defined?',
+            ans: 'At the Unity Gain Points where the slope dV_out/dV_in = -1.',
+            dist: ['At the midpoint V_DD / 2.', 'Where V_out reaches 0 V and V_DD exactly.', 'Where the slope dV_out/dV_in = 0.'],
+            en: 'Unity gain points (|slope| = 1) bound the high-gain forbidden zone [V_IL, V_IH] so noise is attenuated outside it.',
+            cn: 'V_IL 與 V_IH 定義在傳輸曲線斜率為 -1 的單位增益點（Unity Gain Points），確保合法區間內雜訊被衰減。' },
+          { q: 'In the slide power model <code class="inline">P<sub>dynamic</sub> = ½ α C V<sub>DD</sub>² f</code>, what is the activity factor <code class="inline">α</code> of a <strong>clock signal</strong> that rises and falls once every cycle?',
+            ans: '2.0',
+            dist: ['1.0', '0.5', '0.1'],
+            en: 'A clock has 2 transitions (0→1 and 1→0) per cycle, so α = 2.0 (giving P_clk = C V_DD² f).',
+            cn: '時脈每週期上升與下降各一次（2 次翻轉），故投影片模型中活動因子 α = 2.0。' }
+        ];
+        const c = pick(bank);
+        return { vars: { topic: bank.indexOf(c)+1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'C-10', topic: 'cmos', type: 'mcq',
+      generate() {
+        const A = randInt(0, 1), B = randInt(0, 1);
+        const y = (A & B) ? 0 : 1; // 2-input NAND
+        const ans = `nMOS: A=${A?'ON':'OFF'}, B=${B?'ON':'OFF'}; pMOS: A=${A?'OFF':'ON'}, B=${B?'OFF':'ON'} → Y=${y}`;
+        const opts = makeDistinctOpts(ans, [
+          `nMOS: A=${A?'OFF':'ON'}, B=${B?'OFF':'ON'}; pMOS: A=${A?'ON':'OFF'}, B=${B?'ON':'OFF'} → Y=${1-y}`,
+          `nMOS: A=${A?'ON':'OFF'}, B=${B?'ON':'OFF'}; pMOS: A=${A?'OFF':'ON'}, B=${B?'OFF':'ON'} → Y=${1-y}`,
+          `nMOS: A=ON, B=ON; pMOS: A=OFF, B=OFF → Y=${y}`
+        ]);
+        return {
+          vars: { gate: 'CMOS NAND2', A, B },
+          prompt: `<p>For a 2-input static CMOS <strong>NAND</strong> gate with inputs <code class="inline">A=${A}, B=${B}</code>, which transistor states and output <code class="inline">Y</code> are correct?</p>`,
+          options: opts, answer: ans,
+          explainEn: `nMOS turns ON when gate=1; pMOS turns ON when gate=0. NAND outputs 0 only when both series nMOS (A and B) are ON → Y=${y}.`,
+          explainCn: `nMOS 高電位導通、pMOS 低電位導通；NAND 僅在 A=B=1 時串聯下拉導通輸出 0，故 Y=${y}。`
+        };
+      }
+    },
+
+    // -------- TOPIC 3: BOOLEAN ALGEBRA & K-MAPS (10) --------
+    {
+      id: 'B-01', topic: 'bool', type: 'fill', answerMode: 'number',
+      generate() {
+        const N = randInt(2, 5);
+        const askRows = Math.random() < 0.5;
+        const ans = askRows ? (1 << N) : (1 << (1 << Math.min(N, 3)));
+        const nUse = askRows ? N : Math.min(N, 3);
+        return {
+          vars: { inputs: nUse, ask: askRows ? 'rows' : 'functions' },
+          prompt: `<p>${askRows ? `How many rows are in the truth table of a <strong>${nUse}-input</strong> Boolean function?` : `How many distinct Boolean functions exist for <strong>${nUse}</strong> binary inputs?`}</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: askRows ? `2<sup>${nUse}</sup> = <strong>${ans}</strong> rows.` : `There are 2<sup>(2^${nUse})</sup> = 2<sup>${1<<nUse}</sup> = <strong>${ans}</strong> distinct functions.`,
+          explainCn: askRows ? `共有 2<sup>${nUse}</sup> = <strong>${ans}</strong> 列。` : `每個真值表列有 2 種輸出選擇，共 2<sup>2^${nUse}</sup> = <strong>${ans}</strong> 個不同布林函式。`
+        };
+      }
+    },
+    {
+      id: 'B-02', topic: 'bool', type: 'mcq',
+      generate() {
+        const cases = [
+          { expr: '~(A & B & ~C)', ans: '~A | ~B | C', dist: ['~A & ~B & C', '~A | ~B | ~C', 'A | B | ~C'] },
+          { expr: '~((A | ~B) & C)', ans: '(~A & B) | ~C', dist: ['(~A | B) & ~C', '(~A & ~B) | ~C', '(A & ~B) | C'] },
+          { expr: '~(~A | B | ~C)', ans: 'A & ~B & C', dist: ['A | ~B | C', '~A & B & ~C', 'A & B & C'] }
+        ];
+        const c = pick(cases);
+        return {
+          vars: { expression: c.expr },
+          prompt: `<p>Apply <strong>De Morgan's Theorem</strong> to simplify <code class="inline">${c.expr}</code> into an expression with inversions only on single literals:</p>`,
+          options: shuffle([c.ans, ...c.dist]), answer: c.ans,
+          explainEn: `Push the NOT bubble inward, flipping AND ↔ OR and complementing every literal → <strong>${c.ans}</strong>.`,
+          explainCn: `使用笛摩根定律將反相泡泡往內推，AND 與 OR 互換並將每個變數取反，得 <strong>${c.ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-03', topic: 'bool', type: 'mcq',
+      generate() {
+        const id = pick([
+          { expr: 'A·B + A·~B', ans: 'A  (Combining Theorem T10)', dist: ['A + B', 'B', '0'] },
+          { expr: 'A + A·B', ans: 'A  (Absorption Theorem T9)', dist: ['A + B', 'A·B', '1'] },
+          { expr: 'A·B + ~A·C + B·C', ans: 'A·B + ~A·C  (Consensus Theorem T11)', dist: ['A·B + B·C', 'A + C', 'A·B + ~A·C + B·C (irreducible)'] },
+          { expr: '(A + B)·(A + ~B)', ans: 'A  (Dual Combining Theorem T10\')', dist: ['A + B', 'B', 'A·B'] }
+        ]);
+        return {
+          vars: { formula: id.expr },
+          prompt: `<p>Which simplified expression is logically equivalent to <code class="inline">${id.expr}</code>?</p>`,
+          options: shuffle([id.ans, ...id.dist]), answer: id.ans,
+          explainEn: `By Boolean algebra axioms/theorems, <code class="inline">${id.expr}</code> simplifies to <strong>${id.ans}</strong>.`,
+          explainCn: `利用布林代數核心定理化簡 <code class="inline">${id.expr}</code>，結果為 <strong>${id.ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-04', topic: 'bool', type: 'mcq',
+      generate() {
+        // 3-var K-Map with clean known minimal SOP
+        const kmaps = [
+          { mins: [0,1,4,5], sop: '~B', dist: ['~A', '~C', '~B + ~C'] },
+          { mins: [2,3,6,7], sop: 'B', dist: ['A', 'C', 'A + B'] },
+          { mins: [1,3,5,7], sop: 'C', dist: ['B', 'A', 'B + C'] },
+          { mins: [0,2,4,6], sop: '~C', dist: ['~A', '~B', '~A + ~C'] },
+          { mins: [0,1,2,3], sop: '~A', dist: ['~B', '~C', '~A·~B'] },
+          { mins: [4,5,6,7], sop: 'A', dist: ['B', 'C', 'A·B'] },
+          { mins: [0,1,4,5,7], sop: '~B + A·C', dist: ['~B + C', '~B + A·B·C', '~A + A·C'] },
+          { mins: [0,2,3,6,7], sop: 'B + ~A·~C', dist: ['B + ~C', 'B + ~A·~B·~C', 'A + ~C'] }
+        ];
+        const k = pick(kmaps);
+        return {
+          vars: { minterms: `Σm(${k.mins.join(',')})` },
+          prompt: `<p>Minimize the 3-variable Boolean function <code class="inline">F(A, B, C) = Σm(${k.mins.join(', ')})</code> using a Karnaugh Map (SOP form):</p>`,
+          options: shuffle([k.sop, ...k.dist]), answer: k.sop,
+          explainEn: `Grouping the largest power-of-2 adjacent 1s on the 3-variable Gray-code K-Map yields minimal SOP <strong>${k.sop}</strong>.`,
+          explainCn: `在 3 變數格雷碼卡諾圖上圈選最大 2 的冪次方相鄰 1，最簡積之和（SOP）為 <strong>${k.sop}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-05', topic: 'bool', type: 'mcq',
+      generate() {
+        const cases = [
+          { mins: [0,1,4], dcs: [5], ans: '~B', dist: ['~B·~C', '~A·~B + A·~B·~C', '~A'] },
+          { mins: [2,6,7], dcs: [3], ans: 'B', dist: ['B·~C + A·B', 'A + B', 'B·C'] },
+          { mins: [1,5,7], dcs: [3], ans: 'C', dist: ['A·C + ~B·C', 'A + C', 'B·C'] }
+        ];
+        const c = pick(cases);
+        return {
+          vars: { on_set: `Σm(${c.mins.join(',')})`, dont_cares: `d(${c.dcs.join(',')})` },
+          prompt: `<p>Using Don't Cares optimally, find the minimal SOP for <code class="inline">F(A,B,C) = Σm(${c.mins.join(',')}) + d(${c.dcs.join(',')})</code>:</p>`,
+          options: shuffle([c.ans, ...c.dist]), answer: c.ans,
+          explainEn: `Treating the don't-care m${c.dcs[0]} as 1 completes a 4-cell prime implicant, collapsing F to <strong>${c.ans}</strong>.`,
+          explainCn: `將無關項 m${c.dcs[0]} 視為 1 可湊成 4 格最大圈，將表達式化簡為單一文字 <strong>${c.ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-06', topic: 'bool', type: 'fill', answerMode: 'number',
+      generate() {
+        const sw = randInt(0, 1023), pw = randInt(0, 1023);
+        let x = sw ^ pw, cnt = 0;
+        while (x) { cnt += x & 1; x >>= 1; }
+        return {
+          vars: { SW: toBin(sw, 10), PASSWORD: toBin(pw, 10) },
+          prompt: `<p><em>(Lab 5 Safe HINT / Hamming Distance)</em> Compute the Hamming distance (<code class="inline">popcount(SW ^ PASSWORD)</code>) between <code class="inline">SW = ${toBin(sw,10)}</code> and <code class="inline">PASSWORD = ${toBin(pw,10)}</code>.</p>`,
+          answer: String(cnt), hint: 'Enter an integer (0 to 10)',
+          explainEn: `SW ^ PASSWORD = ${toBin(sw^pw, 10)}, which contains exactly <strong>${cnt}</strong> differing bit(s).`,
+          explainCn: `兩組 10 位元做 XOR 得 ${toBin(sw^pw, 10)}，其中共有 <strong>${cnt}</strong> 個位元不同。`
+        };
+      }
+    },
+    {
+      id: 'B-07', topic: 'bool', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = pick([2, 4, 8]);
+        const n = 4;
+        const lits = n - Math.log2(k);
+        return {
+          vars: { variables: 4, circle_size: k },
+          prompt: `<p>On a <strong>4-variable</strong> Karnaugh Map, a valid prime implicant circle encloses exactly <strong>${k}</strong> adjacent cells. How many literals remain in the resulting product term?</p>`,
+          answer: String(lits), hint: 'Enter an integer',
+          explainEn: `Each doubling of circle size eliminates 1 variable: 4 - log<sub>2</sub>(${k}) = <strong>${lits}</strong> literal(s).`,
+          explainCn: `卡諾圖中每圈選 2<sup>m</sup> 格就消去 m 個變數，4 變數圖圈 ${k} 格剩餘 4 - log<sub>2</sub>(${k}) = <strong>${lits}</strong> 個文字。`
+        };
+      }
+    },
+    {
+      id: 'B-08', topic: 'bool', type: 'mcq',
+      generate() {
+        const m = randInt(0, 7);
+        const b = toBin(m, 3);
+        const maxterm = `(${b[0]==='1'?'~A':'A'} + ${b[1]==='1'?'~B':'B'} + ${b[2]==='1'?'~C':'C'})`;
+        const minterm = `${b[0]==='1'?'A':'~A'}·${b[1]==='1'?'B':'~B'}·${b[2]==='1'?'C':'~C'}`;
+        const askMax = Math.random() < 0.5;
+        const ans = askMax ? maxterm : minterm;
+        const wrong1 = `(${b[0]==='0'?'~A':'A'} + ${b[1]==='0'?'~B':'B'} + ${b[2]==='0'?'~C':'C'})`;
+        const wrong2 = `${b[0]==='0'?'A':'~A'}·${b[1]==='0'?'B':'~B'}·${b[2]==='0'?'C':'~C'}`;
+        const wrong3 = askMax ? minterm : maxterm;
+        return {
+          vars: { row_index: m, ABC: b, type: askMax ? 'Maxterm M'+m : 'Minterm m'+m },
+          prompt: `<p>For the 3-variable row <code class="inline">ABC = ${b}</code> (index ${m}), write its canonical <strong>${askMax ? `Maxterm M<sub>${m}</sub> (for POS)` : `Minterm m<sub>${m}</sub> (for SOP)`}</strong>:</p>`,
+          options: makeDistinctOpts(ans, [wrong1, wrong2, wrong3]),
+          answer: ans,
+          explainEn: askMax ? `A Maxterm evaluates to 0 at ABC=${b}: invert variables that are 1 → <strong>${maxterm}</strong>.` : `A Minterm evaluates to 1 at ABC=${b}: invert variables that are 0 → <strong>${minterm}</strong>.`,
+          explainCn: askMax ? `大項（Maxterm）在該列須為 0，故值為 1 的變數要取反並用 OR 連接：<strong>${maxterm}</strong>。` : `小項（Minterm）在該列須為 1，故值為 0 的變數要取反並用 AND 連接：<strong>${minterm}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-09', topic: 'bool', type: 'mcq',
+      generate() {
+        const bank = [
+          { q: 'Why does a 2-level <strong>NAND-NAND</strong> circuit implement any Sum-of-Products (SOP) expression directly?',
+            ans: 'By bubble pushing, a NAND feeding a NAND cancels the two intermediate bubbles, becoming AND feeding OR.',
+            dist: ['Because NAND is associative.', 'Because NAND gates have zero propagation delay.', 'Because NAND-NAND implements POS, not SOP.'],
+            en: 'Bubble pushing converts the output NAND into an OR with inverted inputs; those bubbles cancel the output bubbles of the input NANDs (leaving AND-OR).',
+            cn: '推泡泡（Bubble Pushing）將第二級 NAND 轉為帶反相輸入的 OR，兩組中間泡泡相消後等價於標準 AND-OR（SOP）。' },
+          { q: 'Why is the row/column ordering of a Karnaugh Map written in <strong>Gray Code</strong> (<code class="inline">00, 01, 11, 10</code>) instead of binary (<code class="inline">00, 01, 10, 11</code>)?',
+            ans: 'So that every pair of physically adjacent cells differs in exactly 1 bit, enabling direct algebraic combining.',
+            dist: ['To minimize the number of rows in the map.', 'Because binary 10 is invalid in Boolean algebra.', 'So diagonal cells differ in 1 bit.'],
+            en: 'Adjacent cells differing by 1 bit allow A·B + A·~B = A visually.',
+            cn: '格雷碼保證任意相鄰兩格僅有 1 個位元不同，才能直接利用合併律消去變數。' }
+        ];
+        const c = pick(bank);
+        return { vars: { concept: bank.indexOf(c)+1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'B-10', topic: 'bool', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = randInt(0,1), b = randInt(0,1), c = randInt(0,1);
+        const f = ((a ^ b) | (b & (1 - c))) & 1;
+        return {
+          vars: { A: a, B: b, C: c },
+          prompt: `<p>Evaluate <code class="inline">Y = (A ⊕ B) | (B &amp; ~C)</code> for <code class="inline">A=${a}, B=${b}, C=${c}</code>.</p>`,
+          answer: String(f), hint: 'Enter 0 or 1',
+          explainEn: `A ⊕ B = ${a^b}, B & ~C = ${b&(1-c)} → Y = ${a^b} | ${b&(1-c)} = <strong>${f}</strong>.`,
+          explainCn: `代入計算：A ⊕ B = ${a^b}，B & ~C = ${b&(1-c)}，相或得 <strong>${f}</strong>。`
+        };
+      }
+    },
+
+    // -------- TOPIC 4: COMBINATIONAL BLOCKS & TIMING (10) --------
+    {
+      id: 'M-01', topic: 'comb', type: 'mcq',
+      generate() {
+        // Implement 3-var function using 4:1 Mux with A,B as select lines
+        const tbl = Array.from({length:8}, () => randInt(0,1));
+        const slot = randInt(0, 3); // which D_i to ask
+        const v0 = tbl[slot*2], v1 = tbl[slot*2+1]; // C=0, C=1
+        const ans = (v0===0 && v1===0) ? '0' : (v0===1 && v1===1) ? '1' : (v0===0 && v1===1) ? 'C' : '~C';
+        const rows = tbl.map((y,i) => `<tr><td>${toBin(i,3)}</td><td>${y}</td></tr>`).join('');
+        return {
+          vars: { ask_pin: `D${slot}` },
+          prompt: `<p>We implement <code class="inline">Y(A,B,C)</code> using a <strong>4:1 Multiplexer</strong> with <code class="inline">S<sub>1</sub>=A, S<sub>0</sub>=B</code>. Based on the truth table below, what should be connected to data input <code class="inline">D<sub>${slot}</sub></code>?</p><table class="mini-tbl"><thead><tr><th>ABC</th><th>Y</th></tr></thead><tbody>${rows}</tbody></table>`,
+          options: shuffle(['0', '1', 'C', '~C']), answer: ans,
+          explainEn: `When AB=${toBin(slot,2)}: C=0 gives Y=${v0}, C=1 gives Y=${v1} → D<sub>${slot}</sub> = <strong>${ans}</strong>.`,
+          explainCn: `當 AB=${toBin(slot,2)} 時，C=0 得 ${v0}、C=1 得 ${v1}，故 D<sub>${slot}</sub> 應接 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'M-02', topic: 'comb', type: 'fill', answerMode: 'number',
+      generate() {
+        const N = randInt(3, 6);
+        const ans = 1 << N;
+        return {
+          vars: { inputs: N },
+          prompt: `<p>An <strong>${N}:${ans} Binary Decoder</strong> has ${N} input lines. How many output lines are asserted HIGH (<code class="inline">1</code>) for any single valid input combination (one-hot encoding)? Wait — how many <strong>total output lines</strong> does a ${N}-to-2<sup>${N}</sup> decoder have?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: `An N-input decoder has 2<sup>N</sup> = 2<sup>${N}</sup> = <strong>${ans}</strong> outputs (exactly 1 is HIGH at a time).`,
+          explainCn: `N 位解碼器共有 2<sup>N</sup> = 2<sup>${N}</sup> = <strong>${ans}</strong> 條輸出線（採 One-Hot 編碼）。`
+        };
+      }
+    },
+    {
+      id: 'M-03', topic: 'comb', type: 'fill', answerMode: 'number',
+      generate() {
+        const tInv = randInt(10, 25), tAnd = randInt(25, 45), tOr = randInt(30, 55);
+        const askPD = Math.random() < 0.5;
+        // Path 1: INV + AND + OR; Path 2: AND + OR
+        const tpd = tInv + tAnd + tOr;
+        const tcd = Math.round(tAnd * 0.6) + Math.round(tOr * 0.6);
+        const cAnd = Math.round(tAnd * 0.6), cOr = Math.round(tOr * 0.6), cInv = Math.round(tInv * 0.6);
+        return {
+          vars: { tpd_inv: tInv, tpd_and: tAnd, tpd_or: tOr, tcd_inv: cInv, tcd_and: cAnd, tcd_or: cOr, ask: askPD?'t_pd':'t_cd' },
+          prompt: `<p>A 2-level SOP circuit has two paths from inputs to output Y: <strong>Path 1</strong> passes through <code class="inline">INV → AND → OR</code>; <strong>Path 2</strong> passes through <code class="inline">AND → OR</code>. Given gate delays (ps):<br>INV (<code class="inline">t<sub>pd</sub>=${tInv}, t<sub>cd</sub>=${cInv}</code>), AND (<code class="inline">t<sub>pd</sub>=${tAnd}, t<sub>cd</sub>=${cAnd}</code>), OR (<code class="inline">t<sub>pd</sub>=${tOr}, t<sub>cd</sub>=${cOr}</code>).<br>Compute the circuit's overall <strong>${askPD ? 'Propagation Delay t<sub>pd</sub> (Critical Path)' : 'Contamination Delay t<sub>cd</sub> (Shortest Path)'}</strong> in ps.</p>`,
+          answer: String(askPD ? tpd : tcd), hint: 'Enter an integer in ps',
+          explainEn: askPD ? `Critical (longest) path is Path 1: ${tInv} + ${tAnd} + ${tOr} = <strong>${tpd} ps</strong>.` : `Shortest path is Path 2: ${cAnd} + ${cOr} = <strong>${tcd} ps</strong>.`,
+          explainCn: askPD ? `傳播延遲 t<sub>pd</sub> 取最長關鍵路徑（Path 1）：${tInv} + ${tAnd} + ${tOr} = <strong>${tpd} ps</strong>。` : `污染延遲 t<sub>cd</sub> 取最短路徑（Path 2）：${cAnd} + ${cOr} = <strong>${tcd} ps</strong>。`
+        };
+      }
+    },
+    {
+      id: 'M-04', topic: 'comb', type: 'mcq',
+      generate() {
+        const bank = [
+          { q: 'How do you eliminate a <strong>Static-1 Hazard (glitch)</strong> in a 2-level SOP circuit derived from a K-Map?',
+            ans: 'Add a redundant consensus prime implicant circle that bridges the two adjacent 1-circles.',
+            dist: ['Remove all overlapping circles on the K-Map.', 'Replace all OR gates with XOR gates.', 'Increase the clock frequency.'],
+            en: 'Adding the consensus term keeps the output driven to 1 while the original term turns off and the next turns on.',
+            cn: '在卡諾圖上補加跨越兩個相鄰 1 圈的冗餘共識項（Consensus Term），即可消除靜態 1 毛刺。' },
+          { q: 'What is the fundamental difference between <strong>t<sub>pd</sub></strong> (Propagation Delay) and <strong>t<sub>cd</sub></strong> (Contamination Delay)?',
+            ans: 't_pd is the MAXIMUM time until the output is guaranteed stable; t_cd is the MINIMUM time until the output begins to change.',
+            dist: ['t_pd is the minimum delay; t_cd is the maximum delay.', 't_pd applies only to flip-flops; t_cd applies only to gates.', 't_cd is always larger than t_pd.'],
+            en: 't_pd = worst-case (longest) delay; t_cd = best-case (shortest) delay (t_cd <= t_pd).',
+            cn: 't_pd 為最長穩定延遲（關鍵路徑），t_cd 為最短開始變化延遲（最短路徑），恆有 t_cd ≤ t_pd。' }
+        ];
+        const c = pick(bank);
+        return { vars: { concept: bank.indexOf(c)+1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'M-05', topic: 'comb', type: 'fill', answerMode: 'bin',
+      generate() {
+        const digits = [
+          { d: 0, b: '1000000' }, { d: 1, b: '1111001' }, { d: 2, b: '0100100' },
+          { d: 3, b: '0110000' }, { d: 4, b: '0011001' }, { d: 7, b: '1111000' }, { d: 8, b: '0000000' }
+        ];
+        const item = pick(digits);
+        return {
+          vars: { digit: item.d, polarity: 'Active-Low {g,f,e,d,c,b,a}' },
+          prompt: `<p><em>(Lab 3 / DE10-Lite HEX)</em> What 7-bit active-low pattern <code class="inline">HEX[6:0] = {g,f,e,d,c,b,a}</code> (0=ON, 1=OFF) displays decimal digit <strong>${item.d}</strong>?</p>`,
+          answer: item.b, hint: 'Enter 7 bits (e.g., 1000000)',
+          explainEn: `For active-low {g,f,e,d,c,b,a}, digit ${item.d} is <strong>${item.b}</strong>.`,
+          explainCn: `DE10-Lite 七段顯示器為低電位點亮 {g,f,e,d,c,b,a}，數字 ${item.d} 對應 <strong>${item.b}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'M-06', topic: 'comb', type: 'fill', answerMode: 'bin',
+      generate() {
+        const a = randInt(1, 15);
+        const y = (a & 8) ? 3 : (a & 4) ? 2 : (a & 2) ? 1 : 0;
+        const ans = toBin(y, 2);
+        return {
+          vars: { a: toBin(a, 4) },
+          prompt: `<p>A 4-to-2 <strong>Priority Encoder</strong> gives highest priority to <code class="inline">a[3]</code>. What is its 2-bit output <code class="inline">y[1:0]</code> when <code class="inline">a = ${toBin(a,4)}</code>?</p>`,
+          answer: ans, hint: 'Enter 2 bits (e.g., 11)',
+          explainEn: `The highest set bit in ${toBin(a,4)} is bit ${y} → <strong>${ans}</strong>.`,
+          explainCn: `${toBin(a,4)} 最高為 1 的位元索引為 ${y}，編碼輸出為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'M-07', topic: 'comb', type: 'fill', answerMode: 'number',
+      generate() {
+        const M = pick([4, 8, 16, 32]);
+        const ans = M - 1;
+        return {
+          vars: { target_mux: `${M}:1` },
+          prompt: `<p>How many <strong>2:1 Multiplexers</strong> are required to construct a <strong>${M}:1 Multiplexer</strong> using a binary tree hierarchy?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: `Each 2:1 mux reduces the number of candidates by 1, so an M:1 mux needs M - 1 = ${M} - 1 = <strong>${ans}</strong> 2:1 muxes.`,
+          explainCn: `樹狀階層每顆 2:1 Mux 淘汰 1 個輸入，因此 ${M}:1 Mux 恰好需要 ${M} - 1 = <strong>${ans}</strong> 顆 2:1 Mux。`
+        };
+      }
+    },
+    {
+      id: 'M-08', topic: 'comb', type: 'mcq',
+      generate() {
+        const a = randInt(0,1), b = randInt(0,1), s = randInt(0,1);
+        const en = randInt(0,1);
+        const ans = en ? String(s ? b : a) : 'Z (High-Impedance / Floating)';
+        return {
+          vars: { EN: en, S: s, D0: a, D1: b },
+          prompt: `<p>A 2:1 Mux (<code class="inline">D0=${a}, D1=${b}, S=${s}</code>) feeds a <strong>Tri-State Buffer</strong> with enable <code class="inline">EN=${en}</code>. What is the output on the shared bus?</p>`,
+          options: shuffle(['0', '1', 'Z (High-Impedance / Floating)', 'X (Contention)']),
+          answer: ans,
+          explainEn: en ? `EN=1 enables the buffer, driving Mux output D${s} = <strong>${s?b:a}</strong>.` : `EN=0 disables the tri-state buffer, placing the output in High-Z (<strong>Z</strong>).`,
+          explainCn: en ? `EN=1 時三態緩衝器導通，輸出 Mux 選中的 D${s} = <strong>${s?b:a}</strong>。` : `EN=0 時三態緩衝器關閉，輸出呈高阻抗態（Z）。`
+        };
+      }
+    },
+    {
+      id: 'M-09', topic: 'comb', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = randInt(3, 6);
+        const ans = 1 << k;
+        return {
+          vars: { select_bits: k },
+          prompt: `<p>A single <strong>${ans}:1 Multiplexer</strong> (used as a Lookup Table) can implement <em>any</em> Boolean function of how many input variables directly using only its select lines?</p>`,
+          answer: String(k), hint: 'Enter an integer',
+          explainEn: `A 2<sup>N</sup>:1 Mux has N = log<sub>2</sub>(${ans}) = <strong>${k}</strong> select lines, implementing any ${k}-input truth table directly.`,
+          explainCn: `${ans}:1 Mux 具有 log<sub>2</sub>(${ans}) = <strong>${k}</strong> 條選擇線，可直接當作 ${k} 輸入查表器（LUT）。`
+        };
+      }
+    },
+    {
+      id: 'M-10', topic: 'comb', type: 'mcq',
+      generate() {
+        const c = pick([
+          { q: 'Which of the following is <strong>NOT</strong> one of the rules for a valid Combinational Logic Circuit?',
+            ans: 'The circuit contains at least one cyclic feedback loop.',
+            dist: ['Every circuit element is itself combinational.', 'Every node is either a circuit input or connects to exactly one output terminal.', 'Outputs depend solely on current inputs, not past history.'],
+            en: 'Combinational circuits must be acyclic (no feedback loops); feedback creates state (sequential logic).',
+            cn: '組合邏輯嚴禁包含回授迴路（Cyclic Loop），否則會產生記憶狀態成為序向邏輯。' },
+          { q: 'If two enabled tri-state buffers simultaneously drive <code class="inline">0</code> and <code class="inline">1</code> onto the same wire, what logic value occurs?',
+            ans: 'X (Contention / Unknown, risking short-circuit damage)',
+            dist: ['Z (High-Impedance)', '1 (Wired-OR)', '0 (Wired-AND)'],
+            en: 'Simultaneous 0 and 1 drivers cause bus contention (X) and a direct V_DD-to-GND short.',
+            cn: '兩個三態門同時驅動 0 與 1 會造成匯流排衝突（X）與電源對地短路。' }
+        ]);
+        return { vars: { rule: 1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    }
+  ];
+
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const toBin = (n, w) => ((n & ((1 << w) - 1)) >>> 0).toString(2).padStart(w, '0');
+  const toHex = (n, digits) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(digits, '0');
+
+  function highlightSV(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(module|endmodule|input|output|logic|wire|assign|always_comb|always_ff|posedge|negedge|begin|end|if|else|case|casez|endcase|default|typedef|enum|parameter|localparam)\b/g, (m) => {
+      if (['logic','wire','input','output','parameter','localparam'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  function makeDistinctOpts(ans, cands) {
+    const s = new Set([String(ans)]);
+    const out = [String(ans)];
+    for (const c of cands) {
+      const sc = String(c);
+      if (out.length < 4 && !s.has(sc)) { s.add(sc); out.push(sc); }
+    }
+    return shuffle(out);
+  }
+
+  const state = {
+    view: 'welcome',
+    assessmentKey: 'all',
+    focusIdx: 0,
+    instances: {}
+  };
+
+  function getActiveIds() {
+    const used = new Set();
+    for (const k of Object.keys(state.instances)) {
+      if (state.instances[k] && state.instances[k].questionId) used.add(state.instances[k].questionId);
+    }
+    return used;
+  }
+
+  function genQuestionId() {
+    const used = getActiveIds();
+    let qid;
+    do { qid = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(qid));
+    return qid;
+  }
+
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) {
+      history.push(prev.status === 'ok' ? '100%' : '0%');
+    }
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(),
+      data: tpl.generate(),
+      userAns: '',
+      status: null,
+      revealed: false,
+      saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null,
+      history
+    };
+  }
+
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: TEMPLATE_SIG,
+        view: state.view,
+        assessmentKey: state.assessmentKey,
+        focusIdx: state.focusIdx,
+        instances: state.instances
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false;
+      }
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (inst.firstStatus === undefined) {
+          inst.firstStatus = inst.history.length ? (inst.history[0] === '100%' ? 'ok' : 'err') : inst.status;
+        }
+      }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) {
+    return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key);
+  }
+
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) {
+      const inst = state.instances[t.id];
+      if (inst && inst.firstStatus != null) {
+        answered++;
+        if (inst.firstStatus === 'ok') correct++;
+      }
+    }
+    const total = list.length;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+    return { total, answered, correct, pct };
+  }
+
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(Number(n.toFixed(4))) : s.toLowerCase();
+    }
+    if (mode === 'bin') {
+      return s.replace(/^0b/i, '').replace(/[_\s]/g, '').toLowerCase();
+    }
+    if (mode === 'hex') {
+      return s.replace(/^0x/i, '').replace(/^8'h|^16'h|^4'h|^9'h/i, '').replace(/[_\s]/g, '').toUpperCase().replace(/^0+(?=[0-9A-F])/, '');
+    }
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey);
+      crumb.textContent = meta ? meta.shortTitle : 'Practice';
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const btnText = st.answered > 0 ? 'Continue' : 'Start';
+      const badge = a.key === 'all'
+        ? `<span class="badge badge-topic-pill">All ${ASSESSMENTS.length - 1} Topics</span>`
+        : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr>
+        <td>
+          <button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}
+          <span class="assess-sub">${esc(a.desc)}</span>
+        </td>
+        <td>${st.total}</td>
+        <td>${renderProgressBar(st.pct)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${btnText}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-intro">
+        <h1>${esc(WELCOME_TITLE)}</h1>
+        <p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Assessments</h2>
+          <button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Assessments">
+            <thead>
+              <tr>
+                <th style="width:52%;">Assessment</th>
+                <th style="width:14%;">Questions</th>
+                <th style="width:20%;">Score</th>
+                <th style="width:14%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+
+    const tpl = list[state.focusIdx];
+    const inst = state.instances[tpl.id];
+    const d = inst.data;
+    const stats = getAssessmentStats(state.assessmentKey);
+    const locked = inst.status !== null;
+
+    const varChips = Object.entries(d.vars || {})
+      .map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`)
+      .join('');
+
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list" role="radiogroup" aria-label="Multiple choice options">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        const checked = inst.userAns === opt ? 'checked' : '';
+        const selClass = inst.userAns === opt ? 'selected' : '';
+        const content = d.isCodeOptions ? `<pre>${esc(opt)}</pre>` : `<span>${esc(opt)}</span>`;
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}">
+          <input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}>
+          <span class="mcq-key">(${letter})</span>
+          <div>${content}</div>
+        </label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div>
+        <input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}>
+        <div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div>
+      </div>`;
+    }
+
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = 'bg-secondary', hdrTitle = 'Solution';
+      if (inst.status === 'ok') { hdrClass = 'bg-success'; hdrTitle = 'Correct!'; }
+      else if (inst.status === 'err') { hdrClass = 'bg-danger'; hdrTitle = 'Incorrect'; }
+
+      gradingCardHtml = `<div class="pl-card">
+        <div class="pl-card-header ${hdrClass}">
+          <h2>${hdrTitle}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div>
+          <p class="explain-en">${d.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    const histBadges = inst.history.map(h => {
+      const cls = h === '100%' ? 'badge-success' : 'badge-danger';
+      return `<span class="badge ${cls}">${h}</span>`;
+    }).join('');
+    let currentBadge = `<span class="badge badge-info">Open</span>`;
+    if (inst.status === 'ok') currentBadge = `<span class="badge badge-success">100%</span>`;
+    else if (inst.status === 'err') currentBadge = `<span class="badge badge-danger">0%</span>`;
+
+    const statusLabel = inst.status === 'ok'
+      ? `<span class="badge badge-success">correct</span>`
+      : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = [
+        'jump-btn',
+        i === state.focusIdx ? 'current' : '',
+        st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="Question #${state.instances[t.id].questionId}">${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <h1>Question #${inst.questionId}</h1>
+              <span class="badge badge-topic-light">${esc(TOPIC_LABELS[tpl.topic] || tpl.topic)}</span>
+            </div>
+          </div>
+          <div class="pl-card-body">
+            <details class="var-details">
+              <summary>Current Variant Parameters</summary>
+              <div class="var-chips">${varChips}</div>
+            </details>
+            <div class="q-prompt">${d.prompt}</div>
+            <div class="answer-area">${answerHtml}</div>
+          </div>
+          <div class="pl-card-footer">
+            <div class="footer-left">
+              <button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button>
+              <button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+              ${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}
+            </div>
+            <div class="footer-right">
+              ${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}
+            </div>
+          </div>
+        </div>
+        ${gradingCardHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>${esc(meta.shortTitle)}</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Answered:</td>
+                <td><strong>${stats.answered} / ${stats.total}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(stats.pct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question #${inst.questionId}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Question ID:</td>
+                <td><span class="mono-id">${inst.questionId}</span></td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <div style="color:#495057;">All variants:</div>
+                  <div class="variants-list">${histBadges}${currentBadge}</div>
+                </td>
+              </tr>
+              <tr>
+                <td>Status:</td>
+                <td>${statusLabel}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    saveState();
+  }
+
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      const val = inst.data.options[Number(checked.value)];
+      inst.userAns = val;
+      inst.status = (val === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      const normUser = normalizeAns(inst.userAns, tpl.answerMode);
+      const normAns = normalizeAns(inst.data.answer, tpl.answerMode);
+      inst.status = (normUser === normAns) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false;
+    render();
+  }
+
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp || inp.value.trim() === '') return;
+      inst.userAns = inp.value;
+    }
+    inst.saved = true;
+    render();
+  }
+
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) {
+      state.assessmentKey = startBtn.dataset.start;
+      state.focusIdx = 0;
+      state.view = 'quiz';
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-reset-all')) {
+      clearSavedState();
+      TEMPLATES.forEach(t => initQuestion(t, true));
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) {
+      const list = getTemplatesForAssessment(state.assessmentKey);
+      if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (action === 'check') checkQuestion(id);
+      else if (action === 'save') saveOnly(id);
+      else if (action === 'regen') {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); }
+      }
+      return;
+    }
+
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) {
+      state.instances[id].userAns = e.target.value;
+      state.instances[id].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) {
+      checkQuestion(e.target.id.replace(/^inp_/, ''));
+    }
+  });
+
+  render();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB Quiz 2 Part A — CPSC 259 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic PrairieLearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons (Bootstrap 5 / PrairieLearn style) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-outline-secondary {
+    background: #fff;
+    border-color: var(--pl-secondary);
+    color: var(--pl-secondary);
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: var(--pl-secondary);
+    color: #fff;
+  }
+  .btn-outline-info {
+    background: #fff;
+    border-color: var(--pl-info-dark);
+    color: var(--pl-info-dark);
+  }
+  .btn-outline-info:hover:not(:disabled) {
+    background: #cff4fc;
+    color: #055160;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  /* Question footer buttons (PrairieLearn single-attempt style) */
+  .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
+  .pl-card-footer .footer-left { gap: 0.25rem; }
+  .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar (PrairieLearn Scorebar) */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (PrairieLearn ~72% / ~28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col { min-width: 0; }
+  .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td {
+    border-top: none;
+  }
+  .side-table td:first-child {
+    color: #495057;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover {
+    border-color: var(--pl-primary);
+    color: var(--pl-primary);
+  }
+  .jump-btn.correct {
+    background: #d1e7dd;
+    border-color: var(--pl-success);
+    color: #0f5132;
+  }
+  .jump-btn.wrong {
+    background: #f8d7da;
+    border-color: var(--pl-danger);
+    color: #842029;
+  }
+  .jump-btn.current {
+    box-shadow: 0 0 0 2px var(--pl-primary);
+    border-color: var(--pl-primary);
+    font-weight: 700;
+  }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt {
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+  .q-prompt p { margin: 0 0 0.6rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .num { color: #fca5a5; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .svg-wrap {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 6px;
+    padding: 10px;
+    margin: 0.65rem 0 0.85rem 0;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Answer Inputs (PrairieLearn Style) */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+  }
+  .mcq-opt.selected {
+    background: #e7f1ff;
+    border-color: var(--pl-primary);
+  }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 0.25rem;
+    flex-shrink: 0;
+  }
+  .mcq-opt pre {
+    margin: 2px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+  }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint {
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--pl-muted);
+  }
+
+  /* Grading / Correct Answer Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en {
+    margin: 0 0 0.65rem 0;
+    font-size: 0.93rem;
+  }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPSC 259, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  function highlightC(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(int|void|char|double|float|short|long|struct|typedef|return|if|else|while|for|sizeof|NULL|strlen|strcmp|strstr|strncpy|strncat)\b/g, (m) => {
+      if (['int','void','char','double','float','short','long','struct','typedef','NULL'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  // Symbolic evaluator for Big-O / exact loop expressions
+  function evalSym(expr, nVal) {
+    if (!expr || !expr.trim()) return NaN;
+    let s = expr.trim().toLowerCase().replace(/log_?2\s*\(/g, 'log(').replace(/\blg\s*\(/g, 'log(');
+    if (!/^[0-9a-z\s+\-*/^().]+$/.test(s)) return NaN;
+    for (const id of (s.match(/[a-z]+/g) || [])) if (id !== 'n' && id !== 'log') return NaN;
+    s = s.replace(/(\d)(n|log|\()/g, '$1*$2').replace(/(\))(\d|n|log|\()/g, '$1*$2').replace(/\bn\s+(log|\()/g, 'n*$1').replace(/\bn\(/g, 'n*(').replace(/\^/g, '**').replace(/\blog\(/g, 'Math.log2(');
+    try { const v = (new Function('n', 'return (' + s + ');'))(nVal); return (typeof v === 'number' && isFinite(v)) ? v : NaN; }
+    catch (e) { return NaN; }
+  }
+  function checkExactSymbolic(u, e) {
+    for (const n of [4, 8, 16, 32, 64]) {
+      const uv = evalSym(u, n), ev = evalSym(e, n);
+      if (isNaN(uv) || isNaN(ev) || Math.abs(uv - ev) > 1e-6 * Math.max(1, Math.abs(ev))) return false;
+    }
+    return true;
+  }
+  function checkThetaSymbolic(u, e) {
+    const r = [];
+    for (const n of [64, 256, 1024, 4096, 16384]) {
+      const uv = evalSym(u, n), ev = evalSym(e, n);
+      if (isNaN(uv) || isNaN(ev) || uv <= 0 || ev <= 0) return false;
+      r.push(uv / ev);
+    }
+    return r[4] > 0 && Math.abs(r[4] - r[3]) / r[4] < 0.05;
+  }
+
+  // Struct alignment calculator (standard x86-64: char=1, short=2, int=4, double=8, ptr=8)
+  function layoutStruct(fields) {
+    let offset = 0, maxAlign = 1, internalPad = 0;
+    const placed = [];
+    for (const f of fields) {
+      if (f.align > maxAlign) maxAlign = f.align;
+      const rem = offset % f.align;
+      if (rem !== 0) {
+        const pad = f.align - rem;
+        internalPad += pad;
+        placed.push({ kind: 'pad', start: offset, size: pad, label: 'pad' });
+        offset += pad;
+      }
+      placed.push({ kind: 'field', start: offset, size: f.size, label: f.name, type: f.type });
+      offset += f.size;
+    }
+    const remEnd = offset % maxAlign;
+    const trailingPad = remEnd === 0 ? 0 : (maxAlign - remEnd);
+    if (trailingPad > 0) {
+      placed.push({ kind: 'pad', start: offset, size: trailingPad, label: 'pad' });
+      offset += trailingPad;
+    }
+    return { total: offset, maxAlign, internalPad, trailingPad, totalPad: internalPad + trailingPad, placed };
+  }
+
+  // Inline SVG: Struct Byte-Slot Alignment Diagram
+  function renderAlignSvg(layout) {
+    const cellW = 24, rowBytes = 8, rows = Math.ceil(layout.total / rowBytes);
+    const padL = 56, padT = 24, rowH = 34;
+    const w = padL + rowBytes * cellW + 24, h = padT + rows * rowH + 14;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Struct Memory Alignment">`;
+    for (let c = 0; c < rowBytes; c++) {
+      svg += `<text x="${padL + c * cellW + cellW/2}" y="15" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#64748b">+${c}</text>`;
+    }
+    for (let r = 0; r < rows; r++) {
+      svg += `<text x="${padL - 8}" y="${padT + r * rowH + 20}" text-anchor="end" font-family="Consolas,monospace" font-size="11" fill="#475569">${r*8}..${r*8+7}</text>`;
+    }
+    const palette = ['#dbeafe', '#dcfce7', '#fef3c7', '#fae8ff', '#ffedd5'];
+    let fIdx = 0;
+    for (const item of layout.placed) {
+      const fill = item.kind === 'pad' ? '#f1f5f9' : palette[(fIdx++) % palette.length];
+      const stroke = item.kind === 'pad' ? '#94a3b8' : '#0f172a';
+      for (let b = item.start; b < item.start + item.size; b++) {
+        const r = Math.floor(b / rowBytes), c = b % rowBytes;
+        const x = padL + c * cellW, y = padT + r * rowH;
+        svg += `<rect x="${x}" y="${y}" width="${cellW}" height="28" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+        if (b === item.start) {
+          svg += `<text x="${x + 4}" y="${y + 18}" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="${item.kind === 'pad' ? '#94a3b8' : '#0f172a'}">${item.kind === 'pad' ? 'P' : esc(item.label)}</text>`;
+        }
+      }
+    }
+    svg += `</svg>`;
+    return `<div class="svg-wrap">${svg}</div>`;
+  }
+
+  const TEMPLATES = [
+    // ===================== TOPIC 1: C STRINGS & <string.h> (10) =====================
+    {
+      id: 'S-01', topic: 'strings', type: 'fill', answerMode: 'number',
+      generate() {
+        const w = pick(['CPSC259', 'UBC_ECE', 'pointer', 'string', 'memory', 'buffer']);
+        const askSizeof = Math.random() < 0.5;
+        const code = `char s[] = "${w}";\nint x = ${askSizeof ? 'sizeof(s)' : 'strlen(s)'};`;
+        const ans = askSizeof ? (w.length + 1) : w.length;
+        return {
+          vars: { word: w, expr: askSizeof ? 'sizeof(s)' : 'strlen(s)' },
+          prompt: `<p>What integer is stored in <code class="inline">x</code>?</p>${highlightC(code)}`,
+          answer: String(ans),
+          hint: 'Enter an integer',
+          explainEn: askSizeof
+            ? `<code class="inline">sizeof(s)</code> includes the implicit null terminator <code class="inline">'\\0'</code>: <code class="inline">${w.length} + 1 = <strong>${ans}</strong></code>.`
+            : `<code class="inline">strlen(s)</code> counts characters BEFORE <code class="inline">'\\0'</code>: <strong>${ans}</strong>.`,
+          explainCn: askSizeof
+            ? `<code class="inline">sizeof(s)</code> 包含結尾空字元 <code class="inline">'\\0'</code>，故為 <code class="inline">${w.length} + 1 = <strong>${ans}</strong></code>。`
+            : `<code class="inline">strlen(s)</code> 不含 <code class="inline">'\\0'</code>，結果為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'S-02', topic: 'strings', type: 'fill', answerMode: 'number',
+      generate() {
+        const p1 = pick(['ab', 'xyz', 'hi', 'cpsc']);
+        const p2 = pick(['123', 'defg', '99']);
+        const code = `char s[] = "${p1}\\0${p2}";\nint len = strlen(s);`;
+        return {
+          vars: { literal: `${p1}\\0${p2}` },
+          prompt: `<p>What integer is stored in <code class="inline">len</code>?</p>${highlightC(code)}`,
+          answer: String(p1.length),
+          hint: 'Enter an integer',
+          explainEn: `<code class="inline">strlen</code> stops at the <strong>first</strong> <code class="inline">'\\0'</code> byte, so it only counts <code class="inline">"${p1}"</code> = <strong>${p1.length}</strong>.`,
+          explainCn: `<code class="inline">strlen</code> 遇到第一個 <code class="inline">'\\0'</code> 即停止計數，故長度為 <strong>${p1.length}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'S-03', topic: 'strings', type: 'mcq',
+      generate() {
+        const pairs = [
+          { a: 'apple', b: 'apricot', rel: 'negative (< 0)', why: "'p' == 'p', 'p' < 'r'" },
+          { a: 'zebra', b: 'alpha', rel: 'positive (> 0)', why: "'z' > 'a'" },
+          { a: 'cat', b: 'cat', rel: '0 (equal)', why: 'all characters and null terminators match' },
+          { a: 'car', b: 'cart', rel: 'negative (< 0)', why: "'\\0' (0) < 't' (116)" },
+          { a: 'ABC', b: 'abc', rel: 'negative (< 0)', why: "ASCII 'A' (65) < 'a' (97)" }
+        ];
+        const p = pick(pairs);
+        return {
+          vars: { s1: p.a, s2: p.b },
+          prompt: `<p>What does <code class="inline">strcmp("${p.a}", "${p.b}")</code> return?</p>`,
+          options: shuffle(['negative (< 0)', '0 (equal)', 'positive (> 0)', 'Undefined behavior']),
+          answer: p.rel,
+          explainEn: `<code class="inline">strcmp</code> compares unsigned character codes lexicographically: ${p.why} ⇒ <strong>${p.rel}</strong>.`,
+          explainCn: `<code class="inline">strcmp</code> 逐字元依 ASCII 字典序比較（${p.why}），故回傳 <strong>${p.rel}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'S-04', topic: 'strings', type: 'fill', answerMode: 'number',
+      generate() {
+        const hay = pick(['data_structures', 'cpsc259_ubc', 'pointer_math', 'binary_search']);
+        const sub = hay.slice(3, 7);
+        const idx = hay.indexOf(sub);
+        const code = `const char* s = "${hay}";\nconst char* p = strstr(s, "${sub}");\nint offset = (int)(p - s);`;
+        return {
+          vars: { haystack: hay, needle: sub },
+          prompt: `<p><code class="inline">strstr(s, sub)</code> returns a pointer to the first occurrence of <code class="inline">sub</code> inside <code class="inline">s</code>. What integer is stored in <code class="inline">offset</code>?</p>${highlightC(code)}`,
+          answer: String(idx),
+          hint: 'Enter an integer index',
+          explainEn: `<code class="inline">"${sub}"</code> starts at index <strong>${idx}</strong> in <code class="inline">"${hay}"</code>, so <code class="inline">p - s = ${idx}</code>.`,
+          explainCn: `<code class="inline">"${sub}"</code> 在 <code class="inline">"${hay}"</code> 中首次出現於索引 <strong>${idx}</strong>，指標相減即為 ${idx}。`
+        };
+      }
+    },
+    {
+      id: 'S-05', topic: 'strings', type: 'mcq',
+      generate() {
+        const code = `char dst[5];\nstrncpy(dst, "abcdef", 5);`;
+        return {
+          vars: { buf_size: 5 },
+          prompt: `<p>What critical pitfall occurs with <code class="inline">strncpy</code> in the snippet below?</p>${highlightC(code)}`,
+          options: shuffle([
+            'dst is NOT null-terminated because "abcdef" has length ≥ 5; you must manually set dst[4] = \'\\0\'.',
+            'strncpy automatically writes \'\\0\' at dst[4].',
+            'strncpy causes a buffer overflow writing 7 bytes.',
+            'Compilation error in C99.'
+          ]),
+          answer: 'dst is NOT null-terminated because "abcdef" has length ≥ 5; you must manually set dst[4] = \'\\0\'.',
+          explainEn: 'If strlen(src) >= n, strncpy copies n chars WITHOUT writing \'\\0\'. Always enforce dst[n - 1] = \'\\0\'.',
+          explainCn: '當來源字串長度 ≥ n 時，strncpy 不會自動補 \'\\0\'，必須手動加上 dst[n - 1] = \'\\0\'。'
+        };
+      }
+    },
+    {
+      id: 'S-06', topic: 'strings', type: 'fill', answerMode: 'number',
+      generate() {
+        const s1 = pick(['UBC', 'ECE', 'Lab']);
+        const s2 = pick(['259_Quiz', 'Strings', 'Memory']);
+        const cap = randInt(8, 11);
+        const maxAppend = cap - s1.length - 1;
+        const finalLen = s1.length + Math.min(s2.length, maxAppend);
+        const code = `char buf[${cap}] = "${s1}";\nstrncat(buf, "${s2}", ${cap} - strlen(buf) - 1);\nint len = strlen(buf);`;
+        return {
+          vars: { cap, s1, s2 },
+          prompt: `<p>Unlike <code class="inline">strncpy</code>, <code class="inline">strncat(dst, src, n)</code> ALWAYS appends a terminating <code class="inline">'\\0'</code> (writing at most <code class="inline">n + 1</code> bytes). What is <code class="inline">len</code>?</p>${highlightC(code)}`,
+          answer: String(finalLen),
+          hint: 'Enter an integer',
+          explainEn: `Remaining room for characters (reserving 1 byte for '\\0') is <code class="inline">${cap} - ${s1.length} - 1 = ${maxAppend}</code>. Final length = <code class="inline">${s1.length} + min(${s2.length}, ${maxAppend}) = <strong>${finalLen}</strong></code>.`,
+          explainCn: `扣除已有字元與結尾 '\\0'，最多可再接 ${maxAppend} 個字元，最終長度為 <strong>${finalLen}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'S-07', topic: 'strings', type: 'mcq',
+      generate() {
+        const bank = [
+          {
+            q: 'Why does <code class="inline">if (str1 == str2)</code> fail to compare the contents of two C strings <code class="inline">char str1[] = "hi"; char str2[] = "hi";</code>?',
+            ans: 'It compares the two memory addresses (pointers), which are distinct stack arrays, instead of comparing characters (use strcmp).',
+            dist: ['C does not allow == on char* pointers.', 'str1 and str2 have different lengths.', 'It compares only the first character.'],
+            en: 'Array names decay to pointers; == checks pointer identity, not string equality. Always use strcmp(str1, str2) == 0.',
+            cn: '== 比較的是兩個陣列的記憶體位址而非字串內容，判斷相等必須使用 strcmp(str1, str2) == 0。'
+          },
+          {
+            q: 'What happens when you execute <code class="inline">char* p = "hello"; p[0] = \'H\';</code> in C?',
+            ans: 'Undefined behavior (typically a segmentation fault), because string literals reside in read-only memory.',
+            dist: ['p becomes "Hello" cleanly.', 'Compilation error in C99.', 'It allocates a writable copy on the heap automatically.'],
+            en: 'Use char p[] = "hello"; (stack array copy) or malloc() if you need to mutate characters.',
+            cn: '字串常值位於唯讀記憶體區，透過 char* 指標修改字元屬未定義行為（常引發段錯誤）。'
+          }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { concept: bank.indexOf(ch) + 1 },
+          prompt: `<p>${ch.q}</p>`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en, explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'S-08', topic: 'strings', type: 'fill', answerMode: 'text',
+      generate() {
+        const w = pick(['abcdef', 'cpsc259', 'pointer', 'ubc_ece']);
+        const cut = randInt(2, w.length - 2);
+        const ans = w.slice(cut);
+        const code = `const char* s = "${w}";\nconst char* sub = s + ${cut};\n// String printed by printf("%s", sub)?`;
+        return {
+          vars: { word: w, offset: cut },
+          prompt: `<p>What string is printed by <code class="inline">printf("%s", sub)</code> (enter without quotes)?</p>${highlightC(code)}`,
+          answer: ans,
+          hint: 'Enter the exact substring without quotes',
+          explainEn: `Advancing <code class="inline">s</code> by ${cut} points directly to <code class="inline">'${w[cut]}'</code>, printing <code class="inline"><strong>${ans}</strong></code>.`,
+          explainCn: `指標後移 ${cut} 位後從第 ${cut} 個字元印到結尾，輸出 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'S-09', topic: 'strings', type: 'fill', answerMode: 'number',
+      generate() {
+        const w = pick(['hello', 'world', 'cpsc259', 'malloc']);
+        const need = w.length + 1;
+        return {
+          vars: { word: w },
+          prompt: `<p>What is the <strong>minimum number of bytes</strong> you must pass to <code class="inline">malloc(...)</code> to store a heap copy of the C string <code class="inline">"${w}"</code>?</p>`,
+          answer: String(need),
+          hint: 'Enter an integer',
+          explainEn: `Must allocate <code class="inline">strlen(s) + 1 = ${w.length} + 1 = <strong>${need}</strong></code> bytes to include the <code class="inline">'\\0'</code> terminator.`,
+          explainCn: `必須配置 <code class="inline">strlen(s) + 1 = <strong>${need}</strong></code> 位元組以容納結尾 <code class="inline">'\\0'</code>。`
+        };
+      }
+    },
+    {
+      id: 'S-10', topic: 'strings', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'strstr_null' },
+          prompt: `<p>What does <code class="inline">strstr("cpsc259", "xyz")</code> return when the substring is NOT found?</p>`,
+          options: shuffle(['NULL', '-1', 'Pointer to the terminating \'\\0\'', '0 cast to char']),
+          answer: 'NULL',
+          explainEn: 'strstr returns NULL when the needle is not found; always check if (p != NULL) before dereferencing or subtracting pointers.',
+          explainCn: '找不到子字串時 strstr 回傳 NULL，使用前務必檢查非空。'
+        };
+      }
+    },
+
+    // ===================== TOPIC 2: STRUCTS & MEMBER ACCESS (10) =====================
+    {
+      id: 'T-01', topic: 'structs', type: 'mcq',
+      generate() {
+        const bank = [
+          {
+            q: 'Given <code class="inline">Point pt; Point* ptr = &amp;pt;</code>, which two expressions are equivalent for accessing member <code class="inline">x</code>?',
+            ans: 'ptr->x and (*ptr).x',
+            dist: ['ptr.x and *ptr.x', '(*ptr)->x and &ptr.x', 'ptr->x and *ptr.x'],
+            en: 'Because . has higher precedence than *, (*ptr).x requires parentheses and is shorthanded as ptr->x.',
+            cn: '點運算子優先級高於 *，故 (*ptr).x 必須加括號，簡寫為 ptr->x。'
+          },
+          {
+            q: 'Why is <code class="inline">void update(const BigStruct* s)</code> preferred over <code class="inline">void update(BigStruct s)</code> in C?',
+            ans: 'Passing a const pointer avoids copying the entire struct on the stack (O(1) pointer copy) while still preventing accidental mutation.',
+            dist: ['C does not allow passing structs by value.', 'Passing by value allocates on the heap.', 'const pointers run faster because they skip null checks.'],
+            en: 'Structs are copied member-by-member when passed by value; passing const BigStruct* copies only 8 bytes.',
+            cn: '傳值會複製整個結構體，改傳 const 指標僅複製 8 位元組位址且能防止意外修改。'
+          }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { scenario: bank.indexOf(ch) + 1 },
+          prompt: `<p>${ch.q}</p>`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en, explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'T-02', topic: 'structs', type: 'fill', answerMode: 'number',
+      generate() {
+        const x = randInt(3, 15), y = randInt(4, 18), dx = randInt(2, 7);
+        const byPtr = Math.random() < 0.5;
+        const code = byPtr
+          ? `typedef struct { int x, y; } Pt;\nvoid move(Pt* p, int d) { p->x += d; }\nint main() { Pt a = {${x}, ${y}}; move(&a, ${dx}); /* a.x? */ }`
+          : `typedef struct { int x, y; } Pt;\nvoid move(Pt p, int d) { p.x += d; }\nint main() { Pt a = {${x}, ${y}}; move(a, ${dx}); /* a.x? */ }`;
+        const ans = byPtr ? x + dx : x;
+        return {
+          vars: { x, dx, mode: byPtr ? 'pointer' : 'by-value' },
+          prompt: `<p>What is <code class="inline">a.x</code> in <code class="inline">main()</code> after <code class="inline">move</code> returns?</p>${highlightC(code)}`,
+          answer: String(ans),
+          hint: 'Enter an integer',
+          explainEn: byPtr
+            ? `Passing <code class="inline">&amp;a</code> modifies the original struct: <code class="inline">a.x = ${x} + ${dx} = <strong>${ans}</strong></code>.`
+            : `Structs are passed by value in C, so <code class="inline">move</code> only modifies its local copy; <code class="inline">a.x</code> stays <strong>${x}</strong>.`,
+          explainCn: byPtr
+            ? `傳指標直接修改原結構體，故 <code class="inline">a.x = <strong>${ans}</strong></code>。`
+            : `結構體傳值僅修改複本，原 <code class="inline">a.x</code> 維持 <strong>${x}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'T-03', topic: 'structs', type: 'fill', answerMode: 'number',
+      generate() {
+        const v0 = randInt(10, 30), v1 = randInt(31, 60), v2 = randInt(61, 90);
+        const idx = pick([1, 2]);
+        const code = `typedef struct { int id; int score; } Stu;\nStu arr[3] = {{1, ${v0}}, {2, ${v1}}, {3, ${v2}}};\nStu* p = arr;\nint s = (p + ${idx})->score;`;
+        const ans = idx === 1 ? v1 : v2;
+        return {
+          vars: { idx },
+          prompt: `<p>What integer is stored in <code class="inline">s</code>?</p>${highlightC(code)}`,
+          answer: String(ans),
+          hint: 'Enter an integer',
+          explainEn: `<code class="inline">(p + ${idx})->score</code> is equivalent to <code class="inline">arr[${idx}].score = <strong>${ans}</strong></code>.`,
+          explainCn: `<code class="inline">(p + ${idx})->score</code> 等價於 <code class="inline">arr[${idx}].score = <strong>${ans}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'T-04', topic: 'structs', type: 'mcq',
+      generate() {
+        const code = `typedef struct {\n    char* name;\n    int id;\n} Student;\n\nStudent a;\na.name = (char*) malloc(10);\nstrcpy(a.name, "Alice");\nStudent b = a; // struct assignment`;
+        return {
+          vars: { topic: 'shallow_copy' },
+          prompt: `<p>What happens on the line <code class="inline">Student b = a;</code>?</p>${highlightC(code)}`,
+          options: shuffle([
+            'Shallow copy: b.name and a.name point to the EXACT same heap buffer (freeing both causes a double-free).',
+            'Deep copy: C automatically calls malloc() for b.name.',
+            'Compilation error: C does not allow assigning one struct to another.',
+            'b.name is automatically initialized to NULL.'
+          ]),
+          answer: 'Shallow copy: b.name and a.name point to the EXACT same heap buffer (freeing both causes a double-free).',
+          explainEn: 'Struct assignment performs a member-wise bitwise copy; pointer members are copied as addresses (shallow copy).',
+          explainCn: '結構體賦值為淺拷貝（shallow copy），b.name 與 a.name 指向同一塊 Heap 記憶體。'
+        };
+      }
+    },
+    {
+      id: 'T-05', topic: 'structs', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = randInt(5, 20), b = randInt(21, 50);
+        const code = `typedef struct { int a; int b; } Pair;\ntypedef struct { Pair* ptr; } Box;\nPair p = {${a}, ${b}};\nBox bx = { &p };\nBox* bp = &bx;\nint ans = bp->ptr->b + bx.ptr->a;`;
+        return {
+          vars: { a, b },
+          prompt: `<p>Evaluate the nested struct/pointer expression below. What is <code class="inline">ans</code>?</p>${highlightC(code)}`,
+          answer: String(a + b),
+          hint: 'Enter an integer',
+          explainEn: `<code class="inline">bp->ptr->b</code> is ${b} and <code class="inline">bx.ptr->a</code> is ${a}; sum = <strong>${a + b}</strong>.`,
+          explainCn: `兩項分別取出 <code class="inline">p.b = ${b}</code> 與 <code class="inline">p.a = ${a}</code>，相加為 <strong>${a + b}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'T-06', topic: 'structs', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'self_ref_struct' },
+          prompt: `<p>Why is <code class="inline">struct Node { int data; struct Node* next; };</code> legal in C, while <code class="inline">struct Node { int data; struct Node next; };</code> is a compilation error?</p>`,
+          options: shuffle([
+            'A pointer has a fixed known size (8 bytes), whereas embedding a struct inside itself would require infinite size.',
+            'C forbids structs from containing other structs.',
+            'The keyword struct cannot appear twice inside a definition.',
+            'next must always be declared before data.'
+          ]),
+          answer: 'A pointer has a fixed known size (8 bytes), whereas embedding a struct inside itself would require infinite size.',
+          explainEn: 'Self-referential data structures (linked lists, trees) must use pointers because pointer size is fixed regardless of the pointee.',
+          explainCn: '指標大小固定（8 位元組），而直接內嵌自身會造成無限遞迴大小而無法編譯。'
+        };
+      }
+    },
+    {
+      id: 'T-07', topic: 'structs', type: 'fill', answerMode: 'number',
+      generate() {
+        const n = randInt(3, 6);
+        const code = `typedef struct { char* title; int pages; } Book;\nBook* shelf = (Book*) malloc(${n} * sizeof(Book));\nfor (int i = 0; i < ${n}; i++)\n    shelf[i].title = (char*) malloc(32);`;
+        const totalFrees = n + 1;
+        return {
+          vars: { n },
+          prompt: `<p>To completely deallocate <code class="inline">shelf</code> and all its strings with zero memory leaks, how many total calls to <code class="inline">free()</code> are required?</p>${highlightC(code)}`,
+          answer: String(totalFrees),
+          hint: 'Enter an integer',
+          explainEn: `Must free each <code class="inline">shelf[i].title</code> (${n} calls) first, then <code class="inline">free(shelf)</code> (1 call) = <strong>${totalFrees}</strong> calls.`,
+          explainCn: `先釋放每本書的 <code class="inline">title</code>（${n} 次），最後釋放 <code class="inline">shelf</code>（1 次），共 <strong>${totalFrees}</strong> 次。`
+        };
+      }
+    },
+    {
+      id: 'T-08', topic: 'structs', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'typedef_struct' },
+          prompt: `<p>What is the purpose of writing <code class="inline">typedef struct Node { int data; struct Node* next; } Node;</code>?</p>`,
+          options: shuffle([
+            'It creates a type alias so you can write Node instead of struct Node everywhere after the definition (while still using struct Node* inside the body).',
+            'It allocates a global variable named Node.',
+            'It packs the struct with zero padding bytes.',
+            'It makes all fields read-only.'
+          ]),
+          answer: 'It creates a type alias so you can write Node instead of struct Node everywhere after the definition (while still using struct Node* inside the body).',
+          explainEn: 'Inside the struct body, the typedef alias Node is not yet in scope, so the self-pointer uses struct Node*.',
+          explainCn: 'typedef 建立型別別名以省略重複的 struct 關鍵字；定義體內部因別名尚未生效，仍須寫 struct Node*。'
+        };
+      }
+    },
+    {
+      id: 'T-09', topic: 'structs', type: 'fill', answerMode: 'number',
+      generate() {
+        const base = randInt(10, 40), add = randInt(3, 9);
+        const code = `typedef struct { int val; } Box;\nBox* makeBox(int v) {\n    Box* b = (Box*) malloc(sizeof(Box));\n    b->val = v;\n    return b;\n}\nint main() {\n    Box* p = makeBox(${base});\n    p->val += ${add};\n    int r = p->val;\n    free(p);\n}`;
+        return {
+          vars: { base, add },
+          prompt: `<p>What integer is stored in <code class="inline">r</code>?</p>${highlightC(code)}`,
+          answer: String(base + add),
+          hint: 'Enter an integer',
+          explainEn: `<code class="inline">p->val</code> starts at ${base} and increments by ${add} to <strong>${base + add}</strong>.`,
+          explainCn: `<code class="inline">p->val</code> 由 ${base} 加上 ${add} 成為 <strong>${base + add}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'T-10', topic: 'structs', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'arrow_precedence' },
+          prompt: `<p>Given <code class="inline">typedef struct { int* ptr; } Holder; Holder* h;</code>, which expression dereferences the <code class="inline">int*</code> member <code class="inline">ptr</code> to read the <code class="inline">int</code> value?</p>`,
+          options: shuffle(['*(h->ptr)', '(*h)->ptr', 'h->*ptr', '&(h->ptr)']),
+          answer: '*(h->ptr)',
+          explainEn: 'h->ptr yields the int* member; applying * dereferences it to read the int.',
+          explainCn: '先以 h->ptr 取出 int* 指標成員，再以 * 解引用取得整數值。'
+        };
+      }
+    },
+
+    // ===================== TOPIC 3: STRUCT MEMORY ALIGNMENT (10) =====================
+    {
+      id: 'A-01', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const sets = [
+          [{ name: 'c', type: 'char', size: 1, align: 1 }, { name: 'i', type: 'int', size: 4, align: 4 }],
+          [{ name: 'c', type: 'char', size: 1, align: 1 }, { name: 'd', type: 'double', size: 8, align: 8 }],
+          [{ name: 's', type: 'short', size: 2, align: 2 }, { name: 'i', type: 'int', size: 4, align: 4 }],
+          [{ name: 'i', type: 'int', size: 4, align: 4 }, { name: 'd', type: 'double', size: 8, align: 8 }]
+        ];
+        const fields = pick(sets);
+        const lay = layoutStruct(fields);
+        const decl = `typedef struct {\n` + fields.map(f => `    ${f.type} ${f.name};`).join('\n') + `\n} S;`;
+        return {
+          vars: { fields: fields.map(f => f.type).join(', ') },
+          prompt: `<p>Assuming standard 64-bit alignment (<code class="inline">char=1, short=2, int=4, double=8</code>), what is <code class="inline">sizeof(S)</code> in bytes?</p>${highlightC(decl)}`,
+          answer: String(lay.total),
+          hint: 'Enter an integer (bytes)',
+          explainEn: `Layout adds ${lay.internalPad} internal padding byte(s) and ${lay.trailingPad} trailing padding byte(s) ⇒ <strong>${lay.total}</strong> bytes.${renderAlignSvg(lay)}`,
+          explainCn: `依自然對齊規則（最大對齊 ${lay.maxAlign}），內部填充 ${lay.internalPad} B、尾部填充 ${lay.trailingPad} B，總大小為 <strong>${lay.total}</strong> 位元組。`
+        };
+      }
+    },
+    {
+      id: 'A-02', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const sets = [
+          [{ name: 'a', type: 'char', size: 1, align: 1 }, { name: 'b', type: 'int', size: 4, align: 4 }, { name: 'c', type: 'char', size: 1, align: 1 }],
+          [{ name: 'a', type: 'char', size: 1, align: 1 }, { name: 'b', type: 'double', size: 8, align: 8 }, { name: 'c', type: 'char', size: 1, align: 1 }],
+          [{ name: 'a', type: 'short', size: 2, align: 2 }, { name: 'b', type: 'double', size: 8, align: 8 }, { name: 'c', type: 'int', size: 4, align: 4 }]
+        ];
+        const fields = pick(sets);
+        const lay = layoutStruct(fields);
+        const decl = `typedef struct {\n` + fields.map(f => `    ${f.type} ${f.name};`).join('\n') + `\n} S;`;
+        return {
+          vars: { fields: fields.map(f => f.type).join(', ') },
+          prompt: `<p>Assuming <code class="inline">char=1, short=2, int=4, double=8</code>, what is <code class="inline">sizeof(S)</code> (including both internal and trailing padding)?</p>${highlightC(decl)}`,
+          answer: String(lay.total),
+          hint: 'Enter an integer (bytes)',
+          explainEn: `Max alignment is ${lay.maxAlign}. Internal padding = ${lay.internalPad} B, trailing padding = ${lay.trailingPad} B ⇒ <code class="inline">sizeof(S) = <strong>${lay.total}</strong></code>.${renderAlignSvg(lay)}`,
+          explainCn: `最大對齊為 ${lay.maxAlign}，內部填充 ${lay.internalPad} B、尾部填充 ${lay.trailingPad} B，故 <code class="inline">sizeof(S) = <strong>${lay.total}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'A-03', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const fields = [
+          { name: 'a', type: 'char', size: 1, align: 1 },
+          { name: 'b', type: 'double', size: 8, align: 8 },
+          { name: 'c', type: 'short', size: 2, align: 2 },
+          { name: 'd', type: 'int', size: 4, align: 4 }
+        ];
+        const perm = shuffle(fields);
+        const lay = layoutStruct(perm);
+        const decl = `typedef struct {\n` + perm.map(f => `    ${f.type} ${f.name};`).join('\n') + `\n} S;`;
+        return {
+          vars: { order: perm.map(f => f.type).join(', ') },
+          prompt: `<p>Compute the <strong>total number of padding bytes</strong> (internal + trailing) in <code class="inline">S</code> (<code class="inline">char=1, short=2, int=4, double=8</code>):</p>${highlightC(decl)}`,
+          answer: String(lay.totalPad),
+          hint: 'Enter an integer (padding bytes)',
+          explainEn: `Payload = 1+8+2+4 = 15 B; <code class="inline">sizeof(S) = ${lay.total}</code> B ⇒ total padding = <code class="inline">${lay.total} - 15 = <strong>${lay.totalPad}</strong></code> bytes.${renderAlignSvg(lay)}`,
+          explainCn: `有效成員共 15 位元組，<code class="inline">sizeof(S) = ${lay.total}</code>，故總填充位元組為 <strong>${lay.totalPad}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'A-04', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const fields = [
+          { name: 'c1', type: 'char', size: 1, align: 1 },
+          { name: 'd', type: 'double', size: 8, align: 8 },
+          { name: 'c2', type: 'char', size: 1, align: 1 },
+          { name: 'i', type: 'int', size: 4, align: 4 }
+        ];
+        const origLay = layoutStruct(fields);
+        const optFields = fields.slice().sort((x, y) => y.align - x.align);
+        const optLay = layoutStruct(optFields);
+        const saved = origLay.total - optLay.total;
+        const decl = `typedef struct {\n    char c1;\n    double d;\n    char c2;\n    int i;\n} Unopt;`;
+        return {
+          vars: { orig_size: origLay.total, opt_size: optLay.total },
+          prompt: `<p>By reordering the members of <code class="inline">Unopt</code> from largest alignment to smallest (<code class="inline">double, int, char, char</code>), how many <strong>bytes per struct</strong> are saved?</p>${highlightC(decl)}`,
+          answer: String(saved),
+          hint: 'Enter an integer (bytes saved)',
+          explainEn: `Original size = ${origLay.total} B; reordered size = ${optLay.total} B. Savings = <code class="inline">${origLay.total} - ${optLay.total} = <strong>${saved}</strong></code> bytes.`,
+          explainCn: `原始大小 ${origLay.total} B，由大到小重排後降至 ${optLay.total} B，每個結構體節省 <strong>${saved}</strong> 位元組。`
+        };
+      }
+    },
+    {
+      id: 'A-05', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const fields = shuffle([
+          { name: 'a', type: 'char', size: 1, align: 1 },
+          { name: 'b', type: 'int', size: 4, align: 4 },
+          { name: 'c', type: 'double', size: 8, align: 8 }
+        ]);
+        const lay = layoutStruct(fields);
+        const target = pick(lay.placed.filter(x => x.kind === 'field'));
+        const decl = `typedef struct {\n` + fields.map(f => `    ${f.type} ${f.name};`).join('\n') + `\n} S;`;
+        return {
+          vars: { order: fields.map(f => f.type).join(','), target: target.label },
+          prompt: `<p>What is the byte <strong>offset</strong> of member <code class="inline">${target.label}</code> from the start of <code class="inline">S</code> (offset 0)?</p>${highlightC(decl)}`,
+          answer: String(target.start),
+          hint: 'Enter an integer byte offset',
+          explainEn: `Member <code class="inline">${target.label}</code> (${target.type}) begins at byte offset <strong>${target.start}</strong>.${renderAlignSvg(lay)}`,
+          explainCn: `成員 <code class="inline">${target.label}</code> 起始於偏移量 <strong>${target.start}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'A-06', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = randInt(3, 7);
+        const fields = [
+          { name: 'tag', type: `char tag[${k}]`, size: k, align: 1 },
+          { name: 'val', type: 'int', size: 4, align: 4 }
+        ];
+        const lay = layoutStruct(fields);
+        const decl = `typedef struct {\n    char tag[${k}];\n    int val;\n} Item;`;
+        return {
+          vars: { k },
+          prompt: `<p>Note that a <code class="inline">char[${k}]</code> array has alignment 1 and size ${k}. What is <code class="inline">sizeof(Item)</code>?</p>${highlightC(decl)}`,
+          answer: String(lay.total),
+          hint: 'Enter an integer (bytes)',
+          explainEn: `<code class="inline">tag</code> occupies offsets 0..${k-1}; <code class="inline">val</code> (align 4) starts at the next multiple of 4 (${k + lay.internalPad}), giving total size <strong>${lay.total}</strong> bytes.`,
+          explainCn: `<code class="inline">tag</code> 佔 ${k} 位元組，補齊 ${lay.internalPad} B 對齊至 4 的倍數後放 <code class="inline">int val</code>，總大小 <strong>${lay.total}</strong> 位元組。`
+        };
+      }
+    },
+    {
+      id: 'A-07', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        const n = randInt(4, 10);
+        const fields = [
+          { name: 'val', type: 'int', size: 4, align: 4 },
+          { name: 'flag', type: 'char', size: 1, align: 1 }
+        ];
+        const lay = layoutStruct(fields); // 8 bytes (3 trailing pad)
+        const total = n * lay.total;
+        const decl = `typedef struct {\n    int val;\n    char flag;\n} Rec;\nRec arr[${n}];`;
+        return {
+          vars: { n },
+          prompt: `<p>What is <code class="inline">sizeof(arr)</code> in bytes for the array of ${n} structs below?</p>${highlightC(decl)}`,
+          answer: String(total),
+          hint: 'Enter an integer (bytes)',
+          explainEn: `Because of 3 trailing padding bytes, <code class="inline">sizeof(Rec) = 8</code> (so every element in <code class="inline">arr</code> has its <code class="inline">int</code> 4-byte aligned). Thus <code class="inline">sizeof(arr) = ${n} × 8 = <strong>${total}</strong></code>.`,
+          explainCn: `尾部填充 3 B 使 <code class="inline">sizeof(Rec) = 8</code>，陣列總大小為 <code class="inline">${n} × 8 = <strong>${total}</strong></code> 位元組。`
+        };
+      }
+    },
+    {
+      id: 'A-08', topic: 'alignment', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'why_trailing_padding' },
+          prompt: `<p>Why does the C compiler add <strong>trailing padding</strong> at the end of a struct so that <code class="inline">sizeof(S)</code> is a multiple of its largest member's alignment?</p>`,
+          options: shuffle([
+            'So that in an array S arr[N], every subsequent element arr[1], arr[2], ... also starts on a properly aligned address.',
+            'To make room for a hidden null terminator.',
+            'Because C requires all structs to be multiples of 16 bytes.',
+            'To prevent stack overflow.'
+          ]),
+          answer: 'So that in an array S arr[N], every subsequent element arr[1], arr[2], ... also starts on a properly aligned address.',
+          explainEn: 'Array elements are laid out contiguously with stride sizeof(S); trailing padding guarantees arr[i] respects alignment for all i.',
+          explainCn: '陣列元素以 sizeof(S) 為步長連續存放，尾部填充可確保 arr[1], arr[2]... 的每個成員依然滿足硬體對齊要求。'
+        };
+      }
+    },
+    {
+      id: 'A-09', topic: 'alignment', type: 'fill', answerMode: 'number',
+      generate() {
+        // Struct with pointer (8 bytes on 64-bit)
+        const fields = [
+          { name: 'data', type: 'int', size: 4, align: 4 },
+          { name: 'next', type: 'struct Node*', size: 8, align: 8 }
+        ];
+        const lay = layoutStruct(fields);
+        const decl = `typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;`;
+        return {
+          vars: { arch: '64-bit' },
+          prompt: `<p>On a 64-bit system (<code class="inline">sizeof(int)=4, sizeof(void*)=8</code>), what is <code class="inline">sizeof(Node)</code>?</p>${highlightC(decl)}`,
+          answer: String(lay.total),
+          hint: 'Enter an integer (bytes)',
+          explainEn: `<code class="inline">data</code> (4 B) + 4 B internal padding + <code class="inline">next</code> (8 B) = <strong>16</strong> bytes.${renderAlignSvg(lay)}`,
+          explainCn: `<code class="inline">int</code>（4 B）後補 4 B 對齊指標（8 B），總大小為 <strong>16</strong> 位元組。`
+        };
+      }
+    },
+    {
+      id: 'A-10', topic: 'alignment', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'reorder_rule' },
+          prompt: `<p>Which member ordering heuristic generally <strong>minimizes struct padding</strong> without using compiler-specific packed attributes?</p>`,
+          options: shuffle([
+            'Order members from largest alignment requirement to smallest (e.g., double/pointers → int → short → char).',
+            'Order members alphabetically by variable name.',
+            'Alternate char and double members.',
+            'Place all char members at the very beginning before double members.'
+          ]),
+          answer: 'Order members from largest alignment requirement to smallest (e.g., double/pointers → int → short → char).',
+          explainEn: 'Descending alignment order eliminates internal padding completely, leaving only minimal trailing padding if needed.',
+          explainCn: '依對齊大小由大到小排列可徹底消除內部填充，將結構體總大小壓到最小。'
+        };
+      }
+    },
+
+    // ===================== TOPIC 4: ASYMPTOTIC ANALYSIS & BIG-O (10) =====================
+    {
+      id: 'B-01', topic: 'bigo', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = randInt(2, 6), b = randInt(4, 15), d = randInt(5, 20), c = a + randInt(1, 3);
+        let n0 = 1;
+        while ((c - a) * n0 * n0 < b * n0 + d) n0++;
+        return {
+          vars: { a, b, d, c },
+          prompt: `<p>To prove <code class="inline">f(n) = ${a}n&sup2; + ${b}n + ${d} &isin; O(n&sup2;)</code> with witness <code class="inline">c = ${c}</code>, what is the <strong>smallest positive integer <code class="inline">n<sub>0</sub></code></strong> such that <code class="inline">f(n) &le; ${c}n&sup2;</code> for all <code class="inline">n &ge; n<sub>0</sub></code>?</p>`,
+          answer: String(n0),
+          hint: 'Enter a positive integer',
+          explainEn: `Solving <code class="inline">${c - a}n&sup2; &ge; ${b}n + ${d}</code> yields smallest integer <strong>n<sub>0</sub> = ${n0}</strong>.`,
+          explainCn: `解不等式 <code class="inline">${c - a}n&sup2; &ge; ${b}n + ${d}</code> 得最小正整數 <strong>n<sub>0</sub> = ${n0}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-02', topic: 'bigo', type: 'mcq',
+      generate() {
+        const bank = [
+          {
+            q: 'By the formal mathematical definition, <code class="inline">f(n) &isin; O(g(n))</code> if and only if:',
+            ans: 'There exist constants c > 0 and n₀ > 0 such that 0 ≤ f(n) ≤ c·g(n) for ALL n ≥ n₀.',
+            dist: ['For EVERY c > 0, f(n) ≤ c·g(n) for all n ≥ 1.', 'There exists a single n₀ such that f(n₀) ≤ c·g(n₀).', 'f(n) ≥ c·g(n) for all n ≥ n₀.'],
+            en: 'Existential quantifiers ∃ c > 0, ∃ n₀ > 0 followed by universal quantifier ∀ n ≥ n₀.',
+            cn: '存在常數 c > 0 與 n₀ > 0，使得對所有 n ≥ n₀ 皆滿足 0 ≤ f(n) ≤ c·g(n)。'
+          },
+          {
+            q: 'How do you prove by contradiction that <code class="inline">n&sup2; &notin; O(n)</code>?',
+            ans: 'Assume ∃ c, n₀ > 0 with n² ≤ c·n for all n ≥ n₀; dividing by n gives n ≤ c for all n ≥ n₀, which is contradicted by choosing n = max(n₀, ⌈c⌉ + 1).',
+            dist: ['Plug in n = 1 and show 1² > 1.', 'Show that n² is always even.', 'Assume n ≤ c·n² and divide by c.'],
+            en: 'Any fixed constant c is exceeded once n > c, contradicting n ≤ c for all n ≥ n₀.',
+            cn: '假設存在常數 c 使 n² ≤ c·n，同除 n 得 n ≤ c，取 n = max(n₀, ⌈c⌉+1) 即產生矛盾。'
+          }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { def: bank.indexOf(ch) + 1 },
+          prompt: `<p>${ch.q}</p>`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en, explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'B-03', topic: 'bigo', type: 'mcq',
+      generate() {
+        const pool = [
+          { label: '1', r: 1 }, { label: 'log(n)', r: 2 }, { label: 'sqrt(n)', r: 3 },
+          { label: 'n', r: 4 }, { label: 'n log(n)', r: 5 }, { label: 'n²', r: 6 },
+          { label: 'n³', r: 7 }, { label: '2^n', r: 8 }
+        ];
+        const chosen = shuffle(pool).slice(0, 4);
+        const ans = chosen.slice().sort((a, b) => a.r - b.r).map(x => x.label).join(' < ');
+        const set = new Set([ans]);
+        while (set.size < 4) set.add(shuffle(chosen).map(x => x.label).join(' < '));
+        return {
+          vars: { funcs: chosen.map(x => x.label).join(', ') },
+          prompt: `<p>Rank these four growth rates from <strong>slowest to fastest</strong> as <code class="inline">n &rarr; &infin;</code>:</p>`,
+          options: shuffle(Array.from(set)),
+          answer: ans,
+          explainEn: `Correct ascending growth order: <strong>${ans}</strong>.`,
+          explainCn: `增長率由慢到快依序為：<strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'B-04', topic: 'bigo', type: 'fill', answerMode: 'symbolic-exact',
+      generate() {
+        const c = pick([2, 3, 4]);
+        const code = `int fun(int n) {\n    int s = 0;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= i; j++)\n            s += ${c};\n    return s;\n}`;
+        const ans = `${c} * n * (n + 1) / 2`;
+        return {
+          vars: { add_c: c },
+          prompt: `<p>Give an <strong>exact symbolic expression</strong> for <code class="inline">fun(n)</code>:</p>${highlightC(code)}`,
+          answer: ans,
+          hint: 'Symbolic expression in n, e.g.: 3 * n * (n + 1) / 2',
+          explainEn: `Dependent inner loop executes <code class="inline">1 + 2 + ... + n = n(n+1)/2</code> times, adding ${c} each time: <code class="inline">${ans}</code>.`,
+          explainCn: `相依內層迴圈總次數為 <code class="inline">n(n+1)/2</code>，每次加 ${c}，回傳 <code class="inline">${ans}</code>。`
+        };
+      }
+    },
+    {
+      id: 'B-05', topic: 'bigo', type: 'fill', answerMode: 'symbolic-theta',
+      generate() {
+        const cases = [
+          { code: `for (int i = 0; i < n; i++)\n    for (int j = 1; j < n; j *= 2)\n        work();`, ans: 'n * log(n)', en: 'Θ(n) × Θ(log n) = Θ(n log n).', cn: '外層 Θ(n) 乘內層 Θ(log n) 得 Θ(n log n)。' },
+          { code: `for (int i = 0; i < n; i++)\n    for (int j = 0; j < n; j++)\n        work();`, ans: 'n^2', en: 'Independent nested loops: n × n = Θ(n²).', cn: '獨立雙層迴圈：Θ(n²)。' },
+          { code: `for (int i = 1; i < n; i *= 2)\n    work();\nfor (int j = 0; j < n; j++)\n    work();`, ans: 'n', en: 'Sequential loops add: Θ(log n) + Θ(n) = Θ(n).', cn: '順序迴圈取主導項：Θ(log n) + Θ(n) = Θ(n)。' },
+          { code: `for (int i = n; i >= 1; i /= 2)\n    for (int j = 0; j < i; j++)\n        work();`, ans: 'n', en: 'Geometric series n + n/2 + n/4 + ... + 1 = 2n - 1 ∈ Θ(n).', cn: '等比級數 n + n/2 + ... + 1 = 2n - 1 ∈ Θ(n)。' }
+        ];
+        const ch = pick(cases);
+        return {
+          vars: { loop_type: cases.indexOf(ch) + 1 },
+          prompt: `<p>Enter the tightest asymptotic runtime expression inside <strong>&Theta;(...)</strong> (e.g., <code class="inline">n * log(n)</code>, <code class="inline">n^2</code>, <code class="inline">n</code>):</p>${highlightC(ch.code)}`,
+          answer: ch.ans,
+          hint: 'Symbolic expression inside Θ(...)',
+          explainEn: ch.en, explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'B-06', topic: 'bigo', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = pick([4, 5, 6, 7]);
+        const n = Math.pow(2, k);
+        const code = `int c = 0;\nfor (int i = 1; i < ${n}; i *= 2)\n    c++;`;
+        return {
+          vars: { n },
+          prompt: `<p>How many iterations does this logarithmic loop execute (final value of <code class="inline">c</code>)?</p>${highlightC(code)}`,
+          answer: String(k),
+          hint: 'Enter an integer',
+          explainEn: `<code class="inline">i</code> takes values <code class="inline">1, 2, 4, ..., 2<sup>${k-1}</sup></code> (<code class="inline">log<sub>2</sub>(${n}) = <strong>${k}</strong></code> iterations).`,
+          explainCn: `<code class="inline">i</code> 依序為 <code class="inline">1, 2, ..., 2<sup>${k-1}</sup></code>，共執行 <code class="inline">log<sub>2</sub>(${n}) = <strong>${k}</strong></code> 次。`
+        };
+      }
+    },
+    {
+      id: 'B-07', topic: 'bigo', type: 'mcq',
+      generate() {
+        return {
+          vars: { topic: 'log_base_invariance' },
+          prompt: `<p>Why do we omit the base of the logarithm in <code class="inline">&Theta;(log n)</code>?</p>`,
+          options: shuffle([
+            'By change-of-base, log_a(n) = log_b(n) / log_b(a), so different bases differ only by a constant factor.',
+            'Because all logarithms are equal for large n.',
+            'Because Big-Θ only allows base 10.',
+            'Because log(n) is bounded by O(1).'
+          ]),
+          answer: 'By change-of-base, log_a(n) = log_b(n) / log_b(a), so different bases differ only by a constant factor.',
+          explainEn: 'Constant multiplicative factors are absorbed into O / Ω / Θ.',
+          explainCn: '換底公式說明不同底數的對數僅差一個常數倍，在漸近分析中可直接忽略。'
+        };
+      }
+    },
+    {
+      id: 'B-08', topic: 'bigo', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = randInt(2, 5), b = randInt(2, 5);
+        const n = randInt(4, 9);
+        const total = (a * n) * (b * n);
+        const code = `int c = 0;\nfor (int i = 0; i < ${a} * n; i++)\n    for (int j = 0; j < ${b} * n; j++)\n        c++;`;
+        return {
+          vars: { a, b, n },
+          prompt: `<p>What is the exact value of <code class="inline">c</code> when <code class="inline">n = ${n}</code>?</p>${highlightC(code)}`,
+          answer: String(total),
+          hint: 'Enter an integer',
+          explainEn: `Independent loops multiply: <code class="inline">(${a}·${n}) × (${b}·${n}) = ${a*n} × ${b*n} = <strong>${total}</strong></code>.`,
+          explainCn: `獨立雙層迴圈總次數為 <code class="inline">(${a}×${n}) × (${b}×${n}) = <strong>${total}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'B-09', topic: 'bigo', type: 'mcq',
+      generate() {
+        const bank = [
+          { q: 'Does <code class="inline">2<sup>n+1</sup> &isin; O(2<sup>n</sup>)</code> hold?', ans: 'Yes, because 2^(n+1) = 2 · 2^n (constant factor c = 2).', dist: ['No, because n+1 > n.', 'Only for n < 10.', 'No, 2^(n+1) ∈ Ω(4^n).'], en: '2^(n+1) = 2 · 2^n ≤ 2 · 2^n for all n ≥ 1.', cn: '2^(n+1) = 2 · 2^n 僅差常數倍 2，故屬於 O(2^n)。' },
+          { q: 'Does <code class="inline">2<sup>2n</sup> &isin; O(2<sup>n</sup>)</code> hold?', ans: 'No, because 2^(2n) = 4^n = (2^n) · 2^n, whose ratio 2^n grows unboundedly.', dist: ['Yes, with c = 2.', 'Yes, with c = 4.', 'Only for even n.'], en: '4^n / 2^n = 2^n → ∞, so no constant c can bound it.', cn: '2^(2n) = 4^n，與 2^n 的比值為 2^n → ∞，不存在常數上界。' }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { exp_case: bank.indexOf(ch) + 1 },
+          prompt: `<p>${ch.q}</p>`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en, explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'B-10', topic: 'bigo', type: 'fill', answerMode: 'symbolic-exact',
+      generate() {
+        const k = pick([2, 3, 4]);
+        const code = `int fun(int n) {\n    int r = 0;\n    for (int i = 1; i < n; i *= 2)\n        r += ${k};\n    return r;\n}`;
+        const ans = `${k} * log(n)`;
+        return {
+          vars: { k },
+          prompt: `<p>Assume <code class="inline">n &ge; 2</code> is a power of 2 and <code class="inline">log(n)</code> is base 2. Give an <strong>exact symbolic expression</strong> for <code class="inline">fun(n)</code>:</p>${highlightC(code)}`,
+          answer: ans,
+          hint: 'Use log(n) (base 2), e.g.: 3 * log(n)',
+          explainEn: `The loop runs <code class="inline">log(n)</code> times, adding ${k} each iteration ⇒ <code class="inline"><strong>${ans}</strong></code>.`,
+          explainCn: `迴圈執行 <code class="inline">log(n)</code> 次，每次加 ${k}，精確回傳 <code class="inline"><strong>${ans}</strong></code>。`
+        };
+      }
+    }
+  ];
+
+  const ASSESSMENTS = [
+    { key: 'all', title: 'LAB Quiz 2 Part A — All Topics', shortTitle: 'All Topics', desc: 'C Strings, Structs, Memory Alignment & Asymptotic Big-O Analysis' },
+    { key: 'strings', title: 'C Strings & <string.h> Safety', shortTitle: 'C Strings', desc: 'Null terminators, strlen/strcmp/strstr/strncpy/strncat & string literals' },
+    { key: 'structs', title: 'Structs, typedef & Member Access', shortTitle: 'Structs', desc: '. vs ->, pass-by-value vs const pointer, shallow copy & nested structs' },
+    { key: 'alignment', title: 'Struct Memory Alignment & Padding', shortTitle: 'Alignment', desc: 'Internal/trailing padding, byte offsets, SVG slots & reordering' },
+    { key: 'bigo', title: 'Asymptotic Analysis (O / Ω / Θ)', shortTitle: 'Big-O Analysis', desc: 'Witness (c, n₀) proofs, growth ranking & exact loop summations' }
+  ];
+
+  const state = { view: 'welcome', assessmentKey: 'all', focusIdx: 0, instances: {} };
+  function getActiveIds() { const u = new Set(); for (const k of Object.keys(state.instances)) if (state.instances[k]?.questionId) u.add(state.instances[k].questionId); return u; }
+  function genQuestionId() { const u = getActiveIds(); let q; do { q = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (u.has(q)); return q; }
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) history.push(prev.status === 'ok' ? '100%' : '0%');
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(), data: tpl.generate(), userAns: '', status: null, revealed: false, saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null, history
+    };
+  }
+  const STORAGE_KEY = 'parallelLearn:cpsc259:quiz2-partA:v1';
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sig: TEMPLATE_SIG, view: state.view, assessmentKey: state.assessmentKey, focusIdx: state.focusIdx, instances: state.instances })); } catch (e) {} }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY); if (!raw) return false;
+      const saved = JSON.parse(raw); if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) { const inst = saved.instances[t.id]; if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false; }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+  function clearSavedState() { try { localStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) { return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key); }
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) { const inst = state.instances[t.id]; if (inst && inst.firstStatus != null) { answered++; if (inst.firstStatus === 'ok') correct++; } }
+    return { total: list.length, answered, correct, pct: list.length ? Math.round((correct / list.length) * 100) : 0 };
+  }
+  function topicLabel(t) { return { strings: 'C Strings', structs: 'Structs', alignment: 'Alignment', bigo: 'Big-O Analysis' }[t] || t; }
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') { if (s === '') return ''; const n = Number(s); return Number.isFinite(n) ? String(n) : s; }
+    return s.replace(/\s+/g, ' ').trim();
+  }
+  function renderProgressBar(pct) {
+    const cls = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="pl-progress-fill" style="width:${pct}%;"></div><div class="${cls}">${pct}%</div></div>`;
+  }
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments'), sep = document.getElementById('nav-crumb-sep'), wrap = document.getElementById('nav-crumb-wrap'), crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') { navAssess.classList.add('active'); sep.style.display = 'none'; wrap.style.display = 'none'; }
+    else { navAssess.classList.remove('active'); const m = ASSESSMENTS.find(a => a.key === state.assessmentKey); crumb.textContent = m ? m.shortTitle : 'Practice'; sep.style.display = ''; wrap.style.display = ''; }
+  }
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const badge = a.key === 'all' ? `<span class="badge badge-topic-pill">All 4 Topics</span>` : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr><td><button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}<span class="assess-sub">${esc(a.desc)}</span></td><td>${st.total}</td><td>${renderProgressBar(st.pct)}</td><td style="text-align:right;"><button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${st.answered > 0 ? 'Continue' : 'Start'}</button></td></tr>`;
+    }).join('');
+    return `<div class="welcome-wrap"><div class="welcome-intro"><h1>LAB Quiz 2 Part A</h1><p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p></div><div class="pl-card"><div class="pl-card-header bg-primary"><h2>Assessments</h2><button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button></div><div class="table-responsive"><table class="pl-table"><thead><tr><th style="width:52%;">Assessment</th><th style="width:14%;">Questions</th><th style="width:20%;">Score</th><th style="width:14%;text-align:right;">Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div></div>`;
+  }
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+    const tpl = list[state.focusIdx], inst = state.instances[tpl.id], d = inst.data, stats = getAssessmentStats(state.assessmentKey), locked = inst.status !== null;
+    const varChips = Object.entries(d.vars || {}).map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`).join('');
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx), checked = inst.userAns === opt ? 'checked' : '', selClass = inst.userAns === opt ? 'selected' : '';
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}"><input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}><span class="mcq-key">(${letter})</span><div><span>${esc(opt)}</span></div></label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div><input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}><div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div></div>`;
+    }
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = inst.status === 'ok' ? 'bg-success' : (inst.status === 'err' ? 'bg-danger' : 'bg-secondary');
+      let hdrTitle = inst.status === 'ok' ? 'Correct!' : (inst.status === 'err' ? 'Incorrect' : 'Solution');
+      gradingCardHtml = `<div class="pl-card"><div class="pl-card-header ${hdrClass}"><h2>${hdrTitle}</h2></div><div class="pl-card-body"><div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div><p class="explain-en">${d.explainEn}</p><p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p></div></div>`;
+    }
+    const histBadges = inst.history.map(h => `<span class="badge ${h === '100%' ? 'badge-success' : 'badge-danger'}">${h}</span>`).join('');
+    const currentBadge = inst.status === 'ok' ? `<span class="badge badge-success">100%</span>` : (inst.status === 'err' ? `<span class="badge badge-danger">0%</span>` : `<span class="badge badge-info">Open</span>`);
+    const statusLabel = inst.status === 'ok' ? `<span class="badge badge-success">correct</span>` : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = ['jump-btn', i === state.focusIdx ? 'current' : '', st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button">${i + 1}</button>`;
+    }).join('');
+    return `<div class="pl-quiz-grid"><div class="pl-main-col"><div class="pl-card"><div class="pl-card-header bg-primary"><div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;"><h1>Question #${inst.questionId}</h1><span class="badge badge-topic-light">${esc(topicLabel(tpl.topic))}</span></div></div><div class="pl-card-body"><details class="var-details"><summary>Current Variant Parameters</summary><div class="var-chips">${varChips}</div></details><div class="q-prompt">${d.prompt}</div><div class="answer-area">${answerHtml}</div></div><div class="pl-card-footer"><div class="footer-left"><button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button><button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}</div><div class="footer-right">${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}</div></div></div>${gradingCardHtml}</div><aside class="pl-side-col"><div class="pl-card"><div class="pl-card-header bg-secondary"><h2>${esc(meta.shortTitle)}</h2></div><div class="side-overview-wrap"><button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button></div><table class="side-table"><tbody><tr><td>Answered:</td><td><strong>${stats.answered} / ${stats.total}</strong></td></tr><tr><td>Score:</td><td>${renderProgressBar(stats.pct)}</td></tr></tbody></table></div><div class="pl-card"><div class="pl-card-header bg-secondary"><h2>Question #${inst.questionId}</h2></div><table class="side-table"><tbody><tr><td>Question ID:</td><td><span class="mono-id">${inst.questionId}</span></td></tr><tr><td colspan="2"><div style="color:#495057;">All variants:</div><div class="variants-list">${histBadges}${currentBadge}</div></td></tr><tr><td>Status:</td><td>${statusLabel}</td></tr></tbody></table></div><div class="side-nav-btns"><button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button><button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button></div><div class="q-jump-card"><div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div><div class="q-jump-grid">${jumpBtns}</div></div></aside></div>`;
+  }
+  function render() { updateNavbar(); document.getElementById('app-root').innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz(); saveState(); }
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id), inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+      inst.status = (inst.userAns === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      if (tpl.answerMode === 'symbolic-exact') inst.status = checkExactSymbolic(inst.userAns, inst.data.answer) ? 'ok' : 'err';
+      else if (tpl.answerMode === 'symbolic-theta') inst.status = checkThetaSymbolic(inst.userAns, inst.data.answer) ? 'ok' : 'err';
+      else inst.status = (normalizeAns(inst.userAns, tpl.answerMode) === normalizeAns(inst.data.answer, tpl.answerMode)) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false; render();
+  }
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id), inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') { const c = document.querySelector(`input[name="q_${id}"]:checked`); if (!c) return; inst.userAns = inst.data.options[Number(c.value)]; }
+    else { const inp = document.getElementById(`inp_${id}`); if (!inp || inp.value.trim() === '') return; inst.userAns = inp.value; }
+    inst.saved = true; render();
+  }
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) { state.assessmentKey = startBtn.dataset.start; state.focusIdx = 0; state.view = 'quiz'; render(); return; }
+    if (e.target.closest('#btn-reset-all')) { clearSavedState(); TEMPLATES.forEach(t => initQuestion(t, true)); render(); return; }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) { const list = getTemplatesForAssessment(state.assessmentKey); if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); } return; }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const a = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (a === 'check') checkQuestion(id);
+      else if (a === 'save') saveOnly(id);
+      else if (a === 'regen') { const tpl = TEMPLATES.find(t => t.id === id); if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); } }
+      return;
+    }
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) { state.instances[id].userAns = e.target.value; state.instances[id].saved = false; const sn = document.getElementById('saved-note'); if (sn) sn.remove(); saveState(); }
+  });
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) checkQuestion(e.target.id.replace(/^inp_/, ''));
+  });
+  render();
+})();
+</script>
+</body>
+</html>

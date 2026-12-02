@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 5 Part B Coding — CPEN 211 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-success-bg: #d1e7dd;
+    --pl-warning: #ffc107;
+    --pl-warning-bg: #fff3cd;
+    --pl-warning-fg: #664d03;
+    --pl-danger: #dc3545;
+    --pl-danger-bg: #f8d7da;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --ide-bg: #1e293b;
+    --ide-gutter: #0f172a;
+    --ide-fg: #e2e8f0;
+    --ide-border: #334155;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.2rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active { color: #fff; font-weight: 600; }
+  .pl-nav-sep { color: rgba(255, 255, 255, 0.35); user-select: none; }
+
+  .pl-container {
+    max-width: 1240px;
+    margin: 1.4rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1, .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; border-bottom-color: var(--pl-primary); }
+  .pl-card-header.bg-secondary { background: var(--pl-secondary); color: #fff; border-bottom-color: var(--pl-secondary); }
+  .pl-card-header.bg-success { background: var(--pl-success); color: #fff; border-bottom-color: var(--pl-success); }
+  .pl-card-header.bg-danger { background: var(--pl-danger); color: #fff; border-bottom-color: var(--pl-danger); }
+  .pl-card-header.bg-dark { background: var(--pl-dark); color: #fff; border-bottom-color: var(--pl-dark); }
+  .pl-card-body { padding: 1.1rem 1.25rem; }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    line-height: 1.4;
+  }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-sm { padding: 0.25rem 0.62rem; font-size: 0.82rem; }
+  .btn-primary { background: var(--pl-primary); border-color: var(--pl-primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+  .btn-info { background: var(--pl-info); border-color: var(--pl-info); color: #000; }
+  .btn-info:hover:not(:disabled) { background: #31d2f2; }
+  .btn-outline-secondary { background: #fff; border-color: var(--pl-secondary); color: var(--pl-secondary); }
+  .btn-outline-secondary:hover:not(:disabled) { background: var(--pl-secondary); color: #fff; }
+  .btn-outline-light { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+  .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.22em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); font-weight: 500; }
+  .badge-topic { background: #e7f1ff; color: #084298; font-weight: 600; }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-warning { background: var(--pl-warning); color: #000; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 100px;
+    max-width: 220px;
+  }
+  .pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s ease; }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+
+  .overview-wrap { max-width: 1040px; margin: 0 auto; }
+  .overview-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .overview-score-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pl-table { width: 100%; border-collapse: collapse; margin: 0; }
+  .pl-table th, .pl-table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td { border-bottom: none; }
+  .pl-table tbody tr:hover { background: #f8f9fa; }
+  .q-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .q-link-btn:hover { text-decoration: underline; color: var(--pl-primary-hover); }
+  .q-sig-sub {
+    display: block;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  .ref-box {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    font-size: 0.87rem;
+  }
+  .ref-box h3 { margin: 0 0 0.45rem 0; font-size: 0.92rem; color: var(--pl-dark); }
+
+  .pl-focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 74%) minmax(260px, 26%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col, .pl-side-col { min-width: 0; }
+
+  .spec-block p { margin: 0 0 0.65rem 0; }
+  .spec-block ul { margin: 0.3rem 0 0.75rem 0; padding-left: 1.3rem; }
+  .spec-block li { margin-bottom: 0.25rem; }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.87em;
+    color: #0f172a;
+  }
+  pre.static-code {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.65rem 0.85rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 0.5rem 0 0.85rem 0;
+    color: #0f172a;
+  }
+
+  .editor-shell {
+    border: 1px solid var(--ide-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--ide-bg);
+    margin-top: 0.85rem;
+  }
+  .editor-toolbar {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 0.45rem 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--ide-border);
+    font-size: 0.82rem;
+  }
+  .editor-filename {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 600;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .editor-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38bdf8;
+    display: inline-block;
+  }
+  .editor-body {
+    display: flex;
+    position: relative;
+    height: 320px;
+  }
+  .editor-gutter {
+    width: 46px;
+    background: var(--ide-gutter);
+    color: #64748b;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 12px 8px 12px 4px;
+    text-align: right;
+    user-select: none;
+    overflow: hidden;
+    border-right: 1px solid var(--ide-border);
+    white-space: pre;
+    flex-shrink: 0;
+  }
+  .editor-textarea {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background: var(--ide-bg);
+    color: var(--ide-fg);
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+  }
+  .editor-hint {
+    background: #0f172a;
+    color: #94a3b8;
+    border-top: 1px solid var(--ide-border);
+    padding: 0.32rem 0.85rem;
+    font-size: 0.76rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .score-banner {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.85rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .score-banner.full { color: var(--pl-success); }
+  .score-banner.partial { color: #b45309; }
+  .score-banner.zero { color: var(--pl-danger); }
+
+  .test-accordion { display: flex; flex-direction: column; gap: 0.55rem; }
+  .test-item { border: 1px solid var(--pl-border); border-radius: var(--radius); overflow: hidden; background: #fff; }
+  .test-summary {
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    background: #f8f9fa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+    user-select: none;
+  }
+  .test-summary::-webkit-details-marker { display: none; }
+  .test-summary-left { display: flex; align-items: center; gap: 0.55rem; }
+  .test-icon { font-weight: 800; font-size: 1rem; }
+  .test-icon.pass { color: var(--pl-success); }
+  .test-icon.fail { color: var(--pl-danger); }
+  .test-pts { font-family: Consolas, monospace; font-size: 0.82rem; padding: 1px 6px; border-radius: 4px; }
+  .test-pts.pass { background: var(--pl-success-bg); color: #0f5132; }
+  .test-pts.fail { background: var(--pl-danger-bg); color: #842029; }
+  .test-detail { padding: 0.8rem 1rem; border-top: 1px solid var(--pl-border); font-size: 0.85rem; background: #fff; }
+  .test-diag { padding: 0.55rem 0.75rem; border-radius: 5px; margin-bottom: 0.7rem; font-family: Consolas, monospace; font-size: 0.82rem; white-space: pre-wrap; }
+  .test-diag.err { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f5c2c7; }
+  .test-diag.ok { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #badbcc; }
+
+  .subcase-block { border: 1px solid #e9ecef; border-radius: 5px; padding: 0.65rem 0.8rem; margin-bottom: 0.6rem; background: #fcfcfd; }
+  .subcase-block:last-child { margin-bottom: 0; }
+  .subcase-hdr { font-weight: 600; margin-bottom: 0.45rem; display: flex; justify-content: space-between; font-size: 0.84rem; }
+  .io-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; }
+  .io-pane label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--pl-muted); margin-bottom: 3px; text-transform: uppercase; }
+  .io-pre {
+    margin: 0;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 0.45rem 0.6rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    line-height: 1.38;
+    overflow-x: auto;
+    white-space: pre;
+    color: #0f172a;
+  }
+
+  .ref-sol-code {
+    background: var(--ide-bg);
+    color: var(--ide-fg);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    overflow-x: auto;
+    margin: 0 0 0.85rem 0;
+    white-space: pre;
+  }
+  .explain-cn {
+    margin: 0.55rem 0 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  .side-overview-wrap { padding: 0.85rem; display: flex; justify-content: center; border-bottom: 1px solid var(--pl-border); }
+  .side-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .side-table td { padding: 0.48rem 0.85rem; border-top: 1px solid var(--pl-border); vertical-align: middle; }
+  .side-table tr:first-child td { border-top: none; }
+  .side-table td:first-child { color: #495057; white-space: nowrap; width: 42%; }
+  .side-nav-btns { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
+
+  .jump-card { background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: var(--radius); padding: 0.75rem; }
+  .jump-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--pl-muted); margin: 0 0 0.5rem 0; }
+  .jump-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .jump-btn { height: 32px; border-radius: 4px; border: 1px solid var(--pl-border); background: #fff; color: #495057; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
+  .jump-btn.full { background: var(--pl-success-bg); border-color: var(--pl-success); color: #0f5132; }
+  .jump-btn.partial { background: var(--pl-warning-bg); border-color: #d97706; color: var(--pl-warning-fg); }
+  .jump-btn.zero { background: var(--pl-danger-bg); border-color: var(--pl-danger); color: #842029; }
+  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+
+  .toast-msg {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--pl-dark);
+    color: #fff;
+    padding: 0.55rem 0.95rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast-msg.show { opacity: 1; }
+  @media (max-width: 920px) { .pl-focus-grid { grid-template-columns: 1fr; } .editor-body { height: 270px; } }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPEN 211, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+<div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  /* =========================================================================
+     1. IN-BROWSER RV32I + RV32M ASSEMBLY INTERPRETER
+     ========================================================================= */
+  const REG_MAP = {
+    zero:0, ra:1, sp:2, gp:3, tp:4, t0:5, t1:6, t2:7, s0:8, fp:8, s1:9,
+    a0:10, a1:11, a2:12, a3:13, a4:14, a5:15, a6:16, a7:17,
+    s2:18, s3:19, s4:20, s5:21, s6:22, s7:23, s8:24, s9:25, s10:26, s11:27,
+    t3:28, t4:29, t5:30, t6:31
+  };
+  for (let i = 0; i < 32; i++) REG_MAP['x' + i] = i;
+
+  function parseReg(tok) {
+    const k = tok.trim().toLowerCase();
+    if (!(k in REG_MAP)) throw new Error(`Unknown register '${tok}'`);
+    return REG_MAP[k];
+  }
+
+  function parseImm(tok) {
+    const s = tok.trim();
+    if (/^-?0x[0-9a-fA-F]+$/.test(s)) return parseInt(s, 16) | 0;
+    if (/^-?\d+$/.test(s)) return parseInt(s, 10) | 0;
+    throw new Error(`Invalid immediate '${tok}'`);
+  }
+
+  function parseMemOp(tok) {
+    const m = tok.trim().match(/^(-?(?:0x[0-9a-fA-F]+|\d+))?\s*\(\s*([a-zA-Z0-9_]+)\s*\)$/);
+    if (!m) throw new Error(`Invalid memory operand '${tok}' (expected offset(reg))`);
+    return { off: m[1] ? parseImm(m[1]) : 0, rs: parseReg(m[2]) };
+  }
+
+  function assembleRV32(rawCode, entryLabel) {
+    const lines = rawCode.split(/?
+/);
+    const instrs = [];
+    const labels = {};
+    for (let ln = 0; ln < lines.length; ln++) {
+      let line = lines[ln].replace(/#.*$/, '').replace(/\/\/.*$/, '').trim();
+      if (!line) continue;
+      // Handle directives
+      if (/^\.(globl|global|text|section|align|equ)/i.test(line)) continue;
+      while (true) {
+        const lm = line.match(/^([A-Za-z_.$][A-Za-z0-9_.$]*):/);
+        if (!lm) break;
+        labels[lm[1]] = instrs.length;
+        line = line.slice(lm[0].length).trim();
+      }
+      if (!line) continue;
+      const m = line.match(/^([A-Za-z][A-Za-z0-9.]*)(?:\s+(.*))?$/);
+      if (!m) throw new Error(`Line ${ln+1}: syntax error '${line}'`);
+      const op = m[1].toLowerCase();
+      const args = m[2] ? m[2].split(',').map(x => x.trim()).filter(Boolean) : [];
+      instrs.push({ op, args, lineNo: ln + 1 });
+    }
+    if (!(entryLabel in labels)) {
+      throw new Error(`Entry label '${entryLabel}:' not found.`);
+    }
+    return { instrs, labels };
+  }
+
+  function runRV32(prog, entryLabel, initArgs, memInit) {
+    const regs = new Int32Array(32);
+    const INIT_SP = 0x7FFFF000;
+    const SENTINEL_RA = -1;
+    regs[2] = INIT_SP;
+    regs[1] = SENTINEL_RA;
+    // Callee-saved sentinels to verify ABI compliance
+    const CALLEE_REGS = [8, 9, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27];
+    CALLEE_REGS.forEach((r, idx) => { regs[r] = 0x11110000 + idx; });
+    for (let i = 0; i < initArgs.length; i++) regs[10 + i] = initArgs[i] | 0;
+
+    const mem = new Map(); // byte-addressed
+    const wb = (addr, val) => mem.set(addr >>> 0, val & 0xFF);
+    const rb = (addr) => mem.get(addr >>> 0) || 0;
+    const ww = (addr, val) => { wb(addr, val); wb(addr+1, val>>8); wb(addr+2, val>>16); wb(addr+3, val>>24); };
+    const rw = (addr) => (rb(addr) | (rb(addr+1)<<8) | (rb(addr+2)<<16) | (rb(addr+3)<<24)) | 0;
+
+    if (memInit) memInit({ wb, ww });
+
+    let pc = prog.labels[entryLabel];
+    let steps = 0;
+    const MAX_STEPS = 20000;
+
+    const resolveLabel = (tok) => {
+      if (!(tok in prog.labels)) throw new Error(`Undefined label '${tok}'`);
+      return prog.labels[tok];
+    };
+
+    while (pc !== SENTINEL_RA) {
+      if (steps++ > MAX_STEPS) throw new Error('Infinite loop or stack overflow (exceeded 20,000 instructions).');
+      if (pc < 0 || pc >= prog.instrs.length) throw new Error(`PC out of bounds (${pc}). Did you forget 'ret'?`);
+      const ins = prog.instrs[pc];
+      const op = ins.op, a = ins.args;
+      let nextPc = pc + 1;
+
+      const setR = (r, v) => { if (r !== 0) regs[r] = v | 0; };
+
+      switch (op) {
+        case 'nop': break;
+        case 'mv':   setR(parseReg(a[0]), regs[parseReg(a[1])]); break;
+        case 'li':   setR(parseReg(a[0]), parseImm(a[1])); break;
+        case 'neg':  setR(parseReg(a[0]), -regs[parseReg(a[1])]); break;
+        case 'not':  setR(parseReg(a[0]), ~regs[parseReg(a[1])]); break;
+        case 'add':  setR(parseReg(a[0]), regs[parseReg(a[1])] + regs[parseReg(a[2])]); break;
+        case 'sub':  setR(parseReg(a[0]), regs[parseReg(a[1])] - regs[parseReg(a[2])]); break;
+        case 'mul':  setR(parseReg(a[0]), Math.imul(regs[parseReg(a[1])], regs[parseReg(a[2])])); break;
+        case 'and':  setR(parseReg(a[0]), regs[parseReg(a[1])] & regs[parseReg(a[2])]); break;
+        case 'or':   setR(parseReg(a[0]), regs[parseReg(a[1])] | regs[parseReg(a[2])]); break;
+        case 'xor':  setR(parseReg(a[0]), regs[parseReg(a[1])] ^ regs[parseReg(a[2])]); break;
+        case 'sll':  setR(parseReg(a[0]), regs[parseReg(a[1])] << (regs[parseReg(a[2])] & 31)); break;
+        case 'srl':  setR(parseReg(a[0]), regs[parseReg(a[1])] >>> (regs[parseReg(a[2])] & 31)); break;
+        case 'sra':  setR(parseReg(a[0]), regs[parseReg(a[1])] >> (regs[parseReg(a[2])] & 31)); break;
+        case 'slt':  setR(parseReg(a[0]), regs[parseReg(a[1])] < regs[parseReg(a[2])] ? 1 : 0); break;
+        case 'sltu': setR(parseReg(a[0]), (regs[parseReg(a[1])]>>>0) < (regs[parseReg(a[2])]>>>0) ? 1 : 0); break;
+        case 'addi': setR(parseReg(a[0]), regs[parseReg(a[1])] + parseImm(a[2])); break;
+        case 'andi': setR(parseReg(a[0]), regs[parseReg(a[1])] & parseImm(a[2])); break;
+        case 'ori':  setR(parseReg(a[0]), regs[parseReg(a[1])] | parseImm(a[2])); break;
+        case 'xori': setR(parseReg(a[0]), regs[parseReg(a[1])] ^ parseImm(a[2])); break;
+        case 'slli': setR(parseReg(a[0]), regs[parseReg(a[1])] << (parseImm(a[2]) & 31)); break;
+        case 'srli': setR(parseReg(a[0]), regs[parseReg(a[1])] >>> (parseImm(a[2]) & 31)); break;
+        case 'srai': setR(parseReg(a[0]), regs[parseReg(a[1])] >> (parseImm(a[2]) & 31)); break;
+        case 'lw': { const m = parseMemOp(a[1]); setR(parseReg(a[0]), rw(regs[m.rs] + m.off)); break; }
+        case 'sw': { const m = parseMemOp(a[1]); ww(regs[m.rs] + m.off, regs[parseReg(a[0])]); break; }
+        case 'lbu': { const m = parseMemOp(a[1]); setR(parseReg(a[0]), rb(regs[m.rs] + m.off)); break; }
+        case 'lb': { const m = parseMemOp(a[1]); const b = rb(regs[m.rs] + m.off); setR(parseReg(a[0]), (b << 24) >> 24); break; }
+        case 'sb': { const m = parseMemOp(a[1]); wb(regs[m.rs] + m.off, regs[parseReg(a[0])]); break; }
+        case 'beq':  if (regs[parseReg(a[0])] === regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'bne':  if (regs[parseReg(a[0])] !== regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'blt':  if (regs[parseReg(a[0])] < regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'bge':  if (regs[parseReg(a[0])] >= regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'ble':  if (regs[parseReg(a[0])] <= regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'bgt':  if (regs[parseReg(a[0])] > regs[parseReg(a[1])]) nextPc = resolveLabel(a[2]); break;
+        case 'bltu': if ((regs[parseReg(a[0])]>>>0) < (regs[parseReg(a[1])]>>>0)) nextPc = resolveLabel(a[2]); break;
+        case 'bgeu': if ((regs[parseReg(a[0])]>>>0) >= (regs[parseReg(a[1])]>>>0)) nextPc = resolveLabel(a[2]); break;
+        case 'beqz': if (regs[parseReg(a[0])] === 0) nextPc = resolveLabel(a[1]); break;
+        case 'bnez': if (regs[parseReg(a[0])] !== 0) nextPc = resolveLabel(a[1]); break;
+        case 'blez': if (regs[parseReg(a[0])] <= 0) nextPc = resolveLabel(a[1]); break;
+        case 'bgtz': if (regs[parseReg(a[0])] > 0) nextPc = resolveLabel(a[1]); break;
+        case 'j':    nextPc = resolveLabel(a[0]); break;
+        case 'jal':
+          if (a.length === 1) { setR(1, pc + 1); nextPc = resolveLabel(a[0]); }
+          else { setR(parseReg(a[0]), pc + 1); nextPc = resolveLabel(a[1]); }
+          break;
+        case 'call': setR(1, pc + 1); nextPc = resolveLabel(a[0]); break;
+        case 'ret':  nextPc = regs[1]; break;
+        case 'jr':   nextPc = regs[parseReg(a[0])]; break;
+        case 'jalr': {
+          if (a.length === 1) { setR(1, pc + 1); nextPc = regs[parseReg(a[0])]; }
+          else if (a.length === 2) { const m = parseMemOp(a[1]); setR(parseReg(a[0]), pc + 1); nextPc = regs[m.rs] + m.off; }
+          else { setR(parseReg(a[0]), pc + 1); nextPc = regs[parseReg(a[1])] + parseImm(a[2]); }
+          break;
+        }
+        default:
+          throw new Error(`Line ${ins.lineNo}: unsupported instruction '${op}'`);
+      }
+      regs[0] = 0;
+      pc = nextPc;
+    }
+
+    // Verify ABI compliance (sp restored, s0-s11 preserved)
+    if (regs[2] !== INIT_SP) {
+      return { ok: false, error: `ABI Violation: sp was not restored! (expected 0x${(INIT_SP>>>0).toString(16)}, got 0x${(regs[2]>>>0).toString(16)})` };
+    }
+    for (let idx = 0; idx < CALLEE_REGS.length; idx++) {
+      const r = CALLEE_REGS[idx];
+      if (regs[r] !== (0x11110000 + idx)) {
+        return { ok: false, error: `ABI Violation: callee-saved register x${r} was modified without restoring!` };
+      }
+    }
+    return { ok: true, a0: regs[10], rw, rb, steps };
+  }
+
+  /* =========================================================================
+     2. THE 6 FIXED RV32I ASSEMBLY PROBLEMS
+     ========================================================================= */
+  const PROBLEMS = [
+    {
+      num: 1, id: 'Q1', filename: 'sum_range.s', fnName: 'sum_range',
+      title: 'Sum Integers 1 to N (Pre-Test Loop)', topic: 'Loops & Branches',
+      sig: 'int sum_range(int n)  // a0 = n -> returns a0',
+      specHtml: `<p>Write an RV32I function <code class="inline">sum_range</code> that takes <code class="inline">n</code> in <code class="inline">a0</code> and returns <code class="inline">1 + 2 + ... + n</code> in <code class="inline">a0</code>.</p>
+        <ul>
+          <li>If <code class="inline">n &lt;= 0</code>, return <code class="inline">0</code>.</li>
+        </ul>`,
+      starter: `# a0 = n
+# return a0 = 1 + 2 + ... + n (0 if n <= 0)
+sum_range:
+    # complete your code here
+    li a0, 0
+    ret`,
+      solution: `sum_range:
+    li t0, 0          # sum = 0
+    li t1, 1          # i = 1
+sum_loop:
+    bgt t1, a0, sum_done
+    add t0, t0, t1
+    addi t1, t1, 1
+    j sum_loop
+sum_done:
+    mv a0, t0
+    ret`,
+      explainEn: 'Use a pre-test loop (bgt t1, a0, sum_done) so n <= 0 exits immediately with t0 = 0.',
+      explainCn: '使用前測迴圈（bgt t1, a0, sum_done），當 n <= 0 時直接跳出並回傳 0。',
+      suites: [
+        { name: 'Test 1: Edge Cases (n = 0, n = -5)', pts: 2, cases: [{ n: 0, exp: 0 }, { n: -5, exp: 0 }] },
+        { name: 'Test 2: Small N (n = 1, n = 5)', pts: 3, cases: [{ n: 1, exp: 1 }, { n: 5, exp: 15 }] },
+        { name: 'Test 3: Larger N (n = 10, n = 20)', pts: 4, cases: [{ n: 10, exp: 55 }, { n: 20, exp: 210 }] }
+      ],
+      runCase(prog, tc) {
+        const r = runRV32(prog, 'sum_range', [tc.n], null);
+        if (!r.ok) return { pass: false, input: `n = ${tc.n}`, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: `n = ${tc.n}`, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    },
+    {
+      num: 2, id: 'Q2', filename: 'array_sum.s', fnName: 'array_sum',
+      title: 'Sum of 1D 32-Bit Integer Array', topic: '1D Array & lw',
+      sig: 'int array_sum(int* arr, int n)  // a0 = arr, a1 = n -> returns a0',
+      specHtml: `<p>Write an RV32I function <code class="inline">array_sum</code> that sums the <code class="inline">n</code> 32-bit signed integers starting at base address <code class="inline">a0</code>.</p>
+        <ul>
+          <li>Remember: each <code class="inline">int</code> is <strong>4 bytes</strong> (<code class="inline">addi a0, a0, 4</code> or <code class="inline">slli 2</code>).</li>
+          <li>If <code class="inline">n &lt;= 0</code>, return <code class="inline">0</code>.</li>
+        </ul>`,
+      starter: `# a0 = int* arr, a1 = n
+# return a0 = sum of arr[0..n-1]
+array_sum:
+    # complete your code here
+    li a0, 0
+    ret`,
+      solution: `array_sum:
+    li t0, 0          # sum = 0
+    li t1, 0          # i = 0
+arr_loop:
+    bge t1, a1, arr_done
+    lw t2, 0(a0)
+    add t0, t0, t2
+    addi a0, a0, 4
+    addi t1, t1, 1
+    j arr_loop
+arr_done:
+    mv a0, t0
+    ret`,
+      explainEn: 'Advance pointer a0 by 4 bytes per iteration (lw t2, 0(a0); addi a0, a0, 4) while i < n.',
+      explainCn: '每拍讀取 lw t2, 0(a0) 累加後將指標 a0 加 4 位元組，直到 i >= n。',
+      suites: [
+        { name: 'Test 1: Empty & Single Element', pts: 2, cases: [{ arr: [], exp: 0 }, { arr: [42], exp: 42 }] },
+        { name: 'Test 2: Positive Array', pts: 3, cases: [{ arr: [1, 2, 3, 4, 5], exp: 15 }] },
+        { name: 'Test 3: Negative & Mixed Values', pts: 4, cases: [{ arr: [-10, 25, -5, 8, -18], exp: 0 }, { arr: [-3, -7, -2], exp: -12 }] }
+      ],
+      runCase(prog, tc) {
+        const BASE = 0x10000000;
+        const r = runRV32(prog, 'array_sum', [BASE, tc.arr.length], ({ ww }) => {
+          tc.arr.forEach((v, i) => ww(BASE + i * 4, v));
+        });
+        const inp = `arr = [${tc.arr.join(', ')}], n = ${tc.arr.length}`;
+        if (!r.ok) return { pass: false, input: inp, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: inp, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    },
+    {
+      num: 3, id: 'Q3', filename: 'my_strlen.s', fnName: 'my_strlen',
+      title: 'Null-Terminated String Length (lbu)', topic: 'Strings & Byte Loads',
+      sig: 'int my_strlen(char* str)  // a0 = str -> returns a0',
+      specHtml: `<p>Write an RV32I function <code class="inline">my_strlen</code> that returns the length of the null-terminated C string pointed to by <code class="inline">a0</code> (not counting <code class="inline">'\0'</code>).</p>`,
+      starter: `# a0 = char* str
+# return a0 = length of string
+my_strlen:
+    # complete your code here
+    li a0, 0
+    ret`,
+      solution: `my_strlen:
+    li t0, 0          # len = 0
+str_loop:
+    lbu t1, 0(a0)
+    beqz t1, str_done
+    addi t0, t0, 1
+    addi a0, a0, 1
+    j str_loop
+str_done:
+    mv a0, t0
+    ret`,
+      explainEn: 'Load 1 unsigned byte at a time (lbu t1, 0(a0)), exit on 0 (beqz t1, str_done), else increment both len and pointer by 1.',
+      explainCn: '用 lbu 逐位元組讀取，遇到 0（\0）即跳出，否則長度與指標各加 1。',
+      suites: [
+        { name: 'Test 1: Empty String ""', pts: 2, cases: [{ s: '', exp: 0 }] },
+        { name: 'Test 2: Short Strings', pts: 3, cases: [{ s: 'A', exp: 1 }, { s: 'RISC-V', exp: 6 }] },
+        { name: 'Test 3: Longer String', pts: 4, cases: [{ s: 'CPEN 211 ParallelLearn', exp: 22 }] }
+      ],
+      runCase(prog, tc) {
+        const BASE = 0x10001000;
+        const r = runRV32(prog, 'my_strlen', [BASE], ({ wb }) => {
+          for (let i = 0; i < tc.s.length; i++) wb(BASE + i, tc.s.charCodeAt(i));
+          wb(BASE + tc.s.length, 0);
+        });
+        if (!r.ok) return { pass: false, input: `"${tc.s}"`, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: `"${tc.s}"`, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    },
+    {
+      num: 4, id: 'Q4', filename: 'array_max.s', fnName: 'array_max',
+      title: 'Find Maximum Signed Integer in Array', topic: 'Signed Comparison',
+      sig: 'int array_max(int* arr, int n)  // a0 = arr, a1 = n (n >= 1) -> returns a0',
+      specHtml: `<p>Write an RV32I function <code class="inline">array_max</code> that returns the maximum <strong>signed</strong> 32-bit integer in <code class="inline">arr[0..n-1]</code> (assume <code class="inline">n &gt;= 1</code>).</p>
+        <ul>
+          <li>Initialize <code class="inline">max = arr[0]</code> so arrays containing only negative numbers work correctly!</li>
+        </ul>`,
+      starter: `# a0 = int* arr, a1 = n (n >= 1)
+# return a0 = maximum signed element
+array_max:
+    # complete your code here
+    li a0, 0
+    ret`,
+      solution: `array_max:
+    lw t0, 0(a0)      # max = arr[0]
+    li t1, 1          # i = 1
+    addi a0, a0, 4
+max_loop:
+    bge t1, a1, max_done
+    lw t2, 0(a0)
+    ble t2, t0, max_skip
+    mv t0, t2
+max_skip:
+    addi a0, a0, 4
+    addi t1, t1, 1
+    j max_loop
+max_done:
+    mv a0, t0
+    ret`,
+      explainEn: 'Seed max with arr[0] (NOT 0!) and loop i = 1..n-1 updating max whenever arr[i] > max (signed ble/bgt).',
+      explainCn: '初始最大值必須設為 arr[0]（不可設為 0），再以有號比較掃描其餘元素。',
+      suites: [
+        { name: 'Test 1: Single Element', pts: 2, cases: [{ arr: [7], exp: 7 }, { arr: [-99], exp: -99 }] },
+        { name: 'Test 2: Positive & Mixed', pts: 3, cases: [{ arr: [3, 19, 4, 27, 12], exp: 27 }] },
+        { name: 'Test 3: All Negative Values', pts: 4, cases: [{ arr: [-50, -12, -88, -3, -25], exp: -3 }] }
+      ],
+      runCase(prog, tc) {
+        const BASE = 0x10002000;
+        const r = runRV32(prog, 'array_max', [BASE, tc.arr.length], ({ ww }) => {
+          tc.arr.forEach((v, i) => ww(BASE + i * 4, v));
+        });
+        const inp = `arr = [${tc.arr.join(', ')}], n = ${tc.arr.length}`;
+        if (!r.ok) return { pass: false, input: inp, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: inp, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    },
+    {
+      num: 5, id: 'Q5', filename: 'dot_product.s', fnName: 'dot_product',
+      title: 'Dot Product of Two 32-Bit Arrays (RV32M mul)', topic: 'Dual Arrays & mul',
+      sig: 'int dot_product(int* a, int* b, int n)  // a0=a, a1=b, a2=n -> returns a0',
+      specHtml: `<p>Write an RV32I+M function <code class="inline">dot_product</code> that computes <code class="inline">Σ (a[i] * b[i])</code> for <code class="inline">i = 0..n-1</code> and returns the sum in <code class="inline">a0</code>.</p>`,
+      starter: `# a0 = int* a, a1 = int* b, a2 = n
+# return a0 = sum(a[i] * b[i])
+dot_product:
+    # complete your code here
+    li a0, 0
+    ret`,
+      solution: `dot_product:
+    li t0, 0          # acc = 0
+    li t1, 0          # i = 0
+dot_loop:
+    bge t1, a2, dot_done
+    lw t2, 0(a0)
+    lw t3, 0(a1)
+    mul t4, t2, t3
+    add t0, t0, t4
+    addi a0, a0, 4
+    addi a1, a1, 4
+    addi t1, t1, 1
+    j dot_loop
+dot_done:
+    mv a0, t0
+    ret`,
+      explainEn: 'Load a[i] and b[i], multiply with mul t4, t2, t3, accumulate into t0, and advance both pointers by 4.',
+      explainCn: '同時讀取 a[i] 與 b[i]，以 mul 相乘累加並將兩個指標皆推進 4 位元組。',
+      suites: [
+        { name: 'Test 1: Empty & Length 1', pts: 2, cases: [{ a: [], b: [], exp: 0 }, { a: [6], b: [7], exp: 42 }] },
+        { name: 'Test 2: Positive Vectors', pts: 3, cases: [{ a: [1, 2, 3], b: [4, 5, 6], exp: 32 }] },
+        { name: 'Test 3: Signed Vectors', pts: 4, cases: [{ a: [-2, 3, -4, 5], b: [10, -1, -2, 4], exp: 5 }] }
+      ],
+      runCase(prog, tc) {
+        const BA = 0x10003000, BB = 0x10004000;
+        const r = runRV32(prog, 'dot_product', [BA, BB, tc.a.length], ({ ww }) => {
+          tc.a.forEach((v, i) => ww(BA + i * 4, v));
+          tc.b.forEach((v, i) => ww(BB + i * 4, v));
+        });
+        const inp = `a=[${tc.a.join(',')}], b=[${tc.b.join(',')}]`;
+        if (!r.ok) return { pass: false, input: inp, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: inp, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    },
+    {
+      num: 6, id: 'Q6', filename: 'factorial.s', fnName: 'factorial',
+      title: 'Recursive Factorial (Non-Leaf Stack Frame & ABI Check)', topic: 'Recursion & Stack ABI',
+      sig: 'int factorial(int n)  // a0 = n -> returns a0 (must preserve sp & s0-s11!)',
+      specHtml: `<p>Write a <strong>recursive</strong> RV32I+M function <code class="inline">factorial(n)</code> returning <code class="inline">n!</code> (<code class="inline">1</code> for <code class="inline">n &lt;= 1</code>).</p>
+        <ul>
+          <li>The autograder verifies that <code class="inline">sp</code> and all callee-saved registers (<code class="inline">s0–s11</code>) are properly restored upon return!</li>
+        </ul>`,
+      starter: `# a0 = n
+# return a0 = n! (1 if n <= 1)
+factorial:
+    # complete your recursive code here (save ra & n on stack)
+    li a0, 1
+    ret`,
+      solution: `factorial:
+    li t0, 1
+    ble a0, t0, fact_base
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw s0, 8(sp)
+    mv s0, a0
+    addi a0, a0, -1
+    jal ra, factorial
+    mul a0, s0, a0
+    lw s0, 8(sp)
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    ret
+fact_base:
+    li a0, 1
+    ret`,
+      explainEn: 'Allocate a 16-byte stack frame, save ra and s0, recurse on n-1, multiply s0 * a0, then restore s0, ra, and sp before ret.',
+      explainCn: '建立 16 位元組棧框保存 ra 與 s0，遞迴呼叫 factorial(n-1) 後相乘，最後依序還原 s0、ra 與 sp 再 ret。',
+      suites: [
+        { name: 'Test 1: Base Cases (n = 0, n = 1)', pts: 2, cases: [{ n: 0, exp: 1 }, { n: 1, exp: 1 }] },
+        { name: 'Test 2: Small Factorials (n = 3, n = 5)', pts: 3, cases: [{ n: 3, exp: 6 }, { n: 5, exp: 120 }] },
+        { name: 'Test 3: Deeper Recursion (n = 7, n = 9)', pts: 4, cases: [{ n: 7, exp: 5040 }, { n: 9, exp: 362880 }] }
+      ],
+      runCase(prog, tc) {
+        const r = runRV32(prog, 'factorial', [tc.n], null);
+        if (!r.ok) return { pass: false, input: `n = ${tc.n}`, expected: String(tc.exp), actual: 'ERROR', error: r.error };
+        return { pass: r.a0 === tc.exp, input: `n = ${tc.n}`, expected: String(tc.exp), actual: String(r.a0) };
+      }
+    }
+  ];
+
+  /* =========================================================================
+     3. STATE, PERSISTENCE & PARALLELLEARN UI (IDENTICAL TO LAB QUIZ 4 PART B)
+     ========================================================================= */
+  const MAX_TOTAL = PROBLEMS.length * 10;
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz5-partB:v1';
+  const PROBLEM_SIG = PROBLEMS.map(p => p.id).join('|');
+  const state = { view: 'overview', currentIdx: 0, submissions: {} };
+  PROBLEMS.forEach(p => { state.submissions[p.id] = { code: p.starter, score: null, results: null, showSolution: false }; });
+
+  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sig: PROBLEM_SIG, view: state.view, currentIdx: state.currentIdx, submissions: state.submissions })); } catch(e) {} }
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!saved || saved.sig !== PROBLEM_SIG || !saved.submissions) return;
+      for (const p of PROBLEMS) {
+        const s = saved.submissions[p.id];
+        if (!s || typeof s.code !== 'string') continue;
+        state.submissions[p.id] = { code: s.code, score: typeof s.score === 'number' ? s.score : null, results: (typeof s.score === 'number' && s.results) ? s.results : null, showSolution: !!s.showSolution };
+      }
+      if (saved.view === 'overview' || saved.view === 'focus') state.view = saved.view;
+      if (Number.isInteger(saved.currentIdx) && saved.currentIdx >= 0 && saved.currentIdx < PROBLEMS.length) state.currentIdx = saved.currentIdx;
+    } catch(e) {}
+  }
+  loadState();
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getTotalScore() {
+    return PROBLEMS.reduce((acc, p) => acc + (typeof state.submissions[p.id].score === 'number' ? state.submissions[p.id].score : 0), 0);
+  }
+
+  function gradeProblem(prob) {
+    const sub = state.submissions[prob.id];
+    let prog;
+    try {
+      prog = assembleRV32(sub.code, prob.fnName);
+    } catch (err) {
+      sub.score = 0;
+      sub.results = {
+        totalPts: 0, maxPts: 10, compiled: false, compileError: err.message,
+        suites: prob.suites.map(s => ({ name: s.name, pts: s.pts, earned: 0, pass: false, cases: [], error: 'Skipped due to assembly error.' }))
+      };
+      return;
+    }
+    let earnedTotal = 1;
+    const suiteResults = prob.suites.map(s => {
+      const caseResults = s.cases.map((tc, i) => ({ label: `Case ${i+1}`, ...prob.runCase(prog, tc) }));
+      const allPass = caseResults.every(c => c.pass);
+      const earned = allPass ? s.pts : 0;
+      earnedTotal += earned;
+      return { name: s.name, pts: s.pts, earned, pass: allPass, cases: caseResults };
+    });
+    sub.score = earnedTotal;
+    sub.results = { totalPts: earnedTotal, maxPts: 10, compiled: true, compileError: null, suites: suiteResults };
+  }
+
+  function renderProgressBar(pct) {
+    const cls = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="pl-progress-fill" style="width:${pct}%;"></div><div class="${cls}">${pct}%</div></div>`;
+  }
+  function statusBadgeHtml(score) {
+    if (score === null) return `<span class="badge badge-secondary">Not started</span>`;
+    if (score === 10) return `<span class="badge badge-success">100% (10/10)</span>`;
+    if (score > 0) return `<span class="badge badge-warning">Partial (${score}/10)</span>`;
+    return `<span class="badge badge-danger">0% (0/10)</span>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments'), sep = document.getElementById('nav-sep'), cw = document.getElementById('nav-crumb-wrap'), cr = document.getElementById('nav-crumb');
+    if (state.view === 'overview') { navAssess.classList.add('active'); sep.style.display = 'none'; cw.style.display = 'none'; }
+    else { navAssess.classList.remove('active'); const p = PROBLEMS[state.currentIdx]; cr.textContent = `${p.id}: ${p.fnName}`; sep.style.display = ''; cw.style.display = ''; }
+  }
+
+  function renderOverview() {
+    const total = getTotalScore(), pct = Math.round((total / MAX_TOTAL) * 100);
+    const rows = PROBLEMS.map((p, idx) => `<tr>
+      <td><strong>${p.id}</strong></td>
+      <td><button class="q-link-btn" data-open="${idx}" type="button">${esc(p.title)}</button><span class="q-sig-sub">${esc(p.sig)}</span></td>
+      <td><span class="badge badge-topic">${esc(p.topic)}</span></td>
+      <td>10 pts</td>
+      <td>${statusBadgeHtml(state.submissions[p.id].score)}</td>
+      <td style="text-align:right;"><button class="btn btn-primary btn-sm" data-open="${idx}" type="button">Open</button></td>
+    </tr>`).join('');
+
+    return `<div class="overview-wrap">
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h1>Quiz 5 Part B — RISC-V Assembly Coding Lab (Auto-Graded)</h1>
+          <span class="badge badge-light-outline">${PROBLEMS.length} Fixed RV32I Problems</span>
+        </div>
+        <div class="overview-summary">
+          <div class="overview-score-meta"><span><strong>Total Score:</strong> ${total} / ${MAX_TOTAL} points</span>${renderProgressBar(pct)}</div>
+          <span style="font-size:0.84rem;color:var(--pl-muted);">RV32I+M Autograder • 1 pt Assembly + 9 pts Test Suites &amp; ABI Check per Question</span>
+        </div>
+        <div class="table-responsive"><table class="pl-table"><thead><tr><th style="width:7%;">ID</th><th style="width:44%;">Question &amp; Signature</th><th style="width:17%;">Topic</th><th style="width:9%;">Points</th><th style="width:14%;">Status</th><th style="width:9%;text-align:right;">Action</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-secondary"><h2>CPEN 211 Reference: RV32I Calling Convention &amp; Supported Instructions</h2></div>
+        <div class="pl-card-body"><div class="ref-grid">
+          <div class="ref-box"><h3>ABI Registers</h3><pre class="static-code" style="margin:0;">Args / Ret : a0–a7 (return in a0)
+Caller-Saved: ra, t0–t6, a0–a7
+Callee-Saved: sp, s0–s11 (must restore!)</pre></div>
+          <div class="ref-box"><h3>Supported Instructions</h3><pre class="static-code" style="margin:0;">add/sub/mul/addi/slli/srli/srai/and/or/xor
+lw/sw/lb/lbu/sb  |  beq/bne/blt/bge/ble/bgt/beqz/bnez
+j/jal/jalr/ret/mv/li/neg/not/nop</pre></div>
+        </div></div>
+      </div>
+    </div>`;
+  }
+
+  function renderTestResults(res) {
+    if (!res) return '';
+    const pct = Math.round((res.totalPts / res.maxPts) * 100);
+    const bannerCls = pct === 100 ? 'full' : (pct > 0 ? 'partial' : 'zero');
+    const compRow = `<details class="test-item" ${!res.compiled ? 'open' : ''}>
+      <summary class="test-summary"><span class="test-summary-left"><span class="test-icon ${res.compiled?'pass':'fail'}">${res.compiled?'✓':'✗'}</span><span class="test-pts ${res.compiled?'pass':'fail'}">[${res.compiled?1:0}/1]</span><span>Assembly Syntax</span></span><span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span></summary>
+      <div class="test-detail">${res.compiled ? `<div class="test-diag ok">Assembled cleanly with zero syntax errors.</div>` : `<div class="test-diag err">${esc(res.compileError)}</div>`}</div>
+    </details>`;
+    const suiteRows = res.suites.map(s => `<details class="test-item" ${!s.pass && res.compiled ? 'open' : ''}>
+      <summary class="test-summary"><span class="test-summary-left"><span class="test-icon ${s.pass?'pass':'fail'}">${s.pass?'✓':'✗'}</span><span class="test-pts ${s.pass?'pass':'fail'}">[${s.earned}/${s.pts}]</span><span>${esc(s.name)}</span></span><span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span></summary>
+      <div class="test-detail">${s.cases.length ? s.cases.map(c => `<div class="subcase-block"><div class="subcase-hdr"><span>${c.pass?'✓':'✗'} ${esc(c.label)}</span><span class="badge ${c.pass?'badge-success':'badge-danger'}">${c.pass?'PASS':'FAIL'}</span></div>${c.error?`<div class="test-diag err">${esc(c.error)}</div>`:''}<div class="io-grid"><div class="io-pane"><label>Input</label><pre class="io-pre">${esc(c.input)}</pre></div><div class="io-pane"><label>Expected a0</label><pre class="io-pre">${esc(c.expected)}</pre></div><div class="io-pane"><label>Actual a0</label><pre class="io-pre">${esc(c.actual)}</pre></div></div></div>`).join('') : `<div class="test-diag err">${esc(s.error||'Skipped.')}</div>`}</div>
+    </details>`).join('');
+    return `<div class="pl-card"><div class="pl-card-header ${pct===100?'bg-success':(pct>0?'bg-secondary':'bg-danger')}"><h2>Test Results</h2></div><div class="pl-card-body"><div class="score-banner ${bannerCls}">Score: ${res.totalPts}/${res.maxPts} (${pct}%)</div><div class="test-accordion">${compRow}${suiteRows}</div></div></div>`;
+  }
+
+  function renderFocus() {
+    const p = PROBLEMS[state.currentIdx], sub = state.submissions[p.id];
+    const total = getTotalScore(), totalPct = Math.round((total / MAX_TOTAL) * 100);
+    const gutterText = Array.from({ length: Math.max(sub.code.split('
+').length, 12) }, (_, i) => i + 1).join('
+');
+    const refSolHtml = sub.showSolution ? `<div class="pl-card"><div class="pl-card-header bg-dark"><h2>Reference Solution — ${esc(p.filename)}</h2></div><div class="pl-card-body"><pre class="ref-sol-code">${esc(p.solution)}</pre><p style="margin:0;font-size:0.92rem;"><strong>Strategy:</strong> ${esc(p.explainEn)}</p><p class="explain-cn"><strong>中文解析：</strong>${esc(p.explainCn)}</p></div></div>` : '';
+    const jumpBtns = PROBLEMS.map((item, i) => {
+      const sc = state.submissions[item.id].score;
+      const cls = ['jump-btn', i===state.currentIdx?'current':'', sc===10?'full':(sc!==null&&sc>0?'partial':(sc===0?'zero':''))].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="${item.id}: ${esc(item.fnName)}">${item.num}</button>`;
+    }).join('');
+
+    return `<div class="pl-focus-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary"><div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;"><h1>${p.id}. ${esc(p.title)}</h1><span class="badge badge-light-outline">${esc(p.topic)}</span></div><span class="badge badge-light-outline">10 points</span></div>
+          <div class="pl-card-body">
+            <div class="spec-block">${p.specHtml}</div>
+            <div class="editor-shell">
+              <div class="editor-toolbar"><span class="editor-filename"><span class="editor-dot"></span>${esc(p.filename)}</span><button class="btn btn-outline-light btn-sm" id="btn-restore" type="button">Restore original file</button></div>
+              <div class="editor-body"><div class="editor-gutter" id="editor-gutter" aria-hidden="true">${gutterText}</div><textarea class="editor-textarea" id="code-editor" spellcheck="false" autocomplete="off" aria-label="RV32I Assembly Editor">${esc(sub.code)}</textarea></div>
+              <div class="editor-hint"><span>Tab inserts 4 spaces • Standard RV32I+M assembly</span><span>Signature: <code style="color:#7dd3fc;">${esc(p.sig)}</code></span></div>
+            </div>
+          </div>
+          <div class="pl-card-footer">
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;"><button class="btn btn-primary" id="btn-grade" type="button">Save &amp; Grade</button><button class="btn btn-outline-secondary" id="btn-toggle-sol" type="button">${sub.showSolution?'Hide Reference Solution':'Show Reference Solution'}</button></div>
+            <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Unlimited auto-graded attempts</span>
+          </div>
+        </div>
+        ${renderTestResults(sub.results)}${refSolHtml}
+      </div>
+      <aside class="pl-side-col">
+        <div class="pl-card"><div class="pl-card-header bg-secondary"><h2>Quiz 5 Part B</h2></div><div class="side-overview-wrap"><button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button></div><table class="side-table"><tbody><tr><td>Total points:</td><td><strong>${total} / ${MAX_TOTAL}</strong></td></tr><tr><td>Score:</td><td>${renderProgressBar(totalPct)}</td></tr></tbody></table></div>
+        <div class="pl-card"><div class="pl-card-header bg-secondary"><h2>Question ${p.id}</h2></div><table class="side-table"><tbody><tr><td>Status:</td><td>${statusBadgeHtml(sub.score)}</td></tr><tr><td>Total points:</td><td><strong>${sub.score===null?'—':sub.score} / 10</strong></td></tr><tr><td colspan="2" style="text-align:right;font-size:0.8rem;color:var(--pl-muted);">Auto-graded RV32I question</td></tr></tbody></table></div>
+        <div class="side-nav-btns"><button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.currentIdx===0?'disabled':''}>Previous question</button><button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.currentIdx===PROBLEMS.length-1?'disabled':''}>Next question</button></div>
+        <div class="jump-card"><div class="jump-title">Questions (${state.currentIdx+1} / ${PROBLEMS.length})</div><div class="jump-grid">${jumpBtns}</div></div>
+      </aside>
+    </div>`;
+  }
+
+  function bindEditor() {
+    const ta = document.getElementById('code-editor'), gut = document.getElementById('editor-gutter');
+    if (!ta) return;
+    const p = PROBLEMS[state.currentIdx];
+    const sync = () => { gut.textContent = Array.from({ length: Math.max(ta.value.split('
+').length, 12) }, (_, i) => i + 1).join('
+'); gut.scrollTop = ta.scrollTop; };
+    ta.addEventListener('input', () => { state.submissions[p.id].code = ta.value; saveState(); sync(); });
+    ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart, end = ta.selectionEnd; ta.value = ta.value.slice(0,s) + '    ' + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s + 4; state.submissions[p.id].code = ta.value; saveState(); sync(); }
+    });
+  }
+
+  function render() { updateNavbar(); document.getElementById('app-root').innerHTML = state.view === 'overview' ? renderOverview() : renderFocus(); saveState(); if (state.view === 'focus') bindEditor(); }
+  document.getElementById('nav-assessments').addEventListener('click', () => { state.view = 'overview'; render(); });
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const ob = e.target.closest('[data-open]'); if (ob) { state.currentIdx = Number(ob.dataset.open); state.view = 'focus'; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (e.target.closest('#btn-overview')) { state.view = 'overview'; render(); return; }
+    if (e.target.closest('#btn-prev') && state.currentIdx > 0) { state.currentIdx--; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (e.target.closest('#btn-next') && state.currentIdx < PROBLEMS.length - 1) { state.currentIdx++; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    const jb = e.target.closest('[data-jump]'); if (jb) { state.currentIdx = Number(jb.dataset.jump); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if (e.target.closest('#btn-restore')) { const p = PROBLEMS[state.currentIdx]; state.submissions[p.id].code = p.starter; render(); showToast(`Restored ${p.filename}.`); return; }
+    if (e.target.closest('#btn-toggle-sol')) { const p = PROBLEMS[state.currentIdx]; state.submissions[p.id].showSolution = !state.submissions[p.id].showSolution; render(); return; }
+    if (e.target.closest('#btn-grade')) { const p = PROBLEMS[state.currentIdx]; const ta = document.getElementById('code-editor'); if (ta) state.submissions[p.id].code = ta.value; gradeProblem(p); render(); const sc = state.submissions[p.id].score; showToast(sc===10?`✓ ${p.id}: 10/10 (100%) — All tests passed!`:`${p.id} graded: ${sc}/10.`); return; }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

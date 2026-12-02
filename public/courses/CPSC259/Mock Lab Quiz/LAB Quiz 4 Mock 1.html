@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mock Test 1 — CPSC 259, 2026W1 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-warning: #ffc107;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-nav-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.1rem;
+  }
+  .pl-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active { color: #fff; font-weight: 600; }
+  .pl-nav-sep { color: rgba(255, 255, 255, 0.35); font-size: 0.85rem; user-select: none; }
+
+  /* Countdown Timer Pill */
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    font-family: Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .timer-pill.warn {
+    background: rgba(255, 193, 7, 0.22);
+    border-color: #ffc107;
+    color: #ffe69c;
+  }
+  .timer-pill.danger {
+    background: rgba(220, 53, 69, 0.3);
+    border-color: #f87171;
+    color: #fecaca;
+    animation: pulse-timer 1.2s infinite;
+  }
+  .timer-pill.finished {
+    background: rgba(25, 135, 84, 0.28);
+    border-color: #4ade80;
+    color: #bbf7d0;
+  }
+  @keyframes pulse-timer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1220px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Cards */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; border-bottom-color: var(--pl-primary); }
+  .pl-card-header.bg-secondary { background: var(--pl-secondary); color: #fff; border-bottom-color: var(--pl-secondary); }
+  .pl-card-header.bg-success { background: var(--pl-success); color: #fff; border-bottom-color: var(--pl-success); }
+  .pl-card-header.bg-danger { background: var(--pl-danger); color: #fff; border-bottom-color: var(--pl-danger); }
+  .pl-card-header.bg-warning { background: #b45309; color: #fff; border-bottom-color: #b45309; }
+  .pl-card-body { padding: 1.15rem 1.25rem; }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.82rem; }
+  .btn-lg { padding: 0.55rem 1.35rem; font-size: 1rem; font-weight: 600; }
+  .btn-primary { background: var(--pl-primary); border-color: var(--pl-primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); border-color: var(--pl-primary-hover); }
+  .btn-info { background: var(--pl-info); border-color: var(--pl-info); color: #000; }
+  .btn-info:hover:not(:disabled) { background: #31d2f2; border-color: #25cff2; }
+  .btn-outline-danger { background: #fff; border-color: var(--pl-danger); color: var(--pl-danger); }
+  .btn-outline-danger:hover:not(:disabled) { background: var(--pl-danger); color: #fff; }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover { background: rgba(255, 255, 255, 0.28); color: #fff; }
+
+  .pl-card-footer .btn { font-size: 0.96rem; font-weight: 400; padding: 0.375rem 0.78rem; }
+  .pl-card-footer .footer-left { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .pl-card-footer .footer-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .btn-note { font-size: 0.84rem; font-style: italic; margin-left: 0.35rem; opacity: 0.92; }
+  .variant-note { font-size: 0.8rem; font-style: italic; color: var(--pl-muted); }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-warning { background: #f59e0b; color: #fff; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s ease; }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green { color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
+
+  /* Welcome / Overview Page */
+  .welcome-wrap { max-width: 860px; margin: 0 auto; }
+  .welcome-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+  .welcome-bar h1 { margin: 0; font-size: 1.45rem; font-weight: 600; }
+
+  .summary-banner {
+    background: #e7f1ff;
+    border: 1px solid #9ec5fe;
+    border-radius: var(--radius);
+    padding: 0.9rem 1.15rem;
+    margin-bottom: 1.15rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .summary-banner h2 { margin: 0; font-size: 1.1rem; color: #084298; }
+
+  .pl-table { width: 100%; border-collapse: collapse; margin: 0; }
+  .pl-table th, .pl-table td {
+    padding: 0.72rem 1rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td { border-bottom: none; }
+  .pl-table tbody tr:hover { background: #f8f9fa; }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover { text-decoration: underline; color: var(--pl-primary-hover); }
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  /* Two-Column Focus Mode */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 73%) minmax(260px, 27%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col, .pl-side-col { min-width: 0; }
+
+  /* Sidebar */
+  .side-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td { border-top: none; }
+  .side-table td:first-child { color: #495057; white-space: nowrap; width: 44%; }
+  .side-overview-wrap {
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
+  .jump-btn.correct { background: #d1e7dd; border-color: var(--pl-success); color: #0f5132; }
+  .jump-btn.partial { background: #fff3cd; border-color: #f59e0b; color: #664d03; }
+  .jump-btn.wrong { background: #f8d7da; border-color: var(--pl-danger); color: #842029; }
+  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+
+  /* Question Prompts & Multi-Blank Rows */
+  .q-prompt { font-size: 0.96rem; margin-bottom: 1rem; }
+  .q-prompt p { margin: 0 0 0.65rem 0; }
+  .q-prompt ul, .q-prompt ol { margin: 0.35rem 0 0.75rem 1.35rem; padding: 0; }
+  .q-prompt li { margin-bottom: 0.3rem; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .svg-wrap {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 6px;
+    padding: 10px;
+    margin: 0.65rem 0 0.85rem 0;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+
+  /* Multi-Blank Field Group */
+  .blanks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+  }
+  .blank-item {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.8rem 0.95rem;
+  }
+  .blank-item.b-ok { background: #f0fdf4; border-color: #86efac; }
+  .blank-item.b-err { background: #fef2f2; border-color: #fca5a5; }
+  .blank-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    color: #212529;
+  }
+  .blank-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .fill-input, .select-input {
+    width: 100%;
+    max-width: 480px;
+    padding: 0.48rem 0.72rem;
+    font-size: 0.93rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .select-input { font-family: inherit; max-width: 100%; }
+  .fill-input:focus, .select-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .fill-input[readonly], .select-input:disabled {
+    background: #e9ecef;
+    color: #495057;
+  }
+  .input-hint { font-size: 0.79rem; color: var(--pl-muted); margin-top: 0.3rem; }
+
+  /* C Code Editor */
+  .editor-shell {
+    border: 1px solid #334155;
+    border-radius: 6px;
+    overflow: hidden;
+    margin-top: 0.75rem;
+    background: #0f172a;
+  }
+  .editor-topbar {
+    background: #1e293b;
+    color: #cbd5e1;
+    padding: 0.45rem 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    border-bottom: 1px solid #334155;
+  }
+  .editor-wrap {
+    display: flex;
+    align-items: stretch;
+    max-height: 460px;
+    overflow: auto;
+  }
+  .line-nums {
+    background: #0f172a;
+    color: #64748b;
+    padding: 12px 10px 12px 12px;
+    text-align: right;
+    font-family: Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    user-select: none;
+    border-right: 1px solid #1e293b;
+    min-width: 42px;
+  }
+  .code-textarea {
+    flex: 1;
+    min-height: 320px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: none;
+    outline: none;
+    resize: vertical;
+    padding: 12px 14px;
+    font-family: Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    tab-size: 4;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
+  }
+  .code-textarea[readonly] { opacity: 0.8; }
+
+  /* Autograder Test Results */
+  .test-case-card {
+    border: 1px solid var(--pl-border);
+    border-radius: 6px;
+    margin-bottom: 0.65rem;
+    overflow: hidden;
+  }
+  .test-case-hdr {
+    padding: 0.5rem 0.85rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    background: #f8f9fa;
+  }
+  .test-case-hdr.pass { background: #d1e7dd; color: #0f5132; }
+  .test-case-hdr.fail { background: #f8d7da; color: #842029; }
+  .test-case-body {
+    padding: 0.75rem 0.9rem;
+    background: #fff;
+    border-top: 1px solid var(--pl-border);
+    font-size: 0.84rem;
+  }
+  .ascii-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+  }
+  .ascii-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 0.5rem 0.7rem;
+  }
+  .ascii-box .lbl {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+  }
+  .ascii-box pre {
+    margin: 0;
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: #0f172a;
+    overflow-x: auto;
+  }
+
+  /* Solution / Explanation Box */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.9rem;
+  }
+  .explain-en { margin: 0 0 0.65rem 0; font-size: 0.92rem; }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <div class="pl-nav-left">
+      <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+      <span class="pl-nav-course">CPSC 259, 2026W1</span>
+      <ul class="pl-nav-links">
+        <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+        <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+        <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button">Mock Test 1</button></li>
+      </ul>
+    </div>
+    <div class="pl-nav-right">
+      <div class="timer-pill" id="nav-timer">⏱ 50:00</div>
+    </div>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================================
+     HELPERS: ESCAPE, SHUFFLE, C HIGHLIGHTING, INLINE TREE SVG
+     ========================================================================= */
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function highlightC(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(int|void|char|struct|typedef|return|if|else|while|for|NULL|TRUE|FALSE|BinaryNode|Node)\b/g, (m) => {
+      if (['int','void','char','struct','typedef','NULL','TRUE','FALSE','BinaryNode','Node'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  function mkNode(val, left = null, right = null) { return { val, left, right }; }
+
+  function renderTreeSVG(root, highlightVals = []) {
+    if (!root) return '';
+    const hlSet = new Set(Array.isArray(highlightVals) ? highlightVals : [highlightVals]);
+    const coords = new Map();
+    let xIdx = 0, maxDepth = 0;
+    function assign(nd, depth) {
+      if (!nd) return;
+      assign(nd.left, depth + 1);
+      coords.set(nd, { x: xIdx * 48 + 34, y: depth * 56 + 32 });
+      xIdx++;
+      if (depth > maxDepth) maxDepth = depth;
+      assign(nd.right, depth + 1);
+    }
+    assign(root, 0);
+    const width = Math.max(280, xIdx * 48 + 20);
+    const height = (maxDepth + 1) * 56 + 18;
+    let edges = '', nodes = '';
+    function draw(nd) {
+      if (!nd) return;
+      const p = coords.get(nd);
+      if (nd.left) {
+        const c = coords.get(nd.left);
+        edges += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#64748b" stroke-width="2" />`;
+      }
+      if (nd.right) {
+        const c = coords.get(nd.right);
+        edges += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#64748b" stroke-width="2" />`;
+      }
+      const isHL = hlSet.has(nd.val);
+      const fill = isHL ? '#fef3c7' : '#ffffff';
+      const stroke = isHL ? '#d97706' : '#002145';
+      const sw = isHL ? '3' : '2.2';
+      nodes += `<circle cx="${p.x}" cy="${p.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />`;
+      nodes += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700" fill="#0f172a">${nd.val}</text>`;
+      draw(nd.left);
+      draw(nd.right);
+    }
+    draw(root);
+    return `<div class="svg-wrap"><svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Binary Tree Diagram">${edges}${nodes}</svg></div>`;
+  }
+
+  function fmtPts(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+  }
+
+  /* =========================================================================
+     FIXED TREES FOR DIAGRAMS
+     ========================================================================= */
+  const Q2_TREE = mkNode(35,
+    mkNode(12,
+      mkNode(71, null, mkNode(9)),
+      mkNode(24, mkNode(53), mkNode(16))),
+    mkNode(48,
+      mkNode(82, mkNode(6), null),
+      null)
+  );
+
+  const Q5_TREE = mkNode(20,
+    mkNode(11,
+      mkNode(4, mkNode(2), mkNode(7)),
+      mkNode(15)),
+    mkNode(34,
+      null,
+      mkNode(49, mkNode(41), null))
+  );
+
+  /* =========================================================================
+     MOCK  — 6 MULTI-BLANK QUESTIONS (4 PTS EACH, 2 ATTEMPTS)
+                 + 1 C CODING QUESTION (16 PTS, 40 ATTEMPTS) = 40 PTS TOTAL
+     ========================================================================= */
+  const QUESTIONS = [
+    {
+      id: 'Q1',
+      qid: '418205',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>Using UBC CPSC 259 conventions (an empty tree has height <code class="inline">0</code>, a single-node tree has height <code class="inline">1</code>, and the root is at <strong>level 0</strong>), answer both parts below:</p>
+        <p><strong>Part A:</strong> Consider a <strong>complete binary tree</strong> containing exactly <strong>5,130</strong> nodes.</p>
+        <p><strong>Part B:</strong> Consider a <strong>full 5-ary tree</strong> (every node has either 0 or 5 children) of height <code class="inline">h = 5</code>.</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Height of the 5,130-node complete binary tree:', type: 'text', mode: 'number', answer: '13', hint: 'Integer (empty = 0, single root = 1)' },
+        { key: 'b2', label: '2. Number of nodes on the lowest (bottom) level:', type: 'text', mode: 'number', answer: '1035', hint: 'Integer' },
+        { key: 'b3', label: '3. Number of nodes on the second-lowest level:', type: 'text', mode: 'number', answer: '2048', hint: 'Integer' },
+        { key: 'b4', label: '4. Difference (Max − Min) between maximum and minimum nodes in the full 5-ary tree (h = 5):', type: 'text', mode: 'number', answer: '760', hint: 'Integer' }
+      ],
+      explainEn: `
+        <strong>Part A (N = 5,130):</strong> Since <code class="inline">2<sup>12</sup> − 1 = 4,095 &lt; 5,130 ≤ 2<sup>13</sup> − 1 = 8,191</code>, levels 0 through 11 are completely filled (4,095 nodes) and level 12 is partially filled.<br>
+        • Height = <strong>13</strong> (levels 0..12).<br>
+        • Lowest level (level 12) = <code class="inline">5130 − 4095 = <strong>1035</strong></code> nodes.<br>
+        • Second-lowest level (level 11, completely full) = <code class="inline">2<sup>11</sup> = <strong>2048</strong></code> nodes.<br><br>
+        <strong>Part B (Full 5-ary tree, h = 5):</strong><br>
+        • <code class="inline">Max(5, 5) = (5<sup>5</sup> − 1) / (5 − 1) = 3124 / 4 = 781</code>.<br>
+        • <code class="inline">Min(5, 5) = 1 + 5(5 − 1) = 21</code>.<br>
+        • Difference = <code class="inline">781 − 21 = <strong>760</strong></code>.
+      `,
+      explainCn: `
+        <strong>Part A：</strong>因 <code class="inline">2<sup>12</sup> − 1 = 4095 &lt; 5130 ≤ 2<sup>13</sup> − 1 = 8191</code>，第 0 至 11 層全滿，第 12 層為最底層，故樹高 <strong>13</strong>、最底層有 <code class="inline">5130 − 4095 = <strong>1035</strong></code> 個節點、次底層（第 11 層全滿）有 <code class="inline">2<sup>11</sup> = <strong>2048</strong></code> 個節點。<br>
+        <strong>Part B：</strong>滿 5 元樹最大節點數為 <code class="inline">(5<sup>5</sup> − 1)/4 = 781</code>，最小為 <code class="inline">1 + 5×4 = 21</code>，兩者相差 <strong>760</strong>。
+      `
+    },
+    {
+      id: 'Q2',
+      qid: '792641',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>Consider the 10-node general (non-BST) binary tree shown below. Highlighted nodes are <code class="inline">12</code> and <code class="inline">6</code>.</p>
+        ${renderTreeSVG(Q2_TREE, [12, 6])}
+        <p>Using CPSC 259 conventions (empty tree height = <code class="inline">0</code>, root depth = <code class="inline">0</code>), fill in all four blanks below. Separate traversal numbers with single spaces.</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Height of node 12:', type: 'text', mode: 'number', answer: '3', hint: 'Integer (number of nodes on longest path from 12 to a leaf)' },
+        { key: 'b2', label: '2. Depth (level) of node 6:', type: 'text', mode: 'number', answer: '3', hint: 'Integer (number of edges from root 35 to 6)' },
+        { key: 'b3', label: '3. In-order traversal sequence:', type: 'text', mode: 'sequence', answer: '71 9 12 53 24 16 35 6 82 48', hint: 'Space-separated integers (10 numbers)' },
+        { key: 'b4', label: '4. Post-order traversal sequence:', type: 'text', mode: 'sequence', answer: '9 71 53 16 24 12 6 82 48 35', hint: 'Space-separated integers (10 numbers)' }
+      ],
+      explainEn: `
+        • <strong>Height(12)</strong>: Longest downward path <code class="inline">12 → 71 → 9</code> (or <code class="inline">12 → 24 → 53</code>) has <strong>3</strong> nodes.<br>
+        • <strong>Depth(6)</strong>: Path <code class="inline">35 → 48 → 82 → 6</code> has <strong>3</strong> edges.<br>
+        • <strong>In-order (Left → Root → Right)</strong>: <code class="inline">71 9 12 53 24 16 35 6 82 48</code>.<br>
+        • <strong>Post-order (Left → Right → Root)</strong>: <code class="inline">9 71 53 16 24 12 6 82 48 35</code>.
+      `,
+      explainCn: `
+        高度算「節點數」：<code class="inline">12 → 71 → 9</code> 共 3 個節點；深度算「邊數」：<code class="inline">35 → 48 → 82 → 6</code> 共 3 條邊。中序（左中右）為 <code class="inline">71 9 12 53 24 16 35 6 82 48</code>，後序（左右中）為 <code class="inline">9 71 53 16 24 12 6 82 48 35</code>。
+      `
+    },
+    {
+      id: 'Q3',
+      qid: '530914',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>Start with an initially empty <strong>Binary Search Tree (BST)</strong> following CPSC 259 conventions (left subtree <code class="inline">&lt; x</code>, right subtree <code class="inline">&gt;= x</code>). Insert the following 10 distinct keys in exact order:</p>
+        <pre class="code-block">50, 28, 74, 15, 39, 62, 91, 33, 45, 42</pre>
+        <p>Answer questions 1–2 on this tree. Then, starting from this 10-node BST, perform two removals in sequence:</p>
+        <ol>
+          <li>Remove <code class="inline">50</code> using its <strong>in-order predecessor</strong>.</li>
+          <li>Remove <code class="inline">28</code> using its <strong>in-order successor</strong>.</li>
+        </ol>
+        <p>Answer questions 3–4 on the resulting 8-node BST.</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Height of the BST immediately after all 10 insertions:', type: 'text', mode: 'number', answer: '5', hint: 'Integer (empty = 0, single root = 1)' },
+        { key: 'b2', label: '2. Number of non-NULL node comparisons when searching for 44 (before removals):', type: 'text', mode: 'number', answer: '5', hint: 'Integer' },
+        { key: 'b3', label: '3. Key at the root of the BST after both removals:', type: 'text', mode: 'number', answer: '45', hint: 'Integer' },
+        { key: 'b4', label: '4. Key of the right child of node 39 after both removals:', type: 'text', mode: 'number', answer: '42', hint: 'Integer' }
+      ],
+      explainEn: `
+        • <strong>Initial BST structure:</strong> Root <code class="inline">50</code>; left chain reaches <code class="inline">50 → 28 → 39 → 45 → 42</code> (5 nodes ⇒ height = <strong>5</strong>).<br>
+        • <strong>Search(44):</strong> Visits <code class="inline">50 → 28 → 39 → 45 → 42 → NULL</code> = <strong>5</strong> node comparisons.<br>
+        • <strong>Remove 50 (predecessor):</strong> Largest key in left subtree is <code class="inline">45</code> (which has left child <code class="inline">42</code>). Root becomes <strong>45</strong>, and <code class="inline">39->right</code> adopts <code class="inline">45</code>'s left child, which is <strong>42</strong>!<br>
+        • <strong>Remove 28 (successor):</strong> Smallest key in <code class="inline">28</code>'s right subtree is leaf <code class="inline">33</code>. Node <code class="inline">28</code> becomes <code class="inline">33</code> and <code class="inline">39->left</code> becomes <code class="inline">NULL</code> (leaving <code class="inline">39->right = 42</code> untouched).
+      `,
+      explainCn: `
+        插入後最長路徑為 <code class="inline">50 → 28 → 39 → 45 → 42</code>，故樹高 <strong>5</strong>；搜尋 44 依序比較這 5 個節點後遇 NULL 結束。<br>
+        以中序前驅刪除 50 時，45 升為新根節點，其原本的左子節點 <strong>42</strong> 由父節點 39 的右指標接管；隨後以中序後繼（33）刪除 28，不影響 39 的右子節點 42。
+      `
+    },
+    {
+      id: 'Q4',
+      qid: '604827',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>Consider the recursive C function below:</p>
+        ${highlightC(`int Calc(int n, int* calls) {
+    (*calls)++;
+    if (n <= 1)
+        return 2;
+    if (n % 2 == 0)
+        return n + Calc(n / 2, calls);
+    else
+        return Calc(n - 1, calls) + Calc(n - 2, calls);
+}`)}
+        <p>Suppose in <code class="inline">main()</code> we execute:</p>
+        ${highlightC(`int calls = 0;
+int res = Calc(7, &calls);`)}
+        <p>Trace the recursion carefully and determine all three values:</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Exact integer value stored in res:', type: 'text', mode: 'number', answer: '26', hint: 'Integer' },
+        { key: 'b2', label: '2. Exact final value of calls (total invocations of Calc, including Calc(7)):', type: 'text', mode: 'number', answer: '14', hint: 'Integer' },
+        { key: 'b3', label: '3. Maximum call-stack depth (maximum simultaneous active Calc frames):', type: 'text', mode: 'number', answer: '5', hint: 'Integer (Calc(7) alone = depth 1)' }
+      ],
+      explainEn: `
+        Memoizing values &amp; call counts (remember C does NOT memoize — repeated subproblems re-execute!):<br>
+        • <code class="inline">Calc(1) = 2</code> (1 call, depth 1)<br>
+        • <code class="inline">Calc(2) = 2 + Calc(1) = 4</code> (2 calls, depth 2)<br>
+        • <code class="inline">Calc(3) = Calc(2) + Calc(1) = 4 + 2 = 6</code> (1 + 2 + 1 = 4 calls, depth 3)<br>
+        • <code class="inline">Calc(4) = 4 + Calc(2) = 4 + 4 = 8</code> (1 + 2 = 3 calls, depth 3)<br>
+        • <code class="inline">Calc(5) = Calc(4) + Calc(3) = 8 + 6 = 14</code> (1 + 3 + 4 = 8 calls, depth 4)<br>
+        • <code class="inline">Calc(6) = 6 + Calc(3) = 6 + 6 = 12</code> (1 + 4 = 5 calls, depth 4)<br>
+        • <code class="inline">Calc(7) = Calc(6) + Calc(5) = 12 + 14 = <strong>26</strong></code>, total calls = <code class="inline">1 + 5 + 8 = <strong>14</strong></code>, max stack depth = <code class="inline">1 + max(4, 4) = <strong>5</strong></code> (e.g. <code class="inline">7 → 6 → 3 → 2 → 1</code>).
+      `,
+      explainCn: `
+        逐步展開不帶記憶化的遞迴樹：<code class="inline">Calc(1)=2</code>(1次)、<code class="inline">Calc(2)=4</code>(2次)、<code class="inline">Calc(3)=6</code>(4次)、<code class="inline">Calc(4)=8</code>(3次)、<code class="inline">Calc(5)=14</code>(8次)、<code class="inline">Calc(6)=12</code>(5次)，最終 <code class="inline">Calc(7) = 12 + 14 = <strong>26</strong></code>，總呼叫 <code class="inline">1 + 5 + 8 = <strong>14</strong></code> 次，最深調用鏈 <code class="inline">7→6→3→2→1</code> 深度為 <strong>5</strong>。
+      `
+    },
+    {
+      id: 'Q5',
+      qid: '883150',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>A binary tree with 9 distinct integer keys has the following <strong>Pre-order</strong> and <strong>In-order</strong> traversals:</p>
+        <pre class="code-block">Pre-order: 20 11 4 2 7 15 34 49 41
+In-order:  2 4 7 11 15 20 34 41 49</pre>
+        <p>Reconstruct the unique binary tree, then answer all three parts below:</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Post-order traversal of the original tree:', type: 'text', mode: 'sequence', answer: '2 7 4 15 11 41 49 34 20', hint: 'Space-separated integers (9 numbers)' },
+        { key: 'b2', label: '2. Maximum simultaneous size of the Queue during iterative Level-Order (BFS) traversal:', type: 'text', mode: 'number', answer: '4', hint: 'Integer (enqueue root; loop: dequeue front, enqueue non-NULL left then right)' },
+        { key: 'b3', label: '3. Pre-order traversal AFTER calling Flip(root) (mirroring every left & right subtree):', type: 'text', mode: 'sequence', answer: '20 34 49 41 11 15 4 7 2', hint: 'Space-separated integers (9 numbers)' }
+      ],
+      explainEn: `
+        Reconstructed tree:${renderTreeSVG(Q5_TREE)}
+        • <strong>Post-order:</strong> <code class="inline">2 7 4 15 11 41 49 34 20</code>.<br>
+        • <strong>BFS Queue trace:</strong> <code class="inline">[20]</code>(1) → <code class="inline">[11,34]</code>(2) → <code class="inline">[34,4,15]</code>(3) → <code class="inline">[4,15,49]</code>(3) → <code class="inline">[15,49,2,7]</code>(<strong>4</strong>) → <code class="inline">[49,2,7]</code>(3) → <code class="inline">[2,7,41]</code>(3) → empty. Peak size = <strong>4</strong>.<br>
+        • <strong>Flipped Pre-order:</strong> Visits Root → original Right → original Left (the exact reverse of original Post-order!) = <code class="inline">20 34 49 41 11 15 4 7 2</code>.
+      `,
+      explainCn: `
+        由前序首元素 20 切分中序還原唯一二元樹後：後序為 <code class="inline">2 7 4 15 11 41 49 34 20</code>；BFS 佇列在彈出 4 並壓入 2, 7 時達到最大長度 <strong>4</strong>（<code class="inline">[15, 49, 2, 7]</code>）；水平翻轉後的前序恰為原後序的反序：<code class="inline">20 34 49 41 11 15 4 7 2</code>。
+      `
+    },
+    {
+      id: 'Q6',
+      qid: '247963',
+      kind: 'multi',
+      maxPoints: 4,
+      maxAttempts: 2,
+      prompt: `
+        <p>Consider the two C functions below:</p>
+        ${highlightC(`int MysteryTail(int n, int a, int b) {
+    if (n == 0) return a;
+    return MysteryTail(n - 1, b, a + b);
+}
+
+Node* ReverseSLL(Node* list) {
+    if (list == NULL || list->next == NULL)
+        return list;
+    Node* front_of_rest = list->next;
+    Node* reversed_front = ReverseSLL(list->next);
+    front_of_rest->next = list;
+    list->next = NULL;
+    return reversed_front;
+}`)}
+        <p>Complete all four parts below:</p>
+      `,
+      blanks: [
+        { key: 'b1', label: '1. Exact integer returned by MysteryTail(6, 1, 2):', type: 'text', mode: 'number', answer: '21', hint: 'Integer' },
+        {
+          key: 'b2',
+          label: '2. Classification & time complexity of MysteryTail(n, 1, 2):',
+          type: 'select',
+          answer: 'Tail-recursive; Θ(n) time',
+          options: [
+            'Tail-recursive; Θ(n) time',
+            'Tail-recursive; Θ(2^n) time',
+            'Non-tail-recursive; Θ(n) time',
+            'Non-tail-recursive; Θ(log n) time'
+          ]
+        },
+        {
+          key: 'b3',
+          label: '3. In ReverseSLL, what happens on a 4-node list if the base case is changed to "if (list == NULL) return NULL;" only?',
+          type: 'select',
+          answer: 'Segmentation fault: front_of_rest is NULL at the last node, so front_of_rest->next crashes.',
+          options: [
+            'Segmentation fault: front_of_rest is NULL at the last node, so front_of_rest->next crashes.',
+            'Creates a 2-node infinite cycle between the first two nodes.',
+            'Returns the original list unchanged without crashing.',
+            'Causes infinite recursion (stack overflow) because list never reaches NULL.'
+          ]
+        },
+        {
+          key: 'b4',
+          label: '4. Which traversal orders correspond to (i) copying a binary tree structure and (ii) deallocating all nodes safely with free()?',
+          type: 'select',
+          answer: '(i) Pre-order; (ii) Post-order',
+          options: [
+            '(i) Pre-order; (ii) Post-order',
+            '(i) In-order; (ii) Pre-order',
+            '(i) Post-order; (ii) Pre-order',
+            '(i) Level-order; (ii) In-order'
+          ]
+        }
+      ],
+      explainEn: `
+        1. Trace <code class="inline">(n, a, b)</code>: <code class="inline">(6,1,2) → (5,2,3) → (4,3,5) → (3,5,8) → (2,8,13) → (1,13,21) → (0,21,34)</code> ⇒ returns <strong>21</strong>.<br>
+        2. <code class="inline">MysteryTail</code> returns the recursive call directly with zero pending work after it, making it <strong>tail-recursive</strong> with <strong>Θ(n)</strong> time.<br>
+        3. Without <code class="inline">list->next == NULL</code>, when <code class="inline">list</code> is the last node, <code class="inline">front_of_rest = NULL</code>, so <code class="inline">front_of_rest->next = list</code> dereferences NULL (segfault).<br>
+        4. <strong>Pre-order</strong> creates the parent before cloning children; <strong>Post-order</strong> frees both children before freeing the parent (avoiding use-after-free).
+      `,
+      explainCn: `
+        1. 依序追蹤 <code class="inline">(n,a,b)</code> 直到 <code class="inline">n==0</code> 回傳 <code class="inline">a = <strong>21</strong></code>。<br>
+        2. 遞迴呼叫為最後一步動作且無後續運算，屬<strong>尾端遞迴</strong>，線性時間 <strong>Θ(n)</strong>。<br>
+        3. 缺少 <code class="inline">list->next == NULL</code> 會使尾節點的 <code class="inline">front_of_rest</code> 為 NULL，導致解引用空指標（Segmentation Fault）。<br>
+        4. 複製樹需<strong>前序（Pre-order）</strong>先建父節點；釋放樹必須用<strong>後序（Post-order）</strong>先釋放子樹再 <code class="inline">free(nd)</code>。
+      `
+    },
+    {
+      id: 'Q7',
+      qid: '951384',
+      kind: 'code',
+      maxPoints: 16,
+      maxAttempts: 40,
+      filename: 'trim_bst.c',
+      prompt: `
+        <p>Consider a <strong>Binary Search Tree (BST)</strong> with the standard CPSC 259 node definition in <code class="inline">binarytree.h</code>:</p>
+        ${highlightC(`typedef struct BinaryNode {
+    int data;
+    struct BinaryNode* left;
+    struct BinaryNode* right;
+} BinaryNode;`)}
+        <p>Complete the recursive function <code class="inline">BinaryNode* TrimBST(BinaryNode* nd, int low, int high)</code> that prunes the BST so that <strong>only nodes with keys in the inclusive range <code class="inline">[low, high]</code> remain</strong>, and returns a pointer to the root of the trimmed BST.</p>
+        <p><strong>Strict Requirements:</strong></p>
+        <ul>
+          <li><strong>No <code class="inline">malloc</code>:</strong> Reuse the surviving original nodes in place. Do NOT allocate new nodes.</li>
+          <li><strong>No Memory Leaks / No Use-After-Free:</strong> Every removed node (whose <code class="inline">data &lt; low</code> or <code class="inline">data &gt; high</code>) MUST be deallocated using <code class="inline">free()</code>. You may define a helper function (e.g., <code class="inline">void FreeTree(BinaryNode* nd)</code>) above <code class="inline">TrimBST</code>.</li>
+          <li><strong>BST Property Preserved:</strong> The returned tree must remain a valid BST containing every original node with <code class="inline">low &lt;= data &lt;= high</code>.</li>
+          <li><strong>Empty Result:</strong> If <code class="inline">nd == NULL</code> or all nodes fall outside <code class="inline">[low, high]</code>, return <code class="inline">NULL</code> (after freeing all removed nodes).</li>
+        </ul>
+      `,
+      starterCode: `/**
+ * @file trim_bst.c
+ * @description Trims a BST to keys in [low, high], freeing all removed nodes.
+ */
+
+#include <stdlib.h>
+#include "binarytree.h"
+
+/* Optional: add a helper function to free an entire subtree */
+
+
+/**
+ * Removes and frees all nodes with data < low or data > high.
+ * Returns the root of the trimmed BST (NULL if empty).
+ */
+BinaryNode* TrimBST(BinaryNode* nd, int low, int high) {
+    // complete your implementation below
+    return NULL;
+}
+`,
+      solutionCode: `void FreeTree(BinaryNode* nd) {
+    if (nd == NULL) return;
+    FreeTree(nd->left);
+    FreeTree(nd->right);
+    free(nd);
+}
+
+BinaryNode* TrimBST(BinaryNode* nd, int low, int high) {
+    if (nd == NULL) return NULL;
+
+    if (nd->data < low) {
+        BinaryNode* rightSub = nd->right;
+        FreeTree(nd->left);
+        free(nd);
+        return TrimBST(rightSub, low, high);
+    }
+    if (nd->data > high) {
+        BinaryNode* leftSub = nd->left;
+        FreeTree(nd->right);
+        free(nd);
+        return TrimBST(leftSub, low, high);
+    }
+
+    nd->left = TrimBST(nd->left, low, high);
+    nd->right = TrimBST(nd->right, low, high);
+    return nd;
+}`,
+      explainEn: `
+        Use the BST ordering invariant:<br>
+        1. <strong>Base case:</strong> <code class="inline">nd == NULL</code> → return <code class="inline">NULL</code>.<br>
+        2. <strong>Too small (<code class="inline">nd->data &lt; low</code>):</strong> Every node in <code class="inline">nd->left</code> is also <code class="inline">&lt; low</code>, so post-order free <code class="inline">nd->left</code>, save <code class="inline">nd->right</code>, <code class="inline">free(nd)</code>, and recursively return <code class="inline">TrimBST(rightSub, low, high)</code>.<br>
+        3. <strong>Too large (<code class="inline">nd->data &gt; high</code>):</strong> Symmetrically free <code class="inline">nd->right</code> and <code class="inline">nd</code>, returning <code class="inline">TrimBST(leftSub, low, high)</code>.<br>
+        4. <strong>In range:</strong> Recursively trim both children, reattach to <code class="inline">nd->left</code> and <code class="inline">nd->right</code>, and return <code class="inline">nd</code>.
+      `,
+      explainCn: `
+        利用 BST 性質：<br>
+        • 若 <code class="inline">nd->data &lt; low</code>，則 <code class="inline">nd</code> 與其整個左子樹皆必小於 <code class="inline">low</code>；先暫存 <code class="inline">nd->right</code>，以後序釋放左子樹並 <code class="inline">free(nd)</code>，再遞迴回傳修剪後的右子樹。<br>
+        • 若 <code class="inline">nd->data &gt; high</code> 則對稱釋放右子樹與 <code class="inline">nd</code>，回傳修剪後的左子樹。<br>
+        • 若在範圍內，則保留 <code class="inline">nd</code> 並遞迴更新左右子樹指標。
+      `
+    }
+  ];
+
+  const Q_BY_ID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+  const TOTAL_MAX_POINTS = QUESTIONS.reduce((s, q) => s + q.maxPoints, 0); // 40
+  const EXAM_DURATION_MS = 50 * 60 * 1000; // 50 minutes
+
+  /* =========================================================================
+     BROWSER C-TO-JS AUTOGRADER FOR Q7 (TrimBST)
+     ========================================================================= */
+  function bstInsertRaw(root, v) {
+    if (!root) return { data: v, left: null, right: null };
+    if (v < root.data) root.left = bstInsertRaw(root.left, v);
+    else root.right = bstInsertRaw(root.right, v);
+    return root;
+  }
+  function buildRawBST(arr) {
+    let r = null;
+    for (const v of arr) r = bstInsertRaw(r, v);
+    return r;
+  }
+  function refTrimBST(nd, lo, hi) {
+    if (!nd) return null;
+    if (nd.data < lo) return refTrimBST(nd.right, lo, hi);
+    if (nd.data > hi) return refTrimBST(nd.left, lo, hi);
+    return { data: nd.data, left: refTrimBST(nd.left, lo, hi), right: refTrimBST(nd.right, lo, hi) };
+  }
+  function formatAsciiTree(nd, depth = 0, lines = []) {
+    if (!nd) return depth === 0 ? '(empty)' : lines.join('\n');
+    if (nd.right) formatAsciiTree(nd.right, depth + 1, lines);
+    lines.push('    '.repeat(depth) + nd.data);
+    if (nd.left) formatAsciiTree(nd.left, depth + 1, lines);
+    return lines.join('\n');
+  }
+  function treesEqual(a, b) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    return a.data === b.data && treesEqual(a.left, b.left) && treesEqual(a.right, b.right);
+  }
+
+  function transpileCtoJS(src) {
+    let code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    code = code.replace(/^\s*#.*$/gm, '');
+    code = code.replace(/typedef\s+struct\s+\w*\s*\{[\s\S]*?\}\s*\w+\s*;/g, '');
+    code = code.replace(/^\s*(?:static\s+)?(?:const\s+)?(?:struct\s+)?(?:BinaryNode|int|void|char|double|float)\s*\*?\s+\w+\s*\([^;{}]*\)\s*;/gm, '');
+    code = code.replace(/\(\s*(?:struct\s+)?(?:BinaryNode|int|void|char)\s*\*\s*\)/g, '');
+    code = code.replace(/sizeof\s*\([^)]*\)/g, '24');
+
+    code = code.replace(
+      /(?:static\s+)?(?:const\s+)?(?:struct\s+)?(?:BinaryNode|int|void|char|double|float)\s*\*?\s+([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g,
+      (_, fname, params) => {
+        const cleanParams = params.trim() === '' || params.trim() === 'void'
+          ? ''
+          : params.split(',').map(p => {
+              const m = p.trim().match(/([A-Za-z_]\w*)\s*(?:\[\s*\])?$/);
+              return m ? m[1] : p.trim();
+            }).join(', ');
+        return `function ${fname}(${cleanParams}) {\n  if (++__steps > 50000) throw new Error("Stack Overflow / Infinite Recursion detected");`;
+      }
+    );
+
+    code = code.replace(
+      /\b(?:const\s+)?(?:struct\s+)?(?:BinaryNode|int|char|double|float)\s+(\*?\s*[A-Za-z_]\w*(?:\s*=\s*[^;]+)?(?:\s*,\s*\*?\s*[A-Za-z_]\w*(?:\s*=\s*[^;]+)?)*)\s*;/g,
+      (_, decls) => {
+        const fixed = decls.replace(/(^|,)\s*\*\s*([A-Za-z_]\w*)/g, '$1 $2');
+        return `let ${fixed};`;
+      }
+    );
+
+    code = code.replace(/->/g, '.');
+    code = code.replace(/\bNULL\b/g, 'null');
+    code = code.replace(/\bTRUE\b/g, '1');
+    code = code.replace(/\bFALSE\b/g, '0');
+    code = code.replace(/\bfree\s*\(/g, '__free(');
+    code = code.replace(/\bmalloc\s*\(/g, '__malloc(');
+
+    return code;
+  }
+
+  const Q7_TESTS = [
+    {
+      name: 'Test 1: Empty tree & single-node edge cases',
+      points: 3,
+      cases: [
+        { keys: [], low: 10, high: 20 },
+        { keys: [15], low: 10, high: 20 },
+        { keys: [5], low: 10, high: 20 },
+        { keys: [25], low: 10, high: 20 }
+      ]
+    },
+    {
+      name: 'Test 2: Balanced BST — root stays in range',
+      points: 3,
+      cases: [
+        { keys: [40, 20, 60, 10, 30, 50, 70, 25, 35, 55], low: 25, high: 55 }
+      ]
+    },
+    {
+      name: 'Test 3: Root removed (< low) — right subtree promoted',
+      points: 3,
+      cases: [
+        { keys: [20, 10, 50, 5, 15, 35, 70, 30, 42, 60, 80], low: 32, high: 65 }
+      ]
+    },
+    {
+      name: 'Test 4: Root removed (> high) & deep boundary pruning',
+      points: 4,
+      cases: [
+        { keys: [80, 40, 95, 20, 60, 85, 100, 10, 30, 50, 70, 25, 65], low: 25, high: 65 }
+      ]
+    },
+    {
+      name: 'Test 5: Entire tree pruned out & all-kept degenerate chain',
+      points: 3,
+      cases: [
+        { keys: [30, 15, 45, 10, 20, 40, 50], low: 100, high: 200 },
+        { keys: [10, 20, 30, 40, 50], low: 20, high: 40 }
+      ]
+    }
+  ];
+
+  function gradeQ7(sourceCode) {
+    let jsCode;
+    try {
+      jsCode = transpileCtoJS(sourceCode);
+    } catch (e) {
+      return { compileError: 'Transpiler error: ' + e.message, score: 0, results: [] };
+    }
+
+    let factory;
+    try {
+      factory = new Function('__free', '__malloc', `
+        let __steps = 0;
+        ${jsCode}
+        if (typeof TrimBST !== 'function') throw new Error("Function 'TrimBST' not found.");
+        return TrimBST;
+      `);
+    } catch (e) {
+      return { compileError: 'Syntax / Compilation error: ' + e.message, score: 0, results: [] };
+    }
+
+    let totalEarned = 0;
+    const results = [];
+
+    for (const suite of Q7_TESTS) {
+      let suitePass = true;
+      let details = [];
+      let sampleIn = '', sampleExp = '', sampleGot = '';
+
+      for (const tc of suite.cases) {
+        const rawIn = buildRawBST(tc.keys);
+        const rawExp = refTrimBST(rawIn, tc.low, tc.high);
+        const allNodes = new Map();
+        let nextId = 1;
+        let mallocCount = 0;
+        let freeCount = 0;
+        let runtimeErr = null;
+
+        function wrapNode(raw) {
+          if (!raw) return null;
+          const id = nextId++;
+          const meta = { id, freed: false, data: raw.data, left: wrapNode(raw.left), right: wrapNode(raw.right) };
+          const proxy = new Proxy(meta, {
+            get(target, prop) {
+              if (prop === '__meta') return target;
+              if (target.freed) throw new Error(`Segmentation Fault: Use-after-free accessing '${String(prop)}' on freed node (${target.data})`);
+              return target[prop];
+            },
+            set(target, prop, value) {
+              if (target.freed) throw new Error(`Segmentation Fault: Use-after-free writing '${String(prop)}' on freed node (${target.data})`);
+              target[prop] = value;
+              return true;
+            }
+          });
+          allNodes.set(id, { meta, proxy });
+          return proxy;
+        }
+
+        function __free(ptr) {
+          if (ptr === null || ptr === undefined) return;
+          const m = ptr.__meta;
+          if (!m || !allNodes.has(m.id)) throw new Error('Invalid free(): pointer was not a valid BinaryNode');
+          if (m.freed) throw new Error(`Double free detected on node (${m.data})`);
+          m.freed = true;
+          freeCount++;
+        }
+
+        function __malloc() {
+          mallocCount++;
+          return { data: 0, left: null, right: null };
+        }
+
+        const inputProxy = wrapNode(rawIn);
+        let outProxy = null;
+        try {
+          const fn = factory(__free, __malloc);
+          outProxy = fn(inputProxy, tc.low, tc.high);
+        } catch (e) {
+          runtimeErr = e.message.includes('Cannot read properties of null') || e.message.includes('null is not an object')
+            ? 'Segmentation Fault (NULL pointer dereference)'
+            : e.message;
+        }
+
+        function unwrapSafe(p, visited = new Set()) {
+          if (p === null || p === undefined) return null;
+          const m = p.__meta;
+          if (!m) throw new Error('Returned a newly allocated or non-BinaryNode object (malloc is forbidden).');
+          if (m.freed) throw new Error(`Returned tree contains a freed node (${m.data})!`);
+          if (visited.has(m.id)) throw new Error('Cycle detected in returned tree!');
+          visited.add(m.id);
+          return { data: m.data, left: unwrapSafe(m.left, visited), right: unwrapSafe(m.right, visited), __id: m.id };
+        }
+
+        let gotRaw = null;
+        if (!runtimeErr) {
+          try { gotRaw = unwrapSafe(outProxy); }
+          catch (e) { runtimeErr = e.message; }
+        }
+
+        const expectedSurviving = tc.keys.filter(v => v >= tc.low && v <= tc.high).length;
+        const expectedRemoved = tc.keys.length - expectedSurviving;
+
+        sampleIn = `Range: [${tc.low}, ${tc.high}]\n` + formatAsciiTree(rawIn);
+        sampleExp = formatAsciiTree(rawExp);
+        sampleGot = runtimeErr ? `ERROR: ${runtimeErr}` : formatAsciiTree(gotRaw);
+
+        if (runtimeErr) {
+          suitePass = false;
+          details.push(`Case [${tc.low}, ${tc.high}]: ${runtimeErr}`);
+        } else if (mallocCount > 0) {
+          suitePass = false;
+          details.push(`Case [${tc.low}, ${tc.high}]: Forbidden malloc() called (${mallocCount} time(s)). Reuse original nodes.`);
+        } else if (!treesEqual(gotRaw, rawExp)) {
+          suitePass = false;
+          details.push(`Case [${tc.low}, ${tc.high}]: Output tree structure/values do not match expected trimmed BST.`);
+        } else if (freeCount !== expectedRemoved) {
+          suitePass = false;
+          details.push(`Case [${tc.low}, ${tc.high}]: Memory leak / wrong free count! Expected ${expectedRemoved} node(s) freed, got ${freeCount}.`);
+        } else {
+          details.push(`Case [${tc.low}, ${tc.high}]: Passed (${freeCount}/${expectedRemoved} removed nodes freed, 0 leaks).`);
+        }
+      }
+
+      if (suitePass) totalEarned += suite.points;
+      results.push({
+        name: suite.name,
+        points: suite.points,
+        earned: suitePass ? suite.points : 0,
+        pass: suitePass,
+        details,
+        sampleIn,
+        sampleExp,
+        sampleGot
+      });
+    }
+
+    return { compileError: null, score: totalEarned, results };
+  }
+
+  /* =========================================================================
+     EXAM STATE & LOCALSTORAGE PERSISTENCE (WITH RANDOMIZED QUESTION ORDER)
+     ========================================================================= */
+  const STORAGE_KEY = 'parallelLearn:cpsc259:mockTestA:v2';
+
+  function createFreshState() {
+    const qState = {};
+    for (const q of QUESTIONS) {
+      if (q.kind === 'multi') {
+        const answers = {};
+        for (const b of q.blanks) answers[b.key] = '';
+        qState[q.id] = {
+          attemptsUsed: 0,
+          score: 0,
+          p1: 0,
+          answers,
+          lastResults: null,
+          saved: false,
+          complete: false
+        };
+      } else {
+        qState[q.id] = {
+          attemptsUsed: 0,
+          score: 0,
+          code: q.starterCode,
+          saved: false,
+          lastGrade: null,
+          complete: false
+        };
+      }
+    }
+    return {
+      view: 'welcome',
+      focusIdx: 0,
+      order: shuffle(QUESTIONS.map(q => q.id)), // randomized question order
+      started: false,
+      finished: false,
+      startTime: null,
+      endTime: null,
+      finishTime: null,
+      qState
+    };
+  }
+
+  let state = createFreshState();
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.qState || !Array.isArray(parsed.order) || parsed.order.length !== QUESTIONS.length) return false;
+      for (const q of QUESTIONS) {
+        if (!parsed.qState[q.id] || !parsed.order.includes(q.id)) return false;
+      }
+      state = parsed;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  loadState();
+
+  function getOrderedQuestions() {
+    return state.order.map(id => Q_BY_ID[id]);
+  }
+
+  // Solutions & expected answers unlock ONLY when all questions are completed OR exam is finished
+  function canViewSolutions() {
+    if (state.finished) return true;
+    return QUESTIONS.every(q => {
+      const qs = state.qState[q.id];
+      return qs.complete || qs.score >= q.maxPoints;
+    });
+  }
+
+  /* =========================================================================
+     TIMER ENGINE (50 MINUTES)
+     ========================================================================= */
+  let timerInterval = null;
+
+  function getRemainingMs() {
+    if (!state.started) return EXAM_DURATION_MS;
+    if (state.finished && state.finishTime && state.endTime) {
+      return Math.max(0, state.endTime - state.finishTime);
+    }
+    return Math.max(0, state.endTime - Date.now());
+  }
+
+  function formatMMSS(ms) {
+    const totalSec = Math.ceil(ms / 1000);
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateTimerUI() {
+    const ms = getRemainingMs();
+    const formatted = formatMMSS(ms);
+    const navEl = document.getElementById('nav-timer');
+    const sideEl = document.getElementById('side-timer');
+
+    let cls = 'timer-pill';
+    let label = `⏱ ${formatted}`;
+    if (state.finished) {
+      cls += ' finished';
+      label = ms === 0 ? '⏱ 00:00 (Time Up)' : `✓ Submitted (${formatted} left)`;
+    } else if (state.started) {
+      if (ms <= 60 * 1000) cls += ' danger';
+      else if (ms <= 5 * 60 * 1000) cls += ' warn';
+    }
+
+    if (navEl) { navEl.className = cls; navEl.textContent = label; }
+    if (sideEl) {
+      sideEl.textContent = state.finished ? (ms === 0 ? 'Time expired' : `Submitted (${formatted} left)`) : formatted;
+      sideEl.style.color = (!state.finished && state.started && ms <= 5 * 60 * 1000) ? '#dc3545' : '#212529';
+    }
+
+    if (state.started && !state.finished && ms <= 0) {
+      finishExam(true);
+    }
+  }
+
+  function ensureTimerRunning() {
+    if (timerInterval) clearInterval(timerInterval);
+    updateTimerUI();
+    if (state.started && !state.finished) {
+      timerInterval = setInterval(updateTimerUI, 500);
+    }
+  }
+
+  function startExamIfNeeded() {
+    if (!state.started) {
+      state.started = true;
+      state.startTime = Date.now();
+      state.endTime = state.startTime + EXAM_DURATION_MS;
+      saveState();
+      ensureTimerRunning();
+    }
+  }
+
+  function finishExam(autoExpired = false) {
+    if (state.finished) return;
+    state.finished = true;
+    state.finishTime = autoExpired ? state.endTime : Date.now();
+    if (timerInterval) clearInterval(timerInterval);
+    saveState();
+    render();
+  }
+
+  /* =========================================================================
+     GRADING LOGIC
+     ========================================================================= */
+  function normalizeBlank(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(n) : s;
+    }
+    if (mode === 'sequence') {
+      return s.replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    return s;
+  }
+
+  function gradeSmallQuestion(q) {
+    const qs = state.qState[q.id];
+    if (state.finished || qs.complete || qs.attemptsUsed >= q.maxAttempts) return;
+
+    for (const b of q.blanks) {
+      const el = document.getElementById(`fld_${q.id}_${b.key}`);
+      if (el) qs.answers[b.key] = el.value;
+    }
+
+    const res = {};
+    let rightCount = 0;
+    for (const b of q.blanks) {
+      const got = b.type === 'select' ? qs.answers[b.key] : normalizeBlank(qs.answers[b.key], b.mode);
+      const exp = b.type === 'select' ? b.answer : normalizeBlank(b.answer, b.mode);
+      const ok = got !== '' && got === exp;
+      res[b.key] = ok;
+      if (ok) rightCount++;
+    }
+
+    const frac = rightCount / q.blanks.length;
+    qs.attemptsUsed += 1;
+    qs.lastResults = res;
+    qs.saved = false;
+
+    if (qs.attemptsUsed === 1) {
+      qs.p1 = frac;
+      qs.score = q.maxPoints * frac;
+      if (rightCount === q.blanks.length) qs.complete = true;
+    } else {
+      const gainFrac = Math.max(0, frac - qs.p1);
+      qs.score = qs.score + 0.5 * q.maxPoints * gainFrac;
+      qs.complete = true;
+    }
+
+    saveState();
+    render();
+  }
+
+  function gradeCodingQuestion(q) {
+    const qs = state.qState[q.id];
+    if (state.finished || qs.attemptsUsed >= q.maxAttempts) return;
+
+    const ta = document.getElementById('code-editor');
+    if (ta) qs.code = ta.value;
+
+    const report = gradeQ7(qs.code);
+    qs.attemptsUsed += 1;
+    qs.lastGrade = report;
+    qs.saved = false;
+    if (report.score > qs.score) qs.score = report.score;
+    if (qs.attemptsUsed >= q.maxAttempts || qs.score >= q.maxPoints) qs.complete = true;
+
+    saveState();
+    render();
+  }
+
+  function saveOnlyQuestion(q) {
+    const qs = state.qState[q.id];
+    if (state.finished || qs.complete) return;
+    if (q.kind === 'multi') {
+      for (const b of q.blanks) {
+        const el = document.getElementById(`fld_${q.id}_${b.key}`);
+        if (el) qs.answers[b.key] = el.value;
+      }
+    } else {
+      const ta = document.getElementById('code-editor');
+      if (ta) qs.code = ta.value;
+    }
+    qs.saved = true;
+    saveState();
+    render();
+  }
+
+  function getTotalStats() {
+    let earned = 0, attempted = 0;
+    for (const q of QUESTIONS) {
+      const qs = state.qState[q.id];
+      earned += qs.score;
+      if (qs.attemptsUsed > 0) attempted++;
+    }
+    const pct = Math.round((earned / TOTAL_MAX_POINTS) * 100);
+    return { earned, attempted, totalQ: QUESTIONS.length, pct };
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  /* =========================================================================
+     VIEW RENDERING (CLEAN WELCOME / OVERVIEW + FOCUS MODE)
+     ========================================================================= */
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+    updateTimerUI();
+  }
+
+  function renderWelcome() {
+    const ordered = getOrderedQuestions();
+    const stats = getTotalStats();
+    const unlocked = canViewSolutions();
+
+    const summaryHtml = state.finished ? `
+      <div class="summary-banner">
+        <h2>Final Score: ${fmtPts(stats.earned)} / ${TOTAL_MAX_POINTS} (${stats.pct}%)</h2>
+        <button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">↻ Reset</button>
+      </div>` : '';
+
+    const rowsHtml = ordered.map((q, idx) => {
+      const qs = state.qState[q.id];
+      const rem = q.maxAttempts - qs.attemptsUsed;
+      let statusBadge = `<span class="badge badge-secondary">unanswered</span>`;
+      if (qs.attemptsUsed > 0) {
+        if (qs.score >= q.maxPoints) statusBadge = `<span class="badge badge-success">100%</span>`;
+        else if (qs.score > 0) statusBadge = `<span class="badge badge-warning">${Math.round((qs.score / q.maxPoints) * 100)}%</span>`;
+        else statusBadge = `<span class="badge badge-danger">0%</span>`;
+      }
+      const attText = qs.complete ? 'Complete' : `${rem} / ${q.maxAttempts} left`;
+
+      return `<tr>
+        <td>
+          <button class="assess-link" data-open-q="${idx}" type="button">Question ${idx + 1}</button>
+        </td>
+        <td><strong>${fmtPts(qs.score)} / ${q.maxPoints}</strong></td>
+        <td>${statusBadge}</td>
+        <td>${attText}</td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-bar">
+        <h1>Mock Test 1</h1>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          ${(!state.started && !state.finished) ? `<button class="btn btn-primary btn-lg" data-open-q="0" type="button">Start Exam</button>` : ''}
+          ${(state.started && !state.finished) ? `<button class="btn btn-primary" data-open-q="${state.focusIdx}" type="button">Continue Exam</button>` : ''}
+          ${(state.started && !state.finished) ? `<button class="btn btn-outline-danger" id="btn-finish-exam" type="button">Finish &amp; Submit</button>` : ''}
+          ${(state.started || state.finished) ? `<button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">↻ Reset</button>` : ''}
+        </div>
+      </div>
+
+      ${summaryHtml}
+
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Questions</h2>
+          <span>${fmtPts(stats.earned)} / ${TOTAL_MAX_POINTS} pts (${stats.pct}%)${unlocked ? ' • Solutions unlocked' : ''}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Mock Test A Questions">
+            <thead>
+              <tr>
+                <th style="width:40%;">Question</th>
+                <th style="width:20%;">Points</th>
+                <th style="width:20%;">Status</th>
+                <th style="width:20%;">Attempts</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderSmallBody(q, qs) {
+    const locked = state.finished || qs.complete || qs.attemptsUsed >= q.maxAttempts;
+    const showSolution = canViewSolutions();
+
+    const blanksHtml = q.blanks.map(b => {
+      const val = qs.answers[b.key] || '';
+      let itemCls = 'blank-item';
+      let badge = '';
+      if (qs.lastResults) {
+        if (qs.lastResults[b.key]) {
+          itemCls += ' b-ok';
+          badge = `<span class="badge badge-success">✓ Correct</span>`;
+        } else {
+          itemCls += ' b-err';
+          badge = `<span class="badge badge-danger">✗ Incorrect</span>`;
+        }
+      }
+
+      let controlHtml = '';
+      if (b.type === 'select') {
+        const optsHtml = `<option value="">-- Select an answer --</option>` +
+          b.options.map(o => `<option value="${esc(o)}" ${val === o ? 'selected' : ''}>${esc(o)}</option>`).join('');
+        controlHtml = `<select class="select-input" id="fld_${q.id}_${b.key}" data-qid="${q.id}" data-bkey="${b.key}" ${locked ? 'disabled' : ''}>${optsHtml}</select>`;
+      } else {
+        controlHtml = `<input type="text" class="fill-input" id="fld_${q.id}_${b.key}" data-qid="${q.id}" data-bkey="${b.key}" value="${esc(val)}" placeholder="Enter answer..." autocomplete="off" ${locked ? 'readonly' : ''}>`;
+      }
+
+      return `<div class="${itemCls}">
+        <div class="blank-label">
+          <span>${esc(b.label)}</span>
+          ${badge}
+        </div>
+        <div class="blank-input-row">${controlHtml}</div>
+        ${b.hint ? `<div class="input-hint">${esc(b.hint)}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    const rem = q.maxAttempts - qs.attemptsUsed;
+    let gradeNote = 'Attempt 1 of 2';
+    if (qs.attemptsUsed === 1 && !qs.complete) {
+      gradeNote = 'Attempt 2 of 2';
+    } else if (qs.complete) {
+      gradeNote = 'Complete';
+    }
+
+    let feedbackCard = '';
+    if (qs.attemptsUsed > 0 && !showSolution) {
+      const hdrCls = qs.score >= q.maxPoints ? 'bg-success' : (qs.score > 0 ? 'bg-warning' : 'bg-danger');
+      const titleTxt = qs.complete
+        ? `Graded — ${fmtPts(qs.score)} / ${q.maxPoints} pts`
+        : `Attempt 1 Graded — ${fmtPts(qs.score)} / ${q.maxPoints} pts`;
+      const msgTxt = qs.complete
+        ? 'Complete all questions or submit the exam to view expected answers and solutions.'
+        : '1 attempt remaining.';
+      feedbackCard = `<div class="pl-card">
+        <div class="pl-card-header ${hdrCls}">
+          <h2>${titleTxt}</h2>
+        </div>
+        <div class="pl-card-body">
+          <p style="margin:0;">${msgTxt}</p>
+        </div>
+      </div>`;
+    } else if (showSolution) {
+      const hdrCls = qs.score >= q.maxPoints ? 'bg-success' : (qs.score > 0 ? 'bg-warning' : 'bg-danger');
+      const hdrTxt = state.finished && qs.attemptsUsed === 0
+        ? 'Reference Solution'
+        : `Final Score: ${fmtPts(qs.score)} / ${q.maxPoints} pts`;
+      const expectedList = q.blanks.map(b => `<li><strong>${esc(b.label)}</strong> <code class="inline">${esc(b.answer)}</code></li>`).join('');
+      feedbackCard = `<div class="pl-card">
+        <div class="pl-card-header ${hdrCls}">
+          <h2>${hdrTxt}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="expected-ans">
+            <strong>Expected Answers:</strong>
+            <ul style="margin:0.35rem 0 0 1.2rem;padding:0;">${expectedList}</ul>
+          </div>
+          <p class="explain-en">${q.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${q.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    return {
+      bodyHtml: `<div class="q-prompt">${q.prompt}</div><div class="blanks-list">${blanksHtml}</div>`,
+      footerHtml: `
+        <div class="footer-left">
+          <button class="btn btn-primary" data-action="grade" data-id="${q.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">${gradeNote}</em></button>
+          <button class="btn btn-info" data-action="save" data-id="${q.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+          ${(qs.saved && !locked) ? '<span class="variant-note" id="saved-note">Saved (not graded)</span>' : ''}
+        </div>
+        <div class="footer-right">
+          <span class="variant-note">${locked ? 'No attempts remaining' : `${rem} attempt${rem > 1 ? 's' : ''} left`}</span>
+        </div>`,
+      feedbackCard
+    };
+  }
+
+  function renderCodingBody(q, qs) {
+    const locked = state.finished || qs.attemptsUsed >= q.maxAttempts;
+    const rem = q.maxAttempts - qs.attemptsUsed;
+    const showSolution = canViewSolutions();
+    const linesCount = Math.max(18, qs.code.split('\n').length);
+    const lineNums = Array.from({ length: linesCount }, (_, i) => i + 1).join('\n');
+
+    const bodyHtml = `
+      <div class="q-prompt">${q.prompt}</div>
+      <div class="editor-shell">
+        <div class="editor-topbar">
+          <span>${esc(q.filename)}</span>
+          <button class="btn btn-header-light" data-action="restore-code" data-id="${q.id}" type="button" ${locked ? 'disabled' : ''}>Restore original file</button>
+        </div>
+        <div class="editor-wrap">
+          <pre class="line-nums" id="line-nums">${lineNums}</pre>
+          <textarea class="code-textarea" id="code-editor" spellcheck="false" ${locked ? 'readonly' : ''}>${esc(qs.code)}</textarea>
+        </div>
+      </div>
+    `;
+
+    const footerHtml = `
+      <div class="footer-left">
+        <button class="btn btn-primary" data-action="grade" data-id="${q.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">${rem} attempts left</em></button>
+        <button class="btn btn-info" data-action="save" data-id="${q.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+        ${(qs.saved && !locked) ? '<span class="variant-note" id="saved-note">Saved (not graded)</span>' : ''}
+      </div>
+      <div class="footer-right">
+        <span class="variant-note">Best: <strong>${fmtPts(qs.score)} / ${q.maxPoints}</strong></span>
+      </div>
+    `;
+
+    let feedbackCard = '';
+    if (qs.lastGrade) {
+      const rep = qs.lastGrade;
+      const hdrCls = rep.compileError ? 'bg-danger' : (rep.score >= q.maxPoints ? 'bg-success' : (rep.score > 0 ? 'bg-warning' : 'bg-danger'));
+      let content = '';
+      if (rep.compileError) {
+        content = `<pre class="code-block" style="background:#450a0a;color:#fecaca;">${esc(rep.compileError)}</pre>`;
+      } else {
+        content = rep.results.map(r => `
+          <div class="test-case-card">
+            <div class="test-case-hdr ${r.pass ? 'pass' : 'fail'}">
+              <span>${r.pass ? '✓' : '✗'} ${esc(r.name)}</span>
+              <span>${r.earned} / ${r.points} pts</span>
+            </div>
+            <div class="test-case-body">
+              <div>${r.details.map(d => `<div>${esc(d)}</div>`).join('')}</div>
+              <div class="ascii-grid">
+                <div class="ascii-box"><div class="lbl">Input BST (90° CCW)</div><pre>${esc(r.sampleIn)}</pre></div>
+                <div class="ascii-box"><div class="lbl">Expected Output</div><pre>${esc(r.sampleExp)}</pre></div>
+                <div class="ascii-box"><div class="lbl">Your Output</div><pre>${esc(r.sampleGot)}</pre></div>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+      feedbackCard += `<div class="pl-card">
+        <div class="pl-card-header ${hdrCls}">
+          <h2>Autograder Results — Attempt #${qs.attemptsUsed}: ${fmtPts(rep.score)} / ${q.maxPoints} pts (Best: ${fmtPts(qs.score)} / ${q.maxPoints})</h2>
+        </div>
+        <div class="pl-card-body">${content}</div>
+      </div>`;
+    }
+
+    if (showSolution) {
+      feedbackCard += `<div class="pl-card">
+        <div class="pl-card-header bg-secondary">
+          <h2>Reference Solution &amp; Explanation</h2>
+        </div>
+        <div class="pl-card-body">
+          ${highlightC(q.solutionCode)}
+          <p class="explain-en">${q.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${q.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    return { bodyHtml, footerHtml, feedbackCard };
+  }
+
+  function renderQuiz() {
+    const ordered = getOrderedQuestions();
+    const q = ordered[state.focusIdx];
+    const qs = state.qState[q.id];
+    const stats = getTotalStats();
+    const parts = q.kind === 'multi' ? renderSmallBody(q, qs) : renderCodingBody(q, qs);
+
+    const statusBadge = qs.attemptsUsed === 0
+      ? (qs.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`)
+      : (qs.score >= q.maxPoints ? `<span class="badge badge-success">100%</span>`
+        : (qs.score > 0 ? `<span class="badge badge-warning">${Math.round((qs.score / q.maxPoints) * 100)}%</span>`
+          : `<span class="badge badge-danger">0%</span>`));
+
+    const jumpBtns = ordered.map((item, i) => {
+      const st = state.qState[item.id];
+      let statusCls = '';
+      if (st.attemptsUsed > 0) {
+        if (st.score >= item.maxPoints) statusCls = 'correct';
+        else if (st.score > 0) statusCls = 'partial';
+        else statusCls = 'wrong';
+      }
+      const cls = ['jump-btn', i === state.focusIdx ? 'current' : '', statusCls].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button">Q${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <h1>Question ${state.focusIdx + 1}</h1>
+            <span class="badge badge-topic-light">${q.maxPoints} pts</span>
+          </div>
+          <div class="pl-card-body">${parts.bodyHtml}</div>
+          <div class="pl-card-footer">${parts.footerHtml}</div>
+        </div>
+        ${parts.feedbackCard}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Mock Test 1</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button" style="width:100%;">Assessment overview</button>
+            ${!state.finished ? `<button class="btn btn-outline-danger btn-sm" id="btn-finish-exam" type="button" style="width:100%;">Finish &amp; Submit Exam</button>` : ''}
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Time left:</td>
+                <td><strong class="mono-id" id="side-timer">${formatMMSS(getRemainingMs())}</strong></td>
+              </tr>
+              <tr>
+                <td>Total points:</td>
+                <td><strong>${fmtPts(stats.earned)} / ${TOTAL_MAX_POINTS}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(stats.pct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question ${state.focusIdx + 1}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Question ID:</td>
+                <td><span class="mono-id">#${q.qid}</span></td>
+              </tr>
+              <tr>
+                <td>Points:</td>
+                <td><strong>${fmtPts(qs.score)} / ${q.maxPoints}</strong></td>
+              </tr>
+              <tr>
+                <td>Attempts:</td>
+                <td><strong>${qs.attemptsUsed} / ${q.maxAttempts}</strong></td>
+              </tr>
+              <tr>
+                <td>Status:</td>
+                <td>${statusBadge}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === ordered.length - 1 ? 'disabled' : ''}>Next</button>
+        </div>
+
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${ordered.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    ensureTimerRunning();
+  }
+
+  /* =========================================================================
+     EVENT HANDLING
+     ========================================================================= */
+  document.getElementById('nav-assessments').addEventListener('click', () => {
+    state.view = 'welcome';
+    saveState();
+    render();
+  });
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open-q]');
+    if (openBtn) {
+      startExamIfNeeded();
+      state.focusIdx = Number(openBtn.dataset.openQ);
+      state.view = 'quiz';
+      saveState();
+      render();
+      return;
+    }
+
+    if (e.target.closest('#btn-overview')) {
+      state.view = 'welcome';
+      saveState();
+      render();
+      return;
+    }
+
+    if (e.target.closest('#btn-finish-exam')) {
+      if (confirm('Submit Mock Test now? Remaining attempts will be locked and solutions will be unlocked.')) {
+        finishExam(false);
+      }
+      return;
+    }
+
+    if (e.target.closest('#btn-reset-exam')) {
+      if (confirm('Reset Mock Test? This clears all answers, shuffles question order, and resets the 50-minute timer.')) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+        state = createFreshState();
+        if (timerInterval) clearInterval(timerInterval);
+        render();
+      }
+      return;
+    }
+
+    if (e.target.closest('#btn-prev')) {
+      if (state.focusIdx > 0) { state.focusIdx--; saveState(); render(); }
+      return;
+    }
+    if (e.target.closest('#btn-next')) {
+      if (state.focusIdx < QUESTIONS.length - 1) { state.focusIdx++; saveState(); render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      state.focusIdx = Number(jumpBtn.dataset.jump);
+      saveState();
+      render();
+      return;
+    }
+
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action;
+      const qid = actBtn.dataset.id;
+      const q = Q_BY_ID[qid];
+      if (!q) return;
+      if (action === 'grade') {
+        if (q.kind === 'multi') gradeSmallQuestion(q);
+        else gradeCodingQuestion(q);
+      } else if (action === 'save') {
+        saveOnlyQuestion(q);
+      } else if (action === 'restore-code') {
+        if (confirm('Restore starter code for trim_bst.c?')) {
+          state.qState[q.id].code = q.starterCode;
+          saveState();
+          render();
+        }
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.classList.contains('fill-input') || t.classList.contains('select-input')) {
+      const qid = t.dataset.qid, bkey = t.dataset.bkey;
+      if (qid && bkey && state.qState[qid]) {
+        state.qState[qid].answers[bkey] = t.value;
+        state.qState[qid].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        saveState();
+      }
+    } else if (t.id === 'code-editor') {
+      state.qState['Q7'].code = t.value;
+      state.qState['Q7'].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      const ln = document.getElementById('line-nums');
+      if (ln) {
+        const cnt = Math.max(18, t.value.split('\n').length);
+        ln.textContent = Array.from({ length: cnt }, (_, i) => i + 1).join('\n');
+      }
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.target.id === 'code-editor' && e.key === 'Tab') {
+      e.preventDefault();
+      const ta = e.target;
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+      state.qState['Q7'].code = ta.value;
+      saveState();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

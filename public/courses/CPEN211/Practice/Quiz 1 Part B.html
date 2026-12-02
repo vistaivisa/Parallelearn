@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 1 Part B Coding — CPEN 211 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-success-bg: #d1e7dd;
+    --pl-warning: #ffc107;
+    --pl-warning-bg: #fff3cd;
+    --pl-warning-fg: #664d03;
+    --pl-danger: #dc3545;
+    --pl-danger-bg: #f8d7da;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --ide-bg: #1e293b;
+    --ide-gutter: #0f172a;
+    --ide-fg: #e2e8f0;
+    --ide-border: #334155;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.2rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active { color: #fff; font-weight: 600; }
+  .pl-nav-sep { color: rgba(255, 255, 255, 0.35); user-select: none; }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1240px;
+    margin: 1.4rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Cards */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; border-bottom-color: var(--pl-primary); }
+  .pl-card-header.bg-secondary { background: var(--pl-secondary); color: #fff; border-bottom-color: var(--pl-secondary); }
+  .pl-card-header.bg-success { background: var(--pl-success); color: #fff; border-bottom-color: var(--pl-success); }
+  .pl-card-header.bg-danger { background: var(--pl-danger); color: #fff; border-bottom-color: var(--pl-danger); }
+  .pl-card-header.bg-dark { background: var(--pl-dark); color: #fff; border-bottom-color: var(--pl-dark); }
+  .pl-card-body { padding: 1.1rem 1.25rem; }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    line-height: 1.4;
+  }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-sm { padding: 0.25rem 0.62rem; font-size: 0.82rem; }
+  .btn-primary { background: var(--pl-primary); border-color: var(--pl-primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+  .btn-info { background: var(--pl-info); border-color: var(--pl-info); color: #000; }
+  .btn-info:hover:not(:disabled) { background: #31d2f2; }
+  .btn-outline-secondary { background: #fff; border-color: var(--pl-secondary); color: var(--pl-secondary); }
+  .btn-outline-secondary:hover:not(:disabled) { background: var(--pl-secondary); color: #fff; }
+  .btn-outline-light { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+  .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.22em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); font-weight: 500; }
+  .badge-topic { background: #e7f1ff; color: #084298; font-weight: 600; }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-warning { background: var(--pl-warning); color: #000; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Score Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 100px;
+    max-width: 220px;
+  }
+  .pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s ease; }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+
+  /* Overview Page */
+  .overview-wrap { max-width: 1040px; margin: 0 auto; }
+  .overview-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .overview-score-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pl-table { width: 100%; border-collapse: collapse; margin: 0; }
+  .pl-table th, .pl-table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td { border-bottom: none; }
+  .pl-table tbody tr:hover { background: #f8f9fa; }
+  .q-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .q-link-btn:hover { text-decoration: underline; color: var(--pl-primary-hover); }
+  .q-sig-sub {
+    display: block;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  .ref-box {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    font-size: 0.87rem;
+  }
+  .ref-box h3 {
+    margin: 0 0 0.45rem 0;
+    font-size: 0.92rem;
+    color: var(--pl-dark);
+  }
+
+  /* Focus Mode Two-Column Grid (~74% / ~26%) */
+  .pl-focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 74%) minmax(260px, 26%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col, .pl-side-col { min-width: 0; }
+
+  /* Problem Spec */
+  .spec-block p { margin: 0 0 0.65rem 0; }
+  .spec-block ul { margin: 0.3rem 0 0.75rem 0; padding-left: 1.3rem; }
+  .spec-block li { margin-bottom: 0.25rem; }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.87em;
+    color: #0f172a;
+  }
+  pre.static-code {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.65rem 0.85rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 0.5rem 0 0.85rem 0;
+    color: #0f172a;
+  }
+
+  /* IDE Code Editor with Line-Number Gutter */
+  .editor-shell {
+    border: 1px solid var(--ide-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--ide-bg);
+    margin-top: 0.85rem;
+  }
+  .editor-toolbar {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 0.45rem 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--ide-border);
+    font-size: 0.82rem;
+  }
+  .editor-filename {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 600;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .editor-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38bdf8;
+    display: inline-block;
+  }
+  .editor-body {
+    display: flex;
+    position: relative;
+    min-height: 240px;
+    max-height: 460px;
+    overflow: auto;
+    background: var(--ide-bg);
+  }
+  .editor-gutter {
+    width: 46px;
+    background: var(--ide-gutter);
+    color: #64748b;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    padding: 12px 8px 12px 4px;
+    text-align: right;
+    user-select: none;
+    border-right: 1px solid var(--ide-border);
+    white-space: pre;
+    flex-shrink: 0;
+  }
+  .editor-code-pane {
+    flex: 1;
+    color: var(--ide-fg);
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    padding: 12px 14px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .sv-cm { color: #94a3b8; font-style: italic; }
+  .rtl-blank {
+    display: inline-block;
+    background: #0f172a;
+    color: #7dd3fc;
+    border: 1px solid #38bdf8;
+    border-radius: 4px;
+    padding: 1px 6px;
+    margin: 0 1px;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13px;
+    line-height: 1.35;
+    min-width: 130px;
+    outline: none;
+  }
+  .rtl-blank:focus {
+    border-color: #fde047;
+    box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.25);
+  }
+  .rtl-blank.wide { min-width: 240px; }
+  .rtl-blank.xl { min-width: 340px; }
+  .rtl-blank.textarea-blank {
+    display: block;
+    width: 100%;
+    min-height: 70px;
+    margin: 4px 0;
+    padding: 6px 8px;
+    resize: vertical;
+    white-space: pre;
+    line-height: 1.5;
+  }
+  .editor-hint {
+    background: #0f172a;
+    color: #94a3b8;
+    border-top: 1px solid var(--ide-border);
+    padding: 0.32rem 0.85rem;
+    font-size: 0.76rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Machine Code Table inside IDE Shell (Q4 P6) */
+  .mcode-wrap {
+    width: 100%;
+    padding: 12px 14px;
+    color: var(--ide-fg);
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13px;
+  }
+  .mcode-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .mcode-table th, .mcode-table td {
+    border: 1px solid var(--ide-border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+  .mcode-table th { background: #0f172a; color: #cbd5e1; font-size: 12px; }
+  .mcode-input {
+    background: #0f172a;
+    color: #7dd3fc;
+    border: 1px solid #38bdf8;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: inherit;
+    font-size: 13px;
+    width: 145px;
+    outline: none;
+  }
+  .mcode-input:focus { border-color: #fde047; }
+
+  /* PrairieLearn Test Results Accordion */
+  .score-banner {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.85rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .score-banner.full { color: var(--pl-success); }
+  .score-banner.partial { color: #b45309; }
+  .score-banner.zero { color: var(--pl-danger); }
+
+  .test-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .test-item {
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+  }
+  .test-summary {
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    background: #f8f9fa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+    user-select: none;
+  }
+  .test-summary::-webkit-details-marker { display: none; }
+  .test-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .test-icon { font-weight: 800; font-size: 1rem; }
+  .test-icon.pass { color: var(--pl-success); }
+  .test-icon.fail { color: var(--pl-danger); }
+  .test-pts {
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .test-pts.pass { background: var(--pl-success-bg); color: #0f5132; }
+  .test-pts.fail { background: var(--pl-danger-bg); color: #842029; }
+  .test-detail {
+    padding: 0.8rem 1rem;
+    border-top: 1px solid var(--pl-border);
+    font-size: 0.85rem;
+    background: #fff;
+  }
+  .test-diag {
+    padding: 0.55rem 0.75rem;
+    border-radius: 5px;
+    margin-bottom: 0.7rem;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+  }
+  .test-diag.err { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f5c2c7; }
+  .test-diag.ok { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #badbcc; }
+
+  .subcase-block {
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 0.6rem;
+    background: #fcfcfd;
+  }
+  .subcase-block:last-child { margin-bottom: 0; }
+  .subcase-hdr {
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+  .io-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.6rem;
+  }
+  .io-pane label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--pl-muted);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+  .io-pre {
+    margin: 0;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 0.45rem 0.6rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    line-height: 1.38;
+    overflow-x: auto;
+    white-space: pre;
+    color: #0f172a;
+  }
+  .wave-box {
+    background: #0f172a;
+    border-radius: 5px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    margin-bottom: 0.65rem;
+  }
+
+  /* Reference Solution Panel */
+  .ref-sol-code {
+    background: var(--ide-bg);
+    color: var(--ide-fg);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    overflow-x: auto;
+    margin: 0 0 0.85rem 0;
+    white-space: pre;
+  }
+  .explain-cn {
+    margin: 0.55rem 0 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  /* Right Sidebar */
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .side-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td { border-top: none; }
+  .side-table td:first-child { color: #495057; white-space: nowrap; width: 42%; }
+
+  .side-nav-btns {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
+
+  .jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+  .jump-btn {
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #fff;
+    color: #495057;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
+  .jump-btn.full { background: var(--pl-success-bg); border-color: var(--pl-success); color: #0f5132; }
+  .jump-btn.partial { background: var(--pl-warning-bg); border-color: #d97706; color: var(--pl-warning-fg); }
+  .jump-btn.zero { background: var(--pl-danger-bg); border-color: var(--pl-danger); color: #842029; }
+  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+
+  /* Toast Banner */
+  .toast-msg {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--pl-dark);
+    color: #fff;
+    padding: 0.55rem 0.95rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast-msg.show { opacity: 1; }
+
+  @media (max-width: 920px) {
+    .pl-focus-grid { grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPEN 211, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+<div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz1-partB:v2';
+
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  function maskBits(val, width) {
+    const w = BigInt(Math.max(1, width));
+    return BigInt(val) & ((1n << w) - 1n);
+  }
+  function toBin(val, width) {
+    return maskBits(val, width).toString(2).padStart(width, '0');
+  }
+  function toHex(val, width) {
+    return '0x' + maskBits(val, width).toString(16).toUpperCase().padStart(Math.ceil(width / 4), '0');
+  }
+  function toSigned(val, width) {
+    const m = maskBits(val, width);
+    const sb = 1n << BigInt(width - 1);
+    return (m & sb) ? Number(m - (1n << BigInt(width))) : Number(m);
+  }
+
+  /* ---------- SV Expression Evaluator (BigInt, zero eval) ---------- */
+  function tokenizeSV(src) {
+    const tokens = [];
+    let i = 0, n = src.length;
+    while (i < n) {
+      const ch = src[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9]/.test(ch) || ch === "'") {
+        const sub = src.slice(i);
+        const mLit = sub.match(/^(\d+)?'([bBdDhHoO])([0-9a-fA-F_xXzZ?]+)/);
+        if (mLit) {
+          const width = mLit[1] ? parseInt(mLit[1], 10) : 32;
+          const baseCh = mLit[2].toLowerCase();
+          const digits = mLit[3].replace(/_/g, '');
+          if (/[xXzZ?]/.test(digits)) {
+            tokens.push({ type: 'PATTERN', width, base: baseCh, raw: digits });
+          } else {
+            let val = baseCh === 'd' ? BigInt(digits)
+                    : baseCh === 'b' ? BigInt('0b' + digits)
+                    : baseCh === 'h' ? BigInt('0x' + digits)
+                    : BigInt('0o' + digits);
+            tokens.push({ type: 'NUM', val: maskBits(val, width), width });
+          }
+          i += mLit[0].length; continue;
+        }
+        const mFill = sub.match(/^'([01])/);
+        if (mFill) { tokens.push({ type: 'FILL', bit: mFill[1] === '1' ? 1n : 0n }); i += mFill[0].length; continue; }
+        const mDec = sub.match(/^(\d+)/);
+        if (mDec) { tokens.push({ type: 'NUM', val: BigInt(mDec[1]), width: 32 }); i += mDec[0].length; continue; }
+      }
+      if (/[a-zA-Z_]/.test(ch)) {
+        let j = i;
+        while (j < n && /[a-zA-Z0-9_]/.test(src[j])) j++;
+        tokens.push({ type: 'ID', name: src.slice(i, j) });
+        i = j; continue;
+      }
+      const s3 = src.slice(i, i + 3);
+      if (['===', '!==', '>>>', '<<<'].includes(s3)) { tokens.push({ type: 'OP', op: s3 }); i += 3; continue; }
+      const s2 = src.slice(i, i + 2);
+      if (['<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '~|', '~&', '~^', '^~'].includes(s2)) { tokens.push({ type: 'OP', op: s2 }); i += 2; continue; }
+      if ('+-*&|^~!<>=?:{}[](),'.includes(ch)) { tokens.push({ type: 'OP', op: ch }); i++; continue; }
+      throw new Error(`Unexpected token '${ch}' in "${src}"`);
+    }
+    tokens.push({ type: 'EOF' });
+    return tokens;
+  }
+
+  function evalSVExpr(exprStr, env) {
+    const clean = String(exprStr || '').trim().replace(/;+$/, '').trim();
+    if (!clean) throw new Error('Empty expression');
+    const tokens = tokenizeSV(clean);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const consume = () => tokens[pos++];
+    const matchOp = (op) => { if (peek().type === 'OP' && peek().op === op) { pos++; return true; } return false; };
+
+    function parseTernary() {
+      const c = parseLogOr();
+      if (matchOp('?')) {
+        const t = parseTernary();
+        if (!matchOp(':')) throw new Error("Missing ':' in ternary operator");
+        const f = parseTernary();
+        const w = Math.max(t.width, f.width);
+        return c.val !== 0n ? { val: maskBits(t.val, w), width: w } : { val: maskBits(f.val, w), width: w };
+      }
+      return c;
+    }
+    function parseLogOr() {
+      let l = parseLogAnd();
+      while (matchOp('||')) { const r = parseLogAnd(); l = { val: (l.val !== 0n || r.val !== 0n) ? 1n : 0n, width: 1 }; }
+      return l;
+    }
+    function parseLogAnd() {
+      let l = parseBitOr();
+      while (matchOp('&&')) { const r = parseBitOr(); l = { val: (l.val !== 0n && r.val !== 0n) ? 1n : 0n, width: 1 }; }
+      return l;
+    }
+    function parseBitOr() {
+      let l = parseBitXor();
+      while (matchOp('|')) { const r = parseBitXor(); const w = Math.max(l.width, r.width); l = { val: maskBits(l.val | r.val, w), width: w }; }
+      return l;
+    }
+    function parseBitXor() {
+      let l = parseBitAnd();
+      while (peek().type === 'OP' && ['^', '~^', '^~'].includes(peek().op)) {
+        const op = consume().op; const r = parseBitAnd(); const w = Math.max(l.width, r.width);
+        let v = l.val ^ r.val; if (op !== '^') v = ~v;
+        l = { val: maskBits(v, w), width: w };
+      }
+      return l;
+    }
+    function parseBitAnd() {
+      let l = parseEquality();
+      while (matchOp('&')) { const r = parseEquality(); const w = Math.max(l.width, r.width); l = { val: maskBits(l.val & r.val, w), width: w }; }
+      return l;
+    }
+    function parseEquality() {
+      let l = parseRelational();
+      while (peek().type === 'OP' && ['==', '!=', '===', '!=='].includes(peek().op)) {
+        const op = consume().op; const r = parseRelational();
+        const eq = l.val === r.val;
+        l = { val: ((op === '==' || op === '===') ? eq : !eq) ? 1n : 0n, width: 1 };
+      }
+      return l;
+    }
+    function parseRelational() {
+      let l = parseShift();
+      while (peek().type === 'OP' && ['<', '<=', '>', '>='].includes(peek().op)) {
+        const op = consume().op; const r = parseShift();
+        const res = op === '<' ? l.val < r.val : op === '<=' ? l.val <= r.val : op === '>' ? l.val > r.val : l.val >= r.val;
+        l = { val: res ? 1n : 0n, width: 1 };
+      }
+      return l;
+    }
+    function parseShift() {
+      let l = parseAdd();
+      while (peek().type === 'OP' && ['<<', '>>', '>>>', '<<<'].includes(peek().op)) {
+        const op = consume().op; const r = parseAdd();
+        if (op === '<<' || op === '<<<') l = { val: maskBits(l.val << r.val, l.width), width: l.width };
+        else if (op === '>>') l = { val: maskBits(l.val >> r.val, l.width), width: l.width };
+        else {
+          const w = BigInt(l.width), sb = 1n << (w - 1n);
+          const sv = (l.val & sb) ? (l.val - (1n << w)) : l.val;
+          l = { val: maskBits(sv >> r.val, l.width), width: l.width };
+        }
+      }
+      return l;
+    }
+    function parseAdd() {
+      let l = parseMul();
+      while (peek().type === 'OP' && ['+', '-'].includes(peek().op)) {
+        const op = consume().op; const r = parseMul(); const w = Math.max(l.width, r.width);
+        const v = op === '+' ? (l.val + r.val) : (l.val - r.val);
+        l = { val: v < 0n ? maskBits(v, Math.max(w, 32)) : v, width: w };
+      }
+      return l;
+    }
+    function parseMul() {
+      let l = parseUnary();
+      while (matchOp('*')) { const r = parseUnary(); l = { val: l.val * r.val, width: l.width + r.width }; }
+      return l;
+    }
+    function parseUnary() {
+      if (peek().type === 'OP' && ['~', '!', '-', '+', '&', '|', '^', '~|', '~&', '~^', '^~'].includes(peek().op)) {
+        const op = consume().op; const x = parseUnary();
+        const m = maskBits(x.val, x.width), ones = (1n << BigInt(x.width)) - 1n;
+        if (op === '+') return x;
+        if (op === '-') return { val: maskBits(-m, x.width), width: x.width };
+        if (op === '~') return { val: maskBits(~m, x.width), width: x.width };
+        if (op === '!') return { val: m === 0n ? 1n : 0n, width: 1 };
+        if (op === '&') return { val: m === ones ? 1n : 0n, width: 1 };
+        if (op === '~&') return { val: m === ones ? 0n : 1n, width: 1 };
+        if (op === '|') return { val: m !== 0n ? 1n : 0n, width: 1 };
+        if (op === '~|') return { val: m === 0n ? 1n : 0n, width: 1 };
+        let p = 0n, tmp = m;
+        while (tmp > 0n) { p ^= (tmp & 1n); tmp >>= 1n; }
+        return { val: op === '^' ? p : (1n - p), width: 1 };
+      }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const tok = peek();
+      if (tok.type === 'NUM') { consume(); return { val: tok.val, width: tok.width }; }
+      if (tok.type === 'FILL') { consume(); return { val: tok.bit === 1n ? maskBits(-1n, 32) : 0n, width: 32 }; }
+      if (matchOp('(')) { const inner = parseTernary(); if (!matchOp(')')) throw new Error("Missing ')'"); return inner; }
+      if (matchOp('{')) {
+        const first = parseTernary();
+        if (matchOp('{')) {
+          const count = Number(first.val);
+          const rep = [parseTernary()];
+          while (matchOp(',')) rep.push(parseTernary());
+          if (!matchOp('}') || !matchOp('}')) throw new Error("Missing '}' in replication");
+          let uVal = 0n, uW = 0;
+          for (const it of rep) { uVal = (uVal << BigInt(it.width)) | maskBits(it.val, it.width); uW += it.width; }
+          let tVal = 0n, tW = 0;
+          for (let k = 0; k < count; k++) { tVal = (tVal << BigInt(uW)) | uVal; tW += uW; }
+          return { val: tVal, width: Math.max(1, tW) };
+        }
+        const items = [first];
+        while (matchOp(',')) items.push(parseTernary());
+        if (!matchOp('}')) throw new Error("Missing '}' in concatenation");
+        let tVal = 0n, tW = 0;
+        for (const it of items) { tVal = (tVal << BigInt(it.width)) | maskBits(it.val, it.width); tW += it.width; }
+        return { val: tVal, width: Math.max(1, tW) };
+      }
+      if (tok.type === 'ID') {
+        consume();
+        if (!(tok.name in env)) throw new Error(`Undefined signal '${tok.name}'`);
+        const entry = env[tok.name];
+        const val = typeof entry === 'object' ? BigInt(entry.val) : BigInt(entry);
+        const width = typeof entry === 'object' ? entry.width : 32;
+        if (matchOp('[')) {
+          const i1 = parseTernary();
+          if (matchOp(':')) {
+            const i2 = parseTernary();
+            if (!matchOp(']')) throw new Error("Missing ']'");
+            const msb = Number(i1.val), lsb = Number(i2.val);
+            if (msb < lsb || lsb < 0) throw new Error(`Invalid part-select [${msb}:${lsb}]`);
+            const sw = msb - lsb + 1;
+            return { val: maskBits(val >> BigInt(lsb), sw), width: sw };
+          } else {
+            if (!matchOp(']')) throw new Error("Missing ']'");
+            return { val: (val >> BigInt(Number(i1.val))) & 1n, width: 1 };
+          }
+        }
+        return { val: maskBits(val, width), width };
+      }
+      throw new Error(`Syntax error near ${JSON.stringify(tok)}`);
+    }
+    const res = parseTernary();
+    if (peek().type !== 'EOF') throw new Error(`Unexpected trailing token '${peek().op || peek().name || ''}'`);
+    return res;
+  }
+
+  function matchCasezPattern(patStr, val, width) {
+    const clean = patStr.trim();
+    if (clean === 'default') return true;
+    const m = clean.match(/^(\d+)?'([bBhH])([0-9a-fA-F_?zZxX]+)$/);
+    if (!m) return maskBits(evalSVExpr(clean, {}).val, width) === maskBits(val, width);
+    const base = m[2].toLowerCase(), raw = m[3].replace(/_/g, '');
+    if (base === 'b') {
+      const p = raw.padStart(width, '0'), b = toBin(val, width);
+      if (p.length !== b.length) return false;
+      for (let i = 0; i < width; i++) {
+        const pc = p[i].toLowerCase();
+        if (pc !== '?' && pc !== 'z' && pc !== b[i]) return false;
+      }
+      return true;
+    } else {
+      const h = maskBits(val, width).toString(16).padStart(Math.ceil(width / 4), '0');
+      const p = raw.toLowerCase().padStart(h.length, '0');
+      for (let i = 0; i < h.length; i++) {
+        if (p[i] !== '?' && p[i] !== 'z' && p[i] !== h[i]) return false;
+      }
+      return true;
+    }
+  }
+
+  /* ---------- Static SystemVerilog Linter ---------- */
+  function stripComments(code) {
+    return code.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, '');
+  }
+  function extractBlocks(code, keyword) {
+    const blocks = [], re = new RegExp('\\b' + keyword + '\\b', 'g');
+    let m;
+    while ((m = re.exec(code)) !== null) {
+      let start = m.index, i = re.lastIndex;
+      while (i < code.length && /\s/.test(code[i])) i++;
+      if (code[i] === '@') {
+        i++; while (i < code.length && /\s/.test(code[i])) i++;
+        if (code[i] === '(') {
+          let d = 1; i++;
+          while (i < code.length && d > 0) { if (code[i] === '(') d++; else if (code[i] === ')') d--; i++; }
+        }
+      }
+      while (i < code.length && /\s/.test(code[i])) i++;
+      const header = code.slice(start, i);
+      if (code.slice(i).startsWith('begin')) {
+        let d = 0, tokRe = /\b(begin|end)\b/g, tm;
+        tokRe.lastIndex = i;
+        while ((tm = tokRe.exec(code)) !== null) {
+          if (tm[1] === 'begin') d++; else { d--; if (d === 0) { blocks.push({ header, body: code.slice(i, tokRe.lastIndex) }); break; } }
+        }
+      } else {
+        const semi = code.indexOf(';', i);
+        if (semi !== -1) blocks.push({ header, body: code.slice(i, semi + 1) });
+      }
+    }
+    return blocks;
+  }
+
+  function lintSV(fullCode, blanks, cfg) {
+    const issues = [];
+    cfg = cfg || {};
+    for (const [k, v] of Object.entries(blanks || {})) {
+      if (!String(v || '').trim()) issues.push(`[EMPTY_BLANK] Blank '${k}' is empty.`);
+    }
+    if (issues.length) return issues;
+    const clean = stripComments(fullCode);
+
+    for (const blk of extractBlocks(clean, 'always_ff')) {
+      const noFor = blk.body.replace(/\bfor\s*\([^)]*\)/g, '');
+      const re = /([a-zA-Z_][a-zA-Z0-9_\[\]:]*)\s*(?<![<>!=])=(?!=)\s*[^;]+;/g;
+      let bm;
+      while ((bm = re.exec(noFor)) !== null) {
+        issues.push(`[FF_BLOCKING_ASSIGN] Blocking assignment '=' to '${bm[1]}' inside always_ff — use nonblocking '<='.`);
+      }
+      if (cfg.syncReset && /\b(negedge|posedge)\s+(reset|rst|KEY\[0\]|resetn|RESETN)/i.test(blk.header)) {
+        issues.push(`[ASYNC_RESET] Synchronous reset required: remove reset signal from always_ff sensitivity list.`);
+      }
+    }
+
+    for (const blk of extractBlocks(clean, 'always_comb')) {
+      const noCond = blk.body.replace(/\b(if|while)\s*\([^)]*\)/g, '');
+      const nbRe = /([a-zA-Z_][a-zA-Z0-9_\[\]:]*)\s*<=\s*[^;]+;/g;
+      let nm;
+      while ((nm = nbRe.exec(noCond)) !== null) {
+        issues.push(`[COMB_NONBLOCKING] Nonblocking assignment '<=' to '${nm[1]}' inside always_comb — use blocking '='.`);
+      }
+      if (/\bcasez?\b/.test(blk.body)) {
+        const hasDef = /\bdefault\s*:/.test(blk.body);
+        const hasPre = /[a-zA-Z_][a-zA-Z0-9_\[\]:]*\s*=(?!=)/.test(blk.body.split(/\bcasez?\b/)[0]);
+        if (!hasDef && !hasPre) issues.push(`[INFERRED_LATCH] case/casez inside always_comb missing default branch or pre-assignment.`);
+      }
+      if (/\bif\s*\(/.test(blk.body) && !/\belse\b/.test(blk.body)) {
+        const hasPre = /[a-zA-Z_][a-zA-Z0-9_\[\]:]*\s*=(?!=)/.test(blk.body.split(/\bif\s*\(/)[0]);
+        if (!hasPre) issues.push(`[INFERRED_LATCH] if without else inside always_comb without default assignment.`);
+      }
+    }
+
+    if (cfg.requireCaseEq && (/(?<![!=])!=(?!=)/.test(clean) || /(?<![=!])==(?!=)/.test(clean))) {
+      issues.push(`[TB_WEAK_EQ] Use 4-state case equality ('!==' / '===') instead of '!=' / '==' in self-checking testbenches.`);
+    }
+    if (typeof cfg.customCheck === 'function') {
+      for (const msg of (cfg.customCheck(clean, blanks) || [])) issues.push(msg);
+    }
+    return issues;
+  }
+
+  function renderWaveformSVG(waveSignals, traceRows) {
+    if (!waveSignals || !traceRows || !traceRows.length) return '';
+    const stepW = 62, labelW = 98, rowH = 30, topPad = 20, cols = traceRows.length;
+    const svgW = labelW + cols * stepW + 18, svgH = topPad + (waveSignals.length + 1) * rowH + 10;
+    let svg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg" style="font-family:Consolas,monospace;font-size:11px;">`;
+    for (let c = 0; c < cols; c++) {
+      const x = labelW + c * stepW;
+      svg += `<line x1="${x}" y1="${topPad}" x2="${x}" y2="${svgH - 6}" stroke="#1e293b" stroke-dasharray="3,3"/>`;
+      svg += `<text x="${x + stepW / 2}" y="14" fill="#94a3b8" text-anchor="middle">T${c}</text>`;
+    }
+    const clkY = topPad + 5, clkH = 18;
+    svg += `<text x="8" y="${clkY + 13}" fill="#38bdf8" font-weight="700">clk</text>`;
+    let cp = `M ${labelW} ${clkY + clkH}`;
+    for (let c = 0; c < cols; c++) {
+      const x = labelW + c * stepW;
+      cp += ` L ${x} ${clkY} L ${x + stepW / 2} ${clkY} L ${x + stepW / 2} ${clkY + clkH} L ${x + stepW} ${clkY + clkH}`;
+    }
+    svg += `<path d="${cp}" fill="none" stroke="#38bdf8" stroke-width="1.6"/>`;
+    waveSignals.forEach((sig, sIdx) => {
+      const yT = topPad + (sIdx + 1) * rowH + 5, yB = yT + 18, yM = yT + 9;
+      const col = sig.color || (sig.isOut ? '#4ade80' : '#fbbf24');
+      svg += `<text x="8" y="${yT + 13}" fill="${col}" font-weight="600">${esc(sig.label)}</text>`;
+      if (sig.bits === 1) {
+        let p = '';
+        for (let c = 0; c < cols; c++) {
+          const x = labelW + c * stepW;
+          const v = Number(traceRows[c][sig.key] || 0) ? 1 : 0;
+          const y = v ? yT : yB;
+          if (c === 0) p += `M ${x} ${y} L ${x + stepW} ${y}`;
+          else {
+            const py = (Number(traceRows[c - 1][sig.key] || 0) ? 1 : 0) ? yT : yB;
+            if (py !== y) p += ` L ${x} ${y}`;
+            p += ` L ${x + stepW} ${y}`;
+          }
+        }
+        svg += `<path d="${p}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+      } else {
+        for (let c = 0; c < cols; c++) {
+          const x = labelW + c * stepW;
+          const valStr = String(traceRows[c][sig.key] ?? '');
+          const pts = `${x+3},${yT} ${x+stepW-3},${yT} ${x+stepW},${yM} ${x+stepW-3},${yB} ${x+3},${yB} ${x},${yM}`;
+          svg += `<polygon points="${pts}" fill="rgba(148,163,184,0.12)" stroke="${col}" stroke-width="1.2"/>`;
+          svg += `<text x="${x + stepW / 2}" y="${yM + 4}" fill="#f8fafc" text-anchor="middle">${esc(valStr)}</text>`;
+        }
+      }
+    });
+    return svg + '</svg>';
+  }
+
+
+
+  const QUIZ_META = {
+    shortName: 'Quiz 1 Part B',
+    heading: 'Quiz 1 Part B — Combinational Logic & Structural SystemVerilog (Auto-Graded)',
+    refTitle: 'CPEN 211 Reference: Combinational SystemVerilog & DE10-Lite HEX[6:0]',
+    refLeftTitle: 'Combinational RTL Rules (<code class="inline">always_comb</code>)',
+    refLeftBody: `<pre class="static-code" style="margin:0;">// 1. Always use blocking '=' in always_comb
+// 2. Always provide default / else to avoid Latches
+// 3. Structural primitives list OUTPUT first:
+and g1 (y, a, b);   // y = a & b</pre>`,
+    refRightTitle: 'DE10-Lite Active-Low 7-Segment (<code class="inline">HEX[6:0]</code>)',
+    refRightBody: `<p style="margin:0 0 0.45rem 0;">Segments are <strong>active-low</strong> (0 = ON, 1 = OFF) ordered <code class="inline">{g, f, e, d, c, b, a}</code>.</p>
+      <pre class="static-code" style="margin:0;">Digit 0 -> 7'b100_0000  (g OFF)
+Digit 8 -> 7'b000_0000  (all ON)</pre>`
+  };
+
+
+
+  const PROBLEMS = [
+    {
+      num: 1, id: 'Q1', modName: 'mux2_struct', filename: 'mux2_struct.sv',
+      title: 'Structural 2:1 Multiplexer (Gate Primitives)', topic: 'Structural SV',
+      sig: 'module mux2_struct(input logic d0, d1, s, output logic y)',
+      specHtml: `<p>Implement a 1-bit 2:1 multiplexer <code class="inline">y = (~s &amp; d0) | (s &amp; d1)</code> using built-in SystemVerilog gate primitives (<code class="inline">not</code>, <code class="inline">and</code>, <code class="inline">or</code>).</p>
+        <ul>
+          <li>Recall: in SystemVerilog gate primitives, the <strong>output port must be listed first</strong>.</li>
+          <li>Internal wires <code class="inline">sn, w0, w1</code> are already declared.</li>
+        </ul>`,
+      template: `module mux2_struct (
+    input  logic d0, d1, s,
+    output logic y
+);
+    logic sn, w0, w1;
+
+    not g_inv  (sn, s);
+    and g_and0 ({{b1}});
+    and g_and1 ({{b2}});
+    or  g_or   ({{b3}});
+endmodule`,
+      blanks: [
+        { id: 'b1', placeholder: '...', initial: '' },
+        { id: 'b2', placeholder: '...', initial: '' },
+        { id: 'b3', placeholder: '...', initial: '' }
+      ],
+      solution: `module mux2_struct (
+    input  logic d0, d1, s,
+    output logic y
+);
+    logic sn, w0, w1;
+
+    not g_inv  (sn, s);
+    and g_and0 (w0, sn, d0);
+    and g_and1 (w1, s, d1);
+    or  g_or   (y, w0, w1);
+endmodule`,
+      explainEn: 'SystemVerilog gate primitives always put the output port first, followed by inputs: and(w0, sn, d0), and(w1, s, d1), or(y, w0, w1).',
+      explainCn: 'SystemVerilog 内置门级原语第一个端口必须是输出端口：and(w0, sn, d0)、and(w1, s, d1)、or(y, w0, w1)。',
+      lint: {
+        customCheck: (code, blanks) => {
+          const errs = [];
+          const chk = (k, exp) => {
+            const pts = blanks[k].split(',').map(x => x.trim());
+            if (pts.length !== 3) errs.push(`[PORT_COUNT] Blank '${k}' must have 3 comma-separated ports.`);
+            else if (pts[0] !== exp) errs.push(`[PORT_ORDER] Output port '${exp}' must be listed first in '${k}'.`);
+          };
+          chk('b1', 'w0'); chk('b2', 'w1'); chk('b3', 'y');
+          return errs;
+        }
+      },
+      suites: [
+        { name: 'Test 1: Select d0 (s = 0)', pts: 2, vecs: [[0,0,0],[0,0,1],[0,1,0],[0,1,1]] },
+        { name: 'Test 2: Select d1 (s = 1)', pts: 3, vecs: [[1,0,0],[1,0,1],[1,1,0],[1,1,1]] },
+        { name: 'Test 3: Full 8-Row Exhaustive Truth Table', pts: 4, vecs: [[0,0,0],[0,1,0],[0,0,1],[0,1,1],[1,0,0],[1,1,0],[1,0,1],[1,1,1]] }
+      ],
+      runSuite(blanks, suite, { evalSVExpr }) {
+        const p1 = blanks.b1.split(',').map(x => x.trim());
+        const p2 = blanks.b2.split(',').map(x => x.trim());
+        const p3 = blanks.b3.split(',').map(x => x.trim());
+        return {
+          cases: suite.vecs.map(([s, d1, d0]) => {
+            const env = { s: { val: s, width: 1 }, d1: { val: d1, width: 1 }, d0: { val: d0, width: 1 }, sn: { val: 1 - s, width: 1 } };
+            env.w0 = { val: evalSVExpr(`${p1[1]} & ${p1[2]}`, env).val, width: 1 };
+            env.w1 = { val: evalSVExpr(`${p2[1]} & ${p2[2]}`, env).val, width: 1 };
+            const y = evalSVExpr(`${p3[1]} | ${p3[2]}`, env).val;
+            const exp = BigInt(s ? d1 : d0);
+            return { pass: y === exp, label: `s=${s}, d1=${d1}, d0=${d0}`, input: `s=${s}, d1=${d1}, d0=${d0}`, expected: `y = ${exp}`, actual: `y = ${y}` };
+          })
+        };
+      }
+    },
+    {
+      num: 2, id: 'Q2', modName: 'extender', filename: 'extender.sv',
+      title: '4-Bit to 8-Bit Sign & Zero Extender', topic: 'Bit Manipulation',
+      sig: 'module extender(input logic [3:0] a, output logic [7:0] sign_ext, zero_ext)',
+      specHtml: `<p>Use SystemVerilog concatenation <code class="inline">{ }</code> and replication <code class="inline">{N{bit}}</code> to implement 4-bit to 8-bit <strong>sign-extension</strong> and <strong>zero-extension</strong>.</p>
+        <ul>
+          <li><code class="inline">sign_ext</code> replicates <code class="inline">a[3]</code> four times into the upper nibble.</li>
+          <li><code class="inline">zero_ext</code> pads the upper nibble with <code class="inline">4'b0000</code>.</li>
+        </ul>`,
+      template: `module extender (
+    input  logic [3:0] a,
+    output logic [7:0] sign_ext,
+    output logic [7:0] zero_ext
+);
+    assign sign_ext = {{b1}};
+    assign zero_ext = {{b2}};
+endmodule`,
+      blanks: [
+        { id: 'b1', size: 'wide', placeholder: '...', initial: '' },
+        { id: 'b2', size: 'wide', placeholder: '...', initial: '' }
+      ],
+      solution: `module extender (
+    input  logic [3:0] a,
+    output logic [7:0] sign_ext,
+    output logic [7:0] zero_ext
+);
+    assign sign_ext = {{4{a[3]}}, a};
+    assign zero_ext = {4'b0000, a};
+endmodule`,
+      explainEn: 'Two\'s complement sign extension replicates the MSB a[3] using {{4{a[3]}}, a}; zero extension prepends 4\'b0000.',
+      explainCn: '二补数符号扩展使用位复制 {{4{a[3]}}, a} 补齐高 4 位，零扩展使用 {4\'b0000, a}。',
+      lint: {},
+      suites: [
+        { name: 'Test 1: Non-Negative Inputs (MSB = 0)', pts: 2, vecs: [0b0000, 0b0011, 0b0111] },
+        { name: 'Test 2: Negative Inputs (MSB = 1)', pts: 3, vecs: [0b1000, 0b1011, 0b1111] },
+        { name: 'Test 3: Boundary & Mixed Vectors', pts: 4, vecs: [0b0101, 0b1100, 0b1001, 0b0001] }
+      ],
+      runSuite(blanks, suite, { evalSVExpr, maskBits, toBin, toSigned }) {
+        return {
+          cases: suite.vecs.map(a => {
+            const env = { a: { val: BigInt(a), width: 4 } };
+            const se = maskBits(evalSVExpr(blanks.b1, env).val, 8);
+            const ze = maskBits(evalSVExpr(blanks.b2, env).val, 8);
+            const expSE = BigInt(((a >> 3) & 1) ? (0xF0 | a) : a);
+            const expZE = BigInt(a);
+            return {
+              pass: se === expSE && ze === expZE,
+              label: `a = 4'b${toBin(a, 4)} (signed ${toSigned(a, 4)})`,
+              input: `a = 4'b${toBin(a, 4)}`,
+              expected: `sign_ext = ${toBin(expSE, 8)}\nzero_ext = ${toBin(expZE, 8)}`,
+              actual: `sign_ext = ${toBin(se, 8)}\nzero_ext = ${toBin(ze, 8)}`
+            };
+          })
+        };
+      }
+    },
+    {
+      num: 3, id: 'Q3', modName: 'mux4', filename: 'mux4.sv',
+      title: '4-Bit 4:1 Multiplexer (always_comb)', topic: 'Combinational Logic',
+      sig: 'module mux4(input logic [3:0] d0, d1, d2, d3, input logic [1:0] sel, output logic [3:0] y)',
+      specHtml: `<p>Complete the 4:1 multiplexer inside <code class="inline">always_comb</code> using blocking assignments (<code class="inline">=</code>).</p>
+        <ul>
+          <li><code class="inline">sel = 2'b00 → d0</code>, <code class="inline">01 → d1</code>, <code class="inline">10 → d2</code>, <code class="inline">11 → d3</code>.</li>
+        </ul>`,
+      template: `module mux4 (
+    input  logic [3:0] d0, d1, d2, d3,
+    input  logic [1:0] sel,
+    output logic [3:0] y
+);
+    always_comb begin
+        case (sel)
+            2'b00:   {{b0}};
+            2'b01:   {{b1}};
+            2'b10:   {{b2}};
+            2'b11:   {{b3}};
+            default: y = 4'b0000;
+        endcase
+    end
+endmodule`,
+      blanks: [
+        { id: 'b0', placeholder: '...', initial: '' },
+        { id: 'b1', placeholder: '...', initial: '' },
+        { id: 'b2', placeholder: '...', initial: '' },
+        { id: 'b3', placeholder: '...', initial: '' }
+      ],
+      solution: `module mux4 (
+    input  logic [3:0] d0, d1, d2, d3,
+    input  logic [1:0] sel,
+    output logic [3:0] y
+);
+    always_comb begin
+        case (sel)
+            2'b00:   y = d0;
+            2'b01:   y = d1;
+            2'b10:   y = d2;
+            2'b11:   y = d3;
+            default: y = 4'b0000;
+        endcase
+    end
+endmodule`,
+      explainEn: 'Inside always_comb, assign y using blocking "=" for each sel value, keeping default to prevent latch inference.',
+      explainCn: 'always_comb 内部一律使用阻塞赋值 "="，配合 default 分支彻底杜绝无意锁存器。',
+      lint: {},
+      suites: [
+        { name: 'Test 1: Select d0 & d1', pts: 2, vecs: [{ d:[1,5,10,15], sel:0 }, { d:[1,5,10,15], sel:1 }] },
+        { name: 'Test 2: Select d2 & d3', pts: 3, vecs: [{ d:[1,5,10,15], sel:2 }, { d:[1,5,10,15], sel:3 }] },
+        { name: 'Test 3: Alternate Data Bus Patterns', pts: 4, vecs: [{ d:[12,3,9,6], sel:0 }, { d:[12,3,9,6], sel:1 }, { d:[12,3,9,6], sel:2 }, { d:[12,3,9,6], sel:3 }] }
+      ],
+      runSuite(blanks, suite, { evalSVExpr, maskBits, toHex }) {
+        const rhs = ['b0','b1','b2','b3'].map(k => {
+          const m = blanks[k].trim().match(/^y\s*=\s*(.+)$/);
+          if (!m) throw new Error(`Expected 'y = <expr>' in ${k}`);
+          return m[1];
+        });
+        return {
+          cases: suite.vecs.map(v => {
+            const env = { d0:{val:BigInt(v.d[0]),width:4}, d1:{val:BigInt(v.d[1]),width:4}, d2:{val:BigInt(v.d[2]),width:4}, d3:{val:BigInt(v.d[3]),width:4}, sel:{val:BigInt(v.sel),width:2} };
+            const act = maskBits(evalSVExpr(rhs[v.sel], env).val, 4);
+            const exp = BigInt(v.d[v.sel]);
+            return {
+              pass: act === exp,
+              label: `sel = 2'b${v.sel.toString(2).padStart(2,'0')}`,
+              input: `sel=${v.sel.toString(2).padStart(2,'0')}, d=[${v.d.map(x=>toHex(x,4)).join(',')}]`,
+              expected: `y = ${toHex(exp,4)}`,
+              actual: `y = ${toHex(act,4)}`
+            };
+          })
+        };
+      }
+    },
+    {
+      num: 4, id: 'Q4', modName: 'priority_enc4', filename: 'priority_enc4.sv',
+      title: '4-to-2 Priority Encoder (casez)', topic: 'casez Priority',
+      sig: 'module priority_enc4(input logic [3:0] a, output logic [1:0] y, output logic valid)',
+      specHtml: `<p>Complete the 4-to-2 priority encoder using <code class="inline">casez</code> with <code class="inline">?</code> don't-care wildcards. Highest bit <code class="inline">a[3]</code> has highest priority.</p>
+        <ul>
+          <li>If <code class="inline">a == 4'b0000</code>, output <code class="inline">valid = 0</code> and <code class="inline">y = 2'b00</code>.</li>
+        </ul>`,
+      template: `module priority_enc4 (
+    input  logic [3:0] a,
+    output logic [1:0] y,
+    output logic       valid
+);
+    always_comb begin
+        valid = 1'b1;
+        casez (a)
+            {{p3}}: y = 2'b11;
+            {{p2}}: y = 2'b10;
+            {{p1}}: y = 2'b01;
+            4'b0001: y = 2'b00;
+            default: begin
+                y = 2'b00;
+                valid = 1'b0;
+            end
+        endcase
+    end
+endmodule`,
+      blanks: [
+        { id: 'p3', placeholder: '...', initial: '' },
+        { id: 'p2', placeholder: '...', initial: '' },
+        { id: 'p1', placeholder: '...', initial: '' }
+      ],
+      solution: `module priority_enc4 (
+    input  logic [3:0] a,
+    output logic [1:0] y,
+    output logic       valid
+);
+    always_comb begin
+        valid = 1'b1;
+        casez (a)
+            4'b1???: y = 2'b11;
+            4'b01??: y = 2'b10;
+            4'b001?: y = 2'b01;
+            4'b0001: y = 2'b00;
+            default: begin
+                y = 2'b00;
+                valid = 1'b0;
+            end
+        endcase
+    end
+endmodule`,
+      explainEn: 'casez evaluates branches top-to-bottom and treats ? as don\'t-care: 4\'b1??? matches MSB a[3], 4\'b01?? matches a[2], 4\'b001? matches a[1].',
+      explainCn: 'casez 按从上到下顺序匹配并把 ? 当作无关项：4\'b1???、4\'b01??、4\'b001? 依次对应最高有效位。',
+      lint: {},
+      suites: [
+        { name: 'Test 1: Zero & One-Hot Inputs', pts: 2, vecs: [0b0000, 0b0001, 0b0010, 0b0100, 0b1000] },
+        { name: 'Test 2: Multi-Bit Priority Resolution (a[2], a[1])', pts: 3, vecs: [0b0011, 0b0101, 0b0110, 0b0111] },
+        { name: 'Test 3: Highest-Priority MSB Dominance (a[3] = 1)', pts: 4, vecs: [0b1001, 0b1010, 0b1100, 0b1111] }
+      ],
+      runSuite(blanks, suite, { matchCasezPattern, toBin }) {
+        const pats = [{ pat: blanks.p3, y: 3n, v: 1n }, { pat: blanks.p2, y: 2n, v: 1n }, { pat: blanks.p1, y: 1n, v: 1n }, { pat: "4'b0001", y: 0n, v: 1n }];
+        return {
+          cases: suite.vecs.map(a => {
+            let actY = 0n, actV = 0n;
+            for (const it of pats) { if (matchCasezPattern(it.pat, BigInt(a), 4)) { actY = it.y; actV = it.v; break; } }
+            let expY = 0n, expV = 0n;
+            if (a & 8) { expY = 3n; expV = 1n; } else if (a & 4) { expY = 2n; expV = 1n; } else if (a & 2) { expY = 1n; expV = 1n; } else if (a & 1) { expY = 0n; expV = 1n; }
+            return {
+              pass: actY === expY && actV === expV,
+              label: `a = 4'b${toBin(a, 4)}`,
+              input: `a = 4'b${toBin(a, 4)}`,
+              expected: `y = ${toBin(expY, 2)}, valid = ${expV}`,
+              actual: `y = ${toBin(actY, 2)}, valid = ${actV}`
+            };
+          })
+        };
+      }
+    },
+    {
+      num: 5, id: 'Q5', modName: 'sevenseg', filename: 'sevenseg.sv',
+      title: 'Lab 3 Active-Low 7-Segment Decoder (HEX[6:0])', topic: 'Lab 3 · HEX Decoder',
+      sig: 'module sevenseg(input logic [3:0] data, output logic [6:0] segs)',
+      specHtml: `<p>Complete the DE10-Lite active-low 7-segment display decoder for digits <code class="inline">0, 1, 2, 8</code>.</p>
+        <ul>
+          <li>Bit order: <code class="inline">segs[6:0] = {g, f, e, d, c, b, a}</code> where <code class="inline">0 = ON</code> and <code class="inline">1 = OFF</code>.</li>
+        </ul>`,
+      template: `module sevenseg (
+    input  logic [3:0] data,
+    output logic [6:0] segs // Active-Low: {g, f, e, d, c, b, a}
+);
+    always_comb begin
+        case (data)
+            4'h0: segs = {{d0}};
+            4'h1: segs = {{d1}};
+            4'h2: segs = {{d2}};
+            4'h3: segs = 7'b011_0000;
+            4'h4: segs = 7'b001_1001;
+            4'h5: segs = 7'b001_0010;
+            4'h6: segs = 7'b000_0010;
+            4'h7: segs = 7'b111_1000;
+            4'h8: segs = {{d8}};
+            4'h9: segs = 7'b001_0000;
+            default: segs = 7'b111_1111;
+        endcase
+    end
+endmodule`,
+      blanks: [
+        { id: 'd0', placeholder: '...', initial: '' },
+        { id: 'd1', placeholder: '...', initial: '' },
+        { id: 'd2', placeholder: '...', initial: '' },
+        { id: 'd8', placeholder: '...', initial: '' }
+      ],
+      solution: `module sevenseg (
+    input  logic [3:0] data,
+    output logic [6:0] segs
+);
+    always_comb begin
+        case (data)
+            4'h0: segs = 7'b100_0000;
+            4'h1: segs = 7'b111_1001;
+            4'h2: segs = 7'b010_0100;
+            4'h3: segs = 7'b011_0000;
+            4'h4: segs = 7'b001_1001;
+            4'h5: segs = 7'b001_0010;
+            4'h6: segs = 7'b000_0010;
+            4'h7: segs = 7'b111_1000;
+            4'h8: segs = 7'b000_0000;
+            4'h9: segs = 7'b001_0000;
+            default: segs = 7'b111_1111;
+        endcase
+    end
+endmodule`,
+      explainEn: 'For active-low {g,f,e,d,c,b,a}: 0 turns only g off (100_0000); 1 lights b,c (111_1001); 2 turns f,c off (010_0100); 8 lights all segments (000_0000).',
+      explainCn: '低电平点亮 {g,f,e,d,c,b,a}：0 仅熄灭 g (100_0000)；1 仅亮 b,c (111_1001)；2 熄灭 f,c (010_0100)；8 全亮 (000_0000)。',
+      lint: {},
+      suites: [
+        { name: 'Test 1: Digits 0 and 8', pts: 2, vecs: [{ k:'d0', dig:'0', exp:0b1000000n }, { k:'d8', dig:'8', exp:0b0000000n }] },
+        { name: 'Test 2: Digit 1', pts: 3, vecs: [{ k:'d1', dig:'1', exp:0b1111001n }] },
+        { name: 'Test 3: Digit 2', pts: 4, vecs: [{ k:'d2', dig:'2', exp:0b0100100n }] }
+      ],
+      runSuite(blanks, suite, { evalSVExpr, maskBits, toBin }) {
+        return {
+          cases: suite.vecs.map(v => {
+            const act = maskBits(evalSVExpr(blanks[v.k], {}).val, 7);
+            return { pass: act === v.exp, label: `data = 4'h${v.dig}`, input: `data = 4'h${v.dig}`, expected: `7'b${toBin(v.exp, 7)}`, actual: `7'b${toBin(act, 7)}` };
+          })
+        };
+      }
+    },
+    {
+      num: 6, id: 'Q6', modName: 'fix_latch', filename: 'fix_latch.sv',
+      title: 'Fix Synthesis Bugs: Inferred Latch & Nonblocking in always_comb', topic: 'Lint & Synthesis',
+      sig: 'module fix_latch(input logic en, input logic [3:0] a, b, output logic [3:0] y)',
+      specHtml: `<p>The starter code below contains two synthesis bugs: (1) nonblocking <code class="inline">&lt;=</code> inside <code class="inline">always_comb</code>, and (2) missing assignment when <code class="inline">en == 0</code> (inferred latch).</p>
+        <ul>
+          <li>When <code class="inline">en == 1</code>, output <code class="inline">y = a &amp; b</code>.</li>
+          <li>When <code class="inline">en == 0</code>, output <code class="inline">y = 4'b0000</code>.</li>
+        </ul>`,
+      template: `module fix_latch (
+    input  logic       en,
+    input  logic [3:0] a, b,
+    output logic [3:0] y
+);
+    always_comb begin
+        {{b_body}}
+    end
+endmodule`,
+      blanks: [
+        { id: 'b_body', multiline: true, initial: "if (en)\n    y <= a & b;", placeholder: '...' }
+      ],
+      solution: `module fix_latch (
+    input  logic       en,
+    input  logic [3:0] a, b,
+    output logic [3:0] y
+);
+    always_comb begin
+        y = 4'b0000;
+        if (en)
+            y = a & b;
+    end
+endmodule`,
+      explainEn: 'Assign a default value (y = 4\'b0000) before the if statement (or add an else branch) and replace <= with blocking =.',
+      explainCn: '在 always_comb 块首先赋默认值 y = 4\'b0000（或补全 else 分支），并将 <= 改为阻塞赋值 =，即可彻底消除 Latch。',
+      lint: {},
+      suites: [
+        { name: 'Test 1: Disabled (en = 0 -> y = 4\'b0000)', pts: 2, vecs: [{ en:0, a:0xF, b:0xA, exp:0n }, { en:0, a:0x7, b:0x7, exp:0n }] },
+        { name: 'Test 2: Enabled Bitwise AND (en = 1)', pts: 3, vecs: [{ en:1, a:0xF, b:0xA, exp:0xAn }, { en:1, a:0xC, b:0x6, exp:0x4n }] },
+        { name: 'Test 3: Edge Cases (All 0s / All 1s)', pts: 4, vecs: [{ en:1, a:0x0, b:0xF, exp:0x0n }, { en:1, a:0xF, b:0xF, exp:0xFn }] }
+      ],
+      runSuite(blanks, suite, { evalSVExpr, maskBits, toBin }) {
+        const body = blanks.b_body;
+        const ifM = body.match(/if\s*\(\s*en\s*\)\s*(?:begin)?\s*y\s*=\s*([^;]+);/i);
+        const elseM = body.match(/else\s*(?:begin)?\s*y\s*=\s*([^;]+);/i);
+        const defM = body.split(/\bif\s*\(/)[0].match(/y\s*=\s*([^;]+);/i);
+        if (!ifM) throw new Error("Missing 'if (en) y = ...;' branch.");
+        const elseExpr = elseM ? elseM[1] : (defM ? defM[1] : null);
+        if (!elseExpr) throw new Error("Missing default assignment or else branch for en == 0.");
+        return {
+          cases: suite.vecs.map(t => {
+            const env = { en:{val:BigInt(t.en),width:1}, a:{val:BigInt(t.a),width:4}, b:{val:BigInt(t.b),width:4} };
+            const act = maskBits(evalSVExpr(t.en ? ifM[1] : elseExpr, env).val, 4);
+            return {
+              pass: act === t.exp,
+              label: `en=${t.en}, a=${toBin(t.a,4)}, b=${toBin(t.b,4)}`,
+              input: `en=${t.en}, a=4'b${toBin(t.a,4)}, b=4'b${toBin(t.b,4)}`,
+              expected: `y = 4'b${toBin(t.exp,4)}`,
+              actual: `y = 4'b${toBin(act,4)}`
+            };
+          })
+        };
+      }
+    }
+  ];
+
+
+
+  /* =========================================================================
+     APPLICATION STATE, PERSISTENCE & AUTOGRADING ENGINE (ParallelLearn Style)
+     ========================================================================= */
+  const MAX_TOTAL = PROBLEMS.length * 10;
+  const state = {
+    view: 'overview',
+    currentIdx: 0,
+    submissions: {}
+  };
+
+  function defaultBlanks(p) {
+    const out = {};
+    for (const b of p.blanks) out[b.id] = b.initial || '';
+    return out;
+  }
+
+  PROBLEMS.forEach(p => {
+    state.submissions[p.id] = {
+      blanks: defaultBlanks(p),
+      score: null,
+      results: null,
+      showSolution: false
+    };
+  });
+
+  const PROBLEM_SIG = PROBLEMS.map(p => p.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: PROBLEM_SIG,
+        view: state.view,
+        currentIdx: state.currentIdx,
+        submissions: state.submissions
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== PROBLEM_SIG || !saved.submissions) return;
+      for (const p of PROBLEMS) {
+        const s = saved.submissions[p.id];
+        if (!s || !s.blanks) continue;
+        const cur = state.submissions[p.id];
+        cur.blanks = Object.assign(defaultBlanks(p), s.blanks);
+        cur.score = typeof s.score === 'number' ? s.score : null;
+        cur.results = (cur.score !== null && s.results && typeof s.results === 'object') ? s.results : null;
+        cur.showSolution = !!s.showSolution;
+      }
+      if (saved.view === 'overview' || saved.view === 'focus') state.view = saved.view;
+      if (Number.isInteger(saved.currentIdx) && saved.currentIdx >= 0 && saved.currentIdx < PROBLEMS.length) {
+        state.currentIdx = saved.currentIdx;
+      }
+    } catch (e) {}
+  }
+
+  loadState();
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getTotalScore() {
+    let sum = 0;
+    for (const p of PROBLEMS) {
+      const s = state.submissions[p.id].score;
+      if (typeof s === 'number') sum += s;
+    }
+    return sum;
+  }
+
+  function assembleCode(prob, blanks) {
+    let code = prob.template || '';
+    for (const b of prob.blanks) {
+      code = code.split(`{{${b.id}}}`).join(blanks[b.id] !== undefined ? blanks[b.id] : (b.initial || ''));
+    }
+    return code;
+  }
+
+  function gradeProblem(prob) {
+    const sub = state.submissions[prob.id];
+    const blanks = sub.blanks;
+    const fullCode = prob.mode === 'mcode' ? '' : assembleCode(prob, blanks);
+
+    // 1 pt: Static Lint & Syntax
+    let lintIssues = [];
+    if (prob.mode === 'mcode') {
+      for (const b of prob.blanks) {
+        const raw = (blanks[b.id] || '').replace(/[_\s]/g, '');
+        if (!/^[01]{10}$/.test(raw)) {
+          lintIssues.push(`Step ${b.id}: must be a 10-bit binary SW[9:0] value.`);
+        }
+      }
+    } else {
+      lintIssues = lintSV(fullCode, blanks, prob.lint);
+    }
+
+    if (lintIssues.length > 0) {
+      sub.score = 0;
+      sub.results = {
+        totalPts: 0,
+        maxPts: 10,
+        compiled: false,
+        compileError: lintIssues.join('\n'),
+        suites: prob.suites.map(s => ({
+          name: s.name, pts: s.pts, earned: 0, pass: false,
+          cases: [], error: 'Skipped due to lint / syntax error.'
+        }))
+      };
+      return;
+    }
+
+    let earnedTotal = 1;
+    const helpers = { evalSVExpr, matchCasezPattern, maskBits, toBin, toHex, toSigned, fullCode };
+    const suiteResults = prob.suites.map(s => {
+      try {
+        const res = prob.runSuite(blanks, s, helpers);
+        const allPass = res.cases.every(c => c.pass);
+        const earned = allPass ? s.pts : 0;
+        earnedTotal += earned;
+        return {
+          name: s.name,
+          pts: s.pts,
+          earned,
+          pass: allPass,
+          cases: res.cases,
+          waveHtml: res.waveSignals ? renderWaveformSVG(res.waveSignals, res.waveRows) : ''
+        };
+      } catch (err) {
+        return {
+          name: s.name,
+          pts: s.pts,
+          earned: 0,
+          pass: false,
+          cases: [],
+          error: `Evaluation Error: ${err.message || String(err)}`
+        };
+      }
+    });
+
+    sub.score = earnedTotal;
+    sub.results = {
+      totalPts: earnedTotal,
+      maxPts: 10,
+      compiled: true,
+      compileError: null,
+      suites: suiteResults
+    };
+  }
+
+  /* =========================================================================
+     RENDERING (OVERVIEW & FOCUS MODE — IDENTICAL TO CPSC 259 PARALLELLEARN)
+     ========================================================================= */
+  function renderProgressBar(pct) {
+    const cls = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${cls}">${pct}%</div>
+    </div>`;
+  }
+
+  function statusBadgeHtml(score) {
+    if (score === null) return `<span class="badge badge-secondary">Not started</span>`;
+    if (score === 10) return `<span class="badge badge-success">100% (10/10)</span>`;
+    if (score > 0) return `<span class="badge badge-warning">Partial (${score}/10)</span>`;
+    return `<span class="badge badge-danger">0% (0/10)</span>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'overview') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const p = PROBLEMS[state.currentIdx];
+      crumb.textContent = `${p.id}: ${p.modName}`;
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderOverview() {
+    const total = getTotalScore();
+    const pct = Math.round((total / MAX_TOTAL) * 100);
+
+    const rows = PROBLEMS.map((p, idx) => {
+      const sub = state.submissions[p.id];
+      return `<tr>
+        <td><strong>${p.id}</strong></td>
+        <td>
+          <button class="q-link-btn" data-open="${idx}" type="button">${esc(p.title)}</button>
+          <span class="q-sig-sub">${esc(p.sig)}</span>
+        </td>
+        <td><span class="badge badge-topic">${esc(p.topic)}</span></td>
+        <td>10 pts</td>
+        <td>${statusBadgeHtml(sub.score)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-open="${idx}" type="button">Open</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="overview-wrap">
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h1>${esc(QUIZ_META.heading)}</h1>
+          <span class="badge badge-light-outline">${PROBLEMS.length} Fixed SystemVerilog Problems</span>
+        </div>
+        <div class="overview-summary">
+          <div class="overview-score-meta">
+            <span><strong>Total Score:</strong> ${total} / ${MAX_TOTAL} points</span>
+            ${renderProgressBar(pct)}
+          </div>
+          <span style="font-size:0.84rem;color:var(--pl-muted);">SystemVerilog Autograder • 1 pt Static Lint + 9 pts Test Suites per Question</span>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="${esc(QUIZ_META.shortName)} Questions">
+            <thead>
+              <tr>
+                <th style="width:7%;">ID</th>
+                <th style="width:44%;">Question &amp; Module Interface</th>
+                <th style="width:17%;">Topic</th>
+                <th style="width:9%;">Points</th>
+                <th style="width:14%;">Status</th>
+                <th style="width:9%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pl-card">
+        <div class="pl-card-header bg-secondary">
+          <h2>${esc(QUIZ_META.refTitle)}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="ref-grid">
+            <div class="ref-box">
+              <h3>${QUIZ_META.refLeftTitle}</h3>
+              ${QUIZ_META.refLeftBody}
+            </div>
+            <div class="ref-box">
+              <h3>${QUIZ_META.refRightTitle}</h3>
+              ${QUIZ_META.refRightBody}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderTestResults(res) {
+    if (!res) return '';
+    const pct = Math.round((res.totalPts / res.maxPts) * 100);
+    const bannerCls = pct === 100 ? 'full' : (pct > 0 ? 'partial' : 'zero');
+
+    const compRow = `<details class="test-item" ${!res.compiled ? 'open' : ''}>
+      <summary class="test-summary">
+        <span class="test-summary-left">
+          <span class="test-icon ${res.compiled ? 'pass' : 'fail'}">${res.compiled ? '✓' : '✗'}</span>
+          <span class="test-pts ${res.compiled ? 'pass' : 'fail'}">[${res.compiled ? 1 : 0}/1]</span>
+          <span>Static Lint &amp; Syntax Check</span>
+        </span>
+        <span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span>
+      </summary>
+      <div class="test-detail">
+        ${res.compiled
+          ? `<div class="test-diag ok">Passed static lint checks with zero errors (no inferred latches, valid <= / = usage).</div>`
+          : `<div class="test-diag err">${esc(res.compileError)}</div>`}
+      </div>
+    </details>`;
+
+    const suiteRows = res.suites.map(s => {
+      const waveBlock = s.waveHtml ? `<div class="wave-box">${s.waveHtml}</div>` : '';
+      const subcasesHtml = s.cases && s.cases.length
+        ? waveBlock + s.cases.map(c => `<div class="subcase-block">
+            <div class="subcase-hdr">
+              <span>${c.pass ? '✓' : '✗'} ${esc(c.label)}</span>
+              <span class="badge ${c.pass ? 'badge-success' : 'badge-danger'}">${c.pass ? 'PASS' : 'FAIL'}</span>
+            </div>
+            ${c.error ? `<div class="test-diag err">${esc(c.error)}</div>` : ''}
+            <div class="io-grid">
+              <div class="io-pane"><label>Input</label><pre class="io-pre">${esc(c.input)}</pre></div>
+              <div class="io-pane"><label>Expected Output</label><pre class="io-pre">${esc(c.expected)}</pre></div>
+              <div class="io-pane"><label>Actual Output</label><pre class="io-pre">${esc(c.actual)}</pre></div>
+            </div>
+          </div>`).join('')
+        : `<div class="test-diag err">${esc(s.error || 'Skipped.')}</div>`;
+
+      return `<details class="test-item" ${!s.pass && res.compiled ? 'open' : ''}>
+        <summary class="test-summary">
+          <span class="test-summary-left">
+            <span class="test-icon ${s.pass ? 'pass' : 'fail'}">${s.pass ? '✓' : '✗'}</span>
+            <span class="test-pts ${s.pass ? 'pass' : 'fail'}">[${s.earned}/${s.pts}]</span>
+            <span>${esc(s.name)}</span>
+          </span>
+          <span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span>
+        </summary>
+        <div class="test-detail">${subcasesHtml}</div>
+      </details>`;
+    }).join('');
+
+    return `<div class="pl-card">
+      <div class="pl-card-header ${pct === 100 ? 'bg-success' : (pct > 0 ? 'bg-secondary' : 'bg-danger')}">
+        <h2>Test Results</h2>
+      </div>
+      <div class="pl-card-body">
+        <div class="score-banner ${bannerCls}">Score: ${res.totalPts}/${res.maxPts} (${pct}%)</div>
+        <div class="test-accordion">${compRow}${suiteRows}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderEditorInner(p, blanks) {
+    if (p.mode === 'mcode') {
+      return `<div class="mcode-wrap">
+        <table class="mcode-table">
+          <thead><tr><th style="width:10%;">Step</th><th style="width:55%;">Instruction Target</th><th style="width:35%;">SW[9:0] (10-bit binary)</th></tr></thead>
+          <tbody>
+            ${p.blanks.map((b, i) => `<tr>
+              <td>#${i + 1}</td>
+              <td>${esc(b.hint)}</td>
+              <td><input type="text" class="mcode-input" data-blank="${b.id}" value="${esc(blanks[b.id] || '')}" placeholder="${esc(b.placeholder || '10-bit binary')}" spellcheck="false" autocomplete="off"></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+    const lineCount = Math.max(p.template.split('\n').length + 2, 12);
+    const gutterText = Array.from({ length: lineCount }, (_, i) => i + 1).join('\n');
+    let html = esc(p.template).replace(/(\/\/[^\n]*)/g, '<span class="sv-cm">$1</span>');
+    for (const b of p.blanks) {
+      const val = esc(blanks[b.id] !== undefined ? blanks[b.id] : (b.initial || ''));
+      const ph = esc(b.placeholder || '');
+      let inp;
+      if (b.multiline) {
+        inp = `<textarea class="rtl-blank textarea-blank" data-blank="${b.id}" placeholder="${ph}" spellcheck="false">${val}</textarea>`;
+      } else {
+        const cls = b.size === 'xl' ? 'rtl-blank xl' : b.size === 'wide' ? 'rtl-blank wide' : 'rtl-blank';
+        inp = `<input type="text" class="${cls}" data-blank="${b.id}" value="${val}" placeholder="${ph}" spellcheck="false" autocomplete="off">`;
+      }
+      html = html.split(esc(`{{${b.id}}}`)).join(inp);
+    }
+    return `<div class="editor-gutter" aria-hidden="true">${gutterText}</div><div class="editor-code-pane">${html}</div>`;
+  }
+
+  function renderFocus() {
+    const p = PROBLEMS[state.currentIdx];
+    const sub = state.submissions[p.id];
+    const total = getTotalScore();
+    const totalPct = Math.round((total / MAX_TOTAL) * 100);
+
+    const refSolHtml = sub.showSolution ? `<div class="pl-card">
+      <div class="pl-card-header bg-dark">
+        <h2>Reference Solution — ${esc(p.filename)}</h2>
+      </div>
+      <div class="pl-card-body">
+        <pre class="ref-sol-code">${esc(p.solution)}</pre>
+        <p style="margin:0;font-size:0.92rem;"><strong>Strategy:</strong> ${esc(p.explainEn)}</p>
+        <p class="explain-cn"><strong>中文解析：</strong>${esc(p.explainCn)}</p>
+      </div>
+    </div>` : '';
+
+    const jumpBtns = PROBLEMS.map((item, i) => {
+      const sc = state.submissions[item.id].score;
+      const cls = [
+        'jump-btn',
+        i === state.currentIdx ? 'current' : '',
+        sc === 10 ? 'full' : (sc !== null && sc > 0 ? 'partial' : (sc === 0 ? 'zero' : ''))
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="${item.id}: ${esc(item.modName)}">${item.num}</button>`;
+    }).join('');
+
+    return `<div class="pl-focus-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <h1>${p.id}. ${esc(p.title)}</h1>
+              <span class="badge badge-light-outline">${esc(p.topic)}</span>
+            </div>
+            <span class="badge badge-light-outline">10 points</span>
+          </div>
+          <div class="pl-card-body">
+            <div class="spec-block">${p.specHtml}</div>
+
+            <div class="editor-shell">
+              <div class="editor-toolbar">
+                <span class="editor-filename"><span class="editor-dot"></span>${esc(p.filename)}</span>
+                <button class="btn btn-outline-light btn-sm" id="btn-restore" type="button">Restore original file</button>
+              </div>
+              <div class="editor-body">
+                ${renderEditorInner(p, sub.blanks)}
+              </div>
+              <div class="editor-hint">
+                <span>Fill in the highlighted RTL blanks • Static lint checks Latch / <code style="color:#cbd5e1;">&lt;=</code> vs <code style="color:#cbd5e1;">=</code></span>
+                <span>Module: <code style="color:#7dd3fc;">${esc(p.sig)}</code></span>
+              </div>
+            </div>
+          </div>
+          <div class="pl-card-footer">
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-grade" type="button">Save &amp; Grade</button>
+              <button class="btn btn-outline-secondary" id="btn-toggle-sol" type="button">${sub.showSolution ? 'Hide Reference Solution' : 'Show Reference Solution'}</button>
+            </div>
+            <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Unlimited auto-graded attempts</span>
+          </div>
+        </div>
+
+        ${renderTestResults(sub.results)}
+        ${refSolHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>${esc(QUIZ_META.shortName)}</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Total points:</td>
+                <td><strong>${total} / ${MAX_TOTAL}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(totalPct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question ${p.id}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Status:</td>
+                <td>${statusBadgeHtml(sub.score)}</td>
+              </tr>
+              <tr>
+                <td>Total points:</td>
+                <td><strong>${sub.score === null ? '—' : sub.score} / 10</strong></td>
+              </tr>
+              <tr>
+                <td colspan="2" style="text-align:right;font-size:0.8rem;color:var(--pl-muted);">Auto-graded SystemVerilog question</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.currentIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.currentIdx === PROBLEMS.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="jump-card">
+          <div class="jump-title">Questions (${state.currentIdx + 1} / ${PROBLEMS.length})</div>
+          <div class="jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function bindEditorInputs() {
+    const p = PROBLEMS[state.currentIdx];
+    document.querySelectorAll('[data-blank]').forEach(el => {
+      el.addEventListener('input', () => {
+        state.submissions[p.id].blanks[el.dataset.blank] = el.value;
+        saveState();
+      });
+    });
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'overview' ? renderOverview() : renderFocus();
+    saveState();
+    if (state.view === 'focus') bindEditorInputs();
+  }
+
+  function goOverview() { state.view = 'overview'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goOverview);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open]');
+    if (openBtn) {
+      state.currentIdx = Number(openBtn.dataset.open);
+      state.view = 'focus';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (e.target.closest('#btn-overview')) { goOverview(); return; }
+    if (e.target.closest('#btn-prev')) {
+      if (state.currentIdx > 0) { state.currentIdx--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      return;
+    }
+    if (e.target.closest('#btn-next')) {
+      if (state.currentIdx < PROBLEMS.length - 1) { state.currentIdx++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      state.currentIdx = Number(jumpBtn.dataset.jump);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (e.target.closest('#btn-restore')) {
+      const p = PROBLEMS[state.currentIdx];
+      state.submissions[p.id].blanks = defaultBlanks(p);
+      render();
+      showToast(`Restored ${p.filename} to original starter code.`);
+      return;
+    }
+    if (e.target.closest('#btn-toggle-sol')) {
+      const p = PROBLEMS[state.currentIdx];
+      state.submissions[p.id].showSolution = !state.submissions[p.id].showSolution;
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-grade')) {
+      const p = PROBLEMS[state.currentIdx];
+      document.querySelectorAll('[data-blank]').forEach(el => {
+        state.submissions[p.id].blanks[el.dataset.blank] = el.value;
+      });
+      gradeProblem(p);
+      render();
+      const sc = state.submissions[p.id].score;
+      showToast(sc === 10 ? `✓ ${p.id}: 10/10 (100%) — All tests passed!` : `${p.id} graded: ${sc}/10.`);
+      return;
+    }
+  });
+
+  render();
+
+})();
+</script>
+</body>
+</html>

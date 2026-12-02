@@ -1,0 +1,1146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB Quiz 1 Part B — CPSC 259 | ParallelLearn</title>
+<style>
+:root {
+  --pl-dark: #212529;
+  --pl-dark-hover: #343a40;
+  --pl-bg: #f8f9fa;
+  --pl-card: #ffffff;
+  --pl-border: #dee2e6;
+  --pl-primary: #0d6efd;
+  --pl-primary-dark: #0b5ed7;
+  --pl-info: #0dcaf0;
+  --pl-success: #198754;
+  --pl-success-bg: #d1e7dd;
+  --pl-danger: #dc3545;
+  --pl-danger-bg: #f8d7da;
+  --pl-warn: #ffc107;
+  --pl-warn-bg: #fff3cd;
+  --pl-muted: #6c757d;
+  --pl-code-bg: #f1f3f5;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: var(--font-sans); background: var(--pl-bg);
+  color: #212529; line-height: 1.55; font-size: 15px;
+}
+.pl-navbar {
+  background: var(--pl-dark); color: #fff; padding: 0 20px; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+}
+.pl-nav-left { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+.pl-brand { font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; letter-spacing: -0.2px; }
+.pl-course { color: #adb5bd; font-weight: 500; }
+.pl-nav-link { color: #dee2e6; text-decoration: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.pl-nav-link:hover, .pl-nav-link.active { background: var(--pl-dark-hover); color: #fff; }
+.pl-nav-right { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #dee2e6; }
+.pl-badge-pill {
+  background: #343a40; border: 1px solid #495057; color: #f8f9fa;
+  padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12.5px;
+}
+.pl-container { max-width: 1240px; margin: 22px auto 48px; padding: 0 18px; }
+.pl-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 920px) { .pl-layout { grid-template-columns: 1fr; } }
+
+.pl-card {
+  background: var(--pl-card); border: 1px solid var(--pl-border);
+  border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  margin-bottom: 16px;
+}
+.pl-card-header {
+  background: var(--pl-primary); color: #fff; padding: 11px 16px;
+  font-weight: 600; font-size: 15.5px; display: flex; align-items: center; justify-content: space-between;
+}
+.pl-card-header.gray { background: #6c757d; font-size: 14.5px; padding: 9px 14px; }
+.pl-card-header.dark { background: #343a40; font-size: 14.5px; padding: 9px 14px; }
+.pl-card-body { padding: 18px 20px; }
+.pl-card-footer {
+  background: #f8f9fa; border-top: 1px solid var(--pl-border);
+  padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.qid-tag { font-family: var(--font-mono); font-size: 12.5px; opacity: 0.9; background: rgba(255,255,255,0.18); padding: 2px 8px; border-radius: 4px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; font-size: 14px; font-weight: 500; border-radius: 5px;
+  border: 1px solid transparent; cursor: pointer; text-decoration: none;
+  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+  font-family: var(--font-sans);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--pl-primary-dark); }
+.btn-info { background: #0dcaf0; color: #000; border-color: #0dcaf0; }
+.btn-info:hover:not(:disabled) { background: #31d2f2; }
+.btn-secondary { background: #6c757d; color: #fff; border-color: #6c757d; }
+.btn-secondary:hover:not(:disabled) { background: #5c636a; }
+.btn-outline { background: #fff; color: #212529; border-color: #ced4da; }
+.btn-outline:hover:not(:disabled) { background: #e9ecef; }
+.btn-success { background: var(--pl-success); color: #fff; }
+.btn-danger-outline { background: #fff; color: var(--pl-danger); border-color: #f5c2c7; }
+.btn-danger-outline:hover:not(:disabled) { background: var(--pl-danger-bg); }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+code.inline {
+  font-family: var(--font-mono); font-size: 13.5px; background: var(--pl-code-bg);
+  padding: 1px 5px; border-radius: 3px; color: #c7254e; border: 1px solid #e9ecef;
+}
+pre.code-block {
+  font-family: var(--font-mono); font-size: 13.5px; background: #f8f9fa;
+  border: 1px solid #dee2e6; border-radius: 5px; padding: 12px 14px;
+  overflow-x: auto; line-height: 1.5; margin: 12px 0; color: #212529;
+}
+.kw { color: #0550ae; font-weight: 600; }
+.tp { color: #0a3069; font-weight: 600; }
+.cm { color: #6e7781; font-style: italic; }
+.nu { color: #953800; }
+
+.blank-row {
+  background: #fbfcfd; border: 1px solid #e3e7ec; border-radius: 5px;
+  padding: 11px 14px; margin-bottom: 10px;
+}
+.blank-label { font-weight: 500; margin-bottom: 6px; display: block; color: #212529; }
+.blank-input-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pl-input, .pl-select {
+  font-family: var(--font-mono); font-size: 14px; padding: 7px 10px;
+  border: 1px solid #ced4da; border-radius: 4px; background: #fff;
+  min-width: 220px; flex: 1; max-width: 460px; color: #212529;
+}
+.pl-select { font-family: var(--font-sans); max-width: 560px; }
+.pl-input:focus, .pl-select:focus { outline: none; border-color: #86b7fe; box-shadow: 0 0 0 3px rgba(13,110,253,0.18); }
+.blank-hint { font-size: 12px; color: var(--pl-muted); }
+.mark-ok { color: var(--pl-success); font-weight: 700; font-size: 14px; }
+.mark-bad { color: var(--pl-danger); font-weight: 700; font-size: 14px; }
+.blank-row.ok { border-color: #a3cfbb; background: #f2fbf6; }
+.blank-row.bad { border-color: #f1aeb5; background: #fff5f6; }
+
+.svg-box {
+  background: #fff; border: 1px solid #dee2e6; border-radius: 6px;
+  padding: 10px; margin: 12px 0; text-align: center; overflow-x: auto;
+}
+.feedback-box {
+  margin-top: 14px; border-radius: 6px; padding: 14px 16px; border: 1px solid;
+}
+.feedback-box.ok { background: #edf7f1; border-color: #a3cfbb; }
+.feedback-box.bad { background: #fdf2f3; border-color: #f1aeb5; }
+.feedback-box.info { background: #eef6ff; border-color: #b6d4fe; }
+.exp-cn { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,0.15); color: #343a40; font-size: 14px; }
+
+.status-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: 14px; }
+.badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+.badge-unanswered { background: var(--pl-warn); color: #000; }
+.badge-correct { background: var(--pl-success); color: #fff; }
+.badge-partial { background: #fd7e14; color: #fff; }
+.badge-incorrect { background: var(--pl-danger); color: #fff; }
+.badge-saved { background: #0dcaf0; color: #000; }
+
+.pl-progress {
+  height: 20px; background: #e9ecef; border-radius: 4px; overflow: hidden;
+  position: relative; margin: 8px 0;
+}
+.pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s; }
+.pl-progress-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #212529;
+}
+.pl-progress-label.on-green { color: #fff; }
+
+.q-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.q-tile {
+  padding: 6px 0; text-align: center; border-radius: 4px; font-size: 13px; font-weight: 600;
+  border: 1px solid #ced4da; background: #fff; cursor: pointer; color: #212529;
+}
+.q-tile:hover { background: #e9ecef; }
+.q-tile.current { border-color: var(--pl-primary); box-shadow: 0 0 0 2px rgba(13,110,253,0.25); }
+.q-tile.ok { background: var(--pl-success); color: #fff; border-color: var(--pl-success); }
+.q-tile.partial { background: #fd7e14; color: #fff; border-color: #fd7e14; }
+.q-tile.bad { background: var(--pl-danger); color: #fff; border-color: var(--pl-danger); }
+
+.overview-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.overview-table th, .overview-table td {
+  padding: 10px 12px; border-bottom: 1px solid #dee2e6; text-align: left;
+}
+.overview-table th { background: #f1f3f5; font-weight: 600; }
+.overview-table tr:hover td { background: #f8f9fa; }
+.overview-link { color: var(--pl-primary); font-weight: 600; text-decoration: none; cursor: pointer; }
+.overview-link:hover { text-decoration: underline; }
+
+/* Code Editor */
+.editor-wrap {
+  border: 1px solid #ced4da; border-radius: 5px; overflow: hidden;
+  background: #1e1e1e; margin: 12px 0;
+}
+.editor-bar {
+  background: #2d2d2d; color: #ccc; padding: 6px 12px; font-size: 12.5px;
+  font-family: var(--font-mono); display: flex; justify-content: space-between; align-items: center;
+}
+.editor-body { display: flex; position: relative; }
+.line-nums {
+  background: #252526; color: #858585; padding: 12px 8px; text-align: right;
+  font-family: var(--font-mono); font-size: 13.5px; line-height: 1.5;
+  user-select: none; min-width: 40px; border-right: 1px solid #333;
+}
+textarea.code-input {
+  flex: 1; background: #1e1e1e; color: #d4d4d4; border: none; outline: none;
+  padding: 12px; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.5;
+  min-height: 290px; resize: vertical; tab-size: 4; white-space: pre; overflow-x: auto;
+}
+.test-card {
+  border: 1px solid #dee2e6; border-radius: 5px; margin-bottom: 10px; overflow: hidden;
+}
+.test-card-head {
+  padding: 8px 12px; font-weight: 600; font-size: 13.5px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.test-card.pass .test-card-head { background: #d1e7dd; color: #0f5132; }
+.test-card.fail .test-card-head { background: #f8d7da; color: #842029; }
+.test-card-body { padding: 10px 12px; background: #fff; font-family: var(--font-mono); font-size: 12.5px; white-space: pre-wrap; overflow-x: auto; }
+</style>
+</head>
+<body>
+<nav class="pl-navbar">
+  <div class="pl-nav-left">
+    <a class="pl-brand" href="https://bis-songjiang.pages.dev/onlinestudyplatform/">ParallelLearn</a>
+    <span class="pl-course">CPSC 259, 2026W1</span>
+    <span class="pl-nav-link" onclick="openOverview()">Overview</span>
+    <span id="nav-crumb" style="color:#adb5bd; font-family:var(--font-mono); font-size:13px;"></span>
+  </div>
+  <div class="pl-nav-right">
+    <span class="pl-badge-pill" id="nav-score">Score: 0 / 0</span>
+  </div>
+</nav>
+<main class="pl-container" id="app-root"></main>
+<script>
+const PAGE_TITLE = "LAB Quiz 1 Part B — CPSC 259 Coding";
+const SHORT_LABEL = "LAB Quiz 1 Part B";
+const PAGE_SUBTITLE = "10 fixed CPSC 259 Lab Quiz 1 C99 programming problems (Pointers, Pass-by-Address &amp; 1D/2D Dynamic Memory Allocation).";
+const STORAGE_KEY = "parallelLearn:cpsc259:quiz1-partB:v1";
+
+
+// =========================================================================
+// TOKEN-BASED C99 SUBSET TO JS TRANSPILER (SLL / DLL / QUEUE / HEAP)
+// =========================================================================
+const C_TYPES = new Set([
+  'void','int','long','short','char','float','double','size_t','bool',
+  'unsigned','signed','const','static',
+  'Node','DLLNode','DoublyLinkedList','ArrayQueue','MaxHeap','Point','Student','Record'
+]);
+
+function tokenizeC(src) {
+  const tokens = [];
+  let i = 0, n = src.length;
+  while (i < n) {
+    const ch = src[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    // Preprocessor
+    if (ch === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    // Line comment
+    if (ch === '/' && src[i+1] === '/') { while (i < n && src[i] !== '\n') i++; continue; }
+    // Block comment
+    if (ch === '/' && src[i+1] === '*') {
+      i += 2;
+      while (i < n && !(src[i] === '*' && src[i+1] === '/')) i++;
+      i += 2; continue;
+    }
+    // String / char literal
+    if (ch === '"' || ch === "'") {
+      const q = ch; let s = ch; i++;
+      while (i < n && src[i] !== q) {
+        if (src[i] === '\\' && i + 1 < n) { s += src[i] + src[i+1]; i += 2; }
+        else { s += src[i++]; }
+      }
+      if (i < n) s += src[i++];
+      if (q === "'") {
+        let chCode = 0;
+        const inner = s.slice(1, -1);
+        if (inner === '\\0') chCode = 0;
+        else if (inner === '\\n') chCode = 10;
+        else if (inner === '\\t') chCode = 9;
+        else if (inner === '\\r') chCode = 13;
+        else if (inner === '\\\\') chCode = 92;
+        else if (inner === "\\'") chCode = 39;
+        else chCode = inner.charCodeAt(0) || 0;
+        tokens.push({ t: 'num', v: String(chCode) }); continue;
+      }
+      tokens.push({ t: 'str', v: s }); continue;
+    }
+    // Number
+    if (/[0-9]/.test(ch)) {
+      let s = '';
+      while (i < n && /[0-9a-zA-Z._]/.test(src[i])) s += src[i++];
+      tokens.push({ t: 'num', v: s }); continue;
+    }
+    // Identifier
+    if (/[a-zA-Z_]/.test(ch)) {
+      let s = '';
+      while (i < n && /[a-zA-Z0-9_]/.test(src[i])) s += src[i++];
+      tokens.push({ t: 'id', v: s }); continue;
+    }
+    // 2-char operators
+    const two = src.slice(i, i + 2);
+    if (['->','++','--','<=','>=','==','!=','&&','||','+=','-=','*=','/=','%='].includes(two)) {
+      tokens.push({ t: 'op', v: two }); i += 2; continue;
+    }
+    tokens.push({ t: 'op', v: ch }); i++;
+  }
+  return tokens;
+}
+
+function isTypeToken(tok) {
+  if (!tok || tok.t !== 'id') return false;
+  return C_TYPES.has(tok.v) || tok.v === 'struct';
+}
+
+function transpileCtoJS(sourceCode) {
+  const toks = tokenizeC(sourceCode);
+  const out = [];
+  let i = 0;
+
+  function consumeType(idx) {
+    let j = idx;
+    while (j < toks.length && isTypeToken(toks[j])) {
+      if (toks[j].v === 'struct') { j++; if (j < toks.length && toks[j].t === 'id') j++; }
+      else j++;
+    }
+    while (j < toks.length && toks[j].v === '*') j++;
+    return j;
+  }
+
+  while (i < toks.length) {
+    // 1. Cast: ( Type * )
+    if (toks[i].v === '(' && i + 1 < toks.length && isTypeToken(toks[i+1])) {
+      const endT = consumeType(i + 1);
+      if (endT < toks.length && toks[endT].v === ')') {
+        i = endT + 1;
+        continue;
+      }
+    }
+
+    // 2. sizeof(Type)
+    if (toks[i].t === 'id' && toks[i].v === 'sizeof' && toks[i+1]?.v === '(') {
+      let j = i + 2, inner = [];
+      while (j < toks.length && toks[j].v !== ')') { inner.push(toks[j].v); j++; }
+      const joined = inner.join(' ').replace(/\bstruct\s+/g, '').trim();
+      if (joined === 'Node') out.push({ t: 'str', v: '"Node"' });
+      else if (joined === 'DLLNode') out.push({ t: 'str', v: '"DLLNode"' });
+      else if (joined === 'int') out.push({ t: 'num', v: '1' });
+      else out.push({ t: 'num', v: '1' });
+      i = j + 1;
+      continue;
+    }
+
+    // 3. Function definition or forward declaration or variable declaration starting with a type
+    if (isTypeToken(toks[i])) {
+      const afterType = consumeType(i);
+      if (afterType < toks.length && toks[afterType].t === 'id') {
+        const nameTok = toks[afterType];
+        // Check if function: name ( ... ) { or ;
+        if (toks[afterType + 1]?.v === '(') {
+          let p = afterType + 2, depth = 1;
+          const params = [];
+          let curParam = [];
+          while (p < toks.length && depth > 0) {
+            if (toks[p].v === '(') depth++;
+            else if (toks[p].v === ')') { depth--; if (depth === 0) break; }
+            if (toks[p].v === ',' && depth === 1) {
+              if (curParam.length) params.push(curParam[curParam.length - 1].v);
+              curParam = [];
+            } else if (toks[p].v !== '[' && toks[p].v !== ']') {
+              curParam.push(toks[p]);
+            }
+            p++;
+          }
+          if (curParam.length && !(curParam.length === 1 && curParam[0].v === 'void')) {
+            params.push(curParam[curParam.length - 1].v);
+          }
+          const nextAfterParen = toks[p + 1];
+          if (nextAfterParen?.v === ';') {
+            // Forward declaration: skip
+            i = p + 2; continue;
+          }
+          if (nextAfterParen?.v === '{') {
+            out.push({ t: 'id', v: 'function' });
+            out.push({ t: 'id', v: nameTok.v });
+            out.push({ t: 'op', v: '(' });
+            params.forEach((pm, idx) => {
+              if (idx > 0) out.push({ t: 'op', v: ',' });
+              out.push({ t: 'id', v: pm });
+            });
+            out.push({ t: 'op', v: ')' });
+            out.push({ t: 'op', v: '{' });
+            out.push({ t: 'id', v: '__tick();' });
+            i = p + 2; continue;
+          }
+        }
+        // Otherwise: variable declaration (int a = 0, b = 1; or Node *p = NULL, *q = NULL;)
+        out.push({ t: 'id', v: 'let' });
+        i = afterType;
+        // Strip pointer stars right after commas in multi-declarators like `Node *a = NULL, *b = NULL;`
+        let parenDepth = 0;
+        while (i < toks.length) {
+          if (toks[i].v === '(') parenDepth++;
+          else if (toks[i].v === ')') {
+            if (parenDepth === 0) break;
+            parenDepth--;
+          }
+          if (toks[i].v === ';' && parenDepth === 0) break;
+          if (toks[i].v === ',' && parenDepth === 0 && toks[i+1]?.v === '*') {
+            out.push(toks[i]);
+            i += 2; // skip '*'
+            continue;
+          }
+          break;
+        }
+        continue;
+      }
+    }
+
+    // 4. Special tokens
+    if (toks[i].v === '->') { out.push({ t: 'op', v: '.' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'NULL') { out.push({ t: 'id', v: 'null' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'malloc') { out.push({ t: 'id', v: '__malloc' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'free') { out.push({ t: 'id', v: '__free' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'calloc') { out.push({ t: 'id', v: '__calloc' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'INT_MIN') { out.push({ t: 'num', v: '-2147483648' }); i++; continue; }
+    if (toks[i].t === 'id' && toks[i].v === 'INT_MAX') { out.push({ t: 'num', v: '2147483647' }); i++; continue; }
+
+    // 5. Inject __tick() inside while/for blocks
+    if ((toks[i].v === 'while' || toks[i].v === 'for') && toks[i+1]?.v === '(') {
+      out.push(toks[i]); i++;
+      // copy condition up to matching ')'
+      let d = 0;
+      while (i < toks.length) {
+        if (toks[i].v === '(') d++;
+        else if (toks[i].v === ')') d--;
+        // handle `for (int i = 0; ...)`
+        if (d === 1 && isTypeToken(toks[i]) && toks[i+1]?.t === 'id') {
+          out.push({ t: 'id', v: 'let' });
+          i = consumeType(i);
+          continue;
+        }
+        if (toks[i].v === '->') out.push({ t: 'op', v: '.' });
+        else if (toks[i].t === 'id' && toks[i].v === 'NULL') out.push({ t: 'id', v: 'null' });
+        else out.push(toks[i]);
+        i++;
+        if (d === 0) break;
+      }
+      if (toks[i]?.v === '{') {
+        out.push(toks[i]);
+        out.push({ t: 'id', v: '__tick();' });
+        i++;
+      }
+      continue;
+    }
+
+    // Skip stray '*' after comma in `let a = null, *b = null;`
+    if (toks[i].v === ',' && toks[i+1]?.v === '*' && toks[i+2]?.t === 'id') {
+      out.push(toks[i]);
+      i += 2;
+      continue;
+    }
+
+    out.push(toks[i]);
+    i++;
+  }
+
+  // Pass 2: Integer division transform `lhs / rhs` -> `__idiv(lhs, rhs)`
+  function findOperandLeft(arr, endIdx) {
+    let j = endIdx;
+    if (j < 0) return 0;
+    if (arr[j].v === ')' || arr[j].v === ']') {
+      const close = arr[j].v, open = close === ')' ? '(' : '[';
+      let d = 1; j--;
+      while (j >= 0 && d > 0) {
+        if (arr[j].v === close) d++;
+        else if (arr[j].v === open) d--;
+        j--;
+      }
+      // Include identifier before (...) or [...]
+      while (j >= 0 && (arr[j].t === 'id' || arr[j].v === '.')) j--;
+      return j + 1;
+    }
+    while (j >= 0 && (arr[j].t === 'id' || arr[j].t === 'num' || arr[j].v === '.')) j--;
+    return j + 1;
+  }
+  function findOperandRight(arr, startIdx) {
+    let j = startIdx;
+    if (j >= arr.length) return arr.length - 1;
+    if (arr[j].v === '-' || arr[j].v === '+') j++;
+    if (arr[j]?.v === '(') {
+      let d = 1; j++;
+      while (j < arr.length && d > 0) {
+        if (arr[j].v === '(') d++;
+        else if (arr[j].v === ')') d--;
+        j++;
+      }
+      return j - 1;
+    }
+    if (arr[j]?.t === 'id' || arr[j]?.t === 'num') {
+      j++;
+      while (j < arr.length && (arr[j].v === '.' || arr[j].v === '[' || arr[j].v === '(')) {
+        if (arr[j].v === '.') { j += 2; }
+        else {
+          const open = arr[j].v, close = open === '[' ? ']' : ')';
+          let d = 1; j++;
+          while (j < arr.length && d > 0) {
+            if (arr[j].v === open) d++;
+            else if (arr[j].v === close) d--;
+            j++;
+          }
+        }
+      }
+      return j - 1;
+    }
+    return j;
+  }
+
+  let cur = out;
+  for (let guard = 0; guard < 200; guard++) {
+    const slashIdx = cur.findIndex(t => t.t === 'op' && t.v === '/');
+    if (slashIdx === -1) break;
+    const lStart = findOperandLeft(cur, slashIdx - 1);
+    const rEnd = findOperandRight(cur, slashIdx + 1);
+    const lhs = cur.slice(lStart, slashIdx);
+    const rhs = cur.slice(slashIdx + 1, rEnd + 1);
+    cur = [
+      ...cur.slice(0, lStart),
+      { t: 'id', v: '__idiv' }, { t: 'op', v: '(' },
+      ...lhs,
+      { t: 'op', v: ',' },
+      ...rhs,
+      { t: 'op', v: ')' },
+      ...cur.slice(rEnd + 1)
+    ];
+  }
+
+  // Reconstruct JS string with clean spacing
+  let js = '';
+  for (let k = 0; k < cur.length; k++) {
+    const prev = cur[k - 1], tk = cur[k];
+    const needSpace = prev && (
+      (prev.t === 'id' && (tk.t === 'id' || tk.t === 'num')) ||
+      (prev.t === 'num' && tk.t === 'id') ||
+      (prev.v === 'return' && tk.v !== ';')
+    );
+    if (needSpace) js += ' ';
+    js += tk.v;
+    if (tk.v === ';' || tk.v === '{' || tk.v === '}') js += '\n';
+  }
+  return js;
+}
+
+// =========================================================================
+// CODING UI ENGINE (EDITOR, LINE NUMBERS, TAB SUPPORT, AUTOGRADER UI)
+// =========================================================================
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function highlightC(code) {
+  let s = escHtml(code);
+  s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+  s = s.replace(/\b(int|void|char|double|struct|typedef|return|if|else|for|while|sizeof|NULL)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/\b(Node|DLLNode|DoublyLinkedList|ArrayQueue|MaxHeap)\b/g, '<span class="tp">$1</span>');
+  return '<pre class="code-block">' + s + '</pre>';
+}
+
+let state = null;
+function defaultState() {
+  const qState = {};
+  CODING_QUESTIONS.forEach(q => {
+    qState[q.id] = { code: q.starter, score: 0, attempts: 0, lastReport: null, showRef: false, saved: false };
+  });
+  return { view: 'overview', currentIdx: 0, qState };
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.qState && Object.keys(parsed.qState).length === CODING_QUESTIONS.length) return parsed;
+    }
+  } catch (e) {}
+  return defaultState();
+}
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+function openQuestion(idx) { state.view = 'question'; state.currentIdx = idx; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function openOverview() { state.view = 'overview'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function syncCode(id) { const ta = document.getElementById('code-editor'); if (ta) state.qState[id].code = ta.value; }
+function saveOnly(idx) {
+  const q = CODING_QUESTIONS[idx];
+  syncCode(q.id);
+  state.qState[q.id].saved = true;
+  saveState(); render();
+}
+function restoreStarter(idx) {
+  const q = CODING_QUESTIONS[idx];
+  if (!confirm('Restore original starter code for ' + q.filename + '?')) return;
+  state.qState[q.id].code = q.starter;
+  state.qState[q.id].saved = false;
+  saveState(); render();
+}
+function toggleRef(idx) {
+  const q = CODING_QUESTIONS[idx];
+  state.qState[q.id].showRef = !state.qState[q.id].showRef;
+  saveState(); render();
+}
+function gradeCurrent(idx) {
+  const q = CODING_QUESTIONS[idx];
+  const qs = state.qState[q.id];
+  syncCode(q.id);
+  const report = q.grade(qs.code);
+  qs.attempts += 1;
+  qs.lastReport = report;
+  qs.saved = false;
+  if (report.score > qs.score) qs.score = report.score;
+  saveState(); render();
+}
+function resetAll() {
+  if (!confirm('Reset all code and scores across every question?')) return;
+  state = defaultState(); saveState(); render();
+}
+function updateLineNums() {
+  const ta = document.getElementById('code-editor');
+  const ln = document.getElementById('line-nums');
+  if (!ta || !ln) return;
+  const count = ta.value.split('\n').length;
+  let s = '';
+  for (let i = 1; i <= count; i++) s += i + '\n';
+  ln.textContent = s;
+}
+function bindEditorEvents(qId) {
+  const ta = document.getElementById('code-editor');
+  if (!ta) return;
+  updateLineNums();
+  ta.addEventListener('input', () => { state.qState[qId].code = ta.value; updateLineNums(); });
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(end);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+      state.qState[qId].code = ta.value;
+      updateLineNums();
+    }
+  });
+}
+function calcTotals() {
+  let earned = 0, max = 0, solved = 0;
+  CODING_QUESTIONS.forEach(q => {
+    const qs = state.qState[q.id];
+    max += q.maxPoints;
+    earned += qs.score;
+    if (qs.score >= q.maxPoints) solved++;
+  });
+  return { earned, max, solved, pct: max ? Math.round((earned / max) * 100) : 0 };
+}
+
+function render() {
+  const totals = calcTotals();
+  document.getElementById('nav-score').textContent = `Score: ${totals.earned} / ${totals.max} (${totals.pct}%)`;
+  const crumb = document.getElementById('nav-crumb');
+  const main = document.getElementById('app-root');
+
+  if (state.view === 'overview') {
+    crumb.textContent = '';
+    const rows = CODING_QUESTIONS.map((q, i) => {
+      const qs = state.qState[q.id];
+      let badge = '<span class="badge badge-unanswered">Not started</span>';
+      if (qs.attempts > 0) {
+        if (qs.score >= q.maxPoints) badge = '<span class="badge badge-correct">100%</span>';
+        else if (qs.score > 0) badge = `<span class="badge badge-partial">${Math.round(qs.score/q.maxPoints*100)}%</span>`;
+        else badge = '<span class="badge badge-incorrect">0%</span>';
+      }
+      return `<tr>
+        <td><strong>${q.id}</strong></td>
+        <td><a class="overview-link" onclick="openQuestion(${i})">${escHtml(q.title)}</a> <code class="inline">${escHtml(q.filename)}</code></td>
+        <td>${badge}</td>
+        <td>${qs.score} / ${q.maxPoints}</td>
+        <td>${qs.attempts}</td>
+        <td><button class="btn btn-primary btn-sm" onclick="openQuestion(${i})">Code</button></td>
+      </tr>`;
+    }).join('');
+    main.innerHTML = `
+      <div class="pl-card">
+        <div class="pl-card-header">
+          <span>${escHtml(PAGE_TITLE)}</span>
+          <span class="qid-tag">Browser C99 Sandbox Autograder</span>
+        </div>
+        <div class="pl-card-body">
+          <p style="margin-top:0;">${PAGE_SUBTITLE}</p>
+          <div class="pl-progress"><div class="pl-progress-fill" style="width:${totals.pct}%"></div><div class="pl-progress-label ${totals.pct>=55?'on-green':''}">${totals.earned} / ${totals.max} pts (${totals.pct}%)</div></div>
+          <div style="margin:14px 0; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="openQuestion(0)">Start Coding (Q1)</button>
+            <button class="btn btn-danger-outline" onclick="resetAll()">Reset All Code &amp; Scores</button>
+          </div>
+          <table class="overview-table">
+            <thead><tr><th>#</th><th>Problem</th><th>Status</th><th>Best Score</th><th>Attempts</th><th>Action</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const idx = state.currentIdx;
+  const q = CODING_QUESTIONS[idx];
+  const qs = state.qState[q.id];
+  crumb.textContent = `/ ${q.id} (${q.filename})`;
+
+  let reportHtml = '';
+  if (qs.lastReport) {
+    const rep = qs.lastReport;
+    if (rep.compileError) {
+      reportHtml = `<div class="feedback-box bad"><strong>Compile / Syntax Error:</strong><pre class="code-block" style="margin-top:8px;">${escHtml(rep.compileError)}</pre></div>`;
+    } else {
+      const allPass = rep.score === q.maxPoints;
+      const cards = rep.results.map(r => `
+        <div class="test-card ${r.pass ? 'pass' : 'fail'}">
+          <div class="test-card-head">
+            <span>${r.pass ? '✓ PASS' : '✗ FAIL'} — ${escHtml(r.name)}</span>
+            <span>${r.earned} / ${r.points} pts</span>
+          </div>
+          ${r.detail ? `<div class="test-card-body">${escHtml(r.detail)}</div>` : ''}
+        </div>`).join('');
+      reportHtml = `<div class="feedback-box ${allPass ? 'ok' : 'bad'}" style="margin-top:14px;">
+        <div style="font-weight:700; margin-bottom:10px;">Autograder Result: ${rep.score} / ${q.maxPoints} points</div>
+        ${cards}
+      </div>`;
+    }
+  } else if (qs.saved) {
+    reportHtml = `<div class="feedback-box info">Code saved locally. Click <strong>Save &amp; Grade</strong> to run all test cases.</div>`;
+  }
+
+  const refHtml = qs.showRef ? `<div class="feedback-box info" style="margin-top:12px;">
+    <strong>Reference C99 Solution (${escHtml(q.filename)}):</strong>
+    ${highlightC(q.reference)}
+    <div class="exp-cn">${q.noteCn}</div>
+  </div>` : '';
+
+  let statusBadge = '<span class="badge badge-unanswered">unanswered</span>';
+  if (qs.attempts > 0) {
+    if (qs.score >= q.maxPoints) statusBadge = '<span class="badge badge-correct">correct</span>';
+    else if (qs.score > 0) statusBadge = '<span class="badge badge-partial">partially correct</span>';
+    else statusBadge = '<span class="badge badge-incorrect">incorrect</span>';
+  } else if (qs.saved) statusBadge = '<span class="badge badge-saved">saved</span>';
+
+  const gridHtml = CODING_QUESTIONS.map((item, i) => {
+    const tq = state.qState[item.id];
+    let cls = 'q-tile';
+    if (i === idx) cls += ' current';
+    if (tq.attempts > 0) {
+      if (tq.score >= item.maxPoints) cls += ' ok';
+      else if (tq.score > 0) cls += ' partial';
+      else cls += ' bad';
+    }
+    return `<button class="${cls}" onclick="openQuestion(${i})">${item.id}</button>`;
+  }).join('');
+
+  main.innerHTML = `
+    <div class="pl-layout">
+      <div>
+        <div class="pl-card">
+          <div class="pl-card-header">
+            <span>${q.id}: ${escHtml(q.title)}</span>
+            <span class="qid-tag">${escHtml(q.filename)}</span>
+          </div>
+          <div class="pl-card-body">
+            ${q.prompt}
+            <div class="editor-wrap">
+              <div class="editor-bar">
+                <span>${escHtml(q.filename)} (C99)</span>
+                <button class="btn btn-outline btn-sm" style="padding:2px 8px; font-size:12px;" onclick="restoreStarter(${idx})">Restore original file</button>
+              </div>
+              <div class="editor-body">
+                <pre class="line-nums" id="line-nums">1</pre>
+                <textarea class="code-input" id="code-editor" spellcheck="false">${escHtml(qs.code)}</textarea>
+              </div>
+            </div>
+            ${reportHtml}
+            ${refHtml}
+          </div>
+          <div class="pl-card-footer">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="gradeCurrent(${idx})">Save &amp; Grade</button>
+              <button class="btn btn-info" onclick="saveOnly(${idx})">Save only</button>
+              <button class="btn btn-outline" onclick="toggleRef(${idx})">${qs.showRef ? 'Hide' : 'Show'} Reference Solution</button>
+            </div>
+            <span style="font-size:13px; color:#6c757d;">${q.maxPoints} points • Unlimited practice attempts</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="pl-card">
+          <div class="pl-card-header gray">${escHtml(SHORT_LABEL)}</div>
+          <div class="pl-card-body">
+            <button class="btn btn-info btn-block" onclick="openOverview()">Assessment overview</button>
+          </div>
+        </div>
+        <div class="pl-card">
+          <div class="pl-card-header gray">${q.id} Status</div>
+          <div class="pl-card-body">
+            <div class="status-row"><span>Status:</span>${statusBadge}</div>
+            <div class="status-row"><span>Best score:</span><strong>${qs.score} / ${q.maxPoints}</strong></div>
+            <div class="status-row"><span>Attempts:</span><span>${qs.attempts}</span></div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" ${idx===0?'disabled':''} onclick="openQuestion(${idx-1})">← Previous</button>
+              <button class="btn btn-primary btn-sm" style="flex:1;" ${idx===CODING_QUESTIONS.length-1?'disabled':''} onclick="openQuestion(${idx+1})">Next →</button>
+            </div>
+          </div>
+        </div>
+        <div class="pl-card">
+          <div class="pl-card-header gray">Problems (${totals.solved}/${CODING_QUESTIONS.length} passed)</div>
+          <div class="pl-card-body">
+            <div class="q-grid">${gridHtml}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  bindEditorEvents(q.id);
+}
+
+window.addEventListener('DOMContentLoaded', () => { state = loadState(); render(); });
+
+
+
+
+// =========================================================================
+// 1D / 2D DMA & POINTER SANDBOX RUNTIME
+// =========================================================================
+function createQ1Sandbox(opts = {}) {
+  const allowMalloc = opts.allowMalloc !== false;
+  const allowFree = opts.allowFree !== false;
+  let nextId = 1;
+  const live = new Map();
+  const freed = new Set();
+  let mallocCount = 0, freeCount = 0, ticks = 0;
+
+  function __tick() {
+    if (++ticks > 80000) throw new Error('Infinite loop detected (exceeded 80,000 steps).');
+  }
+  function __idiv(a, b) {
+    if (b === 0) throw new Error('Division by zero.');
+    return Math.trunc(a / b);
+  }
+  function wrapArr(len, id, initVal = 0) {
+    const arr = new Array(len).fill(initVal);
+    return new Proxy(arr, {
+      get(target, prop) {
+        if (prop === '__id') return id;
+        if (prop === '__raw') return target;
+        if (prop === 'length') return target.length;
+        if (freed.has(id)) throw new Error(`Use-after-free detected on heap block #${id}!`);
+        if (typeof prop === 'string' && /^-?\d+$/.test(prop)) {
+          const idx = Number(prop);
+          if (idx < 0 || idx >= target.length) throw new Error(`Array index out of bounds: [${idx}] (length ${target.length}).`);
+          return target[idx];
+        }
+        return target[prop];
+      },
+      set(target, prop, val) {
+        if (freed.has(id)) throw new Error(`Use-after-free detected on heap block #${id}!`);
+        if (typeof prop === 'string' && /^-?\d+$/.test(prop)) {
+          const idx = Number(prop);
+          if (idx < 0 || idx >= target.length) throw new Error(`Array write out of bounds: [${idx}] (length ${target.length}).`);
+          target[idx] = val;
+          return true;
+        }
+        target[prop] = val;
+        return true;
+      }
+    });
+  }
+  function makeIntArray(vals) {
+    const id = nextId++;
+    const p = wrapArr(vals.length, id, 0);
+    for (let i = 0; i < vals.length; i++) p[i] = vals[i];
+    live.set(id, p);
+    return p;
+  }
+  function make2D(matrix) {
+    const r = matrix.length;
+    const spineId = nextId++;
+    const spine = wrapArr(r, spineId, null);
+    live.set(spineId, spine);
+    for (let i = 0; i < r; i++) {
+      spine[i] = makeIntArray(matrix[i]);
+    }
+    return spine;
+  }
+  function __malloc(arg) {
+    if (!allowMalloc) throw new Error('Illegal malloc() call: solve this problem in-place without malloc().');
+    mallocCount++;
+    const len = Math.max(1, Number(arg) || 1);
+    if (!Number.isInteger(len) || len > 50000) throw new Error(`Invalid malloc size: ${arg}`);
+    const id = nextId++;
+    const buf = wrapArr(len, id, 0);
+    live.set(id, buf);
+    return buf;
+  }
+  function __calloc(count, sz) { return __malloc(Number(count) * Number(sz)); }
+  function __free(ptr) {
+    if (ptr === null || ptr === undefined) return;
+    if (!allowFree) throw new Error('Illegal free() call.');
+    const id = ptr.__id;
+    if (!id) throw new Error('Invalid pointer passed to free().');
+    if (freed.has(id)) throw new Error(`Double free detected on block #${id}!`);
+    freed.add(id);
+    live.delete(id);
+    freeCount++;
+  }
+  function compileFn(sourceCode, fnName) {
+    const js = transpileCtoJS(sourceCode);
+    const factory = new Function('__malloc', '__calloc', '__free', '__tick', '__idiv',
+      js + `\nif (typeof ${fnName} !== 'function') throw new Error('Function "${fnName}" not found.');\nreturn ${fnName};`
+    );
+    return factory(__malloc, __calloc, __free, __tick, __idiv);
+  }
+  return {
+    compileFn, makeIntArray, make2D,
+    getStats: () => ({ liveCount: live.size, mallocCount, freeCount })
+  };
+}
+
+function arrEq(a, b) { return a.length === b.length && a.every((v, i) => v === b[i]); }
+
+function runQ1Suite(sourceCode, fnName, opts, tests) {
+  try {
+    const sb = createQ1Sandbox(opts);
+    sb.compileFn(sourceCode, fnName);
+  } catch (e) {
+    return { compileError: e.message, score: 0, results: [] };
+  }
+  let score = 0;
+  const results = [];
+  for (const t of tests) {
+    try {
+      const sb = createQ1Sandbox(opts);
+      const fn = sb.compileFn(sourceCode, fnName);
+      const detail = t.run(fn, sb);
+      score += t.points;
+      results.push({ name: t.name, points: t.points, earned: t.points, pass: true, detail: detail || '' });
+    } catch (e) {
+      results.push({ name: t.name, points: t.points, earned: 0, pass: false, detail: e.message });
+    }
+  }
+  return { compileError: null, score, results };
+}
+
+const CODING_QUESTIONS = [
+  {
+    id: 'Q1', title: 'ReverseArray — In-Place Array Reversal', filename: 'reverse_array.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">void ReverseArray(int* arr, int n)</code> to reverse <code class="inline">arr[0..n-1]</code> strictly in-place (no <code class="inline">malloc</code>).</p>`,
+    starter: `void ReverseArray(int* arr, int n) {\n    // Reverse arr[0..n-1] in-place\n}\n`,
+    reference: `void ReverseArray(int* arr, int n) {\n    int l = 0, r = n - 1;\n    while (l < r) {\n        int t = arr[l];\n        arr[l] = arr[r];\n        arr[r] = t;\n        l++; r--;\n    }\n}`,
+    noteCn: '使用左右双指针 <code class="inline">l = 0, r = n - 1</code> 向中间靠拢并交换元素，时间 Θ(n)，空间 Θ(1)。',
+    grade(src) {
+      function chk(fn, sb, init) {
+        const a = sb.makeIntArray(init);
+        fn(a, init.length);
+        const exp = init.slice().reverse();
+        if (!arrEq(a.__raw, exp)) throw new Error(`Expected [${exp}], got [${a.__raw}]`);
+      }
+      return runQ1Suite(src, 'ReverseArray', { allowMalloc: false, allowFree: false }, [
+        { name: 'Test 1: Empty & single element', points: 2, run(fn, sb) { chk(fn, sb, []); chk(fn, sb, [7]); }},
+        { name: 'Test 2: Even length', points: 4, run(fn, sb) { chk(fn, sb, [1, 2, 3, 4]); }},
+        { name: 'Test 3: Odd length with negatives', points: 4, run(fn, sb) { chk(fn, sb, [-5, 0, 9, 12, 3]); }}
+      ]);
+    }
+  },
+  {
+    id: 'Q2', title: 'MinMax — Pass-by-Address Output Parameters', filename: 'min_max.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">void MinMax(int* arr, int n, int* outMin, int* outMax)</code> which stores the minimum element in <code class="inline">outMin[0]</code> and the maximum element in <code class="inline">outMax[0]</code>. Assume <code class="inline">n &gt;= 1</code>.</p>`,
+    starter: `void MinMax(int* arr, int n, int* outMin, int* outMax) {\n    // Store min in outMin[0] and max in outMax[0]\n}\n`,
+    reference: `void MinMax(int* arr, int n, int* outMin, int* outMax) {\n    int mn = arr[0], mx = arr[0];\n    for (int i = 1; i < n; i++) {\n        if (arr[i] < mn) mn = arr[i];\n        if (arr[i] > mx) mx = arr[i];\n    }\n    outMin[0] = mn;\n    outMax[0] = mx;\n}`,
+    noteCn: '以 <code class="inline">arr[0]</code> 初始化最小与最大值（不可硬编码 0，防止全负数数组出错），再线性扫描更新。',
+    grade(src) {
+      function chk(fn, sb, vals) {
+        const a = sb.makeIntArray(vals), mn = sb.makeIntArray([0]), mx = sb.makeIntArray([0]);
+        fn(a, vals.length, mn, mx);
+        const eMn = Math.min(...vals), eMx = Math.max(...vals);
+        if (mn[0] !== eMn || mx[0] !== eMx) throw new Error(`Expected (${eMn}, ${eMx}), got (${mn[0]}, ${mx[0]})`);
+      }
+      return runQ1Suite(src, 'MinMax', { allowMalloc: false, allowFree: false }, [
+        { name: 'Test 1: Single element', points: 2, run(fn, sb) { chk(fn, sb, [42]); }},
+        { name: 'Test 2: All negative numbers', points: 4, run(fn, sb) { chk(fn, sb, [-10, -3, -99, -5]); }},
+        { name: 'Test 3: Mixed array', points: 4, run(fn, sb) { chk(fn, sb, [5, 100, -20, 0, 77]); }}
+      ]);
+    }
+  },
+  {
+    id: 'Q3', title: 'FindMode — Frequency Mode in Unsorted Array (Practice 1)', filename: 'find_mode.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int FindMode(int* arr, int n)</code> returning the value that appears most frequently in <code class="inline">arr[0..n-1]</code> (<code class="inline">n &gt;= 1</code>). If multiple values tie for highest frequency, return the <strong>first</strong> one that appears in <code class="inline">arr</code>.</p>`,
+    starter: `int FindMode(int* arr, int n) {\n    // Return the most frequent value (tie-break: earliest in arr)\n    return arr[0];\n}\n`,
+    reference: `int FindMode(int* arr, int n) {\n    int bestVal = arr[0], bestCnt = 0;\n    for (int i = 0; i < n; i++) {\n        int cnt = 0;\n        for (int j = 0; j < n; j++) {\n            if (arr[j] == arr[i]) cnt++;\n        }\n        if (cnt > bestCnt) {\n            bestCnt = cnt;\n            bestVal = arr[i];\n        }\n    }\n    return bestVal;\n}`,
+    noteCn: 'Practice 1 经典题：外层遍历每个元素，内层统计出现次数；使用严格大于 <code class="inline">cnt &gt; bestCnt</code> 即可自然满足平局取最先出现值。',
+    grade(src) {
+      function chk(fn, sb, vals, exp) {
+        const got = fn(sb.makeIntArray(vals), vals.length);
+        if (got !== exp) throw new Error(`Input [${vals}] -> expected ${exp}, got ${got}`);
+      }
+      return runQ1Suite(src, 'FindMode', { allowMalloc: false, allowFree: false }, [
+        { name: 'Test 1: Single element', points: 2, run(fn, sb) { chk(fn, sb, [8], 8); }},
+        { name: 'Test 2: Clear mode with negatives', points: 4, run(fn, sb) { chk(fn, sb, [-2, 5, -2, 7, -2, 5], -2); }},
+        { name: 'Test 3: Tie-breaking (earliest wins)', points: 4, run(fn, sb) { chk(fn, sb, [4, 9, 4, 9, 1], 4); }}
+      ]);
+    }
+  },
+  {
+    id: 'Q4', title: 'CloneArray — 1D Dynamic Memory Allocation', filename: 'clone_array.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int* CloneArray(int* src, int n)</code> which allocates a new heap array of <code class="inline">n</code> ints using <code class="inline">malloc(n * sizeof(int))</code>, copies all elements from <code class="inline">src</code>, and returns the new pointer. If <code class="inline">n &lt;= 0</code>, return <code class="inline">NULL</code> with 0 allocations.</p>`,
+    starter: `int* CloneArray(int* src, int n) {\n    if (n <= 0) return NULL;\n    // Allocate and copy\n    return NULL;\n}\n`,
+    reference: `int* CloneArray(int* src, int n) {\n    if (n <= 0) return NULL;\n    int* dst = (int*) malloc(n * sizeof(int));\n    for (int i = 0; i < n; i++) dst[i] = src[i];\n    return dst;\n}`,
+    noteCn: '先拦截 <code class="inline">n &lt;= 0</code> 返回 NULL，再用 <code class="inline">malloc</code> 配置独立内存并逐项复制。',
+    grade(src) {
+      return runQ1Suite(src, 'CloneArray', { allowMalloc: true, allowFree: false }, [
+        { name: 'Test 1: n <= 0 returns NULL (0 mallocs)', points: 3, run(fn, sb) {
+          if (fn(null, 0) !== null) throw new Error('Expected NULL for n=0');
+          if (sb.getStats().mallocCount !== 0) throw new Error('Should not malloc for n=0');
+        }},
+        { name: 'Test 2: Deep copy of 5 elements', points: 7, run(fn, sb) {
+          const s = sb.makeIntArray([10, 20, 30, 40, 50]);
+          const c = fn(s, 5);
+          if (!c || c.__id === s.__id) throw new Error('Must return a newly malloc()d array!');
+          if (!arrEq(c.__raw, [10, 20, 30, 40, 50])) throw new Error(`Expected [10,20,30,40,50], got [${c.__raw}]`);
+          if (sb.getStats().mallocCount !== 1) throw new Error(`Expected 1 malloc, got ${sb.getStats().mallocCount}`);
+        }}
+      ]);
+    }
+  },
+  {
+    id: 'Q5', title: 'FilterPositive — Dynamic Filtered Copy', filename: 'filter_pos.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int* FilterPositive(int* arr, int n, int* outLen)</code> which counts how many elements in <code class="inline">arr[0..n-1]</code> are <strong>strictly positive (&gt; 0)</strong>, stores that count in <code class="inline">outLen[0]</code>, allocates a heap array of that exact size, copies the positive values in order, and returns it. If count is 0, return <code class="inline">NULL</code> (0 mallocs).</p>`,
+    starter: `int* FilterPositive(int* arr, int n, int* outLen) {\n    // 1. Count > 0 elements, store in outLen[0]\n    // 2. If 0, return NULL; else malloc and copy\n    return NULL;\n}\n`,
+    reference: `int* FilterPositive(int* arr, int n, int* outLen) {\n    int cnt = 0;\n    for (int i = 0; i < n; i++) if (arr[i] > 0) cnt++;\n    outLen[0] = cnt;\n    if (cnt == 0) return NULL;\n    int* res = (int*) malloc(cnt * sizeof(int));\n    int k = 0;\n    for (int i = 0; i < n; i++) if (arr[i] > 0) res[k++] = arr[i];\n    return res;\n}`,
+    noteCn: '两趟扫描法：第一趟统计正数个数写入 <code class="inline">outLen[0]</code>，第二趟按精确大小 <code class="inline">malloc</code> 并填入正数。',
+    grade(src) {
+      function chk(fn, sb, vals, exp) {
+        const a = sb.makeIntArray(vals), len = sb.makeIntArray([-1]);
+        const res = fn(a, vals.length, len);
+        if (len[0] !== exp.length) throw new Error(`Expected outLen=${exp.length}, got ${len[0]}`);
+        if (exp.length === 0) {
+          if (res !== null) throw new Error('Expected NULL when no positive elements');
+        } else {
+          if (!res || !arrEq(res.__raw, exp)) throw new Error(`Expected [${exp}], got [${res ? res.__raw : 'NULL'}]`);
+        }
+      }
+      return runQ1Suite(src, 'FilterPositive', { allowMalloc: true, allowFree: false }, [
+        { name: 'Test 1: No positives (returns NULL)', points: 3, run(fn, sb) { chk(fn, sb, [-5, 0, -1], []); }},
+        { name: 'Test 2: Mixed values', points: 4, run(fn, sb) { chk(fn, sb, [-3, 7, 0, 12, -1, 4], [7, 12, 4]); }},
+        { name: 'Test 3: All positives', points: 3, run(fn, sb) { chk(fn, sb, [1, 2, 3], [1, 2, 3]); }}
+      ]);
+    }
+  },
+  {
+    id: 'Q6', title: 'ConcatArrays — Merge Two 1D Arrays Into Heap Buffer', filename: 'concat_arrays.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int* ConcatArrays(int* a, int na, int* b, int nb)</code> which allocates a heap array of size <code class="inline">na + nb</code>, copies <code class="inline">a[0..na-1]</code> followed by <code class="inline">b[0..nb-1]</code>, and returns it. Return <code class="inline">NULL</code> if <code class="inline">na + nb == 0</code>.</p>`,
+    starter: `int* ConcatArrays(int* a, int na, int* b, int nb) {\n    if (na + nb == 0) return NULL;\n    // Allocate na + nb ints and copy a then b\n    return NULL;\n}\n`,
+    reference: `int* ConcatArrays(int* a, int na, int* b, int nb) {\n    if (na + nb == 0) return NULL;\n    int* out = (int*) malloc((na + nb) * sizeof(int));\n    for (int i = 0; i < na; i++) out[i] = a[i];\n    for (int j = 0; j < nb; j++) out[na + j] = b[j];\n    return out;\n}`,
+    noteCn: '配置 <code class="inline">na + nb</code> 空间，先复制 <code class="inline">a</code> 到 <code class="inline">0..na-1</code>，再复制 <code class="inline">b</code> 到 <code class="inline">na..na+nb-1</code>。',
+    grade(src) {
+      function chk(fn, sb, la, lb) {
+        const res = fn(sb.makeIntArray(la), la.length, sb.makeIntArray(lb), lb.length);
+        const exp = la.concat(lb);
+        if (exp.length === 0) { if (res !== null) throw new Error('Expected NULL'); }
+        else if (!res || !arrEq(res.__raw, exp)) throw new Error(`Expected [${exp}], got [${res ? res.__raw : 'NULL'}]`);
+      }
+      return runQ1Suite(src, 'ConcatArrays', { allowMalloc: true, allowFree: false }, [
+        { name: 'Test 1: Both empty', points: 2, run(fn, sb) { chk(fn, sb, [], []); }},
+        { name: 'Test 2: One empty', points: 4, run(fn, sb) { chk(fn, sb, [], [4, 5]); chk(fn, sb, [1, 2], []); }},
+        { name: 'Test 3: Both non-empty', points: 4, run(fn, sb) { chk(fn, sb, [1, 3, 5], [2, 4]); }}
+      ]);
+    }
+  },
+  {
+    id: 'Q7', title: 'Alloc2D — Allocate & Initialize R×C Pointer-to-Pointer Matrix', filename: 'alloc_2d.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int** Alloc2D(int rows, int cols, int initVal)</code> which dynamically allocates a <code class="inline">rows &times; cols</code> 2D array using pointer-to-pointer DMA (<code class="inline">1 + rows</code> calls to <code class="inline">malloc</code>) and initializes every cell to <code class="inline">initVal</code>.</p>`,
+    starter: `int** Alloc2D(int rows, int cols, int initVal) {\n    // Allocate rows int* pointers, then each row of cols ints\n    return NULL;\n}\n`,
+    reference: `int** Alloc2D(int rows, int cols, int initVal) {\n    int** mat = (int**) malloc(rows * sizeof(int*));\n    for (int i = 0; i < rows; i++) {\n        mat[i] = (int*) malloc(cols * sizeof(int));\n        for (int j = 0; j < cols; j++) mat[i][j] = initVal;\n    }\n    return mat;\n}`,
+    noteCn: '标准 2D DMA 两层分配：外层 <code class="inline">rows</code> 个行指针，内层循环为每行分配 <code class="inline">cols</code> 个 <code class="inline">int</code> 并赋初值。',
+    grade(src) {
+      return runQ1Suite(src, 'Alloc2D', { allowMalloc: true, allowFree: false }, [
+        { name: 'Test 1: 3×4 matrix initialized to 7', points: 5, run(fn, sb) {
+          const m = fn(3, 4, 7);
+          if (!m) throw new Error('Returned NULL');
+          for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) if (m[i][j] !== 7) throw new Error(`m[${i}][${j}] = ${m[i][j]}, expected 7`);
+          if (sb.getStats().mallocCount !== 4) throw new Error(`Expected 4 malloc calls (1+3), got ${sb.getStats().mallocCount}`);
+        }},
+        { name: 'Test 2: 2×5 matrix initialized to -1', points: 5, run(fn, sb) {
+          const m = fn(2, 5, -1);
+          for (let i = 0; i < 2; i++) for (let j = 0; j < 5; j++) if (m[i][j] !== -1) throw new Error(`m[${i}][${j}] != -1`);
+          if (sb.getStats().mallocCount !== 3) throw new Error(`Expected 3 malloc calls, got ${sb.getStats().mallocCount}`);
+        }}
+      ]);
+    }
+  },
+  {
+    id: 'Q8', title: 'Free2D — Leak-Free Row-by-Row 2D Deallocation', filename: 'free_2d.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">void Free2D(int** mat, int rows)</code> to deallocate a <code class="inline">rows</code>-row pointer-to-pointer 2D array with <strong>zero memory leaks</strong> and <strong>zero use-after-free</strong> errors. If <code class="inline">mat == NULL</code>, return safely.</p>`,
+    starter: `void Free2D(int** mat, int rows) {\n    if (mat == NULL) return;\n    // Free each row first, then free mat\n}\n`,
+    reference: `void Free2D(int** mat, int rows) {\n    if (mat == NULL) return;\n    for (int i = 0; i < rows; i++) {\n        free(mat[i]);\n    }\n    free(mat);\n}`,
+    noteCn: '逐层释放顺序铁律：先循环 <code class="inline">free(mat[i])</code> 释放每一行，最后再 <code class="inline">free(mat)</code> 释放外层指针数组。',
+    grade(src) {
+      return runQ1Suite(src, 'Free2D', { allowMalloc: false, allowFree: true }, [
+        { name: 'Test 1: NULL pointer safely ignored', points: 2, run(fn, sb) { fn(null, 0); }},
+        { name: 'Test 2: 4×3 matrix (all 5 blocks freed, 0 leaks)', points: 8, run(fn, sb) {
+          const m = sb.make2D([[1,2,3],[4,5,6],[7,8,9],[10,11,12]]);
+          fn(m, 4);
+          if (sb.getStats().liveCount !== 0) throw new Error(`Memory leak: ${sb.getStats().liveCount} block(s) still live!`);
+          if (sb.getStats().freeCount !== 5) throw new Error(`Expected 5 free() calls, got ${sb.getStats().freeCount}`);
+        }}
+      ]);
+    }
+  },
+  {
+    id: 'Q9', title: 'Transpose2D — Dynamically Allocate Transposed Matrix', filename: 'transpose_2d.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">int** Transpose2D(int** mat, int rows, int cols)</code> which allocates and returns a new <code class="inline">cols &times; rows</code> 2D dynamic array where <code class="inline">out[j][i] = mat[i][j]</code>.</p>`,
+    starter: `int** Transpose2D(int** mat, int rows, int cols) {\n    // Allocate cols x rows 2D matrix and fill transpose\n    return NULL;\n}\n`,
+    reference: `int** Transpose2D(int** mat, int rows, int cols) {\n    int** out = (int**) malloc(cols * sizeof(int*));\n    for (int j = 0; j < cols; j++) {\n        out[j] = (int*) malloc(rows * sizeof(int));\n        for (int i = 0; i < rows; i++) {\n            out[j][i] = mat[i][j];\n        }\n    }\n    return out;\n}`,
+    noteCn: '转置后维度为 <code class="inline">cols × rows</code>，外层分配 <code class="inline">cols</code> 个行指针，内层每行分配 <code class="inline">rows</code> 个整数。',
+    grade(src) {
+      return runQ1Suite(src, 'Transpose2D', { allowMalloc: true, allowFree: false }, [
+        { name: 'Test 1: 2×3 matrix -> 3×2 transpose', points: 5, run(fn, sb) {
+          const m = sb.make2D([[1, 2, 3], [4, 5, 6]]);
+          const t = fn(m, 2, 3);
+          const exp = [[1, 4], [2, 5], [3, 6]];
+          for (let j = 0; j < 3; j++) if (!arrEq(t[j].__raw, exp[j])) throw new Error(`Row ${j}: expected [${exp[j]}], got [${t[j].__raw}]`);
+        }},
+        { name: 'Test 2: 3×2 matrix -> 2×3 transpose', points: 5, run(fn, sb) {
+          const m = sb.make2D([[9, 8], [7, 6], [5, 4]]);
+          const t = fn(m, 3, 2);
+          const exp = [[9, 7, 5], [8, 6, 4]];
+          for (let j = 0; j < 2; j++) if (!arrEq(t[j].__raw, exp[j])) throw new Error(`Row ${j}: expected [${exp[j]}], got [${t[j].__raw}]`);
+        }}
+      ]);
+    }
+  },
+  {
+    id: 'Q10', title: 'SwapRows2D — O(1) Row Pointer Swap', filename: 'swap_rows.c', maxPoints: 10,
+    prompt: `<p>Implement <code class="inline">void SwapRows2D(int** mat, int r1, int r2)</code> to swap row <code class="inline">r1</code> and row <code class="inline">r2</code> in <strong>O(1)</strong> time by swapping only the two row pointers <code class="inline">mat[r1]</code> and <code class="inline">mat[r2]</code> (no <code class="inline">malloc</code>, no element copying).</p>`,
+    starter: `void SwapRows2D(int** mat, int r1, int r2) {\n    // Swap row pointers mat[r1] and mat[r2] in O(1)\n}\n`,
+    reference: `void SwapRows2D(int** mat, int r1, int r2) {\n    int* tmp = mat[r1];\n    mat[r1] = mat[r2];\n    mat[r2] = tmp;\n}`,
+    noteCn: '利用指针数组特性，仅交换 <code class="inline">int*</code> 行指针即可在 O(1) 时间内完成整行交换。',
+    grade(src) {
+      return runQ1Suite(src, 'SwapRows2D', { allowMalloc: false, allowFree: false }, [
+        { name: 'Test 1: Swap row 0 and row 2 (pointer identity verified)', points: 10, run(fn, sb) {
+          const m = sb.make2D([[1,2,3],[4,5,6],[7,8,9]]);
+          const id0 = m[0].__id, id2 = m[2].__id;
+          fn(m, 0, 2);
+          if (m[0].__id !== id2 || m[2].__id !== id0) throw new Error('Must swap the row pointers themselves (not copy elements)!');
+          if (!arrEq(m[0].__raw, [7,8,9]) || !arrEq(m[2].__raw, [1,2,3])) throw new Error('Row contents incorrect after swap');
+        }}
+      ]);
+    }
+  }
+];
+</script>
+</body>
+</html>
+Analyzing uploaded quiz code

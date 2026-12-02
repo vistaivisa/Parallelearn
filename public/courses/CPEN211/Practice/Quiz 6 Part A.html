@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 6 Part A — CPEN 211, 2026W1 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic PrairieLearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons (Bootstrap 5 / PrairieLearn style) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-outline-secondary {
+    background: #fff;
+    border-color: var(--pl-secondary);
+    color: var(--pl-secondary);
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: var(--pl-secondary);
+    color: #fff;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
+  .pl-card-footer .footer-left { gap: 0.25rem; }
+  .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (~72% / ~28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col { min-width: 0; }
+  .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td {
+    border-top: none;
+  }
+  .side-table td:first-child {
+    color: #495057;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover {
+    border-color: var(--pl-primary);
+    color: var(--pl-primary);
+  }
+  .jump-btn.correct {
+    background: #d1e7dd;
+    border-color: var(--pl-success);
+    color: #0f5132;
+  }
+  .jump-btn.wrong {
+    background: #f8d7da;
+    border-color: var(--pl-danger);
+    color: #842029;
+  }
+  .jump-btn.current {
+    box-shadow: 0 0 0 2px var(--pl-primary);
+    border-color: var(--pl-primary);
+    font-weight: 700;
+  }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt {
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+  .q-prompt p { margin: 0 0 0.6rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .mini-tbl {
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.85rem 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86rem;
+  }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--pl-border);
+    padding: 5px 11px;
+    text-align: center;
+  }
+  .mini-tbl th { background: #f1f5f9; font-weight: 700; }
+
+  /* Answer Inputs */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+  }
+  .mcq-opt.selected {
+    background: #e7f1ff;
+    border-color: var(--pl-primary);
+  }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 0.25rem;
+    flex-shrink: 0;
+  }
+  .mcq-opt pre {
+    margin: 2px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+  }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint {
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--pl-muted);
+  }
+
+  /* Grading / Correct Answer Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en {
+    margin: 0 0 0.65rem 0;
+    font-size: 0.93rem;
+  }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPEN 211, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  const WELCOME_TITLE = 'CPEN 211 — Quiz 6 Part A (Ch 8–11 & Lab 9/10: Embedded C, Interrupts & Microarchitecture)';
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz6-partA:v1';
+
+  const ASSESSMENTS = [
+    { key: 'all',   title: 'All Topics — Comprehensive Practice', shortTitle: 'All Topics', desc: 'Bare-Metal C & MMIO, CSRs & Interrupts, Single/Multi-Cycle Microarchitecture, 5-Stage Pipeline & Hazards' },
+    { key: 'mmio',  title: 'Bare-Metal C & MMIO (Lab 9)', shortTitle: 'Bare-Metal & MMIO', desc: 'volatile pointers, pointer arithmetic scaling, HEX/KEY W1C, VGA YSHIFT & JTAG UART' },
+    { key: 'irq',   title: 'CSRs, Traps & Interrupts (Lab 10)', shortTitle: 'CSRs & Interrupts', desc: '4-layer interrupt enable, mcause MSB, mret vs ret, 64-bit mtime & RMW race' },
+    { key: 'micro', title: 'Single-Cycle & Multi-Cycle RISC-V (Ch 9–10)', shortTitle: 'Single/Multi-Cycle', desc: 'Main/ALU Decoder, T_c_single=750ps, OldPC/IR/MDR registers, S0-S10 FSM & CPI' },
+    { key: 'pipe',  title: '5-Stage Pipeline & Hazards (Ch 11)', shortTitle: 'Pipeline & Hazards', desc: 'Forwarding (10 vs 01), Load-Use lwStall, FlushD/FlushE, 2-bit BP & OoO RAW/WAR/WAW' }
+  ];
+
+
+  const TOPIC_LABELS = { mmio: 'Bare-Metal C & MMIO', irq: 'CSRs, Traps & Interrupts', micro: 'Single/Multi-Cycle RISC-V', pipe: '5-Stage Pipeline & Hazards' };
+
+
+  const TEMPLATES = [
+    // -------- TOPIC 1: BARE-METAL C & MMIO (10) --------
+    {
+      id: 'MM-01', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { keyword: 'volatile' },
+          prompt: `<p><em>(Lab 9 Bare-Metal C)</em> Why MUST memory-mapped I/O pointers be declared <code class="inline">volatile int *pKEY = (int*)0xFF200050;</code>?</p>`,
+          options: shuffle([
+            'To prevent the C compiler optimizer from caching the value in a register and turning polling loops like while(*pKEY == 0) into infinite loops.',
+            'To make the pointer 64 bits wide.',
+            'To place the variable in Flash ROM.',
+            'To automatically enable hardware interrupts.'
+          ]),
+          answer: 'To prevent the C compiler optimizer from caching the value in a register and turning polling loops like while(*pKEY == 0) into infinite loops.',
+          explainEn: 'Without volatile, the compiler assumes memory cannot change externally and optimizes away repeated loads from *pKEY.',
+          explainCn: '未加 volatile 時編譯器會將外設暫存器快取到 CPU 暫存器中，導致輪詢迴圈變成死迴圈。'
+        };
+      }
+    },
+    {
+      id: 'MM-02', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const base = 0xFF200050;
+        const off = pick([1, 2, 3]);
+        const isInt = Math.random() < 0.5;
+        const addr = (base + off * (isInt ? 4 : 2)) >>> 0;
+        return {
+          vars: { ptr_type: isInt ? 'volatile int*' : 'volatile short*', base: toHex(base,8), offset: off },
+          prompt: `<p><em>(Pointer Arithmetic Scaling)</em> Given <code class="inline">${isInt ? 'volatile int' : 'volatile short'} *p = (${isInt ? 'int' : 'short'}*)${toHex(base,8)};</code>, what exact byte address does <code class="inline">p + ${off}</code> point to?</p>`,
+          answer: toHex(addr, 8), hint: 'Enter 8-digit hex (e.g., 0xFF20005C)',
+          explainEn: `C pointer arithmetic scales by sizeof(*p) = ${isInt?4:2} bytes: ${toHex(base,8)} + ${off}×${isInt?4:2} = <strong>${toHex(addr,8)}</strong>.`,
+          explainCn: `C 指標加法自動乘以型別大小（${isInt?4:2} 位元組）：${toHex(base,8)} + ${off}×${isInt?4:2} = <strong>${toHex(addr,8)}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MM-03', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { reg: 'KEY Edgecapture (0xFF20005C)' },
+          prompt: `<p><em>(Lab 9 / Lab 10 KEY W1C)</em> To clear bit 1 of the Nios V KEY Edgecapture register (<code class="inline">*(pKEY + 3)</code>), what value must you write?</p>`,
+          options: shuffle([
+            'Write 1 to bit 1 (*(pKEY + 3) = 0x2) — Edgecapture is Write-1-to-Clear (W1C)!',
+            'Write 0 to bit 1 (*(pKEY + 3) = 0x0).',
+            'Read the register twice.',
+            'Write 1 to LEDR.'
+          ]),
+          answer: 'Write 1 to bit 1 (*(pKEY + 3) = 0x2) — Edgecapture is Write-1-to-Clear (W1C)!',
+          explainEn: 'Edgecapture bits are W1C: writing 1 clears the bit; writing 0 leaves it unchanged.',
+          explainCn: 'Edgecapture 暫存器採「寫 1 清零（W1C）」機制，寫 0 完全無效。'
+        };
+      }
+    },
+    {
+      id: 'MM-04', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const yshift = pick([8, 9]);
+        const x = randInt(2, 20), y = randInt(1, 10);
+        const base = 0x08000000;
+        const addr = (base + ((y << yshift) + x) * 2) >>> 0;
+        return {
+          vars: { base: '0x08000000', YSHIFT: yshift, x, y },
+          prompt: `<p><em>(Lab 9 VGA Pixel Buffer)</em> Using <code class="inline">volatile short *vga = (short*)0x08000000;</code> and <code class="inline">vga[(y &lt;&lt; ${yshift}) + x] = color;</code>, what exact byte address is written for <code class="inline">x=${x}, y=${y}</code>?</p>`,
+          answer: toHex(addr, 8), hint: 'Enter 8-digit hex',
+          explainEn: `short* scales index by 2 bytes: 0x08000000 + 2 × ((${y} << ${yshift}) + ${x}) = <strong>${toHex(addr,8)}</strong>.`,
+          explainCn: `short 指標每像素佔 2 位元組：0x08000000 + 2 × ((${y}<<${yshift}) + ${x}) = <strong>${toHex(addr,8)}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MM-05', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { uart: 'JTAG UART (0xFF201000)' },
+          prompt: `<p>When polling the Nios V <strong>JTAG UART</strong> to transmit a character, which field in the Control register (<code class="inline">0xFF201004</code>) must be non-zero before writing to Data (<code class="inline">0xFF201000</code>)?</p>`,
+          options: shuffle(['WSPACE (bits [31:16]) — available write FIFO slots', 'RVALID (bit 15 of Data register)', 'RAVAIL (bits [31:16] of Data register)', 'Edgecapture (bit 0)']),
+          answer: 'WSPACE (bits [31:16]) — available write FIFO slots',
+          explainEn: 'Check (uart_ctrl >> 16) > 0 (WSPACE) before writing; check bit 15 (RVALID) of Data before reading.',
+          explainCn: '寫入前須檢查 Control[31:16] 的 WSPACE > 0；讀取前須檢查 Data[15] 的 RVALID == 1。'
+        };
+      }
+    },
+    {
+      id: 'MM-06', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const val = randInt(0x10, 0x70);
+        const pos = randInt(0, 3);
+        const res = val | (1 << pos);
+        return {
+          vars: { val: toHex(val,2), bit_pos: pos },
+          prompt: `<p>What 2-digit hex value results from setting bit <code class="inline">${pos}</code> of <code class="inline">${toHex(val,2)}</code> via <code class="inline">val | (1 &lt;&lt; ${pos})</code>?</p>`,
+          answer: toHex(res, 2), hint: 'Enter 2-digit hex',
+          explainEn: `${toHex(val,2)} | ${toHex(1<<pos,2)} = <strong>${toHex(res,2)}</strong>.`,
+          explainCn: `${toHex(val,2)} | (1 << ${pos}) = <strong>${toHex(res,2)}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MM-07', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { periph: 'HEX3_HEX0 on Nios V' },
+          prompt: `<p>Unlike raw FPGA pins in Lab 3 (active-low), how is the <strong>Nios V</strong> <code class="inline">HEX3_HEX0</code> MMIO register (<code class="inline">0xFF200020</code>) driven in C?</p>`,
+          options: shuffle([
+            'Active-HIGH (1 = segment ON, 0 = OFF), with 4 displays packed into 4 bytes (HEX0 in [7:0], HEX1 in [15:8], ...).',
+            'Active-LOW (0 = ON) across four separate 32-bit addresses.',
+            'By writing ASCII characters directly.',
+            'Only via DMA interrupts.'
+          ]),
+          answer: 'Active-HIGH (1 = segment ON, 0 = OFF), with 4 displays packed into 4 bytes (HEX0 in [7:0], HEX1 in [15:8], ...).',
+          explainEn: 'The Nios V hardware wrapper inverts the bits for you, so software writes active-high 7-seg codes packed 1 byte per digit.',
+          explainCn: 'Nios V 硬體介面已內建反相器，C 語言端直接寫入高電位點亮（Active-High）且每顆佔 1 位元組。'
+        };
+      }
+    },
+    {
+      id: 'MM-08', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { lab9: 'DE10-Lite vs CPUlator VGA' },
+          prompt: `<p><em>(Lab 9 VGA)</em> What is the difference in <code class="inline">YSHIFT</code> between DE10-Lite hardware (160×120) and DE1-SoC / CPUlator (320×240)?</p>`,
+          options: shuffle(['DE10-Lite uses YSHIFT = 8 (256-pixel stride); DE1-SoC / CPUlator uses YSHIFT = 9 (512-pixel stride).', 'Both use YSHIFT = 10.', 'DE10-Lite uses YSHIFT = 9; CPUlator uses YSHIFT = 8.', 'VGA does not use bit shifting.']),
+          answer: 'DE10-Lite uses YSHIFT = 8 (256-pixel stride); DE1-SoC / CPUlator uses YSHIFT = 9 (512-pixel stride).',
+          explainEn: '160 fits in 2^8=256 (YSHIFT=8); 320 fits in 2^9=512 (YSHIFT=9).',
+          explainCn: 'DE10-Lite 寬 160 對齊至 256（YSHIFT=8）；DE1-SoC/CPUlator 寬 320 對齊至 512（YSHIFT=9）。'
+        };
+      }
+    },
+    {
+      id: 'MM-09', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const val = 0xFF;
+        const pos = randInt(0, 7);
+        const res = val & ~(1 << pos);
+        return {
+          vars: { val: '0xFF', clear_bit: pos },
+          prompt: `<p>What 2-digit hex value results from clearing bit <code class="inline">${pos}</code> of <code class="inline">0xFF</code> via <code class="inline">0xFF &amp; ~(1 &lt;&lt; ${pos})</code>?</p>`,
+          answer: toHex(res, 2), hint: 'Enter 2-digit hex',
+          explainEn: `0xFF & ~${toHex(1<<pos,2)} = <strong>${toHex(res,2)}</strong>.`,
+          explainCn: `清除第 ${pos} 位元後得 <strong>${toHex(res,2)}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MM-10', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { snake: 'Circular Queue in Lab 9' },
+          prompt: `<p><em>(Lab 9 Snake)</em> When storing snake coordinates in a fixed-size circular queue of length <code class="inline">N</code>, how is the head index advanced?</p>`,
+          options: shuffle(['head = (head + 1) % N;', 'head = head + 4;', 'head = head << 1;', 'malloc(sizeof(int)) every frame']),
+          answer: 'head = (head + 1) % N;',
+          explainEn: 'Modulo-N wraparound reuses fixed bare-metal array memory in O(1) without dynamic allocation.',
+          explainCn: '環形佇列以 (head + 1) % N 在 O(1) 內重複利用固定陣列空間，無需動態記憶體配置。'
+        };
+      }
+    },
+
+    // -------- TOPIC 2: CSRs, TRAPS & INTERRUPTS (10) --------
+    {
+      id: 'IRQ-01', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { checklist: '4-Layer Interrupt Enable' },
+          prompt: `<p><em>(Lab 10 Nios V Interrupts)</em> Which 4-layer configuration checklist MUST be completed to receive external peripheral interrupts?</p>`,
+          options: shuffle([
+            '1) Set mtvec to ISR address, 2) Enable peripheral interrupt mask, 3) Set IRQ bit in mie CSR, 4) Set global MIE (bit 3) in mstatus CSR.',
+            '1) Only set mstatus = 1.',
+            '1) Set mepc = 0, 2) Execute ecall.',
+            '1) Disable volatile, 2) Set sp = 0.'
+          ]),
+          answer: '1) Set mtvec to ISR address, 2) Enable peripheral interrupt mask, 3) Set IRQ bit in mie CSR, 4) Set global MIE (bit 3) in mstatus CSR.',
+          explainEn: 'All 4 layers (mtvec, peripheral mask, mie, mstatus.MIE) must be configured in order.',
+          explainCn: '外部中斷必須依序完成四層設定：mtvec 向量、外設本身遮罩、mie 對應位、mstatus 全域 MIE 位。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-02', topic: 'irq', type: 'mcq',
+      generate() {
+        const mc = pick([
+          { hex: '0x80000010', ans: 'Hardware Interrupt (MSB=1), Cause 16 (Interval Timer / IRQ 16)' },
+          { hex: '0x80000012', ans: 'Hardware Interrupt (MSB=1), Cause 18 (KEY Pushbuttons / IRQ 18)' },
+          { hex: '0x00000002', ans: 'Synchronous Exception (MSB=0), Cause 2 (Illegal Instruction)' },
+          { hex: '0x00000004', ans: 'Synchronous Exception (MSB=0), Cause 4 (Load Address Misaligned)' }
+        ]);
+        return {
+          vars: { mcause: mc.hex },
+          prompt: `<p>Inside a Nios V trap handler, reading CSR <code class="inline">mcause</code> returns <code class="inline">${mc.hex}</code>. How is this trap classified?</p>`,
+          options: shuffle([
+            'Hardware Interrupt (MSB=1), Cause 16 (Interval Timer / IRQ 16)',
+            'Hardware Interrupt (MSB=1), Cause 18 (KEY Pushbuttons / IRQ 18)',
+            'Synchronous Exception (MSB=0), Cause 2 (Illegal Instruction)',
+            'Synchronous Exception (MSB=0), Cause 4 (Load Address Misaligned)'
+          ]),
+          answer: mc.ans,
+          explainEn: `mcause[31]=1 indicates an asynchronous Interrupt; mcause[31]=0 indicates a synchronous Exception; low bits give the cause code.`,
+          explainCn: `mcause 最高位為 1 代表硬體中斷、為 0 代表同步例外，低位元為具體原因代碼。`
+        };
+      }
+    },
+    {
+      id: 'IRQ-03', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { instr: 'mret vs ret' },
+          prompt: `<p>Why MUST an Interrupt Service Routine (ISR) return using <code class="inline">mret</code> instead of <code class="inline">ret</code>?</p>`,
+          options: shuffle([
+            'mret jumps to mepc AND restores global interrupt enable (mstatus.MIE <= MPIE), whereas ret only jumps to ra without restoring CSRs.',
+            'mret is faster than ret.',
+            'ret only works in C, not assembly.',
+            'mret automatically clears KEY Edgecapture.'
+          ]),
+          answer: 'mret jumps to mepc AND restores global interrupt enable (mstatus.MIE <= MPIE), whereas ret only jumps to ra without restoring CSRs.',
+          explainEn: 'Trap entry saves PC into mepc and disables MIE; mret atomically restores both PC and MIE.',
+          explainCn: 'mret 會從 mepc 恢復 PC 並原子性地將 mstatus.MPIE 還原回 MIE，普通 ret 無法恢復中斷狀態。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-04', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { timer: '64-bit mtime Safe Read' },
+          prompt: `<p>On a 32-bit RV32 processor, why is reading the 64-bit <code class="inline">mtime</code> register with a single <code class="inline">lo = *mtime_lo; hi = *mtime_hi;</code> unsafe?</p>`,
+          options: shuffle([
+            'mtime_lo may wrap from 0xFFFFFFFF to 0x00000000 between the two loads (tearing), so you must read hi1, lo, hi2 and loop while (hi1 != hi2)!',
+            'Because mtime_hi is write-only.',
+            'Because 32-bit CPUs cannot read 64-bit numbers.',
+            'Because mtime counts backward.'
+          ]),
+          answer: 'mtime_lo may wrap from 0xFFFFFFFF to 0x00000000 between the two loads (tearing), so you must read hi1, lo, hi2 and loop while (hi1 != hi2)!',
+          explainEn: 'The hi1-lo-hi2 retry loop guarantees a tear-free 64-bit timestamp on a 32-bit bus.',
+          explainCn: '兩次 32 位讀取之間可能發生進位翻轉（Tearing），必須採用讀 hi1→lo→hi2 並檢查 hi1==hi2 的安全迴圈。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-05', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { bug: 'Synchronous Exception mepc' },
+          prompt: `<p>If a trap handler catches a synchronous exception (e.g., <code class="inline">ecall</code> or illegal instruction) and wants to skip the offending 32-bit instruction upon <code class="inline">mret</code>, what must it do to <code class="inline">mepc</code>?</p>`,
+          options: shuffle([
+            'Increment mepc by 4 (mepc = mepc + 4) before mret, otherwise mret re-executes the same faulting instruction forever!',
+            'Decrement mepc by 4.',
+            'Leave mepc unchanged — hardware automatically adds 4.',
+            'Set mepc = 0.'
+          ]),
+          answer: 'Increment mepc by 4 (mepc = mepc + 4) before mret, otherwise mret re-executes the same faulting instruction forever!',
+          explainEn: 'For synchronous exceptions, mepc points to the faulting instruction itself; skipping it requires mepc += 4.',
+          explainCn: '同步例外時 mepc 指向觸發例外的該條指令本身，若要跳過它必須手動將 mepc += 4。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-06', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { hazard: 'Read-Modify-Write Race' },
+          prompt: `<p>Main code executes <code class="inline">counter++;</code> while an ISR also modifies <code class="inline">counter</code>. Why can an update be lost?</p>`,
+          options: shuffle([
+            'counter++ compiles to 3 instructions (lw, addi, sw); if an interrupt fires between lw and sw, the ISR\'s update is overwritten by main\'s stale sw!',
+            'Because counter is declared volatile.',
+            'Because addi cannot add 1 inside an ISR.',
+            'Because RISC-V has no lw instruction.'
+          ]),
+          answer: 'counter++ compiles to 3 instructions (lw, addi, sw); if an interrupt fires between lw and sw, the ISR\'s update is overwritten by main\'s stale sw!',
+          explainEn: 'Non-atomic Read-Modify-Write (RMW) must be protected by temporarily disabling interrupts (critical section).',
+          explainCn: 'counter++ 編譯為 lw/addi/sw 三指令，若中斷插在 lw 與 sw 之間就會造成競態覆蓋，須關中斷保護臨界區。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-07', topic: 'irq', type: 'fill', answerMode: 'hex',
+      generate() {
+        const irq = pick([7, 16, 18]);
+        const mask = (1 << irq) >>> 0;
+        return {
+          vars: { IRQ_number: irq },
+          prompt: `<p>What 32-bit hex bitmask enables <strong>IRQ ${irq}</strong> in the <code class="inline">mie</code> CSR (<code class="inline">1 &lt;&lt; ${irq}</code>)?</p>`,
+          answer: toHex(mask, 8), hint: 'Enter 8-digit hex (e.g., 0x00040000)',
+          explainEn: `1 << ${irq} = <strong>${toHex(mask,8)}</strong>.`,
+          explainCn: `將 1 左移 ${irq} 位得遮罩 <strong>${toHex(mask,8)}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IRQ-08', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { csr: 'CSR Instructions' },
+          prompt: `<p>Which RISC-V Zicsr instruction atomically <strong>sets</strong> bits in a CSR (e.g., enabling MIE bit 3 in <code class="inline">mstatus</code>) without disturbing other bits?</p>`,
+          options: shuffle(['csrs mstatus, t0 (or csrsi mstatus, 8)', 'csrc mstatus, t0', 'csrr t0, mstatus', 'sw t0, 0(mstatus)']),
+          answer: 'csrs mstatus, t0 (or csrsi mstatus, 8)',
+          explainEn: 'csrs/csrsi sets bits; csrc/csrci clears bits; csrr reads; csrw writes.',
+          explainCn: 'csrs/csrsi 用於原子置位（Set），csrc 用於清零（Clear），csrr 讀、csrw 寫。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-09', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { bug: 'ISR Register Save' },
+          prompt: `<p>Why must an assembly ISR save <strong>EVERY</strong> register it touches (including caller-saved <code class="inline">t0–t6, a0–a7</code>) rather than only callee-saved registers?</p>`,
+          options: shuffle([
+            'Because an interrupt can preempt main code at ANY arbitrary instruction, so main had no chance to save its own caller-saved registers!',
+            'Because ISRs cannot use s0–s11.',
+            'Because mret clears t0–t6.',
+            'Because of 16-byte alignment.'
+          ]),
+          answer: 'Because an interrupt can preempt main code at ANY arbitrary instruction, so main had no chance to save its own caller-saved registers!',
+          explainEn: 'Asynchronous interrupts can strike mid-expression, so the ISR must preserve 100% of any register it modifies.',
+          explainCn: '硬體中斷可能在主程式任意指令間插入，主程式來不及保存 t/a 暫存器，故 ISR 必須完整保存所有會動到的暫存器。'
+        };
+      }
+    },
+    {
+      id: 'IRQ-10', topic: 'irq', type: 'mcq',
+      generate() {
+        return {
+          vars: { timer: '64-bit mtimecmp Safe Write' },
+          prompt: `<p>When updating the 64-bit <code class="inline">mtimecmp</code> register on a 32-bit RV32 CPU, why should you first write <code class="inline">0xFFFFFFFF</code> to <code class="inline">mtimecmp_hi</code> before writing <code class="inline">lo</code> and the new <code class="inline">hi</code>?</p>`,
+          options: shuffle([
+            'To prevent a spurious premature timer interrupt from firing between the two 32-bit writes.',
+            'Because mtimecmp_hi is active-low.',
+            'To reset mtime back to 0.',
+            'Because mtimecmp only accepts 0xFFFFFFFF.'
+          ]),
+          answer: 'To prevent a spurious premature timer interrupt from firing between the two 32-bit writes.',
+          explainEn: 'Setting hi=0xFFFFFFFF temporarily makes mtimecmp > mtime while lo and the real hi are written.',
+          explainCn: '先將高位設為最大值 0xFFFFFFFF 可確保兩次寫入之間不會誤觸發假計時器中斷。'
+        };
+      }
+    },
+
+    // -------- TOPIC 3: SINGLE-CYCLE & MULTI-CYCLE MICROARCHITECTURE (10) --------
+    {
+      id: 'MC-01', topic: 'micro', type: 'fill', answerMode: 'number',
+      generate() {
+        const tpcq=40, tmem=200, trf=100, tmux=30, talu=120, tsetup=50;
+        const extra = pick([0, 20, 40]);
+        // lw critical path: tpcq + tmem(IM) + trf + tmux(ALUSrc) + talu + tmem(DM) + tmux(ResultSrc) + tsetup
+        const tc = tpcq + (tmem+extra) + trf + tmux + talu + (tmem+extra) + tmux + tsetup;
+        return {
+          vars: { t_pcq: tpcq, t_mem: tmem+extra, t_RF: trf, t_mux: tmux, t_ALU: talu, t_setup: tsetup },
+          prompt: `<p>In a <strong>Single-Cycle RISC-V</strong> processor, <code class="inline">lw</code> sets the critical path: <code class="inline">t<sub>pcq</sub> + t<sub>IM</sub> + t<sub>RF</sub> + t<sub>mux</sub> + t<sub>ALU</sub> + t<sub>DM</sub> + t<sub>mux</sub> + t<sub>setup</sub></code>. Given <code class="inline">t<sub>pcq</sub>=${tpcq}, t<sub>IM</sub>=t<sub>DM</sub>=${tmem+extra}, t<sub>RF</sub>=${trf}, t<sub>mux</sub>=${tmux}, t<sub>ALU</sub>=${talu}, t<sub>setup</sub>=${tsetup}</code> (ps), compute <code class="inline">T<sub>c,single</sub></code> (ps).</p>`,
+          answer: String(tc), hint: 'Enter integer in ps',
+          explainEn: `${tpcq} + ${tmem+extra} + ${trf} + ${tmux} + ${talu} + ${tmem+extra} + ${tmux} + ${tsetup} = <strong>${tc} ps</strong>.`,
+          explainCn: `單週期處理器由最慢指令 lw 決定週期，沿關鍵路徑相加得 <strong>${tc} ps</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MC-02', topic: 'micro', type: 'mcq',
+      generate() {
+        return {
+          vars: { decoder: 'ALU Decoder SUB Trap' },
+          prompt: `<p>In the Harris &amp; Harris RISC-V <strong>ALU Decoder</strong>, why does checking <code class="inline">funct7[5] == 1</code> alone fail to distinguish <code class="inline">sub</code> from <code class="inline">addi</code>?</p>`,
+          options: shuffle([
+            'Because addi (I-Type) has NO funct7 field — bit 30 is part of its immediate, so you must check (op[5] & funct7[5])!',
+            'Because sub and addi have identical opcodes.',
+            'Because funct7[5] is always 0 for sub.',
+            'Because ALUOp is 00 for both.'
+          ]),
+          answer: 'Because addi (I-Type) has NO funct7 field — bit 30 is part of its immediate, so you must check (op[5] & funct7[5])!',
+          explainEn: 'For negative addi immediates, bit 30 is 1! Checking op[5] (1 for R-Type, 0 for I-Type) prevents turning negative addi into sub.',
+          explainCn: '負數 addi 的立即數第 30 位為 1，必須同時檢查 op[5] & funct7[5] 才能區分 R-Type sub 與 I-Type addi。'
+        };
+      }
+    },
+    {
+      id: 'MC-03', topic: 'micro', type: 'mcq',
+      generate() {
+        return {
+          vars: { reg: 'OldPC in Multi-Cycle' },
+          prompt: `<p>In the <strong>Multi-Cycle RISC-V</strong> processor (Ch 10), why is the non-architectural register <code class="inline">OldPC</code> needed in addition to <code class="inline">PC</code>?</p>`,
+          options: shuffle([
+            'Because PC is incremented to PC+4 during S0 (Fetch), so branch/jal target calculation in S1 (Decode) needs the original PC saved in OldPC!',
+            'Because OldPC stores the return address ra.',
+            'Because Multi-Cycle has two separate instruction memories.',
+            'To hold the loaded data from memory.'
+          ]),
+          answer: 'Because PC is incremented to PC+4 during S0 (Fetch), so branch/jal target calculation in S1 (Decode) needs the original PC saved in OldPC!',
+          explainEn: 'S0 reuses the single ALU to compute PC+4, overwriting PC; OldPC preserves the instruction\'s original address for PC-relative branches.',
+          explainCn: '多週期處理器在 S0 取指時即複用 ALU 算出 PC+4，因此需要 OldPC 保存原指令位址供 S1 計算分支目標。'
+        };
+      }
+    },
+    {
+      id: 'MC-04', topic: 'micro', type: 'fill', answerMode: 'number',
+      generate() {
+        // Weighted average CPI
+        const pL = 25, pS = 10, pR = 45, pB = 20; // %
+        const cL = 5, cS = 4, cR = 4, cB = 3;
+        const cpi = Number(((pL*cL + pS*cS + pR*cR + pB*cB) / 100).toFixed(2));
+        return {
+          vars: { lw: '25% (5c)', sw: '10% (4c)', R_I: '45% (4c)', beq: '20% (3c)' },
+          prompt: `<p>A Multi-Cycle RISC-V processor takes <strong>5 cycles</strong> for <code class="inline">lw</code> (25%), <strong>4 cycles</strong> for <code class="inline">sw</code> (10%), <strong>4 cycles</strong> for R/I-type (45%), and <strong>3 cycles</strong> for <code class="inline">beq</code> (20%). Calculate the average <strong>CPI</strong>.</p>`,
+          answer: String(cpi), hint: 'Enter decimal (e.g., 4.05)',
+          explainEn: `0.25×5 + 0.10×4 + 0.45×4 + 0.20×3 = 1.25 + 0.40 + 1.80 + 0.60 = <strong>${cpi}</strong>.`,
+          explainCn: `加權平均 CPI = 0.25×5 + 0.10×4 + 0.45×4 + 0.20×3 = <strong>${cpi}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MC-05', topic: 'micro', type: 'mcq',
+      generate() {
+        return {
+          vars: { compare: 'Single vs Multi-Cycle Hardware' },
+          prompt: `<p>What is the main hardware area advantage of the <strong>Multi-Cycle</strong> RISC-V microarchitecture over the <strong>Single-Cycle</strong> design?</p>`,
+          options: shuffle([
+            'It uses only ONE unified memory (for both instructions & data) and ONE ALU (reused for PC+4, branch target, and execution).',
+            'It eliminates the Register File.',
+            'It always has a faster total execution time than Single-Cycle.',
+            'It requires no Control FSM.'
+          ]),
+          answer: 'It uses only ONE unified memory (for both instructions & data) and ONE ALU (reused for PC+4, branch target, and execution).',
+          explainEn: 'Multi-Cycle trades extra cycles (CPI ≈ 4.12) and small non-architectural registers to share 1 Memory and 1 ALU.',
+          explainCn: '多週期架構將單一記憶體與單一 ALU 跨週期複用，大幅節省晶片面積。'
+        };
+      }
+    },
+    {
+      id: 'MC-06', topic: 'micro', type: 'fill', answerMode: 'number',
+      generate() {
+        const tc1 = 750, tc2 = 375, cpi2 = pick([4.0, 4.12]);
+        const ratio = Number(((cpi2 * tc2) / tc1).toFixed(2));
+        return {
+          vars: { Single: `1 × ${tc1}ps`, Multi: `${cpi2} × ${tc2}ps` },
+          prompt: `<p>Compare execution time per instruction: Single-Cycle (<code class="inline">CPI=1, T<sub>c</sub>=${tc1} ps</code>) vs. Multi-Cycle (<code class="inline">CPI=${cpi2}, T<sub>c</sub>=${tc2} ps</code>). How many times <strong>slower</strong> is Multi-Cycle (<code class="inline">Time<sub>multi</sub> / Time<sub>single</sub></code>)?</p>`,
+          answer: String(ratio), hint: 'Enter decimal (e.g., 2.06)',
+          explainEn: `(${cpi2} × ${tc2}) / (1 × ${tc1}) = ${cpi2*tc2} / ${tc1} = <strong>${ratio}×</strong>.`,
+          explainCn: `時間比 = (${cpi2} × ${tc2}) / ${tc1} = <strong>${ratio} 倍</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MC-07', topic: 'micro', type: 'mcq',
+      generate() {
+        const st = pick([
+          { i: 'lw', c: '5 cycles (Fetch -> Decode -> MemAdr -> MemRead -> MemWB)' },
+          { i: 'sw', c: '4 cycles (Fetch -> Decode -> MemAdr -> MemWrite)' },
+          { i: 'beq', c: '3 cycles (Fetch -> Decode -> Branch)' }
+        ]);
+        return {
+          vars: { instruction: st.i },
+          prompt: `<p>In the Ch 10 Multi-Cycle RISC-V FSM, how many clock cycles does <code class="inline">${st.i}</code> take?</p>`,
+          options: shuffle([
+            '5 cycles (Fetch -> Decode -> MemAdr -> MemRead -> MemWB)',
+            '4 cycles (Fetch -> Decode -> MemAdr -> MemWrite)',
+            '3 cycles (Fetch -> Decode -> Branch)',
+            '1 cycle (Single-Cycle)'
+          ]),
+          answer: st.c,
+          explainEn: `${st.i} takes <strong>${st.c}</strong>.`,
+          explainCn: `在多週期 RISC-V FSM 中，${st.i} 耗時 <strong>${st.c}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'MC-08', topic: 'micro', type: 'mcq',
+      generate() {
+        return {
+          vars: { ctrl: 'RegWrite & MemWrite' },
+          prompt: `<p>For a <code class="inline">sw</code> (Store Word) instruction in Single-Cycle RISC-V, what are the values of <code class="inline">RegWrite</code> and <code class="inline">MemWrite</code>?</p>`,
+          options: shuffle(['RegWrite = 0, MemWrite = 1', 'RegWrite = 1, MemWrite = 0', 'RegWrite = 1, MemWrite = 1', 'RegWrite = 0, MemWrite = 0']),
+          answer: 'RegWrite = 0, MemWrite = 1',
+          explainEn: 'sw writes to Data Memory (MemWrite=1) and does NOT write to the Register File (RegWrite=0).',
+          explainCn: 'sw 只寫入資料記憶體（MemWrite=1），不寫入暫存器堆（RegWrite=0）。'
+        };
+      }
+    },
+    {
+      id: 'MC-09', topic: 'micro', type: 'mcq',
+      generate() {
+        return {
+          vars: { ctrl: 'PCSrc for beq' },
+          prompt: `<p>In Single-Cycle RISC-V, how is the branch decision signal <code class="inline">PCSrc</code> computed for <code class="inline">beq</code> and <code class="inline">jal</code>?</p>`,
+          options: shuffle(['PCSrc = (Branch & Zero) | Jump', 'PCSrc = Branch | Zero', 'PCSrc = RegWrite & MemWrite', 'PCSrc = ALUSrc ^ Zero']),
+          answer: 'PCSrc = (Branch & Zero) | Jump',
+          explainEn: 'PC takes the branch/jump target if either Jump=1 (jal) or both Branch=1 and ALU Zero=1 (beq taken).',
+          explainCn: 'PCSrc = (Branch & Zero) | Jump，滿足無條件跳轉或條件分支相等時切換至目標位址。'
+        };
+      }
+    },
+    {
+      id: 'MC-10', topic: 'micro', type: 'fill', answerMode: 'number',
+      generate() {
+        return {
+          vars: { arch: 'Multi-Cycle Non-Arch Regs' },
+          prompt: `<p>How many <strong>non-architectural</strong> intermediate registers (IR, OldPC, A, B, ALUOut, Data) are added to the Multi-Cycle RISC-V datapath to hold values across clock cycles?</p>`,
+          answer: '6', hint: 'Enter an integer',
+          explainEn: 'There are <strong>6</strong> non-architectural registers: IR, OldPC, A, B, ALUOut, and Data (MDR).',
+          explainCn: '多週期資料路徑共新增 <strong>6</strong> 個非架構暫存器：IR、OldPC、A、B、ALUOut、Data。'
+        };
+      }
+    },
+
+    // -------- TOPIC 4: 5-STAGE PIPELINE & HAZARDS (10) --------
+    {
+      id: 'PL-01', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { hazard: 'Forwarding Priority' },
+          prompt: `<p>In the 5-Stage Pipelined RISC-V processor, if BOTH the Memory stage (<code class="inline">RdM == Rs1E</code>, <code class="inline">RegWriteM=1</code>) and the Writeback stage (<code class="inline">RdW == Rs1E</code>, <code class="inline">RegWriteW=1</code>) match <code class="inline">Rs1E != 0</code>, which forwarding source MUST take priority?</p>`,
+          options: shuffle([
+            'ForwardAE = 2\'b10 (Memory stage ALUOutM) — it holds the MORE RECENT value!',
+            'ForwardAE = 2\'b01 (Writeback stage ResultW).',
+            'ForwardAE = 2\'b00 (Register File).',
+            'Stall the pipeline for 2 cycles.'
+          ]),
+          answer: 'ForwardAE = 2\'b10 (Memory stage ALUOutM) — it holds the MORE RECENT value!',
+          explainEn: 'The instruction in Memory is younger than the one in Writeback, so M→E (10) strictly overrides W→E (01).',
+          explainCn: 'Memory 級的指令比 Writeback 級更新，因此 M→E (10) 必須優先於 W→E (01)。'
+        };
+      }
+    },
+    {
+      id: 'PL-02', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { bug: 'Missing Rs1E != 0 guard' },
+          prompt: `<p>What bug occurs in the Hazard Unit if you forget the guard <code class="inline">(Rs1E != 0)</code> when checking <code class="inline">Rs1E == RdM</code>?</p>`,
+          options: shuffle([
+            'An earlier instruction with rd=x0 (e.g., nop or discarded result) would erroneously forward its non-zero ALU result instead of 0!',
+            'The pipeline stalls forever.',
+            'x0 becomes writable in the Register File.',
+            'No bug — x0 is never used as Rs1E.'
+          ]),
+          answer: 'An earlier instruction with rd=x0 (e.g., nop or discarded result) would erroneously forward its non-zero ALU result instead of 0!',
+          explainEn: 'x0 must ALWAYS read as 0; forwarding from RdM==0 would inject garbage into x0 consumers.',
+          explainCn: 'x0 永遠必須讀出 0，若未加 Rs1E != 0 守衛，寫入 x0 的廢棄 ALU 結果會被錯誤前遞。'
+        };
+      }
+    },
+    {
+      id: 'PL-03', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { hazard: 'Load-Use Hazard' },
+          prompt: `<p>Why can a <strong>Load-Use RAW Hazard</strong> (<code class="inline">lw s0, 0(t0)</code> immediately followed by <code class="inline">add t1, s0, t2</code>) NOT be resolved by forwarding alone?</p>`,
+          options: shuffle([
+            'Because lw does not produce its loaded data until the END of the Memory stage, which is 1 cycle too late for add\'s Execute stage — requiring 1 stall bubble (lwStall) + W->E forwarding.',
+            'Because lw does not use the Register File.',
+            'Because add cannot receive forwarded data.',
+            'Because lw takes 5 cycles in the Execute stage.'
+          ]),
+          answer: 'Because lw does not produce its loaded data until the END of the Memory stage, which is 1 cycle too late for add\'s Execute stage — requiring 1 stall bubble (lwStall) + W->E forwarding.',
+          explainEn: 'Forwarding backward in time is impossible; inserting 1 bubble (StallF=StallD=FlushE=1) delays add by 1 cycle so W→E forwarding succeeds.',
+          explainCn: 'lw 直到 Memory 級結束才讀出資料，無法倒流回時間；必須插入 1 拍氣泡（lwStall）再由 W→E 前遞。'
+        };
+      }
+    },
+    {
+      id: 'PL-04', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { rf: 'Falling-edge RF write' },
+          prompt: `<p>In the 5-Stage Pipelined RISC-V processor, why is the Register File written on the <strong>falling edge</strong> (<code class="inline">negedge clk</code>) while pipeline registers update on the rising edge?</p>`,
+          options: shuffle([
+            'So an instruction in Writeback writes its result in the first half-cycle and an instruction in Decode reads the updated value in the second half-cycle (zero extra forwarding needed for 3-cycle-apart RAW!).',
+            'To double the clock frequency.',
+            'Because FPGAs do not support rising-edge Register Files.',
+            'To eliminate control hazards.'
+          ]),
+          answer: 'So an instruction in Writeback writes its result in the first half-cycle and an instruction in Decode reads the updated value in the second half-cycle (zero extra forwarding needed for 3-cycle-apart RAW!).',
+          explainEn: 'Write-first, read-second within the same cycle resolves W→D structural/data hazards cleanly.',
+          explainCn: '前半週期下降沿寫入、後半週期組合讀取，讓 Writeback 與 Decode 兩級在同拍內自然完成資料傳遞。'
+        };
+      }
+    },
+    {
+      id: 'PL-05', topic: 'pipe', type: 'fill', answerMode: 'number',
+      generate() {
+        const stages = 5;
+        const nInstr = randInt(10, 50);
+        const cycles = nInstr + stages - 1;
+        return {
+          vars: { stages: 5, instructions: nInstr },
+          prompt: `<p>In an ideal <strong>5-Stage Pipeline</strong> with zero stalls or flushes, how many total clock cycles are required from the start of instruction 1 to the completion of instruction <strong>${nInstr}</strong>?</p>`,
+          answer: String(cycles), hint: 'Enter an integer',
+          explainEn: `Total cycles = N + (K - 1) = ${nInstr} + 4 = <strong>${cycles}</strong> cycles.`,
+          explainCn: `無衝突時 5 級管線總週期數 = N + 4 = <strong>${cycles}</strong> 拍。`
+        };
+      }
+    },
+    {
+      id: 'PL-06', topic: 'pipe', type: 'fill', answerMode: 'number',
+      generate() {
+        // Branch resolved in Execute -> 2-cycle penalty (FlushD & FlushE)
+        const fBranch = 20; // 20% branches, half taken = 10% taken
+        const takenPct = pick([10, 15, 20]); // % of all instructions that are mispredicted/taken branches
+        const cpi = Number((1 + (takenPct / 100) * 2).toFixed(2));
+        return {
+          vars: { taken_branch_rate: takenPct+'%', penalty: '2 cycles (FlushD, FlushE)' },
+          prompt: `<p>A 5-stage pipeline resolves branches in the <strong>Execute</strong> stage (2-cycle flush penalty for taken branches, predict-not-taken). If <strong>${takenPct}%</strong> of all executed instructions are taken branches (and there are no load-use stalls), what is the effective <strong>CPI</strong>?</p>`,
+          answer: String(cpi), hint: 'Enter decimal (e.g., 1.2)',
+          explainEn: `CPI = 1 + (${takenPct/100} × 2) = <strong>${cpi}</strong>.`,
+          explainCn: `CPI = 1 + 錯誤預測比例 × 2 = 1 + ${takenPct/100} × 2 = <strong>${cpi}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'PL-07', topic: 'pipe', type: 'mcq',
+      generate() {
+        const c = pick([
+          { seq: '1) add t0, t1, t2\n2) sub t3, t0, t4', ans: 'RAW (Read-After-Write — True Data Dependency)' },
+          { seq: '1) add t3, t0, t1\n2) sub t0, t2, t4', ans: 'WAR (Write-After-Read — Anti-Dependency / Name Dependency)' },
+          { seq: '1) add t0, t1, t2\n2) sub t0, t3, t4', ans: 'WAW (Write-After-Write — Output Dependency / Name Dependency)' }
+        ]);
+        return {
+          vars: { pair: 'Dependency Type' },
+          prompt: `<p>Identify the data dependency on register <code class="inline">t0</code> between these two instructions:</p><pre class="code-block">${c.seq}</pre>`,
+          options: shuffle([
+            'RAW (Read-After-Write — True Data Dependency)',
+            'WAR (Write-After-Read — Anti-Dependency / Name Dependency)',
+            'WAW (Write-After-Write — Output Dependency / Name Dependency)',
+            'No dependency exists'
+          ]),
+          answer: c.ans,
+          explainEn: `This pair exhibits <strong>${c.ans}</strong>. (Note: WAR and WAW are false dependencies eliminated by Register Renaming in Out-of-Order CPUs.)`,
+          explainCn: `這組指令在 t0 上存在 <strong>${c.ans}</strong>（WAR/WAW 屬假相依，可在亂序處理器中以暫存器重命名消除）。`
+        };
+      }
+    },
+    {
+      id: 'PL-08', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { bp: '2-Bit Saturating Branch Predictor' },
+          prompt: `<p>Why does a <strong>2-Bit Saturating Counter</strong> branch predictor outperform a 1-bit predictor on nested loops?</p>`,
+          options: shuffle([
+            'It requires TWO consecutive mispredictions to flip its prediction, so exiting a loop once only mispredicts 1 time instead of 2.',
+            'It predicts both branch targets simultaneously.',
+            'It eliminates the need for a Branch Target Buffer.',
+            'It reduces the branch penalty from 2 cycles to 0 cycles.'
+          ]),
+          answer: 'It requires TWO consecutive mispredictions to flip its prediction, so exiting a loop once only mispredicts 1 time instead of 2.',
+          explainEn: '2-bit hysteresis stays in Weakly Taken after a single loop exit, avoiding a second misprediction upon re-entering the loop.',
+          explainCn: '2-bit 飽和計數器需連續兩次猜錯才翻轉方向，大幅降低巢狀迴圈進出時的重複誤判。'
+        };
+      }
+    },
+    {
+      id: 'PL-09', topic: 'pipe', type: 'mcq',
+      generate() {
+        return {
+          vars: { ctrl: 'FlushD & FlushE' },
+          prompt: `<p>When a branch in the Execute stage is taken (<code class="inline">PCSrcE == 1</code>), which two pipeline registers must be flushed (cleared to NOP)?</p>`,
+          options: shuffle(['Decode (FlushD) and Execute (FlushE)', 'Memory (FlushM) and Writeback (FlushW)', 'Only Fetch (StallF)', 'None — forwarding handles branches']),
+          answer: 'Decode (FlushD) and Execute (FlushE)',
+          explainEn: 'The two younger wrong-path instructions currently in Fetch (entering D) and Decode (entering E) must be flushed via FlushD and FlushE.',
+          explainCn: '分支在 Execute 級才確認跳轉，必須透過 FlushD 與 FlushE 清除已誤取的兩條後續指令。'
+        };
+      }
+    },
+    {
+      id: 'PL-10', topic: 'pipe', type: 'fill', answerMode: 'number',
+      generate() {
+        const s1 = 150, s2 = 200, s3 = 350, s4 = 220, s5 = 120;
+        const maxS = Math.max(s1, s2, s3, s4, s5);
+        return {
+          vars: { F: s1+'ps', D: s2+'ps', E: s3+'ps', M: s4+'ps', W: s5+'ps' },
+          prompt: `<p>A 5-stage pipeline has stage delays (including pipeline register overhead): <code class="inline">F=${s1}, D=${s2}, E=${s3}, M=${s4}, W=${s5}</code> ps. What is the minimum legal clock period <code class="inline">T<sub>c,pipe</sub></code> (in ps)?</p>`,
+          answer: String(maxS), hint: 'Enter integer in ps',
+          explainEn: `Pipeline clock period is limited by the single slowest stage: max(${s1},${s2},${s3},${s4},${s5}) = <strong>${maxS} ps</strong>.`,
+          explainCn: `管線時脈週期由最慢的單一階段決定：max = <strong>${maxS} ps</strong>。`
+        };
+      }
+    }
+  ];
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const toBin = (n, w) => ((n & ((1 << w) - 1)) >>> 0).toString(2).padStart(w, '0');
+  const toHex = (n, digits) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(digits, '0');
+
+  function highlightSV(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(module|endmodule|input|output|logic|wire|assign|always_comb|always_ff|posedge|negedge|begin|end|if|else|case|casez|endcase|default|typedef|enum|parameter|localparam)\b/g, (m) => {
+      if (['logic','wire','input','output','parameter','localparam'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  function makeDistinctOpts(ans, cands) {
+    const s = new Set([String(ans)]);
+    const out = [String(ans)];
+    for (const c of cands) {
+      const sc = String(c);
+      if (out.length < 4 && !s.has(sc)) { s.add(sc); out.push(sc); }
+    }
+    return shuffle(out);
+  }
+
+  const state = {
+    view: 'welcome',
+    assessmentKey: 'all',
+    focusIdx: 0,
+    instances: {}
+  };
+
+  function getActiveIds() {
+    const used = new Set();
+    for (const k of Object.keys(state.instances)) {
+      if (state.instances[k] && state.instances[k].questionId) used.add(state.instances[k].questionId);
+    }
+    return used;
+  }
+
+  function genQuestionId() {
+    const used = getActiveIds();
+    let qid;
+    do { qid = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(qid));
+    return qid;
+  }
+
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) {
+      history.push(prev.status === 'ok' ? '100%' : '0%');
+    }
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(),
+      data: tpl.generate(),
+      userAns: '',
+      status: null,
+      revealed: false,
+      saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null,
+      history
+    };
+  }
+
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: TEMPLATE_SIG,
+        view: state.view,
+        assessmentKey: state.assessmentKey,
+        focusIdx: state.focusIdx,
+        instances: state.instances
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false;
+      }
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (inst.firstStatus === undefined) {
+          inst.firstStatus = inst.history.length ? (inst.history[0] === '100%' ? 'ok' : 'err') : inst.status;
+        }
+      }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) {
+    return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key);
+  }
+
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) {
+      const inst = state.instances[t.id];
+      if (inst && inst.firstStatus != null) {
+        answered++;
+        if (inst.firstStatus === 'ok') correct++;
+      }
+    }
+    const total = list.length;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+    return { total, answered, correct, pct };
+  }
+
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(Number(n.toFixed(4))) : s.toLowerCase();
+    }
+    if (mode === 'bin') {
+      return s.replace(/^0b/i, '').replace(/[_\s]/g, '').toLowerCase();
+    }
+    if (mode === 'hex') {
+      return s.replace(/^0x/i, '').replace(/^8'h|^16'h|^4'h|^9'h/i, '').replace(/[_\s]/g, '').toUpperCase().replace(/^0+(?=[0-9A-F])/, '');
+    }
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey);
+      crumb.textContent = meta ? meta.shortTitle : 'Practice';
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const btnText = st.answered > 0 ? 'Continue' : 'Start';
+      const badge = a.key === 'all'
+        ? `<span class="badge badge-topic-pill">All ${ASSESSMENTS.length - 1} Topics</span>`
+        : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr>
+        <td>
+          <button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}
+          <span class="assess-sub">${esc(a.desc)}</span>
+        </td>
+        <td>${st.total}</td>
+        <td>${renderProgressBar(st.pct)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${btnText}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-intro">
+        <h1>${esc(WELCOME_TITLE)}</h1>
+        <p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Assessments</h2>
+          <button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Assessments">
+            <thead>
+              <tr>
+                <th style="width:52%;">Assessment</th>
+                <th style="width:14%;">Questions</th>
+                <th style="width:20%;">Score</th>
+                <th style="width:14%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+
+    const tpl = list[state.focusIdx];
+    const inst = state.instances[tpl.id];
+    const d = inst.data;
+    const stats = getAssessmentStats(state.assessmentKey);
+    const locked = inst.status !== null;
+
+    const varChips = Object.entries(d.vars || {})
+      .map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`)
+      .join('');
+
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list" role="radiogroup" aria-label="Multiple choice options">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        const checked = inst.userAns === opt ? 'checked' : '';
+        const selClass = inst.userAns === opt ? 'selected' : '';
+        const content = d.isCodeOptions ? `<pre>${esc(opt)}</pre>` : `<span>${esc(opt)}</span>`;
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}">
+          <input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}>
+          <span class="mcq-key">(${letter})</span>
+          <div>${content}</div>
+        </label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div>
+        <input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}>
+        <div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div>
+      </div>`;
+    }
+
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = 'bg-secondary', hdrTitle = 'Solution';
+      if (inst.status === 'ok') { hdrClass = 'bg-success'; hdrTitle = 'Correct!'; }
+      else if (inst.status === 'err') { hdrClass = 'bg-danger'; hdrTitle = 'Incorrect'; }
+
+      gradingCardHtml = `<div class="pl-card">
+        <div class="pl-card-header ${hdrClass}">
+          <h2>${hdrTitle}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div>
+          <p class="explain-en">${d.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    const histBadges = inst.history.map(h => {
+      const cls = h === '100%' ? 'badge-success' : 'badge-danger';
+      return `<span class="badge ${cls}">${h}</span>`;
+    }).join('');
+    let currentBadge = `<span class="badge badge-info">Open</span>`;
+    if (inst.status === 'ok') currentBadge = `<span class="badge badge-success">100%</span>`;
+    else if (inst.status === 'err') currentBadge = `<span class="badge badge-danger">0%</span>`;
+
+    const statusLabel = inst.status === 'ok'
+      ? `<span class="badge badge-success">correct</span>`
+      : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = [
+        'jump-btn',
+        i === state.focusIdx ? 'current' : '',
+        st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="Question #${state.instances[t.id].questionId}">${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <h1>Question #${inst.questionId}</h1>
+              <span class="badge badge-topic-light">${esc(TOPIC_LABELS[tpl.topic] || tpl.topic)}</span>
+            </div>
+          </div>
+          <div class="pl-card-body">
+            <details class="var-details">
+              <summary>Current Variant Parameters</summary>
+              <div class="var-chips">${varChips}</div>
+            </details>
+            <div class="q-prompt">${d.prompt}</div>
+            <div class="answer-area">${answerHtml}</div>
+          </div>
+          <div class="pl-card-footer">
+            <div class="footer-left">
+              <button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button>
+              <button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+              ${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}
+            </div>
+            <div class="footer-right">
+              ${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}
+            </div>
+          </div>
+        </div>
+        ${gradingCardHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>${esc(meta.shortTitle)}</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Answered:</td>
+                <td><strong>${stats.answered} / ${stats.total}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(stats.pct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question #${inst.questionId}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Question ID:</td>
+                <td><span class="mono-id">${inst.questionId}</span></td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <div style="color:#495057;">All variants:</div>
+                  <div class="variants-list">${histBadges}${currentBadge}</div>
+                </td>
+              </tr>
+              <tr>
+                <td>Status:</td>
+                <td>${statusLabel}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    saveState();
+  }
+
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      const val = inst.data.options[Number(checked.value)];
+      inst.userAns = val;
+      inst.status = (val === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      const normUser = normalizeAns(inst.userAns, tpl.answerMode);
+      const normAns = normalizeAns(inst.data.answer, tpl.answerMode);
+      inst.status = (normUser === normAns) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false;
+    render();
+  }
+
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp || inp.value.trim() === '') return;
+      inst.userAns = inp.value;
+    }
+    inst.saved = true;
+    render();
+  }
+
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) {
+      state.assessmentKey = startBtn.dataset.start;
+      state.focusIdx = 0;
+      state.view = 'quiz';
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-reset-all')) {
+      clearSavedState();
+      TEMPLATES.forEach(t => initQuestion(t, true));
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) {
+      const list = getTemplatesForAssessment(state.assessmentKey);
+      if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (action === 'check') checkQuestion(id);
+      else if (action === 'save') saveOnly(id);
+      else if (action === 'regen') {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); }
+      }
+      return;
+    }
+
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) {
+      state.instances[id].userAns = e.target.value;
+      state.instances[id].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) {
+      checkQuestion(e.target.id.replace(/^inp_/, ''));
+    }
+  });
+
+  render();
+
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 2 Part A — CPEN 211, 2026W1 | ParallelLearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* PrairieLearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic PrairieLearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons (Bootstrap 5 / PrairieLearn style) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-outline-secondary {
+    background: #fff;
+    border-color: var(--pl-secondary);
+    color: var(--pl-secondary);
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: var(--pl-secondary);
+    color: #fff;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
+  .pl-card-footer .footer-left { gap: 0.25rem; }
+  .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (~72% / ~28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col { min-width: 0; }
+  .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td {
+    border-top: none;
+  }
+  .side-table td:first-child {
+    color: #495057;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover {
+    border-color: var(--pl-primary);
+    color: var(--pl-primary);
+  }
+  .jump-btn.correct {
+    background: #d1e7dd;
+    border-color: var(--pl-success);
+    color: #0f5132;
+  }
+  .jump-btn.wrong {
+    background: #f8d7da;
+    border-color: var(--pl-danger);
+    color: #842029;
+  }
+  .jump-btn.current {
+    box-shadow: 0 0 0 2px var(--pl-primary);
+    border-color: var(--pl-primary);
+    font-weight: 700;
+  }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt {
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+  .q-prompt p { margin: 0 0 0.6rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .mini-tbl {
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.85rem 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86rem;
+  }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--pl-border);
+    padding: 5px 11px;
+    text-align: center;
+  }
+  .mini-tbl th { background: #f1f5f9; font-weight: 700; }
+
+  /* Answer Inputs */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+  }
+  .mcq-opt.selected {
+    background: #e7f1ff;
+    border-color: var(--pl-primary);
+  }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 0.25rem;
+    flex-shrink: 0;
+  }
+  .mcq-opt pre {
+    margin: 2px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+  }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint {
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--pl-muted);
+  }
+
+  /* Grading / Correct Answer Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en {
+    margin: 0 0 0.65rem 0;
+    font-size: 0.93rem;
+  }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://bis-songjiang.pages.dev/onlinestudyplatform/'">ParallelLearn</button>
+    <span class="pl-nav-course">CPEN 211, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  const WELCOME_TITLE = 'CPEN 211 — Quiz 2 Part A (Ch 3–4, Test 3 & Lab 5/6)';
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz2-partA:v1';
+
+  const ASSESSMENTS = [
+    { key: 'all',    title: 'All Topics — Comprehensive Practice', shortTitle: 'All Topics', desc: 'Latches & Flip-Flops, Sequential Timing & Metastability, FSM Theory & Design, SystemVerilog & Verification' },
+    { key: 'latch',  title: 'Latches & Flip-Flops', shortTitle: 'Latches & FFs', desc: 'NOR/NAND SR Latch (Lab 3 74HC00), D Latch vs D-FF, Johnson Counter & Debouncing' },
+    { key: 'timing', title: 'Sequential Timing & Metastability', shortTitle: 'Timing & CDC', desc: 'Setup/Hold constraints, f_max, Clock Skew, Buffer insertion & 2-FF Synchronizer MTBF' },
+    { key: 'fsm',    title: 'FSM Theory & Design', shortTitle: 'FSM Design', desc: 'Moore vs Mealy, Binary vs One-Hot encoding, Lab 5 Safe FSM & Lab 6 Keypad FSM' },
+    { key: 'sv',     title: 'SystemVerilog & Verification', shortTitle: 'SystemVerilog', desc: 'Blocking = vs <=, syncbad, Inferred Latches, casez, === vs == & Test 3 KEY[1]/~KEY[0]' }
+  ];
+
+
+  const TOPIC_LABELS = { latch: 'Latches & Flip-Flops', timing: 'Sequential Timing & Metastability', fsm: 'FSM Theory & Design', sv: 'SystemVerilog & Verification' };
+
+
+  const TEMPLATES = [
+    // -------- TOPIC 1: LATCHES & FLIP-FLOPS (10) --------
+    {
+      id: 'L-01', topic: 'latch', type: 'mcq',
+      generate() {
+        const s = randInt(0,1), r = randInt(0,1);
+        const ans = (s===0 && r===0) ? 'Hold previous state (Q_next = Q)'
+                  : (s===1 && r===0) ? 'Set (Q = 1, ~Q = 0)'
+                  : (s===0 && r===1) ? 'Reset (Q = 0, ~Q = 1)'
+                  : 'Invalid / Forbidden (both Q and ~Q forced to 0)';
+        return {
+          vars: { latch: 'NOR SR Latch', S: s, R: r },
+          prompt: `<p>For a cross-coupled <strong>NOR SR Latch</strong> with inputs <code class="inline">S=${s}, R=${r}</code>, what is the resulting behavior?</p>`,
+          options: shuffle(['Hold previous state (Q_next = Q)', 'Set (Q = 1, ~Q = 0)', 'Reset (Q = 0, ~Q = 1)', 'Invalid / Forbidden (both Q and ~Q forced to 0)']),
+          answer: ans,
+          explainEn: `NOR SR Latch is active-high: 00=Hold, 10=Set(Q=1), 01=Reset(Q=0), 11=Invalid(Q=~Q=0).`,
+          explainCn: `NOR 型 SR 鎖存器為高電位有效：00=保持、10=置位(Q=1)、01=復位(Q=0)、11=禁用(雙輸出皆為 0)。`
+        };
+      }
+    },
+    {
+      id: 'L-02', topic: 'latch', type: 'mcq',
+      generate() {
+        const s = randInt(0,1), r = randInt(0,1);
+        const ans = (s===1 && r===1) ? 'Hold previous state (idle with pull-up resistors)'
+                  : (s===0 && r===1) ? 'Set (Q = 1, SR Latch LED ON)'
+                  : (s===1 && r===0) ? 'Reset (Q = 0, SR Latch LED OFF)'
+                  : 'Invalid / Forbidden (both Q and ~Q forced to 1)';
+        return {
+          vars: { latch: 'Lab 3 74HC00 NAND SR Latch', S_bar: s, R_bar: r },
+          prompt: `<p><em>(Lab 3 74HC00)</em> For an active-low <strong>NAND SR Latch</strong> with inputs <code class="inline">S̄=${s}, R̄=${r}</code>, what is the resulting behavior?</p>`,
+          options: shuffle(['Hold previous state (idle with pull-up resistors)', 'Set (Q = 1, SR Latch LED ON)', 'Reset (Q = 0, SR Latch LED OFF)', 'Invalid / Forbidden (both Q and ~Q forced to 1)']),
+          answer: ans,
+          explainEn: `NAND SR Latch is active-low: 11=Hold, 01=Set(Q=1), 10=Reset(Q=0), 00=Invalid(Q=~Q=1).`,
+          explainCn: `Lab 3 的 74HC00 NAND 型 SR 鎖存器為低電位有效：11=保持、01=置位(LED亮)、10=復位(LED滅)、00=禁用(雙輸出皆為 1)。`
+        };
+      }
+    },
+    {
+      id: 'L-03', topic: 'latch', type: 'mcq',
+      generate() {
+        const c = pick([
+          { q: 'What is the fundamental difference between a <strong>D Latch</strong> and a <strong>D Flip-Flop (D-FF)</strong>?',
+            ans: 'A D Latch is level-sensitive (transparent whenever CLK=1); a D-FF is edge-triggered (samples D only at the rising/falling clock edge).',
+            dist: ['A D Latch is edge-triggered; a D-FF is level-sensitive.', 'A D Latch uses 2 back-to-back D-FFs.', 'A D-FF cannot hold state when CLK=0.'],
+            en: 'D Latch = level-sensitive; Master-Servant D-FF = edge-triggered (constructed from two complementary D Latches).',
+            cn: 'D 鎖存器為準位觸發（CLK=1 時透明直通）；D 正反器為邊緣觸發（僅在時脈上升/下降緣採樣一次）。' },
+          { q: 'In <strong>Lab 3</strong>, why did pressing a mechanical pushbutton directly wired to the 74HC173 clock pin fill multiple shift-register LEDs in a single press?',
+            ans: 'Mechanical switch bounce generates multiple rapid rising edges (tens of microseconds) per single physical press.',
+            dist: ['The 74HC173 is level-sensitive instead of edge-triggered.', 'Pull-up resistors invert the shift register data.', 'The 3.3V regulator oscillates at 50 MHz.'],
+            en: 'Physical metal contacts bounce several times, producing multiple false clock edges until debounced by an SR latch.',
+            cn: '機械按鈕金屬接點彈跳會在單次按壓中產生多次快速上升緣，必須靠 SR 鎖存器消抖。' }
+        ]);
+        return { vars: { concept: 1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'L-04', topic: 'latch', type: 'fill', answerMode: 'bin',
+      generate() {
+        const seq = ['0000','1000','1100','1110','1111','0111','0011','0001'];
+        const step = randInt(1, 7);
+        return {
+          vars: { initial: '0000', clock_pulses: step },
+          prompt: `<p><em>(Lab 3 Part 4)</em> A 4-bit <strong>Twisted-Tail (Johnson) Counter</strong> feeds <code class="inline">~Q3</code> back into <code class="inline">D0</code>. Starting from <code class="inline">Q[0..3] = 0000</code>, what is the 4-bit state after exactly <strong>${step}</strong> rising clock edges?</p>`,
+          answer: seq[step], hint: 'Enter 4 bits (e.g., 0111)',
+          explainEn: `Sequence: 0000 → 1000 → 1100 → 1110 → 1111 → 0111 → 0011 → 0001. State #${step} is <strong>${seq[step]}</strong>.`,
+          explainCn: `4 位扭環計數器每拍將 ~Q3 移入 Q0：依序 0000→1000→1100→1110→1111→0111→0011→0001，第 ${step} 拍為 <strong>${seq[step]}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'L-05', topic: 'latch', type: 'fill', answerMode: 'number',
+      generate() {
+        const N = randInt(3, 8);
+        const ans = 2 * N;
+        return {
+          vars: { flip_flops_N: N },
+          prompt: `<p>How many states are in the main counting cycle of an <strong>${N}-bit Johnson (Twisted-Tail) Counter</strong>?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: `An N-bit Johnson counter cycles through 2N = 2 × ${N} = <strong>${ans}</strong> states (filling with 1s, then filling with 0s).`,
+          explainCn: `N 位扭環計數器主循環共有 2N = 2 × ${N} = <strong>${ans}</strong> 個狀態。`
+        };
+      }
+    },
+    {
+      id: 'L-06', topic: 'latch', type: 'mcq',
+      generate() {
+        const isSync = Math.random() < 0.5;
+        const ans = isSync
+          ? 'Q resets to 0 ONLY on the next active clock edge while reset is asserted.'
+          : 'Q resets to 0 immediately as soon as reset is asserted, regardless of the clock.';
+        return {
+          vars: { reset_type: isSync ? 'Synchronous Reset' : 'Asynchronous Reset' },
+          prompt: `<p>How does a D Flip-Flop with <strong>${isSync ? 'Synchronous Reset' : 'Asynchronous Reset'}</strong> respond when <code class="inline">reset</code> is asserted between two clock edges?</p>`,
+          options: shuffle([
+            'Q resets to 0 ONLY on the next active clock edge while reset is asserted.',
+            'Q resets to 0 immediately as soon as reset is asserted, regardless of the clock.',
+            'Q toggles its value on every clock edge.',
+            'Reset is ignored until enable is also 0.'
+          ]),
+          answer: ans,
+          explainEn: isSync ? 'Synchronous reset is sampled only at the clock edge.' : 'Asynchronous reset overrides the clock immediately.',
+          explainCn: isSync ? '同步復位僅在下一個有效時脈邊緣採樣生效。' : '非同步復位無須等待時脈邊緣，立即將 Q 清零。'
+        };
+      }
+    },
+    {
+      id: 'L-07', topic: 'latch', type: 'fill', answerMode: 'number',
+      generate() {
+        const q0 = randInt(0,1), d1 = randInt(0,1), en1 = randInt(0,1), d2 = randInt(0,1), en2 = randInt(0,1);
+        const q1 = en1 ? d1 : q0;
+        const q2 = en2 ? d2 : q1;
+        return {
+          vars: { Q_init: q0, T1: `EN=${en1},D=${d1}`, T2: `EN=${en2},D=${d2}` },
+          prompt: `<p>An enabled D-FF starts with <code class="inline">Q = ${q0}</code>. At rising edge T1: <code class="inline">EN=${en1}, D=${d1}</code>. At rising edge T2: <code class="inline">EN=${en2}, D=${d2}</code>. What is <code class="inline">Q</code> after T2?</p>`,
+          answer: String(q2), hint: 'Enter 0 or 1',
+          explainEn: `After T1: Q = ${en1?d1:q0}. After T2: Q = ${en2?d2:q1} → <strong>${q2}</strong>.`,
+          explainCn: `EN=1 時更新為 D，EN=0 時保持原值：T1 後為 ${q1}，T2 後為 <strong>${q2}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'L-08', topic: 'latch', type: 'mcq',
+      generate() {
+        const n = pick([4, 5, 6]);
+        const unused = (1 << n) - 2 * n;
+        return {
+          vars: { N: n },
+          prompt: `<p>An <strong>${n}-bit</strong> Johnson counter uses ${n} flip-flops (total <code class="inline">2<sup>${n}</sup> = ${1<<n}</code> possible states). How many states are <strong>unused</strong> outside the main counting loop?</p>`,
+          options: makeDistinctOpts(unused, [2*n, (1<<n)-n, (1<<(n-1))]),
+          answer: String(unused),
+          explainEn: `Total states = 2<sup>${n}</sup> = ${1<<n}; main loop = 2×${n} = ${2*n}; unused = ${1<<n} - ${2*n} = <strong>${unused}</strong>.`,
+          explainCn: `總狀態數 ${1<<n} 減去主循環 ${2*n}，共有 <strong>${unused}</strong> 個未使用狀態。`
+        };
+      }
+    },
+    {
+      id: 'L-09', topic: 'latch', type: 'mcq',
+      generate() {
+        const c = pick([
+          { q: 'How is a rising-edge-triggered <strong>Master-Servant D Flip-Flop</strong> built from two D Latches?',
+            ans: 'Master latch enabled by ~CLK (transparent when CLK=0) feeding Servant latch enabled by CLK (transparent when CLK=1).',
+            dist: ['Both latches enabled directly by CLK.', 'Master enabled by CLK feeding Servant enabled by ~CLK (that is falling-edge triggered).', 'Two SR latches connected in parallel.'],
+            en: 'When CLK=0 master tracks D while servant holds; at CLK 0→1 master freezes and servant captures the frozen value.',
+            cn: '上升緣觸發 D-FF 由 ~CLK 控制的主鎖存器串接 CLK 控制的從鎖存器組成。' },
+          { q: 'In <strong>Lab 3</strong>, if both S̄ and R̄ buttons on the 74HC00 NAND SR Latch are pressed simultaneously and then released at the exact same instant, what occurs?',
+            ans: 'A race condition / metastability where the final state depends on tiny gate propagation delay differences.',
+            dist: ['The latch deterministically resets to Q = 0.', 'The latch deterministically sets to Q = 1.', 'The 74HC00 permanently burns out.'],
+            en: 'Releasing both from 00 simultaneously creates a symmetric race between the two cross-coupled NAND gates.',
+            cn: '同時從禁用態 00 釋放會引發競爭冒險與亞穩態，最終收斂狀態取決於兩閘的微小延遲差異。' }
+        ]);
+        return { vars: { concept: 1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'L-10', topic: 'latch', type: 'fill', answerMode: 'number',
+      generate() {
+        const dIn = randInt(0,1);
+        return {
+          vars: { CLK: 1, D: dIn },
+          prompt: `<p>A <strong>positive-level-sensitive D Latch</strong> currently holds <code class="inline">Q = ${1-dIn}</code>. While <code class="inline">CLK = 1</code>, input <code class="inline">D</code> changes to <code class="inline">${dIn}</code>. What does <code class="inline">Q</code> immediately become (after latch propagation delay)?</p>`,
+          answer: String(dIn), hint: 'Enter 0 or 1',
+          explainEn: `While CLK=1, a D Latch is transparent, so Q immediately follows D = <strong>${dIn}</strong>.`,
+          explainCn: `CLK=1 時 D 鎖存器處於透明模式，輸出 Q 立即跟隨 D 變為 <strong>${dIn}</strong>。`
+        };
+      }
+    },
+
+    // -------- TOPIC 2: SEQUENTIAL TIMING & METASTABILITY (10) --------
+    {
+      id: 'TM-01', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const tpcq = randInt(40, 90), tpd = randInt(120, 350), tsetup = randInt(30, 70), tskew = pick([0, 20, 40]);
+        const tc = tpcq + tpd + tsetup + tskew;
+        return {
+          vars: { t_pcq: tpcq+'ps', t_pd: tpd+'ps', t_setup: tsetup+'ps', t_skew: tskew+'ps' },
+          prompt: `<p>Given <code class="inline">t<sub>pcq</sub>=${tpcq} ps, t<sub>pd</sub>=${tpd} ps, t<sub>setup</sub>=${tsetup} ps, t<sub>skew</sub>=${tskew} ps</code>, calculate the <strong>minimum clock period T<sub>c,min</sub></strong> (in ps) that satisfies the Setup Time constraint.</p>`,
+          answer: String(tc), hint: 'Enter integer in ps',
+          explainEn: `T<sub>c,min</sub> = t<sub>pcq</sub> + t<sub>pd</sub> + t<sub>setup</sub> + t<sub>skew</sub> = ${tpcq} + ${tpd} + ${tsetup} + ${tskew} = <strong>${tc} ps</strong>.`,
+          explainCn: `建立時間約束 T<sub>c,min</sub> = t<sub>pcq</sub> + t<sub>pd</sub> + t<sub>setup</sub> + t<sub>skew</sub> = <strong>${tc} ps</strong>。`
+        };
+      }
+    },
+    {
+      id: 'TM-02', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const tc = pick([200, 250, 400, 500, 800, 1000]); // ps
+        const f_mhz = Math.round(1e6 / tc); // 1 / (tc * 1e-12) in MHz = 1e6 / tc
+        return {
+          vars: { T_c_min: tc+' ps' },
+          prompt: `<p>A synchronous circuit has a minimum legal clock period <code class="inline">T<sub>c,min</sub> = ${tc} ps</code>. What is its <strong>maximum operating frequency f<sub>max</sub></strong> in <strong>MHz</strong>?</p>`,
+          answer: String(f_mhz), hint: 'Enter integer in MHz (e.g., 2000)',
+          explainEn: `f<sub>max</sub> = 1 / (${tc} × 10<sup>-12</sup> s) = <strong>${f_mhz} MHz</strong>.`,
+          explainCn: `f<sub>max</sub> = 1 / T<sub>c,min</sub> = 1 / (${tc} ps) = <strong>${f_mhz} MHz</strong>。`
+        };
+      }
+    },
+    {
+      id: 'TM-03', topic: 'timing', type: 'mcq',
+      generate() {
+        const tccq = randInt(20, 45), tcd = randInt(10, 40), thold = randInt(35, 75), tskew = pick([0, 15, 25]);
+        const lhs = tccq + tcd, rhs = thold + tskew;
+        const ok = lhs >= rhs;
+        const ans = ok ? `PASS (t_ccq + t_cd = ${lhs} ps >= t_hold + t_skew = ${rhs} ps)` : `HOLD VIOLATION (t_ccq + t_cd = ${lhs} ps < t_hold + t_skew = ${rhs} ps)`;
+        return {
+          vars: { t_ccq: tccq+'ps', t_cd: tcd+'ps', t_hold: thold+'ps', t_skew: tskew+'ps' },
+          prompt: `<p>Check the <strong>Hold Time constraint</strong> for a register-to-register path with <code class="inline">t<sub>ccq</sub>=${tccq} ps, t<sub>cd</sub>=${tcd} ps, t<sub>hold</sub>=${thold} ps, t<sub>skew</sub>=${tskew} ps</code>:</p>`,
+          options: shuffle([
+            `PASS (t_ccq + t_cd = ${lhs} ps >= t_hold + t_skew = ${rhs} ps)`,
+            `HOLD VIOLATION (t_ccq + t_cd = ${lhs} ps < t_hold + t_skew = ${rhs} ps)`,
+            `PASS — Hold violations can always be fixed by lowering clock frequency`,
+            `SETUP VIOLATION — T_c is too small`
+          ]),
+          answer: ans,
+          explainEn: `Hold check: t<sub>ccq</sub> + t<sub>cd</sub> ≥ t<sub>hold</sub> + t<sub>skew</sub> → ${lhs} vs ${rhs} ps → <strong>${ok?'PASS':'VIOLATION'}</strong>.`,
+          explainCn: `保持時間約束：t<sub>ccq</sub> + t<sub>cd</sub> ≥ t<sub>hold</sub> + t<sub>skew</sub>（${lhs} vs ${rhs} ps），且保持時間違規無法靠降頻修復！`
+        };
+      }
+    },
+    {
+      id: 'TM-04', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const tccq = 25, tcd = 10, thold = 60, tskew = pick([15, 25, 35]);
+        const buf_cd = pick([15, 20]);
+        const deficit = (thold + tskew) - (tccq + tcd);
+        const nBuf = Math.ceil(deficit / buf_cd);
+        return {
+          vars: { t_ccq: tccq, t_cd: tcd, t_hold: thold, t_skew: tskew, buf_tcd: buf_cd },
+          prompt: `<p>A short path has <code class="inline">t<sub>ccq</sub>=${tccq} ps, t<sub>cd</sub>=${tcd} ps, t<sub>hold</sub>=${thold} ps, t<sub>skew</sub>=${tskew} ps</code> (a Hold violation!). What is the <strong>minimum number of delay buffers</strong> (each having <code class="inline">t<sub>cd,buf</sub>=${buf_cd} ps</code>) that must be inserted in series to fix the Hold violation?</p>`,
+          answer: String(nBuf), hint: 'Enter an integer',
+          explainEn: `Deficit = (${thold}+${tskew}) - (${tccq}+${tcd}) = ${deficit} ps. Needed buffers = ceil(${deficit}/${buf_cd}) = <strong>${nBuf}</strong>.`,
+          explainCn: `短缺延遲為 ${deficit} ps，每顆緩衝器提供 ${buf_cd} ps，至少需串聯 ceil(${deficit}/${buf_cd}) = <strong>${nBuf}</strong> 顆。`
+        };
+      }
+    },
+    {
+      id: 'TM-05', topic: 'timing', type: 'mcq',
+      generate() {
+        const c = pick([
+          { q: 'Can a <strong>Hold Time violation</strong> on a fabricated silicon chip be fixed by slowing down the clock frequency?',
+            ans: 'No! The Hold constraint (t_ccq + t_cd >= t_hold + t_skew) is completely independent of clock period T_c.',
+            dist: ['Yes, halving the clock frequency always fixes Hold violations.', 'Yes, increasing V_DD eliminates clock skew.', 'Only if the circuit uses Mealy outputs.'],
+            en: 'Setup violations can be fixed by increasing T_c, but Hold violations happen on the SAME clock edge and ruin the chip.',
+            cn: '不行！保持時間發生在同一個時脈邊緣，公式與週期 T_c 無關，降頻完全無效。' },
+          { q: 'Why does a <strong>2-FF Synchronizer</strong> dramatically increase Mean Time Between Failures (MTBF) for asynchronous inputs?',
+            ans: 'It gives the first flip-flop an entire clock period (T_c - t_setup) to resolve metastability before the second flip-flop samples it, and MTBF grows exponentially with resolution time.',
+            dist: ['It guarantees 100% zero probability of metastability.', 'It doubles the clock frequency of the input signal.', 'It converts asynchronous signals into combinational logic.'],
+            en: 'MTBF ∝ exp((T_c - t_setup)/τ), so one full cycle of settling time boosts MTBF by many orders of magnitude.',
+            cn: '2-FF 同步器提供近一整拍的穩定時間 t_res = T_c - t_setup，由於 MTBF 隨 t_res 呈指數級增長，故障間隔大幅延長。' }
+        ]);
+        return { vars: { topic: 1 }, prompt: `<p>${c.q}</p>`, options: shuffle([c.ans, ...c.dist]), answer: c.ans, explainEn: c.en, explainCn: c.cn };
+      }
+    },
+    {
+      id: 'TM-06', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const tc = pick([1000, 2000, 5000]); // ps
+        const tsetup = pick([100, 150, 200]); // ps
+        const tres = tc - tsetup;
+        return {
+          vars: { T_c: tc+' ps', t_setup: tsetup+' ps' },
+          prompt: `<p>In a 2-FF synchronizer clocked at period <code class="inline">T<sub>c</sub> = ${tc} ps</code> with flip-flop <code class="inline">t<sub>setup</sub> = ${tsetup} ps</code> (zero wire delay between FF1 and FF2), what is the available <strong>metastability resolution time t<sub>res</sub></strong> (in ps)?</p>`,
+          answer: String(tres), hint: 'Enter integer in ps',
+          explainEn: `t<sub>res</sub> = T<sub>c</sub> - t<sub>setup</sub> = ${tc} - ${tsetup} = <strong>${tres} ps</strong>.`,
+          explainCn: `亞穩態解析時間 t<sub>res</sub> = T<sub>c</sub> - t<sub>setup</sub> = ${tc} - ${tsetup} = <strong>${tres} ps</strong>。`
+        };
+      }
+    },
+    {
+      id: 'TM-07', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const f_mhz = 50;
+        const press_ms = pick([100, 200, 300, 500]);
+        const cycles_m = f_mhz * press_ms / 1000; // in millions
+        return {
+          vars: { f_clk: '50 MHz', press_duration: press_ms+' ms' },
+          prompt: `<p><em>(Lab 5 Button-Hold Race)</em> On the DE10-Lite clocked at <code class="inline">50 MHz</code>, a human presses <code class="inline">KEY[1]</code> for <code class="inline">${press_ms} ms</code>. How many <strong>millions</strong> of clock cycles elapse during that single button press?</p>`,
+          answer: String(cycles_m), hint: 'Enter number of millions (e.g., 10)',
+          explainEn: `50×10<sup>6</sup> Hz × (${press_ms}×10<sup>-3</sup> s) = ${cycles_m}×10<sup>6</sup> = <strong>${cycles_m} million</strong> cycles.`,
+          explainCn: `50 MHz × ${press_ms} ms = <strong>${cycles_m} 百萬</strong>個時脈週期，這正是 Lab 5 必須加入 WAIT_LOCK/WAIT_OPEN 等待鬆手狀態的原因。`
+        };
+      }
+    },
+    {
+      id: 'TM-08', topic: 'timing', type: 'fill', answerMode: 'number',
+      generate() {
+        const tc = pick([500, 600, 800, 1000]);
+        const tpcq = 60, tsetup = 40, tskew = pick([0, 20, 50]);
+        const maxTpd = tc - tpcq - tsetup - tskew;
+        return {
+          vars: { T_c: tc, t_pcq: tpcq, t_setup: tsetup, t_skew: tskew },
+          prompt: `<p>A pipeline stage must run at <code class="inline">T<sub>c</sub>=${tc} ps</code> with <code class="inline">t<sub>pcq</sub>=${tpcq} ps, t<sub>setup</sub>=${tsetup} ps, t<sub>skew</sub>=${tskew} ps</code>. What is the <strong>maximum allowable combinational delay t<sub>pd,max</sub></strong> (in ps)?</p>`,
+          answer: String(maxTpd), hint: 'Enter integer in ps',
+          explainEn: `t<sub>pd,max</sub> = T<sub>c</sub> - (t<sub>pcq</sub> + t<sub>setup</sub> + t<sub>skew</sub>) = ${tc} - ${tpcq+tsetup+tskew} = <strong>${maxTpd} ps</strong>.`,
+          explainCn: `最大允許組合延遲 t<sub>pd,max</sub> = T<sub>c</sub> - t<sub>pcq</sub> - t<sub>setup</sub> - t<sub>skew</sub> = <strong>${maxTpd} ps</strong>。`
+        };
+      }
+    },
+    {
+      id: 'TM-09', topic: 'timing', type: 'mcq',
+      generate() {
+        return {
+          vars: { aperture: 't_setup + t_hold' },
+          prompt: `<p>What is the <strong>Aperture Time (t<sub>a</sub>)</strong> around a clock edge during which the D input of a flip-flop must remain completely stable to avoid metastability?</p>`,
+          options: shuffle(['t_setup + t_hold (from t_setup before the edge to t_hold after the edge)', 't_pcq + t_ccq', 't_pd - t_cd', 'T_c / 2']),
+          answer: 't_setup + t_hold (from t_setup before the edge to t_hold after the edge)',
+          explainEn: 'The sampling aperture spans t_setup before the clock edge through t_hold after the edge.',
+          explainCn: '孔徑時間（Aperture Time）涵蓋時脈邊緣前的 t_setup 至邊緣後的 t_hold，總長 t_setup + t_hold。'
+        };
+      }
+    },
+    {
+      id: 'TM-10', topic: 'timing', type: 'mcq',
+      generate() {
+        return {
+          vars: { skew: 'worst-case clock skew' },
+          prompt: `<p>How does worst-case <strong>Clock Skew (t<sub>skew</sub> &gt; 0)</strong> affect both Setup and Hold timing margins?</p>`,
+          options: shuffle([
+            'It hurts BOTH: reduces available t_pd budget in Setup AND increases required t_cd in Hold.',
+            'It helps Setup and hurts Hold.',
+            'It only affects Hold time, never Setup time.',
+            'It cancels out in synchronous designs.'
+          ]),
+          answer: 'It hurts BOTH: reduces available t_pd budget in Setup AND increases required t_cd in Hold.',
+          explainEn: 'Worst-case skew adds +t_skew to the RHS of Setup (increasing T_c,min) and +t_skew to the RHS of Hold (harder to meet).',
+          explainCn: '最壞情況下的時脈偏斜會同時惡化建立時間約束與保持時間約束。'
+        };
+      }
+    },
+
+    // -------- TOPIC 3: FSM THEORY & DESIGN (10) --------
+    {
+      id: 'F-01', topic: 'fsm', type: 'mcq',
+      generate() {
+        const isMoore = Math.random() < 0.5;
+        const ans = isMoore ? 'Current state ONLY: Output = f(State)' : 'BOTH current state AND current inputs: Output = f(State, Input)';
+        return {
+          vars: { machine: isMoore ? 'Moore FSM' : 'Mealy FSM' },
+          prompt: `<p>In a <strong>${isMoore ? 'Moore' : 'Mealy'} Finite State Machine</strong>, what do the outputs depend on?</p>`,
+          options: shuffle([
+            'Current state ONLY: Output = f(State)',
+            'BOTH current state AND current inputs: Output = f(State, Input)',
+            'Current inputs ONLY (combinational)',
+            'Next state and clock frequency'
+          ]),
+          answer: ans,
+          explainEn: isMoore ? 'Moore outputs depend solely on current state (change synchronously on clock edges).' : 'Mealy outputs depend on current state and inputs (react immediately, often needing fewer states).',
+          explainCn: isMoore ? 'Moore 狀態機輸出僅取決於當前狀態（同步變化、無輸入毛刺）。' : 'Mealy 狀態機輸出同時取決於當前狀態與當前輸入（反應快一拍、狀態數通常較少）。'
+        };
+      }
+    },
+    {
+      id: 'F-02', topic: 'fsm', type: 'fill', answerMode: 'number',
+      generate() {
+        const S = randInt(5, 16);
+        const isOneHot = Math.random() < 0.5;
+        const ans = isOneHot ? S : Math.ceil(Math.log2(S));
+        return {
+          vars: { states: S, encoding: isOneHot ? 'One-Hot' : 'Binary' },
+          prompt: `<p>An FSM has exactly <strong>${S}</strong> states. How many D Flip-Flops are required to store the state register using <strong>${isOneHot ? 'One-Hot' : 'Minimal Binary'}</strong> encoding?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: isOneHot ? `One-Hot assigns 1 FF per state → <strong>${S}</strong> FFs.` : `Binary encoding requires ceil(log<sub>2</sub>(${S})) = <strong>${ans}</strong> FFs.`,
+          explainCn: isOneHot ? `One-Hot 獨熱編碼每個狀態佔用 1 顆 FF，共需 <strong>${S}</strong> 顆。` : `二進位編碼需 ceil(log<sub>2</sub>(${S})) = <strong>${ans}</strong> 顆 FF。`
+        };
+      }
+    },
+    {
+      id: 'F-03', topic: 'fsm', type: 'fill', answerMode: 'number',
+      generate() {
+        const len = randInt(3, 5);
+        const isMoore = Math.random() < 0.5;
+        const ans = isMoore ? (len + 1) : len;
+        return {
+          vars: { pattern_length: len, type: isMoore ? 'Moore' : 'Mealy' },
+          prompt: `<p>A serial sequence detector detects a specific <strong>${len}-bit</strong> binary pattern (e.g., <code class="inline">${'10101'.slice(0,len)}</code>). What is the minimum number of states required for a <strong>${isMoore ? 'Moore' : 'Mealy'}</strong> machine?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: isMoore ? `Moore needs 1 extra final state to assert output=1 → ${len} + 1 = <strong>${ans}</strong> states.` : `Mealy asserts output=1 on the final transition → <strong>${ans}</strong> states.`,
+          explainCn: isMoore ? `Moore 機需多 1 個終態來輸出 1，共 ${len}+1 = <strong>${ans}</strong> 態。` : `Mealy 機在最後一步轉移邊直接輸出 1，僅需 <strong>${ans}</strong> 態。`
+        };
+      }
+    },
+    {
+      id: 'F-04', topic: 'fsm', type: 'mcq',
+      generate() {
+        const cases = [
+          { st: 'OPEN (00)', inp: 'ENTER=1', nxt: 'WAIT_LOCK (01)' },
+          { st: 'WAIT_LOCK (01)', inp: 'ENTER=0 (released)', nxt: 'LOCKED (10)' },
+          { st: 'LOCKED (10)', inp: 'ENTER=1, MATCH=0 (wrong PW)', nxt: 'LOCKED (10) — stays locked' },
+          { st: 'LOCKED (10)', inp: 'ENTER=1, MATCH=1 (correct PW)', nxt: 'WAIT_OPEN (11)' }
+        ];
+        const c = pick(cases);
+        return {
+          vars: { present_state: c.st, inputs: c.inp },
+          prompt: `<p><em>(Lab 5 Safe FSM)</em> In the 4-state hotel safe Moore FSM, if the current state is <code class="inline">${c.st}</code> and inputs are <code class="inline">${c.inp}</code>, what is the next state?</p>`,
+          options: shuffle(['WAIT_LOCK (01)', 'LOCKED (10)', 'LOCKED (10) — stays locked', 'WAIT_OPEN (11)', 'OPEN (00)'].filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).includes(c.nxt) ? shuffle(['WAIT_LOCK (01)', 'LOCKED (10)', 'LOCKED (10) — stays locked', 'WAIT_OPEN (11)']) : makeDistinctOpts(c.nxt, ['OPEN (00)', 'WAIT_LOCK (01)', 'LOCKED (10)', 'WAIT_OPEN (11)'])),
+          answer: c.nxt,
+          explainEn: `Lab 5 state cycle: OPEN --(E)--> WAIT_LOCK --(~E)--> LOCKED --(E&M)--> WAIT_OPEN --(~E)--> OPEN.`,
+          explainCn: `Lab 5 四態循環：OPEN(按E)→WAIT_LOCK(放E)→LOCKED(按E且M=1)→WAIT_OPEN(放E)→OPEN。`
+        };
+      }
+    },
+    {
+      id: 'F-05', topic: 'fsm', type: 'mcq',
+      generate() {
+        return {
+          vars: { lab: 'Lab 5 Safe' },
+          prompt: `<p><em>(Lab 5 Safe Registers)</em> Upon synchronous reset (<code class="inline">!KEY[0]</code>), why is <code class="inline">PASSWORD</code> reset to <code class="inline">10'h000</code> while <code class="inline">ATTEMPT</code> is reset to <code class="inline">10'h3FF</code>?</p>`,
+          options: shuffle([
+            'So that MATCH = (ATTEMPT == PASSWORD) starts cleanly at 0 upon reset.',
+            'Because ATTEMPT is active-low while PASSWORD is active-high.',
+            'To save 10 flip-flops during Quartus synthesis.',
+            'Because 10\'h000 is an illegal value for ATTEMPT.'
+          ]),
+          answer: 'So that MATCH = (ATTEMPT == PASSWORD) starts cleanly at 0 upon reset.',
+          explainEn: 'Initializing them to different values guarantees MATCH == 0 immediately after reset.',
+          explainCn: '刻意將兩者復位成不同值，確保剛復位時 MATCH 必定為 0，避免誤判密碼相符。'
+        };
+      }
+    },
+    {
+      id: 'F-06', topic: 'fsm', type: 'mcq',
+      generate() {
+        const col = pick(['1111', '1110', '1101', '0111']);
+        const pressed = col !== '1111';
+        const ans = pressed ? 'Transition to WAIT_REL and assert key_valid = 1' : 'Advance to the next scan row (no key pressed)';
+        return {
+          vars: { col_input: `4'b${col}` },
+          prompt: `<p><em>(Lab 6 Keypad Scanner)</em> During active row scanning, the active-low column pins read <code class="inline">col = 4'b${col}</code>. What does the Keypad FSM do on the next clock edge?</p>`,
+          options: shuffle([
+            'Transition to WAIT_REL and assert key_valid = 1',
+            'Advance to the next scan row (no key pressed)',
+            'Reset all flip-flops to 0',
+            'Enter metastability permanently'
+          ]),
+          answer: ans,
+          explainEn: pressed ? `col=${col} has a 0 bit (~(&col)==1), so a key is pressed → WAIT_REL.` : `col=1111 means all pull-ups are high (no key pressed) → scan next row.`,
+          explainCn: pressed ? `某列被拉低為 0 代表有按鍵按下，立即跳入 WAIT_REL 鎖存鍵值並等待鬆手。` : `四列全 1 代表無按鍵按下，繼續掃描下一列。`
+        };
+      }
+    },
+    {
+      id: 'F-07', topic: 'fsm', type: 'fill', answerMode: 'number',
+      generate() {
+        // Overlapping 101 count in a random 8-bit stream
+        const bits = Array.from({length:8}, () => randInt(0,1)).join('');
+        let cnt = 0;
+        for (let i = 0; i <= bits.length - 3; i++) if (bits.slice(i, i+3) === '101') cnt++;
+        return {
+          vars: { input_stream: bits },
+          prompt: `<p>An <strong>overlapping</strong> <code class="inline">101</code> sequence detector receives the serial bit stream <code class="inline">${bits}</code> (left-to-right). How many times is its output asserted HIGH (<code class="inline">1</code>)?</p>`,
+          answer: String(cnt), hint: 'Enter an integer',
+          explainEn: `Counting all overlapping occurrences of "101" in "${bits}" yields <strong>${cnt}</strong>.`,
+          explainCn: `在串列 "${bits}" 中允許重疊地統計 "101" 出現次數，共 <strong>${cnt}</strong> 次。`
+        };
+      }
+    },
+    {
+      id: 'F-08', topic: 'fsm', type: 'mcq',
+      generate() {
+        return {
+          vars: { compare: 'Moore vs Mealy timing' },
+          prompt: `<p>Compared to a Mealy FSM detecting the same sequence, when does a <strong>Moore FSM</strong> assert its output after the final matching input bit arrives?</p>`,
+          options: shuffle([
+            'One clock cycle later (after the next rising clock edge transitions into the accepting state).',
+            'Immediately via combinational logic before the clock edge.',
+            'Two clock cycles earlier.',
+            'At the exact same instant as the Mealy FSM.'
+          ]),
+          answer: 'One clock cycle later (after the next rising clock edge transitions into the accepting state).',
+          explainEn: 'Moore outputs update only after the state register latches the accepting state on the clock edge (1 cycle later than Mealy).',
+          explainCn: 'Moore 機必須等到時脈邊緣切換進入終態後輸出才變化，因此在波形上比 Mealy 機晚 1 個時脈週期。'
+        };
+      }
+    },
+    {
+      id: 'F-09', topic: 'fsm', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = randInt(2, 4);
+        const mod = 1 << k;
+        const start = randInt(0, mod - 1);
+        const steps = randInt(3, 12);
+        const end = (start + steps) % mod;
+        return {
+          vars: { width_bits: k, start, pulses: steps },
+          prompt: `<p>A <strong>${k}-bit</strong> unsigned up-counter (modulo ${mod}) starts at <code class="inline">${start}</code>. What is its decimal value after <strong>${steps}</strong> rising clock edges?</p>`,
+          answer: String(end), hint: 'Enter an integer',
+          explainEn: `(${start} + ${steps}) mod ${mod} = <strong>${end}</strong>.`,
+          explainCn: `${k} 位計數器模 ${mod} 回繞：(${start} + ${steps}) % ${mod} = <strong>${end}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'F-10', topic: 'fsm', type: 'mcq',
+      generate() {
+        return {
+          vars: { coding: '3-Process FSM' },
+          prompt: `<p>In the standard <strong>3-Process SystemVerilog Moore FSM</strong> style, which block types are used for (1) State Register, (2) Next-State Logic, and (3) Output Logic?</p>`,
+          options: shuffle([
+            '(1) always_ff with <=, (2) always_comb with =, (3) always_comb or assign with =',
+            '(1) always_comb with <=, (2) always_ff with =, (3) always_ff with <=',
+            'All three use always_ff with blocking =',
+            'All three use always_comb with nonblocking <='
+          ]),
+          answer: '(1) always_ff with <=, (2) always_comb with =, (3) always_comb or assign with =',
+          explainEn: 'State register is sequential (always_ff + <=); next-state and output logic are combinational (always_comb/assign + =).',
+          explainCn: '狀態暫存器用 always_ff + <=，次態邏輯與輸出邏輯皆為組合邏輯，使用 always_comb/assign + =。'
+        };
+      }
+    },
+
+    // -------- TOPIC 4: SYSTEMVERILOG & VERIFICATION (10) --------
+    {
+      id: 'SV-01', topic: 'sv', type: 'mcq',
+      generate() {
+        const code = `always_ff @(posedge clk) begin\n    n1 = d;\n    q  = n1;\nend`;
+        return {
+          vars: { bug: 'syncbad' },
+          prompt: `<p>What hardware does Quartus synthesize for the following <code class="inline">syncbad</code> SystemVerilog block?</p>${highlightSV(code)}`,
+          options: shuffle([
+            'A single D Flip-Flop (blocking = causes q to capture the new n1 = d on the SAME edge!)',
+            'A valid 2-FF metastability synchronizer',
+            'A transparent D Latch',
+            'Two parallel combinational inverters'
+          ]),
+          answer: 'A single D Flip-Flop (blocking = causes q to capture the new n1 = d on the SAME edge!)',
+          explainEn: 'Blocking "=" updates n1 immediately before evaluating q = n1, collapsing the two stages into 1 FF.',
+          explainCn: '在 always_ff 內誤用阻塞賦值 = 會使兩級同步器摺疊成單一觸發器，必須改用 <=。'
+        };
+      }
+    },
+    {
+      id: 'SV-02', topic: 'sv', type: 'mcq',
+      generate() {
+        const code = `always_comb begin\n    if (en)\n        y = a & b;\nend`;
+        return {
+          vars: { block: 'always_comb' },
+          prompt: `<p>What synthesis warning/bug does the following SystemVerilog code cause?</p>${highlightSV(code)}`,
+          options: shuffle([
+            'Inferred Latch on y (y is not assigned when en == 0)',
+            'Multi-driver bus contention on a',
+            'Asynchronous reset violation',
+            'No bug — synthesizes cleanly to a 2-input AND gate'
+          ]),
+          answer: 'Inferred Latch on y (y is not assigned when en == 0)',
+          explainEn: 'In always_comb, every output must be assigned on ALL execution paths; missing else/default infers a latch.',
+          explainCn: '當 en == 0 時 y 未被賦值，綜合器被迫保留舊值而推斷出無意鎖存器（Inferred Latch）。'
+        };
+      }
+    },
+    {
+      id: 'SV-03', topic: 'sv', type: 'mcq',
+      generate() {
+        return {
+          vars: { y: "4'bxxxx", y_exp: "4'b0101" },
+          prompt: `<p>In a self-checking SystemVerilog testbench, <code class="inline">y = 4'bxxxx</code> and <code class="inline">y_exp = 4'b0101</code>. What do <code class="inline">(y != y_exp)</code> and <code class="inline">(y !== y_exp)</code> evaluate to?</p>`,
+          options: shuffle([
+            '(y != y_exp) evaluates to 1\'bx (if-statement treats as FALSE, missing the bug); (y !== y_exp) evaluates to 1\'b1 (TRUE, catches the bug)',
+            'Both evaluate to 1\'b1 (TRUE)',
+            '(y != y_exp) evaluates to 1\'b1; (y !== y_exp) evaluates to 1\'b0',
+            'Both evaluate to 1\'bx'
+          ]),
+          answer: '(y != y_exp) evaluates to 1\'bx (if-statement treats as FALSE, missing the bug); (y !== y_exp) evaluates to 1\'b1 (TRUE, catches the bug)',
+          explainEn: '2-state != propagates x (silent pass in if); 4-state !== compares x/z literally and returns 1\'b1.',
+          explainCn: '!= 遇到 x 會回傳 x（被 if 視為假而漏報）；!== 執行 4-state 嚴格比較，回傳 1 精準抓錯。'
+        };
+      }
+    },
+    {
+      id: 'SV-04', topic: 'sv', type: 'fill', answerMode: 'number',
+      generate() {
+        const val = randInt(0, 15);
+        const op = pick(['~|', '|', '&', '^']);
+        const bin = toBin(val, 4);
+        let ans;
+        if (op === '~|') ans = val === 0 ? 1 : 0;
+        else if (op === '|') ans = val !== 0 ? 1 : 0;
+        else if (op === '&') ans = val === 15 ? 1 : 0;
+        else { let p=0, t=val; while(t){p^=(t&1); t>>=1;} ans = p; }
+        return {
+          vars: { a: `4'b${bin}`, op },
+          prompt: `<p>Given <code class="inline">logic [3:0] a = 4'b${bin};</code>, what 1-bit value does the SystemVerilog reduction expression <code class="inline">${op}a</code> produce?</p>`,
+          answer: String(ans), hint: 'Enter 0 or 1',
+          explainEn: `Reduction ${op} across bits (${bin.split('').join(',')}) evaluates to <strong>${ans}</strong>.`,
+          explainCn: `一元歸約運算子 ${op} 作用於 4'b${bin} 的所有位元，結果為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'SV-05', topic: 'sv', type: 'fill', answerMode: 'bin',
+      generate() {
+        const a = randInt(0, 15);
+        const b = randInt(0, 3);
+        const ans = toBin(a, 4).slice(0,2) + toBin(b, 2) + toBin(a, 4).slice(2,4);
+        return {
+          vars: { a: `4'b${toBin(a,4)}`, b: `2'b${toBin(b,2)}` },
+          prompt: `<p>Given <code class="inline">a = 4'b${toBin(a,4)}</code> and <code class="inline">b = 2'b${toBin(b,2)}</code>, what 6-bit binary value does <code class="inline">{a[3:2], b, a[1:0]}</code> evaluate to?</p>`,
+          answer: ans, hint: 'Enter 6 bits',
+          explainEn: `a[3:2]=${toBin(a,4).slice(0,2)}, b=${toBin(b,2)}, a[1:0]=${toBin(a,4).slice(2,4)} → <strong>${ans}</strong>.`,
+          explainCn: `依序拼接切片得 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'SV-06', topic: 'sv', type: 'mcq',
+      generate() {
+        return {
+          vars: { exam: 'Test 3 DE10-Lite' },
+          prompt: `<p><em>(Test 3 Template)</em> On the DE10-Lite board, <code class="inline">KEY[1]</code> is the manual clock and <code class="inline">KEY[0]</code> is the active-low <strong>synchronous</strong> reset. Which header and reset check are strictly correct?</p>`,
+          options: shuffle([
+            'always_ff @(posedge KEY[1]) begin if (~KEY[0]) ...',
+            'always_ff @(posedge KEY[1], negedge KEY[0]) begin if (~KEY[0]) ...',
+            'always_comb begin if (KEY[0]) ...',
+            'always_ff @(negedge KEY[1]) begin if (KEY[0]) ...'
+          ]),
+          answer: 'always_ff @(posedge KEY[1]) begin if (~KEY[0]) ...',
+          explainEn: 'Synchronous reset MUST NOT appear in the sensitivity list; releasing KEY[1] creates a 0→1 posedge, and pressing KEY[0] makes ~KEY[0] true.',
+          explainCn: '同步復位不可寫入敏感列表；放開 KEY[1] 產生上升緣 posedge KEY[1]，按下 KEY[0] 時 ~KEY[0] 為真。'
+        };
+      }
+    },
+    {
+      id: 'SV-07', topic: 'sv', type: 'mcq',
+      generate() {
+        const a = randInt(0, 15);
+        const bin = toBin(a, 4);
+        const y = (a & 8) ? "2'b11" : (a & 4) ? "2'b10" : (a & 2) ? "2'b01" : "2'b00";
+        const code = `casez (a)\n    4'b1???: y = 2'b11;\n    4'b01??: y = 2'b10;\n    4'b001?: y = 2'b01;\n    default: y = 2'b00;\nendcase`;
+        return {
+          vars: { a: `4'b${bin}` },
+          prompt: `<p>What value is assigned to <code class="inline">y</code> when <code class="inline">a = 4'b${bin}</code>?</p>${highlightSV(code)}`,
+          options: shuffle(["2'b11", "2'b10", "2'b01", "2'b00"]),
+          answer: y,
+          explainEn: `casez checks branches top-to-bottom with ? as don't-care → first match for 4'b${bin} gives <strong>${y}</strong>.`,
+          explainCn: `casez 由上至下比對並把 ? 視為無關項，4'b${bin} 首次命中對應 <strong>${y}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'SV-08', topic: 'sv', type: 'mcq',
+      generate() {
+        return {
+          vars: { operator: 'assign vs always_comb' },
+          prompt: `<p>Which SystemVerilog statement causes a <strong>multi-driver error</strong> if both appear in the same module?</p>`,
+          options: shuffle([
+            'Driving the same signal y in two separate always_comb (or assign) blocks',
+            'Reading the same signal a in two separate always_comb blocks',
+            'Assigning y twice sequentially inside the SAME always_comb block (default then if)',
+            'Using parameter N = 8 in two different modules'
+          ]),
+          answer: 'Driving the same signal y in two separate always_comb (or assign) blocks',
+          explainEn: 'A signal can only be driven by a single always/assign block; multiple assignments inside the same block are legal (last write wins).',
+          explainCn: '同一信號不可在兩個不同的 always/assign 區塊中被驅動，否則綜合會報多驅動衝突錯誤。'
+        };
+      }
+    },
+    {
+      id: 'SV-09', topic: 'sv', type: 'fill', answerMode: 'number',
+      generate() {
+        const w = pick([4, 6, 8, 10]);
+        const ans = w;
+        return {
+          vars: { decl: `logic [${w-1}:0] bus;` },
+          prompt: `<p>How many bits wide is the vector declared as <code class="inline">logic [${w-1}:0] bus;</code>?</p>`,
+          answer: String(ans), hint: 'Enter an integer',
+          explainEn: `[${w-1}:0] spans indices ${w-1} down to 0, which is (${w-1}) - 0 + 1 = <strong>${ans}</strong> bits.`,
+          explainCn: `[${w-1}:0] 包含索引 0 到 ${w-1}，總位寬為 <strong>${ans}</strong> 位。`
+        };
+      }
+    },
+    {
+      id: 'SV-10', topic: 'sv', type: 'mcq',
+      generate() {
+        return {
+          vars: { tb: '$readmemb' },
+          prompt: `<p>In a SystemVerilog testvector testbench, what does <code class="inline">$readmemb("vectors.tv", testvectors);</code> do?</p>`,
+          options: shuffle([
+            'Loads binary (0/1/x) test vectors from an external text file into a memory array at simulation start.',
+            'Synthesizes an on-chip ROM on the DE10-Lite FPGA.',
+            'Prints waveform timing to the Questa console.',
+            'Reads hexadecimal numbers only (use $readmemh for binary).'
+          ]),
+          answer: 'Loads binary (0/1/x) test vectors from an external text file into a memory array at simulation start.',
+          explainEn: '$readmemb reads binary files (while $readmemh reads hex) into a testbench array during simulation.',
+          explainCn: '$readmemb 於模擬開始時將外部二進位測試向量檔載入陣列（十六進位則用 $readmemh）。'
+        };
+      }
+    }
+  ];
+
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const toBin = (n, w) => ((n & ((1 << w) - 1)) >>> 0).toString(2).padStart(w, '0');
+  const toHex = (n, digits) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(digits, '0');
+
+  function highlightSV(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(module|endmodule|input|output|logic|wire|assign|always_comb|always_ff|posedge|negedge|begin|end|if|else|case|casez|endcase|default|typedef|enum|parameter|localparam)\b/g, (m) => {
+      if (['logic','wire','input','output','parameter','localparam'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  function makeDistinctOpts(ans, cands) {
+    const s = new Set([String(ans)]);
+    const out = [String(ans)];
+    for (const c of cands) {
+      const sc = String(c);
+      if (out.length < 4 && !s.has(sc)) { s.add(sc); out.push(sc); }
+    }
+    return shuffle(out);
+  }
+
+  const state = {
+    view: 'welcome',
+    assessmentKey: 'all',
+    focusIdx: 0,
+    instances: {}
+  };
+
+  function getActiveIds() {
+    const used = new Set();
+    for (const k of Object.keys(state.instances)) {
+      if (state.instances[k] && state.instances[k].questionId) used.add(state.instances[k].questionId);
+    }
+    return used;
+  }
+
+  function genQuestionId() {
+    const used = getActiveIds();
+    let qid;
+    do { qid = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(qid));
+    return qid;
+  }
+
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) {
+      history.push(prev.status === 'ok' ? '100%' : '0%');
+    }
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(),
+      data: tpl.generate(),
+      userAns: '',
+      status: null,
+      revealed: false,
+      saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null,
+      history
+    };
+  }
+
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: TEMPLATE_SIG,
+        view: state.view,
+        assessmentKey: state.assessmentKey,
+        focusIdx: state.focusIdx,
+        instances: state.instances
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false;
+      }
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (inst.firstStatus === undefined) {
+          inst.firstStatus = inst.history.length ? (inst.history[0] === '100%' ? 'ok' : 'err') : inst.status;
+        }
+      }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) {
+    return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key);
+  }
+
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) {
+      const inst = state.instances[t.id];
+      if (inst && inst.firstStatus != null) {
+        answered++;
+        if (inst.firstStatus === 'ok') correct++;
+      }
+    }
+    const total = list.length;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+    return { total, answered, correct, pct };
+  }
+
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(Number(n.toFixed(4))) : s.toLowerCase();
+    }
+    if (mode === 'bin') {
+      return s.replace(/^0b/i, '').replace(/[_\s]/g, '').toLowerCase();
+    }
+    if (mode === 'hex') {
+      return s.replace(/^0x/i, '').replace(/^8'h|^16'h|^4'h|^9'h/i, '').replace(/[_\s]/g, '').toUpperCase().replace(/^0+(?=[0-9A-F])/, '');
+    }
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey);
+      crumb.textContent = meta ? meta.shortTitle : 'Practice';
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const btnText = st.answered > 0 ? 'Continue' : 'Start';
+      const badge = a.key === 'all'
+        ? `<span class="badge badge-topic-pill">All ${ASSESSMENTS.length - 1} Topics</span>`
+        : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr>
+        <td>
+          <button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}
+          <span class="assess-sub">${esc(a.desc)}</span>
+        </td>
+        <td>${st.total}</td>
+        <td>${renderProgressBar(st.pct)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${btnText}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-intro">
+        <h1>${esc(WELCOME_TITLE)}</h1>
+        <p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Assessments</h2>
+          <button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Assessments">
+            <thead>
+              <tr>
+                <th style="width:52%;">Assessment</th>
+                <th style="width:14%;">Questions</th>
+                <th style="width:20%;">Score</th>
+                <th style="width:14%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+
+    const tpl = list[state.focusIdx];
+    const inst = state.instances[tpl.id];
+    const d = inst.data;
+    const stats = getAssessmentStats(state.assessmentKey);
+    const locked = inst.status !== null;
+
+    const varChips = Object.entries(d.vars || {})
+      .map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`)
+      .join('');
+
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list" role="radiogroup" aria-label="Multiple choice options">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        const checked = inst.userAns === opt ? 'checked' : '';
+        const selClass = inst.userAns === opt ? 'selected' : '';
+        const content = d.isCodeOptions ? `<pre>${esc(opt)}</pre>` : `<span>${esc(opt)}</span>`;
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}">
+          <input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}>
+          <span class="mcq-key">(${letter})</span>
+          <div>${content}</div>
+        </label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div>
+        <input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}>
+        <div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div>
+      </div>`;
+    }
+
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = 'bg-secondary', hdrTitle = 'Solution';
+      if (inst.status === 'ok') { hdrClass = 'bg-success'; hdrTitle = 'Correct!'; }
+      else if (inst.status === 'err') { hdrClass = 'bg-danger'; hdrTitle = 'Incorrect'; }
+
+      gradingCardHtml = `<div class="pl-card">
+        <div class="pl-card-header ${hdrClass}">
+          <h2>${hdrTitle}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div>
+          <p class="explain-en">${d.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    const histBadges = inst.history.map(h => {
+      const cls = h === '100%' ? 'badge-success' : 'badge-danger';
+      return `<span class="badge ${cls}">${h}</span>`;
+    }).join('');
+    let currentBadge = `<span class="badge badge-info">Open</span>`;
+    if (inst.status === 'ok') currentBadge = `<span class="badge badge-success">100%</span>`;
+    else if (inst.status === 'err') currentBadge = `<span class="badge badge-danger">0%</span>`;
+
+    const statusLabel = inst.status === 'ok'
+      ? `<span class="badge badge-success">correct</span>`
+      : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = [
+        'jump-btn',
+        i === state.focusIdx ? 'current' : '',
+        st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="Question #${state.instances[t.id].questionId}">${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <h1>Question #${inst.questionId}</h1>
+              <span class="badge badge-topic-light">${esc(TOPIC_LABELS[tpl.topic] || tpl.topic)}</span>
+            </div>
+          </div>
+          <div class="pl-card-body">
+            <details class="var-details">
+              <summary>Current Variant Parameters</summary>
+              <div class="var-chips">${varChips}</div>
+            </details>
+            <div class="q-prompt">${d.prompt}</div>
+            <div class="answer-area">${answerHtml}</div>
+          </div>
+          <div class="pl-card-footer">
+            <div class="footer-left">
+              <button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button>
+              <button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+              ${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}
+            </div>
+            <div class="footer-right">
+              ${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}
+            </div>
+          </div>
+        </div>
+        ${gradingCardHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>${esc(meta.shortTitle)}</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Answered:</td>
+                <td><strong>${stats.answered} / ${stats.total}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(stats.pct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question #${inst.questionId}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Question ID:</td>
+                <td><span class="mono-id">${inst.questionId}</span></td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <div style="color:#495057;">All variants:</div>
+                  <div class="variants-list">${histBadges}${currentBadge}</div>
+                </td>
+              </tr>
+              <tr>
+                <td>Status:</td>
+                <td>${statusLabel}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    saveState();
+  }
+
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      const val = inst.data.options[Number(checked.value)];
+      inst.userAns = val;
+      inst.status = (val === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      const normUser = normalizeAns(inst.userAns, tpl.answerMode);
+      const normAns = normalizeAns(inst.data.answer, tpl.answerMode);
+      inst.status = (normUser === normAns) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false;
+    render();
+  }
+
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp || inp.value.trim() === '') return;
+      inst.userAns = inp.value;
+    }
+    inst.saved = true;
+    render();
+  }
+
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) {
+      state.assessmentKey = startBtn.dataset.start;
+      state.focusIdx = 0;
+      state.view = 'quiz';
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-reset-all')) {
+      clearSavedState();
+      TEMPLATES.forEach(t => initQuestion(t, true));
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) {
+      const list = getTemplatesForAssessment(state.assessmentKey);
+      if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (action === 'check') checkQuestion(id);
+      else if (action === 'save') saveOnly(id);
+      else if (action === 'regen') {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); }
+      }
+      return;
+    }
+
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) {
+      state.instances[id].userAns = e.target.value;
+      state.instances[id].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) {
+      checkQuestion(e.target.id.replace(/^inp_/, ''));
+    }
+  });
+
+  render();
+
+})();
+</script>
+</body>
+</html>

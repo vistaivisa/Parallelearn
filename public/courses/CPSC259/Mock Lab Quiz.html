@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Lab Quiz | ParallelLearn</title>
+<style>
+:root {
+  --bs-primary: #0d6efd;
+  --bs-dark: #212529;
+  --bs-body-color: #212529;
+  --bs-border-color: #dee2e6;
+  --bs-border-color-translucent: rgba(0, 0, 0, 0.175);
+  --bs-border-radius: 0.375rem;
+  --bs-secondary-bg: #e9ecef;
+  --bs-link-color: #0a58ca;
+  --bs-link-hover-color: #084298;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-y: scroll;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: #fff;
+}
+.app-container { flex-grow: 1; }
+
+a { color: var(--bs-link-color); text-decoration: underline; }
+a:hover { color: var(--bs-link-hover-color); }
+h1, h2 { margin-top: 0; margin-bottom: .5rem; font-weight: 500; line-height: 1.2; }
+
+code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: .875em;
+  color: var(--bs-body-color);
+  background: var(--bs-secondary-bg);
+  padding: .2em .4em;
+  border-radius: 6px;
+}
+
+.visually-hidden,
+.visually-hidden-focusable:not(:focus):not(:focus-within) {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-nav { width: 100%; padding: 0 .75rem; background-color: var(--bs-primary); }
+.skip-nav a { display: inline-flex; padding: .5rem; margin: .5rem; color: #fff; }
+
+.navbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding: .5rem 0;
+  background-color: var(--bs-dark);
+}
+.navbar-inner {
+  width: 100%;
+  padding: 0 .75rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+}
+.navbar-brand {
+  position: relative;
+  padding: .3125rem 0;
+  margin-right: 1rem;
+  font-size: 1.25rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navbar-brand:hover, .navbar-brand:focus { color: #fff; }
+.navbar-brand-label, .navbar-brand-hover-label { display: inline-block; transition: all .3s ease-out; }
+.navbar-brand-hover-label {
+  opacity: 0; position: absolute; left: 0; bottom: 0;
+  font-size: .8rem; transform: translate(0, -3px);
+}
+.navbar-brand:is(:hover, :focus) .navbar-brand-label { transform: translate(0, -7px); }
+.navbar-brand:is(:hover, :focus) .navbar-brand-hover-label { opacity: 1; transform: translate(0, 0); }
+
+.navbar-nav { display: flex; flex-direction: row; flex-wrap: wrap; margin: 0 auto 0 0; padding: 0; list-style: none; gap: .25rem; }
+.nav-link {
+  display: block; padding: .5rem;
+  color: rgba(255, 255, 255, .55);
+  text-decoration: none;
+}
+.nav-link:hover, .nav-link:focus { color: rgba(255, 255, 255, .75); }
+.nav-link.active { color: #fff; }
+
+.container { width: 100%; padding: .75rem; margin: 0 auto; }
+@media (min-width: 576px)  { .container { max-width: 540px; } }
+@media (min-width: 768px)  { .container { max-width: 720px; } }
+@media (min-width: 992px)  { .container { max-width: 960px; } }
+@media (min-width: 1200px) { .container { max-width: 1140px; } }
+@media (min-width: 1400px) { .container { max-width: 1320px; } }
+.home-wrap { max-width: 960px; margin: 0 auto; padding-top: 2.5rem; }
+
+.form-control {
+  display: block; width: 100%;
+  padding: .375rem .75rem;
+  font: inherit; line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  appearance: none;
+  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.form-control::placeholder { color: rgba(33, 37, 41, .75); }
+.form-control:focus {
+  border-color: #86b7fe; outline: 0;
+  box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);
+}
+.search-wrap { margin-bottom: 1.5rem; }
+
+.card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-border-radius);
+  word-wrap: break-word;
+}
+.card-header {
+  display: flex; align-items: center;
+  padding: .5rem 1rem;
+  color: #fff;
+  background-color: var(--bs-primary);
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+  border-radius: calc(var(--bs-border-radius) - 1px) calc(var(--bs-border-radius) - 1px) 0 0;
+}
+.card-header > h2 { margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.5rem; }
+.card-header .item-count { margin-left: auto; font-size: .875rem; }
+
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { width: 100%; margin: 0; vertical-align: top; border-collapse: collapse; color: #000; }
+.table > tbody > tr > td {
+  padding: .35rem .25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  vertical-align: middle;
+}
+.table > tbody > tr:last-child > td { border-bottom: 0; }
+.table > tbody > tr > td:first-child { padding-left: 1.25rem; }
+.table > tbody > tr > td:last-child { padding-right: 1.25rem; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, .05); }
+.table-hover > tbody > tr:hover > td { box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, .075); }
+td a { overflow-wrap: anywhere; }
+
+.alert { padding: 1rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: var(--bs-border-radius); }
+.alert-info { color: #055160; background-color: #cff4fc; border-color: #b6effb; }
+.alert-danger { color: #58151c; background-color: #f8d7da; border-color: #f1aeb5; }
+.alert code { color: inherit; background: rgba(255, 255, 255, .55); }
+
+.footer { padding: 1rem 0; background-color: #f8f9fa; border-top: 1px solid var(--bs-border-color); }
+.footer-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  width: 100%; padding: 0 .75rem; margin: 0 auto;
+}
+@media (min-width: 576px)  { .footer-inner { max-width: 540px; } }
+@media (min-width: 768px)  { .footer-inner { max-width: 720px; } }
+@media (min-width: 992px)  { .footer-inner { max-width: 960px; } }
+@media (min-width: 1200px) { .footer-inner { max-width: 1140px; } }
+@media (min-width: 1400px) { .footer-inner { max-width: 1320px; } }
+.page-footer-text { color: #17468b; font-weight: 500; text-decoration: none; }
+.page-footer-text:hover { color: #17468b; text-decoration: underline; }
+.footer-meta { font-size: .875rem; color: #6c757d; }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="app-top-nav">
+    <nav class="skip-nav visually-hidden-focusable" aria-label="Skip link">
+      <a href="#content">Skip to main content</a>
+    </nav>
+
+    <nav class="navbar" aria-label="Global navigation">
+      <div class="navbar-inner">
+        <a class="navbar-brand" href="/onlinestudyplatform/" aria-label="Homepage">
+          <span class="navbar-brand-label">ParallelLearn</span>
+          <span class="navbar-brand-hover-label">Go home ›</span>
+        </a>
+        <ul class="navbar-nav" id="main-nav">
+          <li><a class="nav-link" href="/onlinestudyplatform/">Home</a></li>
+          <li><a class="nav-link " href="PracticeProblemSet.html">Practice Problem Set</a></li>
+          <li><a class="nav-link active" href="Mock%20Lab%20Quiz.html">Mock Lab Quiz</a></li>
+          <li><a class="nav-link " href="Mock%20Final.html">Mock Final</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <main id="content" class="container">
+    <div class="home-wrap">
+      <h1 class="visually-hidden">Mock Lab Quiz</h1>
+      <div class="search-wrap">
+        <input id="q" class="form-control" type="search" placeholder="Search mock lab quizzes" aria-label="Search mock lab quizzes" hidden>
+      </div>
+      <div id="list" aria-live="polite"><div class="alert alert-info" role="status">Loading…</div></div>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="/onlinestudyplatform/" class="page-footer-text">ParallelLearn</a>
+    <span class="footer-meta" id="foot"></span>
+  </div>
+</footer>
+
+<script>
+(async () => {
+  const list = document.getElementById('list');
+  const q = document.getElementById('q');
+  const foot = document.getElementById('foot');
+
+  const PORTAL_FILES = new Set([
+    'practiceproblemset.html',
+    'mock lab quiz.html',
+    'mock final.html'
+  ]);
+
+  function note(html, kind = 'info') {
+    list.replaceChildren();
+    const d = document.createElement('div');
+    d.className = 'alert alert-' + kind;
+    d.setAttribute('role', kind === 'danger' ? 'alert' : 'status');
+    d.innerHTML = html;
+    list.append(d);
+  }
+
+  function matchItem(title, decodedHref) {
+    const hasPart = /\bpart\b|part/i.test(title); return !hasPart && (/lab[\s_-]*quiz/i.test(title) || /mock[\s_-]*lab[\s_-]*quiz/i.test(decodedHref));
+  }
+
+  let data = null;
+  let manifestPrefix = '../';
+  const candidates = [
+    { url: '../manifest.json', prefix: '../' },
+    { url: '../../manifest.json', prefix: '../../' },
+    { url: '/onlinestudyplatform/manifest.json', prefix: '/onlinestudyplatform/' },
+    { url: 'manifest.json', prefix: './' }
+  ];
+  for (const c of candidates) {
+    try {
+      const res = await fetch(c.url, { cache: 'no-store' });
+      if (res.ok) {
+        data = await res.json();
+        manifestPrefix = c.prefix;
+        break;
+      }
+    } catch (e) {}
+  }
+
+  if (!data) {
+    note('Could not load <code>manifest.json</code>. Run <code>node scripts/generate-manifest.mjs</code> first and open through a server.', 'danger');
+    return;
+  }
+
+  // Match course directory from ANY segment of location.pathname (works in CPSC259/ or nested subfolders)
+  const parts = decodeURIComponent(location.pathname).split('/').filter(Boolean);
+  const lowerParts = parts.map(p => p.toLowerCase());
+  const currentFile = lowerParts[lowerParts.length - 1] || '';
+
+  let targetCourses = (data.courses || []).filter(c => lowerParts.includes(c.id.toLowerCase()));
+  if (!targetCourses.length) targetCourses = data.courses || [];
+
+  function render(filter) {
+    const term = filter.trim().toLowerCase();
+    list.replaceChildren();
+    let shown = 0;
+
+    for (const course of targetCourses) {
+      const items = (course.items || []).filter(item => {
+        const decodedHref = decodeURIComponent(item.href || '');
+        const fname = (decodedHref.split('/').pop() || '').toLowerCase();
+        if (fname === currentFile || PORTAL_FILES.has(fname)) return false;
+        if (!matchItem(item.title || '', decodedHref)) return false;
+        if (term && !(item.title || '').toLowerCase().includes(term) && !decodedHref.toLowerCase().includes(term)) return false;
+        return true;
+      });
+      if (!items.length) continue;
+      shown++;
+
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      const h = document.createElement('h2');
+      h.textContent = `${course.label} — Mock Lab Quizzes`;
+      const count = document.createElement('span');
+      count.className = 'item-count';
+      count.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      header.append(h, count);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'table-responsive';
+      const table = document.createElement('table');
+      table.className = 'table table-sm table-hover table-striped';
+      table.setAttribute('aria-label', h.textContent);
+      const tbody = document.createElement('tbody');
+
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        const a = document.createElement('a');
+        a.href = manifestPrefix + item.href;
+        a.textContent = item.title;
+        td.append(a);
+        if (item.locked) {
+          const tag = document.createElement('span');
+          tag.textContent = ' 🔒';
+          tag.title = 'Access code required';
+          td.append(tag);
+        }
+        tr.append(td);
+        tbody.append(tr);
+      }
+
+      table.append(tbody);
+      wrap.append(table);
+      card.append(header, wrap);
+      list.append(card);
+    }
+
+    if (!shown) note('No matching items yet.');
+  }
+
+  q.hidden = false;
+  q.addEventListener('input', () => render(q.value));
+  render('');
+  if (data.generatedAt) foot.textContent = 'Last updated ' + new Date(data.generatedAt).toLocaleString('en-US');
+})();
+</script>
+</body>
+</html>
