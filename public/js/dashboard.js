@@ -26,10 +26,20 @@ function parseMeta(bodyJson) {
   }
 }
 
+// 仅在主导航页显示课程根目录下的顶层文件 (/courses/课程名/文件名.html)
+function isTopLevelCourseFile(path) {
+  if (!path || path === '#') return true;
+  const parts = path.replace(/^\/+|\/+$/g, '').split('/');
+  if (parts[0].toLowerCase() !== 'courses') return true;
+  return parts.length === 3;
+}
+
 function groupByCourse(contents) {
   const map = new Map();
   for (const item of contents) {
     const { course, path } = parseMeta(item.body_json);
+    if (!isTopLevelCourseFile(path)) continue;
+
     if (!map.has(course)) map.set(course, []);
     map.get(course).push({
       id: item.id,
@@ -86,7 +96,6 @@ function render(filter = '') {
       a.textContent = item.title;
       td.append(a);
 
-      // 非公开题显示锁图标，测试中题显示 TESTING 标签
       if (item.visibility !== 'public') {
         const lock = document.createElement('span');
         lock.textContent = ' 🔒';
