@@ -1,6 +1,6 @@
 import { verifyJWT } from '../_utils/crypto.js';
 
-const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout'];
+const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout', '/api/auth/send-code'];
 
 function getCookie(request, name) {
   const cookieHeader = request.headers.get('Cookie') || '';
@@ -12,7 +12,7 @@ export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
 
-  // 放行登录、注册、登出接口
+  // 放行登录、注册、登出、发送验证码接口
   if (PUBLIC_PATHS.includes(url.pathname)) {
     return next();
   }
