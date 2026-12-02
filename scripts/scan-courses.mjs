@@ -6,24 +6,35 @@ const outFile = path.resolve('functions/_generated/course-files.js');
 
 const items = [];
 
+function walk(dirPath, courseFolder, courseLabel, relParts = []) {
+  const entries = fs.readdirSync(dirPath, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  for (const entry of entries) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      walk(fullPath, courseFolder, courseLabel, [...relParts, entry.name]);
+    } else if (entry.isFile() && /\.html$/i.test(entry.name)) {
+      const baseTitle = entry.name.replace(/\.html$/i, '');
+      const title = relParts.length > 0 ? `${relParts.join(' / ')} / ${baseTitle}` : baseTitle;
+      const webPath = ['/courses', courseFolder, ...relParts, entry.name].join('/');
+
+      items.push({
+        course: courseLabel,
+        title,
+        path: webPath,
+      });
+    }
+  }
+}
+
 if (fs.existsSync(coursesRoot)) {
   for (const dirEntry of fs.readdirSync(coursesRoot, { withFileTypes: true })) {
     if (!dirEntry.isDirectory()) continue;
 
     const folderName = dirEntry.name;
-    // 把 CPSC259 自动格式化为 CPSC 259，已有空格则保持不变
     const courseLabel = folderName.replace(/^([A-Za-z]+)(\d+)$/, '$1 $2');
-    const dirPath = path.join(coursesRoot, folderName);
-
-    for (const fileEntry of fs.readdirSync(dirPath, { withFileTypes: true })) {
-      if (!fileEntry.isFile() || !fileEntry.name.endsWith('.html')) continue;
-
-      items.push({
-        course: courseLabel,
-        title: fileEntry.name.replace(/\.html$/i, ''),
-        path: `/courses/${folderName}/${fileEntry.name}`,
-      });
-    }
+    walk(path.join(coursesRoot, folderName), folderName, courseLabel);
   }
 }
 
