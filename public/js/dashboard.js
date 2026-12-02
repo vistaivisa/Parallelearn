@@ -5,6 +5,7 @@ const searchInput = document.getElementById('q');
 const footEl = document.getElementById('foot');
 
 let groupedCourses = [];
+let currentRole = 'user';
 
 function showNote(text, kind = 'info') {
   listEl.replaceChildren();
@@ -20,13 +21,14 @@ function parseMeta(bodyJson) {
     return {
       course: obj.course || 'General',
       path: obj.path || '#',
+      releaseAt: obj.release_at || null,
+      retractAt: obj.retract_at || null,
     };
   } catch {
-    return { course: 'General', path: '#' };
+    return { course: 'General', path: '#', releaseAt: null, retractAt: null };
   }
 }
 
-// 仅在主导航页显示课程根目录下的顶层文件 (/courses/课程名/文件名.html)
 function isTopLevelCourseFile(path) {
   if (!path || path === '#') return true;
   const parts = path.replace(/^\/+|\/+$/g, '').split('/');
@@ -34,10 +36,42 @@ function isTopLevelCourseFile(path) {
   return parts.length === 3;
 }
 
+function fmtTime(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+}
+
+function getScheduleInfo(releaseAt, retractAt) {
+  const now = Date.now();
+  const isUpcoming = Boolean(releaseAt && now < Date.parse(releaseAt));
+  const isClosed = Boolean(retractAt && now >= Date.parse(retractAt));
+
+  if (isClosed) {
+    return { isUpcoming: false, text: `Closed ${fmtTime(retractAt)}` };
+  }
+  if (isUpcoming && retractAt) {
+    return { isUpcoming: true, text: `Opens ${fmtTime(releaseAt)} · Closes ${fmtTime(retractAt)}` };
+  }
+  if (isUpcoming) {
+    return { isUpcoming: true, text: `Opens ${fmtTime(releaseAt)}` };
+  }
+  if (retractAt) {
+    return { isUpcoming: false, text: `Closes ${fmtTime(retractAt)}` };
+  }
+  return { isUpcoming: false, text: '' };
+}
+
 function groupByCourse(contents) {
   const map = new Map();
   for (const item of contents) {
-    const { course, path } = parseMeta(item.body_json);
+    const { course, path, releaseAt, retractAt } = parseMeta(item.body_json);
     if (!isTopLevelCourseFile(path)) continue;
 
     if (!map.has(course)) map.set(course, []);
@@ -47,6 +81,8 @@ function groupByCourse(contents) {
       href: encodeURI(path),
       visibility: item.visibility,
       status: item.status,
+      releaseAt,
+      retractAt,
     });
   }
   return Array.from(map.entries())
@@ -90,11 +126,19 @@ function render(filter = '') {
     for (const item of items) {
       const tr = document.createElement('tr');
       const td = document.createElement('td');
+      const sched = getScheduleInfo(item.releaseAt, item.retractAt);
 
-      const a = document.createElement('a');
-      a.href = item.href;
-      a.textContent = item.title;
-      td.append(a);
+      if (sched.isUpcoming && currentRole === 'user') {
+        const span = document.createElement('span');
+        span.className = 'text-muted';
+        span.textContent = item.title;
+        td.append(span);
+      } else {
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.textContent = item.title;
+        td.append(a);
+      }
 
       if (item.visibility !== 'public') {
         const lock = document.createElement('span');
@@ -107,6 +151,12 @@ function render(filter = '') {
         tag.className = 'badge badge-testing';
         tag.textContent = 'TESTING';
         td.append(tag);
+      }
+      if (sched.text) {
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'small text-muted ms-2';
+        metaSpan.textContent = `(${sched.text})`;
+        td.append(metaSpan);
       }
 
       tr.append(td);
@@ -127,6 +177,7 @@ function render(filter = '') {
 async function init() {
   try {
     const { user } = await apiFetch('/api/auth/me');
+    currentRole = user.role;
     document.getElementById('nav-username').textContent = user.username;
     renderRoleBadge(document.getElementById('nav-role-badge'), user.role);
 
