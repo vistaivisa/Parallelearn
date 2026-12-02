@@ -6,6 +6,52 @@ const showAlert = (msg, type = 'danger') => {
   alertBox.textContent = msg;
 };
 
+// 发送验证码 + 60 秒防连点倒计时
+const sendBtn = document.getElementById('btn-send-code');
+const emailInput = document.getElementById('reg-email');
+let countdownTimer = null;
+
+function startCooldown(seconds = 60) {
+  let left = seconds;
+  sendBtn.disabled = true;
+  sendBtn.textContent = `${left}s 后重发`;
+  countdownTimer = setInterval(() => {
+    left--;
+    if (left <= 0) {
+      clearInterval(countdownTimer);
+      sendBtn.disabled = false;
+      sendBtn.textContent = '获取验证码';
+    } else {
+      sendBtn.textContent = `${left}s 后重发`;
+    }
+  }, 1000);
+}
+
+sendBtn.addEventListener('click', async () => {
+  const email = emailInput.value.trim();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAlert('请先输入有效的邮箱地址');
+    emailInput.focus();
+    return;
+  }
+
+  sendBtn.disabled = true;
+  sendBtn.textContent = '发送中...';
+  try {
+    await apiFetch('/api/auth/send-code', {
+      method: 'POST',
+      body: { email, purpose: 'register' },
+    });
+    showAlert('验证码已发送，请查收邮箱（如未收到请检查垃圾邮件箱）', 'success');
+    startCooldown(60);
+  } catch (err) {
+    showAlert(err.message);
+    sendBtn.disabled = false;
+    sendBtn.textContent = '获取验证码';
+  }
+});
+
+// 登录
 document.getElementById('tab-login').addEventListener('submit', async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target));
@@ -17,6 +63,7 @@ document.getElementById('tab-login').addEventListener('submit', async e => {
   }
 });
 
+// 注册
 document.getElementById('tab-register').addEventListener('submit', async e => {
   e.preventDefault();
   const body = Object.fromEntries(new FormData(e.target));
