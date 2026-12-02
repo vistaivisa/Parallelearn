@@ -1,9 +1,8 @@
 import { syncCoursesToDB } from '../_utils/sync-courses.js';
 
-function isWithinSchedule(bodyJson, now = Date.now()) {
+function isNotRetracted(bodyJson, now = Date.now()) {
   try {
     const meta = JSON.parse(bodyJson || '{}');
-    if (meta.release_at && now < Date.parse(meta.release_at)) return false;
     if (meta.retract_at && now >= Date.parse(meta.retract_at)) return false;
     return true;
   } catch {
@@ -37,7 +36,7 @@ export async function onRequestGet({ env, data }) {
 
   const { results } = await stmt.all();
   const visible = user.role === 'user'
-    ? results.filter(c => c.author_id === user.id || isWithinSchedule(c.body_json))
+    ? results.filter(c => c.author_id === user.id || isNotRetracted(c.body_json))
     : results;
 
   const courseMap = new Map();
@@ -47,7 +46,6 @@ export async function onRequestGet({ env, data }) {
     try { meta = JSON.parse(row.body_json || '{}'); } catch {}
     if (!meta.path || !meta.path.toLowerCase().startsWith('/courses/')) continue;
 
-    // 去掉开头的 /courses/，匹配分主页里的 manifestPrefix ('../' 或 '/courses/')
     const relPath = meta.path.replace(/^\/courses\//i, '');
     const courseId = relPath.split('/')[0];
     if (!courseId) continue;
@@ -60,12 +58,14 @@ export async function onRequestGet({ env, data }) {
       });
     }
 
-    // 去掉多余的目录前缀，分主页列表更清爽
     const cleanTitle = (row.title || '').split(' / ').pop();
     courseMap.get(courseId).items.push({
       title: cleanTitle,
       href: encodeURI(relPath),
       locked: row.visibility !== 'public',
+      releaseAt: meta.release_at || null,
+      retractAt: meta.retract_at || null,
+      canPreview: user.role !== 'user',
     });
   }
 
