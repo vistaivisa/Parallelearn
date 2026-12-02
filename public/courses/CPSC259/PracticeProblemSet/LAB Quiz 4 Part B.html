@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice 4 Coding — CPSC 259 | Parallelearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-success-bg: #d1e7dd;
+    --pl-warning: #ffc107;
+    --pl-warning-bg: #fff3cd;
+    --pl-warning-fg: #664d03;
+    --pl-danger: #dc3545;
+    --pl-danger-bg: #f8d7da;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --ide-bg: #1e293b;
+    --ide-gutter: #0f172a;
+    --ide-fg: #e2e8f0;
+    --ide-border: #334155;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* Parallelearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.2rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active { color: #fff; font-weight: 600; }
+  .pl-nav-sep { color: rgba(255, 255, 255, 0.35); user-select: none; }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1240px;
+    margin: 1.4rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Cards */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; border-bottom-color: var(--pl-primary); }
+  .pl-card-header.bg-secondary { background: var(--pl-secondary); color: #fff; border-bottom-color: var(--pl-secondary); }
+  .pl-card-header.bg-success { background: var(--pl-success); color: #fff; border-bottom-color: var(--pl-success); }
+  .pl-card-header.bg-danger { background: var(--pl-danger); color: #fff; border-bottom-color: var(--pl-danger); }
+  .pl-card-header.bg-dark { background: var(--pl-dark); color: #fff; border-bottom-color: var(--pl-dark); }
+  .pl-card-body { padding: 1.1rem 1.25rem; }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.9rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+    line-height: 1.4;
+  }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-sm { padding: 0.25rem 0.62rem; font-size: 0.82rem; }
+  .btn-primary { background: var(--pl-primary); border-color: var(--pl-primary); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+  .btn-info { background: var(--pl-info); border-color: var(--pl-info); color: #000; }
+  .btn-info:hover:not(:disabled) { background: #31d2f2; }
+  .btn-outline-secondary { background: #fff; border-color: var(--pl-secondary); color: var(--pl-secondary); }
+  .btn-outline-secondary:hover:not(:disabled) { background: var(--pl-secondary); color: #fff; }
+  .btn-outline-light { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
+  .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.22em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); font-weight: 500; }
+  .badge-topic { background: #e7f1ff; color: #084298; font-weight: 600; }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-warning { background: var(--pl-warning); color: #000; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Score Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 100px;
+    max-width: 220px;
+  }
+  .pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s ease; }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+
+  /* Overview Page */
+  .overview-wrap { max-width: 1040px; margin: 0 auto; }
+  .overview-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.9rem 1.2rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .overview-score-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .pl-table { width: 100%; border-collapse: collapse; margin: 0; }
+  .pl-table th, .pl-table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td { border-bottom: none; }
+  .pl-table tbody tr:hover { background: #f8f9fa; }
+  .q-link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .q-link-btn:hover { text-decoration: underline; color: var(--pl-primary-hover); }
+  .q-sig-sub {
+    display: block;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive { width: 100%; overflow-x: auto; }
+
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 1rem;
+  }
+  .ref-box {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    font-size: 0.87rem;
+  }
+  .ref-box h3 {
+    margin: 0 0 0.45rem 0;
+    font-size: 0.92rem;
+    color: var(--pl-dark);
+  }
+
+  /* Focus Mode Two-Column Grid (~74% / ~26%) */
+  .pl-focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 74%) minmax(260px, 26%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col, .pl-side-col { min-width: 0; }
+
+  /* Problem Spec & SVG Examples */
+  .spec-block p { margin: 0 0 0.65rem 0; }
+  .spec-block ul { margin: 0.3rem 0 0.75rem 0; padding-left: 1.3rem; }
+  .spec-block li { margin-bottom: 0.25rem; }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.87em;
+    color: #0f172a;
+  }
+  pre.static-code {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.65rem 0.85rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    overflow-x: auto;
+    margin: 0.5rem 0 0.85rem 0;
+    color: #0f172a;
+  }
+  .svg-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 6px;
+    padding: 0.85rem;
+    margin: 0.75rem 0 1rem 0;
+  }
+  .svg-fig {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .svg-cap {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #495057;
+  }
+  .svg-arrow {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--pl-primary);
+    padding: 0 0.25rem;
+  }
+
+  /* IDE Code Editor with Line-Number Gutter */
+  .editor-shell {
+    border: 1px solid var(--ide-border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--ide-bg);
+    margin-top: 0.85rem;
+  }
+  .editor-toolbar {
+    background: #0f172a;
+    color: #cbd5e1;
+    padding: 0.45rem 0.85rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--ide-border);
+    font-size: 0.82rem;
+  }
+  .editor-filename {
+    font-family: Consolas, "Courier New", monospace;
+    font-weight: 600;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .editor-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #38bdf8;
+    display: inline-block;
+  }
+  .editor-body {
+    display: flex;
+    position: relative;
+    height: 320px;
+  }
+  .editor-gutter {
+    width: 46px;
+    background: var(--ide-gutter);
+    color: #64748b;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 12px 8px 12px 4px;
+    text-align: right;
+    user-select: none;
+    overflow: hidden;
+    border-right: 1px solid var(--ide-border);
+    white-space: pre;
+    flex-shrink: 0;
+  }
+  .editor-textarea {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    background: var(--ide-bg);
+    color: var(--ide-fg);
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    tab-size: 4;
+    white-space: pre;
+    overflow: auto;
+  }
+  .editor-hint {
+    background: #0f172a;
+    color: #94a3b8;
+    border-top: 1px solid var(--ide-border);
+    padding: 0.32rem 0.85rem;
+    font-size: 0.76rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Parallelearn Test Results Accordion */
+  .score-banner {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 0.85rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .score-banner.full { color: var(--pl-success); }
+  .score-banner.partial { color: #b45309; }
+  .score-banner.zero { color: var(--pl-danger); }
+
+  .test-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .test-item {
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+  }
+  .test-summary {
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    background: #f8f9fa;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+    user-select: none;
+  }
+  .test-summary::-webkit-details-marker { display: none; }
+  .test-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .test-icon { font-weight: 800; font-size: 1rem; }
+  .test-icon.pass { color: var(--pl-success); }
+  .test-icon.fail { color: var(--pl-danger); }
+  .test-pts {
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .test-pts.pass { background: var(--pl-success-bg); color: #0f5132; }
+  .test-pts.fail { background: var(--pl-danger-bg); color: #842029; }
+  .test-detail {
+    padding: 0.8rem 1rem;
+    border-top: 1px solid var(--pl-border);
+    font-size: 0.85rem;
+    background: #fff;
+  }
+  .test-diag {
+    padding: 0.55rem 0.75rem;
+    border-radius: 5px;
+    margin-bottom: 0.7rem;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+  }
+  .test-diag.err { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f5c2c7; }
+  .test-diag.ok { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #badbcc; }
+
+  .subcase-block {
+    border: 1px solid #e9ecef;
+    border-radius: 5px;
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 0.6rem;
+    background: #fcfcfd;
+  }
+  .subcase-block:last-child { margin-bottom: 0; }
+  .subcase-hdr {
+    font-weight: 600;
+    margin-bottom: 0.45rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+  .io-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.6rem;
+  }
+  .io-pane label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--pl-muted);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+  .io-pre {
+    margin: 0;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 0.45rem 0.6rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.8rem;
+    line-height: 1.38;
+    overflow-x: auto;
+    white-space: pre;
+    color: #0f172a;
+  }
+
+  /* Reference Solution Panel */
+  .ref-sol-code {
+    background: var(--ide-bg);
+    color: var(--ide-fg);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    overflow-x: auto;
+    margin: 0 0 0.85rem 0;
+    white-space: pre;
+  }
+  .explain-cn {
+    margin: 0.55rem 0 0 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  /* Right Sidebar */
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .side-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td { border-top: none; }
+  .side-table td:first-child { color: #495057; white-space: nowrap; width: 42%; }
+
+  .side-nav-btns {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
+
+  .jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .jump-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .jump-btn {
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #fff;
+    color: #495057;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
+  .jump-btn.full { background: var(--pl-success-bg); border-color: var(--pl-success); color: #0f5132; }
+  .jump-btn.partial { background: var(--pl-warning-bg); border-color: #d97706; color: var(--pl-warning-fg); }
+  .jump-btn.zero { background: var(--pl-danger-bg); border-color: var(--pl-danger); color: #842029; }
+  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+
+  /* Toast Banner (No alert()) */
+  .toast-msg {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--pl-dark);
+    color: #fff;
+    padding: 0.55rem 0.95rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 999;
+  }
+  .toast-msg.show { opacity: 1; }
+
+  @media (max-width: 920px) {
+    .pl-focus-grid { grid-template-columns: 1fr; }
+    .editor-body { height: 270px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
+    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="text-decoration:none;">← Course Portal</a></li>
+      <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+<div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================================
+     1. BINARY TREE UTILITIES, ROTATED ASCII PRINTER & SVG RENDERER
+     ========================================================================= */
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // Build tree from nested array [val, left, right] or null
+  function buildTree(spec, idCounter) {
+    if (spec === null || spec === undefined) return null;
+    const [val, l, r] = spec;
+    const node = {
+      data: val,
+      left: buildTree(l, idCounter),
+      right: buildTree(r, idCounter),
+      __id: idCounter.next++,
+      __alloc: false,
+      __freed: false
+    };
+    return node;
+  }
+
+  // Deep clone purely for reference comparison
+  function cloneSpec(nd) {
+    if (!nd) return null;
+    return [nd.data, cloneSpec(nd.left), cloneSpec(nd.right)];
+  }
+
+  // CPSC 259 Parallelearn 90°-CCW rotated tree print (right top, root left, left bottom)
+  function formatRotatedTree(nd, depth = 0, visited = new Set()) {
+    if (!nd) return depth === 0 ? '(empty)' : '';
+    if (visited.has(nd)) return '    '.repeat(depth) + '[CYCLE DETECTED]';
+    visited.add(nd);
+    const lines = [];
+    if (nd.right) lines.push(formatRotatedTree(nd.right, depth + 1, visited));
+    lines.push('    '.repeat(depth) + nd.data + (nd.__freed ? ' [FREED!]' : ''));
+    if (nd.left) lines.push(formatRotatedTree(nd.left, depth + 1, visited));
+    return lines.join('\n');
+  }
+
+  function collectNodeIds(nd, set = new Set(), visited = new Set()) {
+    if (!nd || visited.has(nd)) return set;
+    visited.add(nd);
+    if (nd.__id !== undefined) set.add(nd.__id);
+    collectNodeIds(nd.left, set, visited);
+    collectNodeIds(nd.right, set, visited);
+    return set;
+  }
+
+  function hasFreedNode(nd, visited = new Set()) {
+    if (!nd || visited.has(nd)) return false;
+    visited.add(nd);
+    if (nd.__freed) return true;
+    return hasFreedNode(nd.left, visited) || hasFreedNode(nd.right, visited);
+  }
+
+  function hasCycle(nd, visited = new Set()) {
+    if (!nd) return false;
+    if (visited.has(nd)) return true;
+    visited.add(nd);
+    return hasCycle(nd.left, visited) || hasCycle(nd.right, visited);
+  }
+
+  function treesEqualStruct(a, b, visA = new Set()) {
+    if (!a && !b) return true;
+    if (!a || !b) return false;
+    if (visA.has(a)) return false;
+    visA.add(a);
+    if (a.data !== b.data) return false;
+    return treesEqualStruct(a.left, b.left, visA) && treesEqualStruct(a.right, b.right, visA);
+  }
+
+  function collectKeysSorted(nd, out = [], visited = new Set()) {
+    if (!nd || visited.has(nd)) return out;
+    visited.add(nd);
+    out.push(nd.data);
+    collectKeysSorted(nd.left, out, visited);
+    collectKeysSorted(nd.right, out, visited);
+    return out.sort((x, y) => x - y);
+  }
+
+  // CPSC 259 BST property: left < x, right >= x
+  function checkBSTProperty(nd, minVal = -Infinity, maxVal = Infinity, visited = new Set()) {
+    if (!nd) return true;
+    if (visited.has(nd)) return false;
+    visited.add(nd);
+    if (nd.data < minVal || nd.data >= maxVal) return false;
+    return checkBSTProperty(nd.left, minVal, nd.data, visited) &&
+           checkBSTProperty(nd.right, nd.data, maxVal, visited);
+  }
+
+  // Inline SVG visual tree renderer for problem specifications
+  function renderSpecSVG(spec, highlightSet = new Set()) {
+    const root = buildTree(spec, { next: 1 });
+    if (!root) {
+      return `<svg width="90" height="44" viewBox="0 0 90 44"><text x="45" y="26" text-anchor="middle" font-size="12" fill="#6c757d" font-style="italic">(empty)</text></svg>`;
+    }
+    const coords = new Map();
+    let xIdx = 0, maxDepth = 0;
+    function assign(nd, d) {
+      if (!nd) return;
+      assign(nd.left, d + 1);
+      coords.set(nd, { x: xIdx * 34 + 22, y: d * 42 + 22 });
+      xIdx++;
+      if (d > maxDepth) maxDepth = d;
+      assign(nd.right, d + 1);
+    }
+    assign(root, 0);
+    const w = Math.max(80, xIdx * 34 + 12);
+    const h = (maxDepth + 1) * 42 + 10;
+    let edges = '', nodes = '';
+    function draw(nd) {
+      if (!nd) return;
+      const p = coords.get(nd);
+      if (nd.left) {
+        const c = coords.get(nd.left);
+        edges += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#64748b" stroke-width="1.8"/>`;
+      }
+      if (nd.right) {
+        const c = coords.get(nd.right);
+        edges += `<line x1="${p.x}" y1="${p.y}" x2="${c.x}" y2="${c.y}" stroke="#64748b" stroke-width="1.8"/>`;
+      }
+      const hl = highlightSet.has(nd.data);
+      nodes += `<circle cx="${p.x}" cy="${p.y}" r="14" fill="${hl ? '#fef3c7' : '#ffffff'}" stroke="${hl ? '#d97706' : '#002145'}" stroke-width="${hl ? '2.4' : '1.8'}"/>`;
+      nodes += `<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-family="Consolas, monospace" font-size="11.5" font-weight="700" fill="#0f172a">${nd.data}</text>`;
+      draw(nd.left);
+      draw(nd.right);
+    }
+    draw(root);
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Tree Diagram">${edges}${nodes}</svg>`;
+  }
+
+  /* =========================================================================
+     2. ROCK-SOLID IN-BROWSER C-SUBSET TRANSPILER & SANDBOX EVALUATOR
+     ========================================================================= */
+  const C_TYPES_RE = '(?:(?:const|static|unsigned|signed)\\s+)*(?:struct\\s+BinaryNode|BinaryNode|int|long|short|char|double|float|bool|void)';
+
+  // Strip pointer stars from comma-separated C declarators: "*a = x, *b = y" -> "a = x, b = y"
+  function cleanDeclaratorList(rest) {
+    let out = '';
+    let depth = 0;
+    let atStart = true;
+    for (let i = 0; i < rest.length; i++) {
+      const ch = rest[i];
+      if (ch === '(' || ch === '[') { depth++; out += ch; atStart = false; continue; }
+      if (ch === ')' || ch === ']') { depth--; out += ch; atStart = false; continue; }
+      if (ch === ',' && depth === 0) { out += ','; atStart = true; continue; }
+      if (atStart) {
+        if (ch === ' ' || ch === '\t') { out += ch; continue; }
+        if (ch === '*') continue; // strip declarator pointer star
+        atStart = false;
+      }
+      out += ch;
+    }
+    return out;
+  }
+
+  function transpileCtoJS(rawCode, targetFnName) {
+    // Step 1: Protect string & char literals
+    const literals = [];
+    let code = rawCode.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, (m) => {
+      const idx = literals.length;
+      literals.push(m);
+      return `__LIT_${idx}__`;
+    });
+
+    // Step 2: Strip comments
+    code = code.replace(/\/\*[\s\S]*?\*\//g, '');
+    code = code.replace(/\/\/[^\n]*/g, '');
+
+    // Step 3: Handle simple #define NAME VALUE and strip other preprocessor directives
+    const defines = [];
+    code = code.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+([^\n]+)$/gm, (_, name, val) => {
+      defines.push(`const ${name} = ${val.trim()};`);
+      return '';
+    });
+    code = code.replace(/^\s*#[^\n]*$/gm, '');
+
+    // Step 4: Strip struct BinaryNode / typedef struct BinaryNode definitions
+    code = code.replace(/typedef\s+struct(?:\s+\w+)?\s*\{[\s\S]*?\}\s*\w+\s*;/g, '');
+    code = code.replace(/struct\s+BinaryNode\s*\{[\s\S]*?\}\s*;/g, '');
+
+    // Step 5: Replace NULL / nullptr and pointer arrow ->
+    code = code.replace(/\b(NULL|nullptr)\b/g, 'null');
+    code = code.replace(/->/g, '.');
+
+    // Step 6: Replace malloc(...) (with optional cast) and free(...)
+    code = code.replace(/(?:\(\s*(?:struct\s+)?BinaryNode\s*\*+\s*\)\s*)?\bmalloc\s*\(\s*(?:sizeof\s*\([^)]*\)|[^)]*)\s*\)/g, '__malloc()');
+    code = code.replace(/\bfree\s*\(/g, '__free(');
+
+    // Step 7: Strip remaining C type casts like (BinaryNode*) or (struct BinaryNode*) or (int)
+    code = code.replace(/\(\s*(?:struct\s+)?BinaryNode\s*\*+\s*\)/g, '');
+    code = code.replace(/\(\s*(?:int|long|short|double|float)\s*\)/g, '');
+
+    // Step 8: Strip standalone C forward declarations (prototypes ending with ;)
+    const protoRe = new RegExp(`^\\s*${C_TYPES_RE}\\s*(?:\\*+\\s*)?[A-Za-z_]\\w*\\s*\\([^;{}]*\\)\\s*;\\s*$`, 'gm');
+    code = code.replace(protoRe, '');
+
+    // Step 9: Convert C function definitions to JS functions with __guard()
+    const fnRe = new RegExp(`(${C_TYPES_RE})\\s*(?:\\*+\\s*)?([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
+    code = code.replace(fnRe, (full, retType, fnName, params) => {
+      // Guard against mistakenly matching control flow (defensive)
+      if (['if', 'while', 'for', 'switch', 'else'].includes(fnName)) return full;
+      const trimmed = params.trim();
+      let jsParams = '';
+      if (trimmed && trimmed !== 'void') {
+        jsParams = trimmed.split(',').map(p => {
+          const m = p.trim().match(/([A-Za-z_]\w*)\s*(?:\[\s*\])?$/);
+          return m ? m[1] : p.trim();
+        }).join(', ');
+      }
+      return `function ${fnName}(${jsParams}) { __guard();`;
+    });
+
+    // Step 10: Convert C for-loop init declarations: for (int i = 0; ...)
+    const forDeclRe = new RegExp(`\\bfor\\s*\\(\\s*${C_TYPES_RE}\\s*(?:\\*+\\s*)?`, 'g');
+    code = code.replace(forDeclRe, 'for (let ');
+
+    // Step 11: Convert C local variable declarations line-by-line / statement-by-statement
+    const varDeclRe = new RegExp(`(^|[{;])(\\s*)${C_TYPES_RE}(\\s*\\*+\\s*|\\s+)([^;{}]+;)`, 'gm');
+    // Run twice to catch consecutive declarations separated by ; on the same line
+    for (let pass = 0; pass < 3; pass++) {
+      code = code.replace(varDeclRe, (full, prefix, ws, starsOrWs, rest) => {
+        // Avoid matching `return ...;`
+        if (/^\s*return\b/.test(rest)) return full;
+        return `${prefix}${ws}let ${cleanDeclaratorList(rest)}`;
+      });
+    }
+
+    // Step 12: Inject __guard() into while / for loop bodies
+    code = code.replace(/\b(while|for)\s*\(([^)]*)\)\s*\{/g, '$1 ($2) { __guard();');
+
+    // Step 13: Restore string & char literals
+    code = code.replace(/__LIT_(\d+)__/g, (_, i) => literals[Number(i)]);
+
+    const finalJS = `
+      "use strict";
+      const INT_MIN = -2147483648;
+      const INT_MAX = 2147483647;
+      const TRUE = 1;
+      const FALSE = 0;
+      const max = (a, b) => (a > b ? a : b);
+      const min = (a, b) => (a < b ? a : b);
+      ${defines.join('\n')}
+      ${code}
+      if (typeof ${targetFnName} !== 'function') {
+        throw new Error('Function "${targetFnName}" is not defined or has a syntax error.');
+      }
+      return ${targetFnName};
+    `;
+    return finalJS;
+  }
+
+  function compileStudentFunction(rawCode, targetFnName) {
+    try {
+      const jsSource = transpileCtoJS(rawCode, targetFnName);
+      // Verify syntax by constructing the factory function
+      const factory = new Function('__malloc', '__free', '__guard', jsSource);
+      // Test binding with dummy hooks to verify targetFnName exists
+      const fn = factory(() => ({}), () => {}, () => {});
+      if (typeof fn !== 'function') {
+        return { ok: false, error: `Could not locate function "${targetFnName}".` };
+      }
+      return { ok: true, factory };
+    } catch (err) {
+      return { ok: false, error: `Compilation Error: ${err.message}` };
+    }
+  }
+
+  function executeSandboxed(factory, args) {
+    let steps = 0;
+    const idCounter = { next: 10000 };
+    const tracker = {
+      allocCount: 0,
+      freedCount: 0,
+      freedIds: new Set(),
+      memError: null
+    };
+
+    function __guard() {
+      steps++;
+      if (steps > 5000) {
+        const e = new Error('Stack Overflow / Infinite Recursion (exceeded 5,000 calls/iterations). Check your base case!');
+        e.__kind = 'overflow';
+        throw e;
+      }
+    }
+
+    function __malloc() {
+      tracker.allocCount++;
+      return {
+        data: 0,
+        left: null,
+        right: null,
+        __id: idCounter.next++,
+        __alloc: true,
+        __freed: false
+      };
+    }
+
+    function __free(ptr) {
+      if (ptr === null || ptr === undefined) return; // free(NULL) is a valid no-op in C
+      if (typeof ptr !== 'object' || !('data' in ptr)) {
+        tracker.memError = 'Invalid free(): argument is not a valid BinaryNode pointer.';
+        return;
+      }
+      if (ptr.__freed) {
+        tracker.memError = `Double free detected on node (${ptr.data})!`;
+        return;
+      }
+      ptr.__freed = true;
+      tracker.freedCount++;
+      tracker.freedIds.add(ptr.__id);
+    }
+
+    try {
+      const fn = factory(__malloc, __free, __guard);
+      let result = fn(...args);
+      return { ok: true, result, tracker };
+    } catch (err) {
+      if (err.__kind === 'overflow') {
+        return { ok: false, error: err.message, tracker };
+      }
+      if (err instanceof TypeError && /null|undefined/i.test(err.message)) {
+        return {
+          ok: false,
+          error: 'Segmentation Fault (NULL pointer dereference — verify nd != NULL before accessing nd->data, nd->left, or nd->right).',
+          tracker
+        };
+      }
+      if (err instanceof RangeError) {
+        return {
+          ok: false,
+          error: 'Stack Overflow (maximum call stack size exceeded — check your recursive base case).',
+          tracker
+        };
+      }
+      return { ok: false, error: `Runtime Error: ${err.message}`, tracker };
+    }
+  }
+
+  /* =========================================================================
+     3. THE 10 FIXED CPSC 259 PRACTICE 4-STYLE CODING PROBLEMS
+     ========================================================================= */
+  const STRUCT_REF_CODE = `typedef struct BinaryNode {
+    int data;
+    struct BinaryNode* left;
+    struct BinaryNode* right;
+} BinaryNode;`;
+
+  const PROBLEMS = [
+    // --------------------------- Q1: CountLeaves ---------------------------
+    {
+      num: 1, id: 'Q1', filename: 'count_leaves.c', fnName: 'CountLeaves',
+      title: 'Count Leaf Nodes', topic: 'Tree Recursion',
+      sig: 'int CountLeaves(BinaryNode* nd)',
+      specHtml: `<p>Write a recursive C function <code class="inline">CountLeaves(BinaryNode* nd)</code> that returns the total number of <strong>leaf nodes</strong> in the binary tree rooted at <code class="inline">nd</code>.</p>
+        <ul>
+          <li>A <strong>leaf node</strong> is a node whose <code class="inline">left</code> and <code class="inline">right</code> pointers are both <code class="inline">NULL</code>.</li>
+          <li>An empty tree (<code class="inline">nd == NULL</code>) has <code class="inline">0</code> leaves.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([10, [5, [2, null, null], [7, null, null]], [15, null, [20, null, null]]], new Set([2, 7, 20]))}<span class="svg-cap">Highlighted leaves: 2, 7, 20 → returns 3</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns the number of leaf nodes in the binary tree rooted at nd.
+ */
+int CountLeaves(BinaryNode* nd) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int CountLeaves(BinaryNode* nd) {
+    if (nd == NULL)
+        return 0;
+    if (nd->left == NULL && nd->right == NULL)
+        return 1;
+    return CountLeaves(nd->left) + CountLeaves(nd->right);
+}`,
+      explainEn: 'Two base cases: an empty subtree contributes 0 leaves, and a leaf node (both children NULL) contributes 1. Otherwise, recursively sum the leaf counts of the left and right subtrees (post-order pattern, O(n) time).',
+      explainCn: '兩個終止條件：空節點回傳 0；葉節點（左右皆為 NULL）回傳 1。其餘節點遞迴加總左右子樹的葉節點數（後序遍歷，時間複雜度 O(n)）。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Single-Node Trees', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: 0 },
+            { label: 'Single root node', tree: [42, null, null], expected: 1 }
+          ]
+        },
+        {
+          name: 'Test 2: Chain & Small Trees', pts: 3,
+          cases: [
+            { label: 'Left-skewed chain (4 nodes)', tree: [10, [8, [6, [4, null, null], null], null], null], expected: 1 },
+            { label: '3-node complete tree', tree: [10, [5, null, null], [15, null, null]], expected: 2 }
+          ]
+        },
+        {
+          name: 'Test 3: Larger Asymmetric & Perfect Trees', pts: 4,
+          cases: [
+            { label: '9-node asymmetric tree', tree: [50, [25, [10, null, [15, null, null]], [30, null, null]], [75, [60, null, null], [90, [80, null, null], null]]], expected: 4 },
+            { label: '7-node perfect tree', tree: [1, [2, [4, null, null], [5, null, null]], [3, [6, null, null], [7, null, null]]], expected: 4 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: formatRotatedTree(root), expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        const act = typeof res.result === 'boolean' ? (res.result ? 1 : 0) : res.result;
+        return { pass: act === tc.expected, input: formatRotatedTree(root), expected: String(tc.expected), actual: String(act) };
+      }
+    },
+
+    // --------------------------- Q2: SumGreater ---------------------------
+    {
+      num: 2, id: 'Q2', filename: 'sum_greater.c', fnName: 'SumGreater',
+      title: 'Sum Nodes Strictly Greater Than Threshold', topic: 'Tree Recursion',
+      sig: 'int SumGreater(BinaryNode* nd, int threshold)',
+      specHtml: `<p>Write a recursive C function <code class="inline">SumGreater(BinaryNode* nd, int threshold)</code> that returns the sum of the <code class="inline">data</code> values of all nodes in the binary tree (not necessarily a BST) whose <code class="inline">data</code> is <strong>strictly greater</strong> than <code class="inline">threshold</code> (<code class="inline">nd-&gt;data &gt; threshold</code>).</p>
+        <ul>
+          <li>If the tree is empty or no node exceeds <code class="inline">threshold</code>, return <code class="inline">0</code>.</li>
+          <li>Do <strong>not</strong> assume the tree is a Binary Search Tree; you must inspect both subtrees.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([12, [25, [8, null, null], [15, null, null]], [10, null, [30, null, null]]], new Set([25, 15, 30]))}<span class="svg-cap">threshold = 12 → 25 + 15 + 30 = 70</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns the sum of data values of all nodes strictly greater than threshold.
+ */
+int SumGreater(BinaryNode* nd, int threshold) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int SumGreater(BinaryNode* nd, int threshold) {
+    if (nd == NULL)
+        return 0;
+    int add = (nd->data > threshold) ? nd->data : 0;
+    return add + SumGreater(nd->left, threshold) + SumGreater(nd->right, threshold);
+}`,
+      explainEn: 'Base case: empty tree returns 0. Otherwise, include nd->data only if nd->data > threshold, and add the recursive sums of both subtrees. Because the tree is not guaranteed to be a BST, both subtrees must always be visited (O(n)).',
+      explainCn: '空節點回傳 0；否則判斷 nd->data > threshold 決定是否計入當前節點值，並遞迴加上左右子樹之和。注意本題是一般二元樹而非 BST，不可剪枝，必須完整走訪（O(n)）。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Boundary Single-Node Cases', pts: 2,
+          cases: [
+            { label: 'Empty tree (threshold = 5)', tree: null, thresh: 5, expected: 0 },
+            { label: 'Single node equal to threshold (strict >)', tree: [10, null, null], thresh: 10, expected: 0 },
+            { label: 'Single node greater than threshold', tree: [11, null, null], thresh: 10, expected: 11 }
+          ]
+        },
+        {
+          name: 'Test 2: Negative Values & Zero Matches', pts: 3,
+          cases: [
+            { label: 'All values <= threshold', tree: [5, [2, null, null], [8, null, null]], thresh: 8, expected: 0 },
+            { label: 'Negative keys with threshold = -10', tree: [-15, [-5, [-20, null, null], [-2, null, null]], [-10, null, [4, null, null]]], thresh: -10, expected: -3 }
+          ]
+        },
+        {
+          name: 'Test 3: Non-BST Mixed Tree', pts: 4,
+          cases: [
+            { label: '8-node non-BST (threshold = 12)', tree: [12, [25, [8, null, null], [15, [12, null, null], null]], [10, [18, null, null], [30, null, null]]], thresh: 12, expected: 88 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const res = executeSandboxed(factory, [root, tc.thresh]);
+        const inp = `threshold = ${tc.thresh}\n` + formatRotatedTree(root);
+        if (!res.ok) return { pass: false, input: inp, expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        return { pass: res.result === tc.expected, input: inp, expected: String(tc.expected), actual: String(res.result) };
+      }
+    },
+
+    // --------------------------- Q3: IsFull (Practice 4 Q5) ---------------------------
+    {
+      num: 3, id: 'Q3', filename: 'is_full.c', fnName: 'IsFull',
+      title: 'Test Full Binary Tree Property (Practice 4 Q5)', topic: 'Tree Property',
+      sig: 'int IsFull(BinaryNode* nd)',
+      specHtml: `<p><em>(Direct CPSC 259 Practice 4 Q5 Style)</em> Write a recursive function <code class="inline">IsFull(BinaryNode* nd)</code> that returns <code class="inline">1</code> if the binary tree rooted at <code class="inline">nd</code> satisfies the <strong>full</strong> property, and <code class="inline">0</code> otherwise.</p>
+        <ul>
+          <li>A binary tree is <strong>full</strong> if every node has either <strong>0 children</strong> (leaf) or <strong>2 children</strong>.</li>
+          <li>An empty tree (<code class="inline">nd == NULL</code>) is considered full and must return <code class="inline">1</code>.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([1, [2, null, null], [3, [4, null, null], [5, null, null]]])}<span class="svg-cap">Full → returns 1</span></div>
+        <div class="svg-fig">${renderSpecSVG([1, [2, null, [4, null, null]], [3, null, null]], new Set([2]))}<span class="svg-cap">Non-full (node 2 has 1 child) → returns 0</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns 1 if the subtree rooted at nd is full, 0 otherwise.
+ */
+int IsFull(BinaryNode* nd) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int IsFull(BinaryNode* nd) {
+    if (nd == NULL)
+        return 1;
+    if (nd->left == NULL && nd->right == NULL)
+        return 1;
+    if (nd->left != NULL && nd->right != NULL)
+        return IsFull(nd->left) && IsFull(nd->right);
+    return 0;
+}`,
+      explainEn: 'Handle 4 cases cleanly: NULL -> 1; leaf (0 children) -> 1; 2 children -> both subtrees must be full; exactly 1 child -> 0.',
+      explainCn: '完整覆蓋四種情境：空樹回傳 1；葉節點（0 子節點）回傳 1；雙子節點回傳左右子樹皆滿的邏輯與（&&）；單子節點直接回傳 0。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Single-Node Trees', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: 1 },
+            { label: 'Single node', tree: [7, null, null], expected: 1 }
+          ]
+        },
+        {
+          name: 'Test 2: Small Full vs Non-Full Trees', pts: 3,
+          cases: [
+            { label: '2-node tree (only right child)', tree: [1, null, [2, null, null]], expected: 0 },
+            { label: 'Full 5-node asymmetric tree', tree: [1, [2, null, null], [3, [4, null, null], [5, null, null]]], expected: 1 }
+          ]
+        },
+        {
+          name: 'Test 3: Deep Violations & Large Full Tree', pts: 4,
+          cases: [
+            { label: 'Deep non-full (violation at depth 3)', tree: [1, [2, null, null], [3, [4, [6, null, null], null], [5, null, null]]], expected: 0 },
+            { label: 'Full 7-node zigzag tree', tree: [1, [2, null, null], [3, [4, [6, null, null], [7, null, null]], [5, null, null]]], expected: 1 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: formatRotatedTree(root), expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        const act = typeof res.result === 'boolean' ? (res.result ? 1 : 0) : res.result;
+        return { pass: act === tc.expected, input: formatRotatedTree(root), expected: String(tc.expected), actual: String(act) };
+      }
+    },
+
+    // --------------------------- Q4: Flip (Practice 4 Q4) ---------------------------
+    {
+      num: 4, id: 'Q4', filename: 'treeflip.c', fnName: 'Flip',
+      title: 'Horizontally Flip Binary Tree In-Place (Practice 4 Q4)', topic: 'In-Place Mutation',
+      sig: 'BinaryNode* Flip(BinaryNode* nd)',
+      specHtml: `<p><em>(Direct CPSC 259 Practice 4 Q4 Style)</em> Write a recursive function <code class="inline">Flip(BinaryNode* nd)</code> that mirrors the binary tree horizontally (around a vertical axis) and returns its root.</p>
+        <ul>
+          <li>Modify the <strong>original tree in-place</strong> by reassigning <code class="inline">left</code> and <code class="inline">right</code> pointers.</li>
+          <li>Do <strong>NOT</strong> call <code class="inline">malloc</code> or <code class="inline">free</code>; all original nodes must be reused.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([1, [2, null, null], [3, [4, [6, null, null], [7, null, null]], [5, null, null]]])}<span class="svg-cap">Before Flip()</span></div>
+        <span class="svg-arrow">→</span>
+        <div class="svg-fig">${renderSpecSVG([1, [3, [5, null, null], [4, [7, null, null], [6, null, null]]], [2, null, null]])}<span class="svg-cap">After Flip()</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Flips a binary tree horizontally in-place using original nodes.
+ * Returns the root of the flipped tree.
+ */
+BinaryNode* Flip(BinaryNode* nd) {
+    // complete your code here
+    return NULL;
+}`,
+      solution: `BinaryNode* Flip(BinaryNode* nd) {
+    if (nd == NULL)
+        return NULL;
+    BinaryNode* flipped_left = Flip(nd->left);
+    BinaryNode* flipped_right = Flip(nd->right);
+    nd->left = flipped_right;
+    nd->right = flipped_left;
+    return nd;
+}`,
+      explainEn: 'Base case: NULL returns NULL. Recursively flip left and right subtrees, then swap nd->left and nd->right using temporary pointers (so neither pointer is overwritten prematurely) and return nd.',
+      explainCn: '空節點回傳 NULL。先遞迴翻轉左右子樹並以暫存指標保存，再將 nd->left 與 nd->right 互換後回傳 nd，全程不呼叫 malloc/free。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Single-Node Trees', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: null },
+            { label: 'Single node', tree: [10, null, null], expected: [10, null, null] }
+          ]
+        },
+        {
+          name: 'Test 2: 2-Node & 3-Node Trees', pts: 3,
+          cases: [
+            { label: 'Left child becomes right child', tree: [1, [2, null, null], null], expected: [1, null, [2, null, null]] },
+            { label: '3-node tree', tree: [1, [2, null, null], [3, null, null]], expected: [1, [3, null, null], [2, null, null]] }
+          ]
+        },
+        {
+          name: 'Test 3: Practice 4 Q4 7-Node Tree', pts: 4,
+          cases: [
+            {
+              label: '7-node asymmetric tree',
+              tree: [1, [2, null, null], [3, [4, [6, null, null], [7, null, null]], [5, null, null]]],
+              expected: [1, [3, [5, null, null], [4, [7, null, null], [6, null, null]]], [2, null, null]]
+            }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const origIds = collectNodeIds(root);
+        const inpStr = formatRotatedTree(root);
+        const expRoot = buildTree(tc.expected, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: inpStr, expected: formatRotatedTree(expRoot), actual: 'ERROR', error: res.error };
+        if (res.tracker.allocCount > 0 || res.tracker.freedCount > 0) {
+          return { pass: false, input: inpStr, expected: formatRotatedTree(expRoot), actual: formatRotatedTree(res.result), error: `Do NOT use malloc or free in Flip! (malloc calls: ${res.tracker.allocCount}, free calls: ${res.tracker.freedCount})` };
+        }
+        const newIds = collectNodeIds(res.result);
+        const sameNodes = origIds.size === newIds.size && [...origIds].every(id => newIds.has(id));
+        const structOk = treesEqualStruct(res.result, expRoot);
+        let err = null;
+        if (structOk && !sameNodes) err = 'Returned tree does not reuse the exact original node pointers.';
+        return { pass: structOk && sameNodes, input: inpStr, expected: formatRotatedTree(expRoot), actual: formatRotatedTree(res.result), error: err };
+      }
+    },
+
+    // --------------------------- Q5: AreIdentical ---------------------------
+    {
+      num: 5, id: 'Q5', filename: 'are_identical.c', fnName: 'AreIdentical',
+      title: 'Check Structural & Value Identity of Two Trees', topic: 'Dual-Tree Recursion',
+      sig: 'int AreIdentical(BinaryNode* t1, BinaryNode* t2)',
+      specHtml: `<p>Write a recursive function <code class="inline">AreIdentical(BinaryNode* t1, BinaryNode* t2)</code> that returns <code class="inline">1</code> if the two binary trees have the <strong>exact same structure</strong> and the <strong>exact same <code class="inline">data</code> values</strong> at every corresponding node, and <code class="inline">0</code> otherwise.</p>
+        <ul>
+          <li>Two empty trees (<code class="inline">t1 == NULL &amp;&amp; t2 == NULL</code>) are identical (return <code class="inline">1</code>).</li>
+          <li>Do not modify either tree.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([5, [3, null, null], [8, null, null]])}<span class="svg-cap">t1</span></div>
+        <div class="svg-fig">${renderSpecSVG([5, [8, null, null], [3, null, null]])}<span class="svg-cap">t2 (mirrored → returns 0)</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns 1 if t1 and t2 have identical structure and data, 0 otherwise.
+ */
+int AreIdentical(BinaryNode* t1, BinaryNode* t2) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int AreIdentical(BinaryNode* t1, BinaryNode* t2) {
+    if (t1 == NULL && t2 == NULL)
+        return 1;
+    if (t1 == NULL || t2 == NULL)
+        return 0;
+    if (t1->data != t2->data)
+        return 0;
+    return AreIdentical(t1->left, t2->left) && AreIdentical(t1->right, t2->right);
+}`,
+      explainEn: 'Simultaneously traverse t1 and t2: if both are NULL return 1; if only one is NULL or their data differ return 0; otherwise return AreIdentical(left) && AreIdentical(right).',
+      explainCn: '同步遞迴比較兩棵樹：皆為 NULL 回傳 1；僅單側為 NULL 或節點值不同回傳 0；其餘回傳左右子樹各自相等的邏輯與（&&）。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Asymmetric NULL Cases', pts: 2,
+          cases: [
+            { label: 'Both NULL', t1: null, t2: null, expected: 1 },
+            { label: 't1 NULL, t2 non-NULL', t1: null, t2: [5, null, null], expected: 0 },
+            { label: 't1 non-NULL, t2 NULL', t1: [5, null, null], t2: null, expected: 0 }
+          ]
+        },
+        {
+          name: 'Test 2: Identical vs Value Mismatch', pts: 3,
+          cases: [
+            { label: 'Identical 5-node trees', t1: [10, [4, [1, null, null], null], [12, null, [15, null, null]]], t2: [10, [4, [1, null, null], null], [12, null, [15, null, null]]], expected: 1 },
+            { label: 'Same structure, 1 leaf differs', t1: [10, [4, [1, null, null], null], [12, null, [15, null, null]]], t2: [10, [4, [2, null, null], null], [12, null, [15, null, null]]], expected: 0 }
+          ]
+        },
+        {
+          name: 'Test 3: Same Keys Different Structure', pts: 4,
+          cases: [
+            { label: 'Mirrored trees (same keys)', t1: [5, [3, null, null], [8, null, null]], t2: [5, [8, null, null], [3, null, null]], expected: 0 },
+            { label: 'Left chain vs right chain', t1: [1, [2, [3, null, null], null], null], t2: [1, null, [2, null, [3, null, null]]], expected: 0 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const r1 = buildTree(tc.t1, { next: 1 });
+        const r2 = buildTree(tc.t2, { next: 500 });
+        const res = executeSandboxed(factory, [r1, r2]);
+        const inp = `--- t1 ---\n${formatRotatedTree(r1)}\n--- t2 ---\n${formatRotatedTree(r2)}`;
+        if (!res.ok) return { pass: false, input: inp, expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        const act = typeof res.result === 'boolean' ? (res.result ? 1 : 0) : res.result;
+        return { pass: act === tc.expected, input: inp, expected: String(tc.expected), actual: String(act) };
+      }
+    },
+
+    // --------------------------- Q6: CloneTree ---------------------------
+    {
+      num: 6, id: 'Q6', filename: 'clone_tree.c', fnName: 'CloneTree',
+      title: 'Deep Copy Binary Tree (Pre-Order DMA)', topic: 'Pre-Order & malloc',
+      sig: 'BinaryNode* CloneTree(BinaryNode* nd)',
+      specHtml: `<p>Write a recursive function <code class="inline">CloneTree(BinaryNode* nd)</code> that creates and returns a complete <strong>deep copy</strong> of the binary tree rooted at <code class="inline">nd</code>.</p>
+        <ul>
+          <li>Allocate each copied node dynamically using <code class="inline">(BinaryNode*) malloc(sizeof(BinaryNode))</code>.</li>
+          <li>The returned tree must have identical structure and <code class="inline">data</code> values, but must share <strong>zero pointers</strong> with the original tree.</li>
+          <li>An empty tree returns <code class="inline">NULL</code> with 0 allocations.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([8, [3, null, null], [10, null, [14, null, null]]])}<span class="svg-cap">Original Tree (Heap A)</span></div>
+        <span class="svg-arrow">⇒</span>
+        <div class="svg-fig">${renderSpecSVG([8, [3, null, null], [10, null, [14, null, null]]], new Set([8, 3, 10, 14]))}<span class="svg-cap">New Deep Copy (Heap B, 4 mallocs)</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns a newly-allocated deep copy of the binary tree rooted at nd.
+ */
+BinaryNode* CloneTree(BinaryNode* nd) {
+    // complete your code here
+    return NULL;
+}`,
+      solution: `BinaryNode* CloneTree(BinaryNode* nd) {
+    if (nd == NULL)
+        return NULL;
+    BinaryNode* copy = (BinaryNode*) malloc(sizeof(BinaryNode));
+    copy->data = nd->data;
+    copy->left = CloneTree(nd->left);
+    copy->right = CloneTree(nd->right);
+    return copy;
+}`,
+      explainEn: 'Classic Pre-order traversal application (Cheatsheet Set 4): allocate the new root first, copy data, then recursively assign copy->left and copy->right.',
+      explainCn: '前序遍歷的經典應用：先為當前節點呼叫 malloc 配置新記憶體並複製 data，再遞迴複製左右子樹並掛接至 copy->left 與 copy->right。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Single-Node Deep Copy', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, count: 0 },
+            { label: 'Single node', tree: [99, null, null], count: 1 }
+          ]
+        },
+        {
+          name: 'Test 2: Small & Skewed Trees', pts: 3,
+          cases: [
+            { label: '3-node tree', tree: [5, [2, null, null], [9, null, null]], count: 3 },
+            { label: '4-node right chain', tree: [1, null, [2, null, [3, null, [4, null, null]]]], count: 4 }
+          ]
+        },
+        {
+          name: 'Test 3: Asymmetric 7-Node Tree', pts: 4,
+          cases: [
+            { label: '7-node tree deep copy', tree: [20, [10, [5, null, [7, null, null]], [15, null, null]], [30, null, [40, null, null]]], count: 7 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const orig = buildTree(tc.tree, { next: 1 });
+        const origIds = collectNodeIds(orig);
+        const origSnapshot = buildTree(tc.tree, { next: 500 });
+        const res = executeSandboxed(factory, [orig]);
+        if (!res.ok) return { pass: false, input: formatRotatedTree(origSnapshot), expected: formatRotatedTree(origSnapshot), actual: 'ERROR', error: res.error };
+        const copyIds = collectNodeIds(res.result);
+        const shared = [...copyIds].some(id => origIds.has(id));
+        const structOk = treesEqualStruct(res.result, origSnapshot);
+        const origIntact = treesEqualStruct(orig, origSnapshot);
+        const allocOk = res.tracker.allocCount === tc.count;
+        let err = null;
+        if (shared) err = 'Shallow copy detected! Returned tree shares node pointer(s) with the original tree.';
+        else if (!origIntact) err = 'Original tree was modified during CloneTree.';
+        else if (!allocOk) err = `Expected exactly ${tc.count} malloc() call(s), but observed ${res.tracker.allocCount}.`;
+        return {
+          pass: structOk && !shared && origIntact && allocOk,
+          input: formatRotatedTree(origSnapshot),
+          expected: formatRotatedTree(origSnapshot) + `\n(new nodes: ${tc.count})`,
+          actual: formatRotatedTree(res.result) + `\n(mallocs: ${res.tracker.allocCount})`,
+          error: err
+        };
+      }
+    },
+
+    // --------------------------- Q7: CountSingleChild ---------------------------
+    {
+      num: 7, id: 'Q7', filename: 'count_single.c', fnName: 'CountSingleChild',
+      title: 'Count Nodes With Exactly One Child', topic: 'Tree Property',
+      sig: 'int CountSingleChild(BinaryNode* nd)',
+      specHtml: `<p>Write a recursive function <code class="inline">CountSingleChild(BinaryNode* nd)</code> that counts and returns the number of nodes in the binary tree that have <strong>exactly one</strong> non-NULL child (either left-only or right-only).</p>
+        <ul>
+          <li>Leaf nodes (0 children) and 2-child nodes do <strong>not</strong> count.</li>
+          <li>An empty tree returns <code class="inline">0</code>.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([10, [5, [2, null, null], null], [15, null, [20, [18, null, null], null]]], new Set([5, 15, 20]))}<span class="svg-cap">Nodes 5, 15, 20 have 1 child → returns 3</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Returns the number of nodes that have exactly one non-NULL child.
+ */
+int CountSingleChild(BinaryNode* nd) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int CountSingleChild(BinaryNode* nd) {
+    if (nd == NULL)
+        return 0;
+    int is_single = ((nd->left == NULL) != (nd->right == NULL)) ? 1 : 0;
+    return is_single + CountSingleChild(nd->left) + CountSingleChild(nd->right);
+}`,
+      explainEn: 'A node has exactly one child iff (nd->left == NULL) != (nd->right == NULL) (logical XOR). Add this 0/1 indicator to the recursive counts of both subtrees.',
+      explainCn: '節點恰有一個子節點等價於 (nd->left == NULL) != (nd->right == NULL)（互斥或），將當前節點的 0/1 判斷加上左右子樹的遞迴計數即可。',
+      suites: [
+        {
+          name: 'Test 1: Empty, Leaf & Full Trees', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: 0 },
+            { label: 'Single node', tree: [1, null, null], expected: 0 },
+            { label: 'Full 3-node tree', tree: [1, [2, null, null], [3, null, null]], expected: 0 }
+          ]
+        },
+        {
+          name: 'Test 2: Chains & 2-Node Trees', pts: 3,
+          cases: [
+            { label: '2-node tree', tree: [1, [2, null, null], null], expected: 1 },
+            { label: '4-node zigzag chain', tree: [1, [2, null, [3, [4, null, null], null]], null], expected: 3 }
+          ]
+        },
+        {
+          name: 'Test 3: Mixed 8-Node Tree', pts: 4,
+          cases: [
+            { label: '8-node tree (mix of 0, 1, 2 children)', tree: [10, [5, [2, null, null], null], [15, [12, null, null], [20, [18, null, [19, null, null]], null]]], expected: 3 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: formatRotatedTree(root), expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        return { pass: res.result === tc.expected, input: formatRotatedTree(root), expected: String(tc.expected), actual: String(res.result) };
+      }
+    },
+
+    // --------------------------- Q8: PruneLeaves ---------------------------
+    {
+      num: 8, id: 'Q8', filename: 'prune_leaves.c', fnName: 'PruneLeaves',
+      title: 'Prune & Free All Leaf Nodes', topic: 'Post-Order & free()',
+      sig: 'BinaryNode* PruneLeaves(BinaryNode* nd)',
+      specHtml: `<p>Write a recursive function <code class="inline">PruneLeaves(BinaryNode* nd)</code> that removes and deallocates (<code class="inline">free()</code>) every <strong>original leaf node</strong> from the binary tree, returning the updated root.</p>
+        <ul>
+          <li>If <code class="inline">nd == NULL</code>, return <code class="inline">NULL</code>.</li>
+          <li>If <code class="inline">nd</code> is a leaf (<code class="inline">left == NULL &amp;&amp; right == NULL</code>), call <code class="inline">free(nd)</code> and return <code class="inline">NULL</code>.</li>
+          <li><strong>Important:</strong> Only prune nodes that were leaves <em>originally</em> — do not recursively delete internal nodes that become leaves after their children are pruned!</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([10, [5, [2, null, null], [7, null, null]], [15, null, [20, null, null]]], new Set([2, 7, 20]))}<span class="svg-cap">Original (leaves 2, 7, 20)</span></div>
+        <span class="svg-arrow">→</span>
+        <div class="svg-fig">${renderSpecSVG([10, [5, null, null], [15, null, null]])}<span class="svg-cap">Pruned (3 frees)</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Frees and removes all original leaf nodes from the tree.
+ * Returns the root of the pruned tree.
+ */
+BinaryNode* PruneLeaves(BinaryNode* nd) {
+    // complete your code here
+    return NULL;
+}`,
+      solution: `BinaryNode* PruneLeaves(BinaryNode* nd) {
+    if (nd == NULL)
+        return NULL;
+    if (nd->left == NULL && nd->right == NULL) {
+        free(nd);
+        return NULL;
+    }
+    nd->left = PruneLeaves(nd->left);
+    nd->right = PruneLeaves(nd->right);
+    return nd;
+}`,
+      explainEn: 'Check the leaf condition BEFORE recursing! If nd is a leaf, free(nd) and return NULL so its parent sets that child pointer to NULL. Otherwise, update nd->left and nd->right recursively and return nd.',
+      explainCn: '必須在遞迴之前先檢查是否為葉節點：若是葉節點則 free(nd) 並回傳 NULL；若為內部節點則遞迴更新 nd->left 與 nd->right 後回傳 nd，避免誤刪新變成葉節點的內部節點。',
+      suites: [
+        {
+          name: 'Test 1: Empty & Single-Node Trees', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: null, frees: 0 },
+            { label: 'Single node (pruned to NULL)', tree: [5, null, null], expected: null, frees: 1 }
+          ]
+        },
+        {
+          name: 'Test 2: 3-Node & Chain Trees', pts: 3,
+          cases: [
+            { label: '3-node tree', tree: [10, [5, null, null], [15, null, null]], expected: [10, null, null], frees: 2 },
+            { label: '4-node chain', tree: [1, [2, [3, [4, null, null], null], null], null], expected: [1, [2, [3, null, null], null], null], frees: 1 }
+          ]
+        },
+        {
+          name: 'Test 3: 8-Node Asymmetric Tree', pts: 4,
+          cases: [
+            {
+              label: '8-node tree (4 leaves freed)',
+              tree: [10, [5, [2, null, null], [7, null, null]], [15, [12, null, null], [20, null, [25, null, null]]]],
+              expected: [10, [5, null, null], [15, null, [20, null, null]]],
+              frees: 4
+            }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const inpStr = formatRotatedTree(root);
+        const expRoot = buildTree(tc.expected, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: inpStr, expected: formatRotatedTree(expRoot), actual: 'ERROR', error: res.error };
+        const structOk = treesEqualStruct(res.result, expRoot);
+        const freedSurviving = hasFreedNode(res.result);
+        const freeCountOk = res.tracker.freedCount === tc.frees;
+        let err = res.tracker.memError || null;
+        if (!err && res.tracker.allocCount > 0) err = 'Do not call malloc() in PruneLeaves.';
+        if (!err && freedSurviving) err = 'A surviving internal node in the returned tree was mistakenly free()d!';
+        if (!err && !freeCountOk) err = `Memory leak or over-free: expected ${tc.frees} free() call(s), observed ${res.tracker.freedCount}.`;
+        return {
+          pass: structOk && !freedSurviving && freeCountOk && !res.tracker.memError && res.tracker.allocCount === 0,
+          input: inpStr,
+          expected: formatRotatedTree(expRoot) + `\n(expected free() calls: ${tc.frees})`,
+          actual: formatRotatedTree(res.result) + `\n(actual free() calls: ${res.tracker.freedCount})`,
+          error: err
+        };
+      }
+    },
+
+    // --------------------------- Q9: IsValidBST ---------------------------
+    {
+      num: 9, id: 'Q9', filename: 'is_valid_bst.c', fnName: 'IsValidBST',
+      title: 'Validate Global Binary Search Tree Property', topic: 'BST & Helper Bounds',
+      sig: 'int IsValidBST(BinaryNode* nd)',
+      specHtml: `<p>Write a recursive function <code class="inline">IsValidBST(BinaryNode* nd)</code> that returns <code class="inline">1</code> if the binary tree rooted at <code class="inline">nd</code> satisfies the <strong>global BST ordering property</strong> (CPSC 259 convention), and <code class="inline">0</code> otherwise.</p>
+        <ul>
+          <li>For every node <code class="inline">x</code>: all keys in <code class="inline">x</code>'s <strong>left</strong> subtree must be strictly less (<code class="inline">&lt; x</code>), and all keys in <code class="inline">x</code>'s <strong>right</strong> subtree must be greater than or equal (<code class="inline">&gt;= x</code>).</li>
+          <li>An empty tree is a valid BST (returns <code class="inline">1</code>).</li>
+          <li><strong>Hint:</strong> Checking only immediate children fails on deep violations! Write a recursive helper passing <code class="inline">(min_bound, max_bound)</code>. Built-in constants <code class="inline">INT_MIN</code> and <code class="inline">INT_MAX</code> are available.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([20, [10, [5, null, null], [25, null, null]], [30, null, null]], new Set([25]))}<span class="svg-cap">Invalid! 25 is in left subtree of 20 → returns 0</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include <limits.h>
+#include "binarytree.h"
+
+/*
+ * Helper function (optional): you may define your own helper above or below.
+ * Returns 1 if the binary tree rooted at nd is a valid BST (left < x, right >= x), 0 otherwise.
+ */
+int IsValidBST(BinaryNode* nd) {
+    // complete your code here
+    return -1;
+}`,
+      solution: `int IsValidBSTHelper(BinaryNode* nd, int min_val, int max_val) {
+    if (nd == NULL)
+        return 1;
+    if (nd->data < min_val || nd->data >= max_val)
+        return 0;
+    return IsValidBSTHelper(nd->left, min_val, nd->data)
+        && IsValidBSTHelper(nd->right, nd->data, max_val);
+}
+
+int IsValidBST(BinaryNode* nd) {
+    return IsValidBSTHelper(nd, INT_MIN, INT_MAX);
+}`,
+      explainEn: 'Pass valid half-open range [min_val, max_val) down the recursion: going left tightens the upper bound to nd->data (strictly <), and going right tightens the lower bound to nd->data (>=). This catches deep subtree violations in O(n) time.',
+      explainCn: '透過輔助遞迴函式向下傳遞合法區間 [min_val, max_val)：往左子樹將上界收緊為 nd->data（嚴格小於），往右子樹將下界收緊為 nd->data（大於等於），可在 O(n) 內精準抓出深層違規節點。',
+      suites: [
+        {
+          name: 'Test 1: Empty, Single & Duplicate-Right Valid BST', pts: 2,
+          cases: [
+            { label: 'Empty tree', tree: null, expected: 1 },
+            { label: 'Single node', tree: [10, null, null], expected: 1 },
+            { label: 'Valid BST with duplicate in right subtree (10 >= 10)', tree: [10, [5, null, null], [10, null, null]], expected: 1 }
+          ]
+        },
+        {
+          name: 'Test 2: Local Violations & Valid 7-Node BST', pts: 3,
+          cases: [
+            { label: 'Invalid: duplicate in left subtree (10 < 10 is false)', tree: [10, [10, null, null], [15, null, null]], expected: 0 },
+            { label: 'Invalid: immediate left child > root', tree: [10, [14, null, null], [20, null, null]], expected: 0 },
+            { label: 'Valid 7-node BST', tree: [20, [10, [5, null, null], [15, null, null]], [30, [25, null, null], [35, null, null]]], expected: 1 }
+          ]
+        },
+        {
+          name: 'Test 3: Deep Subtree Violations (Catches Naive Local Checks)', pts: 4,
+          cases: [
+            { label: 'Deep left-right violation (25 in left subtree of 20)', tree: [20, [10, [5, null, null], [25, null, null]], [30, null, null]], expected: 0 },
+            { label: 'Deep right-left violation (15 in right subtree of 20)', tree: [20, [10, null, null], [30, [15, null, null], [40, null, null]]], expected: 0 }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const res = executeSandboxed(factory, [root]);
+        if (!res.ok) return { pass: false, input: formatRotatedTree(root), expected: String(tc.expected), actual: 'ERROR', error: res.error };
+        const act = typeof res.result === 'boolean' ? (res.result ? 1 : 0) : res.result;
+        return { pass: act === tc.expected, input: formatRotatedTree(root), expected: String(tc.expected), actual: String(act) };
+      }
+    },
+
+    // --------------------------- Q10: RemoveBST ---------------------------
+    {
+      num: 10, id: 'Q10', filename: 'remove_bst.c', fnName: 'RemoveBST',
+      title: 'Delete Key From Binary Search Tree (0, 1 & 2 Children)', topic: 'BST Removal & free()',
+      sig: 'BinaryNode* RemoveBST(BinaryNode* nd, int key)',
+      specHtml: `<p>Write a recursive function <code class="inline">RemoveBST(BinaryNode* nd, int key)</code> that deletes one occurrence of <code class="inline">key</code> from the Binary Search Tree rooted at <code class="inline">nd</code>, calls <code class="inline">free()</code> on the removed node, and returns the updated root.</p>
+        <ul>
+          <li>Handle all 3 cases: <strong>0 children</strong> (leaf), <strong>1 child</strong> (adopt child), and <strong>2 children</strong> (replace with either <strong>in-order predecessor</strong> OR <strong>in-order successor</strong> — both valid strategies are accepted!).</li>
+          <li>If <code class="inline">key</code> is not present, leave the tree unchanged and do <strong>not</strong> call <code class="inline">free()</code>.</li>
+          <li>Do <strong>not</strong> call <code class="inline">malloc()</code>.</li>
+        </ul>`,
+      visualHtml: `<div class="svg-examples">
+        <div class="svg-fig">${renderSpecSVG([20, [10, [5, null, null], [15, null, null]], [30, [25, null, null], [40, null, null]]], new Set([20]))}<span class="svg-cap">Remove 20 (2 children)</span></div>
+        <span class="svg-arrow">→</span>
+        <div class="svg-fig">${renderSpecSVG([25, [10, [5, null, null], [15, null, null]], [30, null, [40, null, null]]], new Set([25]))}<span class="svg-cap">Successor 25 (or Pred 15)</span></div>
+      </div>`,
+      starter: `#include <stdlib.h>
+#include "binarytree.h"
+
+/*
+ * Removes key from the BST rooted at nd (freeing the removed node).
+ * Returns the updated root pointer.
+ */
+BinaryNode* RemoveBST(BinaryNode* nd, int key) {
+    // complete your code here
+    return NULL;
+}`,
+      solution: `BinaryNode* FindMinNode(BinaryNode* nd) {
+    while (nd->left != NULL)
+        nd = nd->left;
+    return nd;
+}
+
+BinaryNode* RemoveBST(BinaryNode* nd, int key) {
+    if (nd == NULL)
+        return NULL;
+    if (key < nd->data) {
+        nd->left = RemoveBST(nd->left, key);
+    } else if (key > nd->data) {
+        nd->right = RemoveBST(nd->right, key);
+    } else {
+        // Case 1 & 2: 0 or 1 child
+        if (nd->left == NULL) {
+            BinaryNode* temp = nd->right;
+            free(nd);
+            return temp;
+        }
+        if (nd->right == NULL) {
+            BinaryNode* temp = nd->left;
+            free(nd);
+            return temp;
+        }
+        // Case 3: 2 children -> replace with in-order successor
+        BinaryNode* succ = FindMinNode(nd->right);
+        nd->data = succ->data;
+        nd->right = RemoveBST(nd->right, succ->data);
+    }
+    return nd;
+}`,
+      explainEn: 'Search recursively for key. When found: if left is NULL, free nd and return right (handles both 0-child and right-only 1-child); if right is NULL, free nd and return left; for 2 children, copy the in-order successor (min of right subtree) into nd->data and recursively remove that successor from nd->right (guaranteed ≤ 1 child).',
+      explainCn: '遞迴搜尋目標節點。找到後分為三態：若無左子節點則釋放自身並回傳右子樹（同時涵蓋 0 子與右單子）；若無右子節點則釋放並回傳左子樹；若為雙子節點，以右子樹最小值（中序後繼）覆寫當前值，再遞迴刪除右子樹中的該後繼節點（最多只有 1 個子節點）。',
+      suites: [
+        {
+          name: 'Test 1: Empty, Not-Found & 0-Child Leaf Removal', pts: 2,
+          cases: [
+            { label: 'Empty tree (remove 10)', tree: null, key: 10, shouldFind: false },
+            { label: 'Key not in BST (remove 99)', tree: [20, [10, null, null], [30, null, null]], key: 99, shouldFind: false },
+            { label: 'Remove leaf node (10)', tree: [20, [10, null, null], [30, null, null]], key: 10, shouldFind: true }
+          ]
+        },
+        {
+          name: 'Test 2: 1-Child Node Removal (Interior & Root)', pts: 3,
+          cases: [
+            { label: 'Remove interior 1-child node (30)', tree: [20, [10, null, null], [30, null, [40, null, null]]], key: 30, shouldFind: true },
+            { label: 'Remove root with 1 left child (20)', tree: [20, [10, [5, null, null], [15, null, null]], null], key: 20, shouldFind: true }
+          ]
+        },
+        {
+          name: 'Test 3: 2-Child Node Removal (Complex Subtrees & Root)', pts: 4,
+          cases: [
+            { label: 'Remove 2-child node 30 (successor 35 has right child 37)', tree: [20, [10, null, null], [30, [25, [22, null, null], null], [40, [35, null, [37, null, null]], [50, null, null]]]], key: 30, shouldFind: true },
+            { label: 'Remove 2-child root (20) of 7-node BST', tree: [20, [10, [5, null, null], [15, null, null]], [30, [25, null, null], [40, null, null]]], key: 20, shouldFind: true }
+          ]
+        }
+      ],
+      runCase(factory, tc) {
+        const root = buildTree(tc.tree, { next: 1 });
+        const inpStr = `key = ${tc.key}\n` + formatRotatedTree(root);
+        const origKeys = collectKeysSorted(root);
+        const expKeys = origKeys.slice();
+        if (tc.shouldFind) {
+          const idx = expKeys.indexOf(tc.key);
+          if (idx !== -1) expKeys.splice(idx, 1);
+        }
+        const expFrees = tc.shouldFind ? 1 : 0;
+
+        const res = executeSandboxed(factory, [root, tc.key]);
+        if (!res.ok) return { pass: false, input: inpStr, expected: `Valid BST with keys [${expKeys.join(', ')}] (${expFrees} free)`, actual: 'ERROR', error: res.error };
+
+        const cyc = hasCycle(res.result);
+        const freedSurv = hasFreedNode(res.result);
+        const isBst = !cyc && checkBSTProperty(res.result);
+        const actKeys = cyc ? [] : collectKeysSorted(res.result);
+        const keysMatch = actKeys.length === expKeys.length && actKeys.every((v, i) => v === expKeys[i]);
+        const freeOk = res.tracker.freedCount === expFrees;
+        const noMalloc = res.tracker.allocCount === 0;
+
+        let err = res.tracker.memError || null;
+        if (!err && cyc) err = 'Cycle detected in returned tree pointers!';
+        if (!err && !noMalloc) err = 'Do not call malloc() in RemoveBST.';
+        if (!err && freedSurv) err = 'A surviving node in the returned BST was mistakenly free()d!';
+        if (!err && !isBst) err = 'Returned tree violates the BST ordering property (left < x, right >= x).';
+        if (!err && !keysMatch) err = `Keys mismatch: expected [${expKeys.join(', ')}], got [${actKeys.join(', ')}].`;
+        if (!err && !freeOk) err = `Expected ${expFrees} free() call(s), observed ${res.tracker.freedCount}.`;
+
+        return {
+          pass: !cyc && !freedSurv && isBst && keysMatch && freeOk && noMalloc && !res.tracker.memError,
+          input: inpStr,
+          expected: `Valid BST with keys: [${expKeys.join(', ')}]\n(free() calls: ${expFrees})`,
+          actual: formatRotatedTree(res.result) + `\n(keys: [${actKeys.join(', ')}], free() calls: ${res.tracker.freedCount})`,
+          error: err
+        };
+      }
+    }
+  ];
+
+  /* =========================================================================
+     4. APPLICATION STATE & AUTOGRADING ENGINE
+     ========================================================================= */
+  const state = {
+    view: 'overview', // 'overview' | 'focus'
+    currentIdx: 0,
+    submissions: {}   // q.id -> { code, score: null|0..10, results: null|{...}, showSolution: false }
+  };
+
+  PROBLEMS.forEach(p => {
+    state.submissions[p.id] = {
+      code: p.starter,
+      score: null,
+      results: null,
+      showSolution: false
+    };
+  });
+
+  /* =========================================================================
+     PERSISTENCE (localStorage): 程式碼、分數、測試結果、Show Solution 狀態
+     改動題目內容後，把 STORAGE_KEY 結尾的 v1 改成 v2 即可作廢舊存檔。
+     ========================================================================= */
+  const STORAGE_KEY = 'parallelLearn:cpsc259:quiz4-partB:v1';
+  const PROBLEM_SIG = PROBLEMS.map(p => p.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: PROBLEM_SIG,
+        view: state.view,
+        currentIdx: state.currentIdx,
+        submissions: state.submissions
+      }));
+    } catch (e) { /* 儲存空間滿或被瀏覽器封鎖：照常使用，只是不保存 */ }
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== PROBLEM_SIG || !saved.submissions) return;
+      for (const p of PROBLEMS) {
+        const s = saved.submissions[p.id];
+        if (!s || typeof s.code !== 'string') continue;
+        const cur = state.submissions[p.id];
+        cur.code = s.code;
+        cur.score = typeof s.score === 'number' ? s.score : null;
+        cur.results = (cur.score !== null && s.results && typeof s.results === 'object') ? s.results : null;
+        cur.showSolution = !!s.showSolution;
+      }
+      if (saved.view === 'overview' || saved.view === 'focus') state.view = saved.view;
+      if (Number.isInteger(saved.currentIdx) && saved.currentIdx >= 0 && saved.currentIdx < PROBLEMS.length) {
+        state.currentIdx = saved.currentIdx;
+      }
+    } catch (e) { /* 存檔損壞：忽略，使用初始狀態 */ }
+  }
+
+  loadState();
+
+  function showToast(msg) {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function getTotalScore() {
+    let sum = 0;
+    for (const p of PROBLEMS) {
+      const s = state.submissions[p.id].score;
+      if (typeof s === 'number') sum += s;
+    }
+    return sum;
+  }
+
+  function gradeProblem(prob) {
+    const sub = state.submissions[prob.id];
+    const comp = compileStudentFunction(sub.code, prob.fnName);
+    if (!comp.ok) {
+      sub.score = 0;
+      sub.results = {
+        totalPts: 0,
+        maxPts: 10,
+        compiled: false,
+        compileError: comp.error,
+        suites: prob.suites.map(s => ({
+          name: s.name, pts: s.pts, earned: 0, pass: false,
+          cases: [], error: 'Skipped due to compilation error.'
+        }))
+      };
+      return;
+    }
+
+    let earnedTotal = 1; // 1 pt for clean compilation
+    const suiteResults = prob.suites.map(s => {
+      const caseResults = s.cases.map(tc => {
+        const r = prob.runCase(comp.factory, tc);
+        return { label: tc.label, ...r };
+      });
+      const allPass = caseResults.every(c => c.pass);
+      const earned = allPass ? s.pts : 0;
+      earnedTotal += earned;
+      return {
+        name: s.name,
+        pts: s.pts,
+        earned,
+        pass: allPass,
+        cases: caseResults
+      };
+    });
+
+    sub.score = earnedTotal;
+    sub.results = {
+      totalPts: earnedTotal,
+      maxPts: 10,
+      compiled: true,
+      compileError: null,
+      suites: suiteResults
+    };
+  }
+
+  /* =========================================================================
+     5. RENDERING (OVERVIEW & FOCUS MODE)
+     ========================================================================= */
+  function renderProgressBar(pct) {
+    const cls = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${cls}">${pct}%</div>
+    </div>`;
+  }
+
+  function statusBadgeHtml(score) {
+    if (score === null) return `<span class="badge badge-secondary">Not started</span>`;
+    if (score === 10) return `<span class="badge badge-success">100% (10/10)</span>`;
+    if (score > 0) return `<span class="badge badge-warning">Partial (${score}/10)</span>`;
+    return `<span class="badge badge-danger">0% (0/10)</span>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'overview') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const p = PROBLEMS[state.currentIdx];
+      crumb.textContent = `${p.id}: ${p.fnName}`;
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderOverview() {
+    const total = getTotalScore();
+    const pct = Math.round((total / 100) * 100);
+
+    const rows = PROBLEMS.map((p, idx) => {
+      const sub = state.submissions[p.id];
+      return `<tr>
+        <td><strong>${p.id}</strong></td>
+        <td>
+          <button class="q-link-btn" data-open="${idx}" type="button">${esc(p.title)}</button>
+          <span class="q-sig-sub">${esc(p.sig)}</span>
+        </td>
+        <td><span class="badge badge-topic">${esc(p.topic)}</span></td>
+        <td>10 pts</td>
+        <td>${statusBadgeHtml(sub.score)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-open="${idx}" type="button">Open</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="overview-wrap">
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h1>Practice 4 — Recursive Binary Tree &amp; BST Coding Lab (Auto-Graded)</h1>
+          <span class="badge badge-light-outline">10 Fixed C Problems</span>
+        </div>
+        <div class="overview-summary">
+          <div class="overview-score-meta">
+            <span><strong>Total Score:</strong> ${total} / 100 points</span>
+            ${renderProgressBar(pct)}
+          </div>
+          <span style="font-size:0.84rem;color:var(--pl-muted);">In-Browser C Autograder • 1 pt Compilation + 9 pts Test Suites per Question</span>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Practice 4 Coding Questions">
+            <thead>
+              <tr>
+                <th style="width:7%;">ID</th>
+                <th style="width:44%;">Question &amp; Function Signature</th>
+                <th style="width:17%;">Topic</th>
+                <th style="width:9%;">Points</th>
+                <th style="width:14%;">Status</th>
+                <th style="width:9%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pl-card">
+        <div class="pl-card-header bg-secondary">
+          <h2>CPSC 259 Reference: Struct Definition &amp; Rotated Tree Output</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="ref-grid">
+            <div class="ref-box">
+              <h3>Shared Node Definition (<code class="inline">binarytree.h</code>)</h3>
+              <pre class="static-code" style="margin:0;">${esc(STRUCT_REF_CODE)}</pre>
+            </div>
+            <div class="ref-box">
+              <h3>Reading 90°-CCW Rotated Test Output</h3>
+              <p style="margin:0 0 0.45rem 0;">Each tree in test output is rotated <strong>90° counter-clockwise</strong>: the <strong>root</strong> is on the left, its <strong>right subtree</strong> is printed above it, and its <strong>left subtree</strong> is printed below it. Indentation indicates depth.</p>
+              <pre class="static-code" style="margin:0;">    30      &lt;-- right child of 20
+20          &lt;-- root (depth 0)
+    10      &lt;-- left child of 20</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderTestResults(res) {
+    if (!res) return '';
+    const pct = Math.round((res.totalPts / res.maxPts) * 100);
+    const bannerCls = pct === 100 ? 'full' : (pct > 0 ? 'partial' : 'zero');
+
+    const compRow = `<details class="test-item" ${!res.compiled ? 'open' : ''}>
+      <summary class="test-summary">
+        <span class="test-summary-left">
+          <span class="test-icon ${res.compiled ? 'pass' : 'fail'}">${res.compiled ? '✓' : '✗'}</span>
+          <span class="test-pts ${res.compiled ? 'pass' : 'fail'}">[${res.compiled ? 1 : 0}/1]</span>
+          <span>Compilation</span>
+        </span>
+        <span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span>
+      </summary>
+      <div class="test-detail">
+        ${res.compiled
+          ? `<div class="test-diag ok">Compiled cleanly with zero syntax errors.</div>`
+          : `<div class="test-diag err">${esc(res.compileError)}</div>`}
+      </div>
+    </details>`;
+
+    const suiteRows = res.suites.map(s => {
+      const subcasesHtml = s.cases.length
+        ? s.cases.map(c => `<div class="subcase-block">
+            <div class="subcase-hdr">
+              <span>${c.pass ? '✓' : '✗'} ${esc(c.label)}</span>
+              <span class="badge ${c.pass ? 'badge-success' : 'badge-danger'}">${c.pass ? 'PASS' : 'FAIL'}</span>
+            </div>
+            ${c.error ? `<div class="test-diag err">${esc(c.error)}</div>` : ''}
+            <div class="io-grid">
+              <div class="io-pane"><label>Input (Rotated 90° CCW)</label><pre class="io-pre">${esc(c.input)}</pre></div>
+              <div class="io-pane"><label>Expected Output</label><pre class="io-pre">${esc(c.expected)}</pre></div>
+              <div class="io-pane"><label>Actual Output</label><pre class="io-pre">${esc(c.actual)}</pre></div>
+            </div>
+          </div>`).join('')
+        : `<div class="test-diag err">${esc(s.error || 'Skipped.')}</div>`;
+
+      return `<details class="test-item" ${!s.pass && res.compiled ? 'open' : ''}>
+        <summary class="test-summary">
+          <span class="test-summary-left">
+            <span class="test-icon ${s.pass ? 'pass' : 'fail'}">${s.pass ? '✓' : '✗'}</span>
+            <span class="test-pts ${s.pass ? 'pass' : 'fail'}">[${s.earned}/${s.pts}]</span>
+            <span>${esc(s.name)}</span>
+          </span>
+          <span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span>
+        </summary>
+        <div class="test-detail">${subcasesHtml}</div>
+      </details>`;
+    }).join('');
+
+    return `<div class="pl-card">
+      <div class="pl-card-header ${pct === 100 ? 'bg-success' : (pct > 0 ? 'bg-secondary' : 'bg-danger')}">
+        <h2>Test Results</h2>
+      </div>
+      <div class="pl-card-body">
+        <div class="score-banner ${bannerCls}">Score: ${res.totalPts}/${res.maxPts} (${pct}%)</div>
+        <div class="test-accordion">${compRow}${suiteRows}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderFocus() {
+    const p = PROBLEMS[state.currentIdx];
+    const sub = state.submissions[p.id];
+    const total = getTotalScore();
+    const totalPct = Math.round((total / 100) * 100);
+
+    const lineCount = sub.code.split('\n').length;
+    const gutterText = Array.from({ length: Math.max(lineCount, 12) }, (_, i) => i + 1).join('\n');
+
+    const refSolHtml = sub.showSolution ? `<div class="pl-card">
+      <div class="pl-card-header bg-dark">
+        <h2>Reference Solution — ${esc(p.filename)}</h2>
+      </div>
+      <div class="pl-card-body">
+        <pre class="ref-sol-code">${esc(p.solution)}</pre>
+        <p style="margin:0;font-size:0.92rem;"><strong>Strategy:</strong> ${esc(p.explainEn)}</p>
+        <p class="explain-cn"><strong>中文解析：</strong>${esc(p.explainCn)}</p>
+      </div>
+    </div>` : '';
+
+    const jumpBtns = PROBLEMS.map((item, i) => {
+      const sc = state.submissions[item.id].score;
+      const cls = [
+        'jump-btn',
+        i === state.currentIdx ? 'current' : '',
+        sc === 10 ? 'full' : (sc !== null && sc > 0 ? 'partial' : (sc === 0 ? 'zero' : ''))
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="${item.id}: ${esc(item.fnName)}">${item.num}</button>`;
+    }).join('');
+
+    return `<div class="pl-focus-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <h1>${p.id}. ${esc(p.title)}</h1>
+              <span class="badge badge-light-outline">${esc(p.topic)}</span>
+            </div>
+            <span class="badge badge-light-outline">10 points</span>
+          </div>
+          <div class="pl-card-body">
+            <div class="spec-block">
+              ${p.specHtml}
+              <details style="margin:0.5rem 0 0.7rem 0;font-size:0.86rem;">
+                <summary style="cursor:pointer;color:var(--pl-info-dark);font-weight:600;">View <code class="inline">binarytree.h</code> Struct Definition</summary>
+                <pre class="static-code" style="margin-top:0.45rem;">${esc(STRUCT_REF_CODE)}</pre>
+              </details>
+              ${p.visualHtml}
+            </div>
+
+            <div class="editor-shell">
+              <div class="editor-toolbar">
+                <span class="editor-filename"><span class="editor-dot"></span>${esc(p.filename)}</span>
+                <button class="btn btn-outline-light btn-sm" id="btn-restore" type="button">Restore original file</button>
+              </div>
+              <div class="editor-body">
+                <div class="editor-gutter" id="editor-gutter" aria-hidden="true">${gutterText}</div>
+                <textarea class="editor-textarea" id="code-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="C Code Editor">${esc(sub.code)}</textarea>
+              </div>
+              <div class="editor-hint">
+                <span>Tab inserts 4 spaces • Standard C syntax supported (<code style="color:#cbd5e1;">NULL</code>, <code style="color:#cbd5e1;">-&gt;</code>, <code style="color:#cbd5e1;">malloc</code>, <code style="color:#cbd5e1;">free</code>, helper functions)</span>
+                <span>Signature: <code style="color:#7dd3fc;">${esc(p.sig)}</code></span>
+              </div>
+            </div>
+          </div>
+          <div class="pl-card-footer">
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-grade" type="button">Save &amp; Grade</button>
+              <button class="btn btn-outline-secondary" id="btn-toggle-sol" type="button">${sub.showSolution ? 'Hide Reference Solution' : 'Show Reference Solution'}</button>
+            </div>
+            <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Unlimited auto-graded attempts</span>
+          </div>
+        </div>
+
+        ${renderTestResults(sub.results)}
+        ${refSolHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Practice 4 Coding</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Total points:</td>
+                <td><strong>${total} / 100</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(totalPct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question ${p.id}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Status:</td>
+                <td>${statusBadgeHtml(sub.score)}</td>
+              </tr>
+              <tr>
+                <td>Total points:</td>
+                <td><strong>${sub.score === null ? '—' : sub.score} / 10</strong></td>
+              </tr>
+              <tr>
+                <td colspan="2" style="text-align:right;font-size:0.8rem;color:var(--pl-muted);">Auto-graded C question</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.currentIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.currentIdx === PROBLEMS.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="jump-card">
+          <div class="jump-title">Questions (${state.currentIdx + 1} / ${PROBLEMS.length})</div>
+          <div class="jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function syncGutter() {
+    const ta = document.getElementById('code-editor');
+    const gut = document.getElementById('editor-gutter');
+    if (!ta || !gut) return;
+    const count = Math.max(ta.value.split('\n').length, 12);
+    gut.textContent = Array.from({ length: count }, (_, i) => i + 1).join('\n');
+    gut.scrollTop = ta.scrollTop;
+  }
+
+  function bindEditorEvents() {
+    const ta = document.getElementById('code-editor');
+    const gut = document.getElementById('editor-gutter');
+    if (!ta) return;
+    const p = PROBLEMS[state.currentIdx];
+
+    ta.addEventListener('input', () => {
+      state.submissions[p.id].code = ta.value;
+      saveState();
+      syncGutter();
+    });
+    ta.addEventListener('scroll', () => {
+      if (gut) gut.scrollTop = ta.scrollTop;
+    });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        ta.value = ta.value.substring(0, start) + '    ' + ta.value.substring(end);
+        ta.selectionStart = ta.selectionEnd = start + 4;
+        state.submissions[p.id].code = ta.value;
+        saveState();
+        syncGutter();
+      }
+    });
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'overview' ? renderOverview() : renderFocus();
+    saveState();
+    if (state.view === 'focus') bindEditorEvents();
+  }
+
+  /* =========================================================================
+     6. NAVIGATION & ACTION EVENT HANDLERS
+     ========================================================================= */
+  function goOverview() {
+    state.view = 'overview';
+    render();
+  }
+
+  document.getElementById('nav-home').addEventListener('click', goOverview);
+  document.getElementById('nav-assessments').addEventListener('click', goOverview);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const openBtn = e.target.closest('[data-open]');
+    if (openBtn) {
+      state.currentIdx = Number(openBtn.dataset.open);
+      state.view = 'focus';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (e.target.closest('#btn-overview')) {
+      goOverview();
+      return;
+    }
+
+    if (e.target.closest('#btn-prev')) {
+      if (state.currentIdx > 0) { state.currentIdx--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      return;
+    }
+
+    if (e.target.closest('#btn-next')) {
+      if (state.currentIdx < PROBLEMS.length - 1) { state.currentIdx++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      return;
+    }
+
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) {
+      state.currentIdx = Number(jumpBtn.dataset.jump);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (e.target.closest('#btn-restore')) {
+      const p = PROBLEMS[state.currentIdx];
+      state.submissions[p.id].code = p.starter;
+      render();
+      showToast(`Restored ${p.filename} to original starter code.`);
+      return;
+    }
+
+    if (e.target.closest('#btn-toggle-sol')) {
+      const p = PROBLEMS[state.currentIdx];
+      state.submissions[p.id].showSolution = !state.submissions[p.id].showSolution;
+      render();
+      return;
+    }
+
+    if (e.target.closest('#btn-grade')) {
+      const p = PROBLEMS[state.currentIdx];
+      const ta = document.getElementById('code-editor');
+      if (ta) state.submissions[p.id].code = ta.value;
+      gradeProblem(p);
+      render();
+      const sc = state.submissions[p.id].score;
+      showToast(sc === 10 ? `✓ ${p.id}: 10/10 (100%) — All tests passed!` : `${p.id} graded: ${sc}/10.`);
+      return;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

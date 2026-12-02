@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Problem Set 04: Rotation and Stereochemistry | Parallelearn CHEM 233</title>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --pl-primary: #0d6efd;
+      --pl-primary-hover: #0b5ed7;
+      --pl-secondary: #6c757d;
+      --pl-bg: #f8f9fa;
+      --pl-card: #ffffff;
+      --pl-border: #dee2e6;
+      --pl-success: #198754;
+      --pl-danger: #dc3545;
+      --pl-warning: #ffc107;
+      --pl-info: #0dcaf0;
+      --pl-text: #212529;
+      --pl-muted: #6c757d;
+      --pl-radius: 0.375rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--pl-bg);
+      color: var(--pl-text);
+      line-height: 1.5;
+    }
+    .pl-navbar {
+      background-color: var(--pl-dark);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .pl-nav-left, .pl-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .pl-brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pl-nav-link {
+      color: rgba(255,255,255,0.78);
+      text-decoration: none;
+      font-size: 0.93rem;
+      cursor: pointer;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--pl-radius);
+      transition: background 0.15s, color 0.15s;
+    }
+    .pl-nav-link:hover, .pl-nav-link.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.14);
+    }
+    .timer-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .timer-pill.warning { background: rgba(255,193,7,0.25); border-color: var(--pl-warning); color: #ffe69c; }
+    .timer-pill.expired { background: rgba(220,53,69,0.3); border-color: var(--pl-danger); color: #f8d7da; }
+    .pl-container {
+      max-width: 1320px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    .hidden { display: none !important; }
+    .pl-card {
+      background: var(--pl-card);
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .pl-card-header {
+      padding: 0.75rem 1.15rem;
+      background: #f1f3f5;
+      border-bottom: 1px solid var(--pl-border);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .pl-card-header.bg-primary {
+      background-color: var(--pl-primary);
+      color: #fff;
+      border-bottom-color: var(--pl-primary);
+    }
+    .pl-card-body { padding: 1.25rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: var(--pl-radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+    .btn-info { background: var(--pl-info); color: #000; border-color: var(--pl-info); }
+    .btn-info:hover:not(:disabled) { background: #31d2f2; }
+    .btn-secondary { background: var(--pl-secondary); color: #fff; }
+    .btn-outline-secondary { background: #fff; color: var(--pl-secondary); border-color: var(--pl-border); }
+    .btn-outline-secondary:hover:not(:disabled) { background: #e9ecef; color: var(--pl-dark); }
+    .btn-success { background: var(--pl-success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #157347; }
+    .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.84rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 0.25rem;
+      line-height: 1;
+    }
+    .badge-secondary { background: #e9ecef; color: #495057; }
+    .badge-success { background: var(--pl-success); color: #fff; }
+    .badge-danger { background: var(--pl-danger); color: #fff; }
+    .badge-warning { background: var(--pl-warning); color: #000; }
+    .badge-info { background: #cff4fc; color: #055160; }
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .overview-title { margin: 0 0 0.3rem 0; font-size: 1.48rem; }
+    .overview-subtitle { margin: 0; color: var(--pl-muted); font-size: 0.93rem; }
+    .overview-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .pl-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    .pl-table th, .pl-table td {
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--pl-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .pl-table th { background: #f8f9fa; font-weight: 600; color: #495057; }
+    .pl-table tbody tr:hover { background: #f8f9fa; }
+    .focus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 73%) minmax(0, 27%);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .focus-grid { grid-template-columns: 1fr; } }
+    .q-prompt { font-size: 1rem; margin-bottom: 0.9rem; }
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: #fff;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 1rem;
+      margin: 0.9rem 0;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; display: block; }
+    .chem-scheme {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      width: 100%;
+    }
+    .chem-mol {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+    .chem-mol-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: var(--pl-radius);
+      padding: 0.65rem 0.85rem;
+      min-width: 145px;
+      max-width: 265px;
+    }
+    .chem-mol-svg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 85px;
+    }
+    .chem-mol-title {
+      font-size: 0.89rem;
+      font-weight: 700;
+      margin-top: 0.3rem;
+      word-break: break-word;
+    }
+    .chem-mol-sub {
+      font-size: 0.78rem;
+      color: var(--pl-muted);
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+    .chem-plus {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #495057;
+      padding: 0 0.15rem;
+    }
+    .chem-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 115px;
+      max-width: 220px;
+      padding: 0 0.25rem;
+    }
+    .chem-arrow-top {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--pl-primary);
+      margin-bottom: 0.2rem;
+      word-break: break-word;
+    }
+    .chem-arrow-bot {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: #495057;
+      margin-top: 0.2rem;
+      word-break: break-word;
+    }
+    .chem-mystery-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f0f6ff;
+      border: 2px dashed var(--pl-primary);
+      border-radius: var(--pl-radius);
+      padding: 1rem 1.15rem;
+      min-width: 145px;
+      min-height: 105px;
+      max-width: 240px;
+    }
+    .chem-mystery-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--pl-primary);
+    }
+    .chem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.8rem;
+      width: 100%;
+    }
+    .chem-callout {
+      width: 100%;
+      background: #f8f9fa;
+      border: 1px solid #dee2e6;
+      border-left: 4px solid var(--pl-primary);
+      border-radius: var(--pl-radius);
+      padding: 0.9rem 1.1rem;
+      text-align: left;
+    }
+    .chem-callout-title { font-weight: 700; font-size: 0.98rem; color: var(--pl-dark); margin-bottom: 0.25rem; }
+    .chem-callout-sub { font-size: 0.88rem; color: #495057; }
+    .select-group { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0 1.2rem 0; }
+    .select-input {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      cursor: pointer;
+    }
+    .select-input:hover { background: #f8f9fa; border-color: #adb5bd; }
+    .select-input.selected { border-color: var(--pl-primary); background: #e7f1ff; }
+    .select-input input[type="radio"] { transform: scale(1.15); accent-color: var(--pl-primary); flex-shrink: 0; }
+    .blank-list { display: flex; flex-direction: column; gap: 0.85rem; margin: 1rem 0 1.2rem 0; }
+    .blank-item {
+      background: #f8f9fa;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .blank-item.is-valid { border-color: var(--pl-success); background: #eaf7f0; }
+    .blank-item.is-invalid { border-color: var(--pl-danger); background: #fdf0f1; }
+    .blank-item label { font-weight: 600; min-width: 175px; }
+    .blank-item input[type="text"], .blank-item select {
+      padding: 0.42rem 0.65rem;
+      border: 1px solid #ced4da;
+      border-radius: var(--pl-radius);
+      font-size: 0.95rem;
+      min-width: 170px;
+      background: #fff;
+    }
+    .blank-hint { font-size: 0.83rem; color: var(--pl-muted); }
+    .q-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--pl-border);
+    }
+    .q-action-left, .q-action-right { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .feedback-card {
+      margin-top: 1.2rem;
+      border-radius: var(--pl-radius);
+      border: 1px solid var(--pl-border);
+      overflow: hidden;
+    }
+    .feedback-header {
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .feedback-header.pass { background: #d1e7dd; color: #0f5132; border-bottom: 1px solid #badbcc; }
+    .feedback-header.fail { background: #f8d7da; color: #842029; border-bottom: 1px solid #f5c2c7; }
+    .feedback-header.saved { background: #cff4fc; color: #055160; border-bottom: 1px solid #b6effb; }
+    .feedback-body { padding: 1rem; background: #fff; font-size: 0.94rem; }
+    .explain-en {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-primary);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-cn {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-success);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0 0 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-label {
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 0.28rem;
+      display: block;
+    }
+    .pl-progress {
+      width: 100%;
+      height: 0.85rem;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.45rem 0 0.7rem 0;
+    }
+    .pl-progress-bar { height: 100%; background: var(--pl-success); transition: width 0.3s ease; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      font-size: 0.89rem;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { color: var(--pl-muted); }
+    .meta-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .nav-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.8rem; }
+    .q-jump-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.42rem; }
+    .q-jump-btn {
+      padding: 0.42rem 0;
+      border: 2px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .q-jump-btn:hover { background: #e9ecef; }
+    .q-jump-btn.st-pass { background: var(--pl-success); color: #fff; border-color: var(--pl-success); }
+    .q-jump-btn.st-fail { background: var(--pl-danger); color: #fff; border-color: var(--pl-danger); }
+    .q-jump-btn.st-saved { background: var(--pl-warning); color: #000; border-color: var(--pl-warning); }
+    .q-jump-btn.current { box-shadow: 0 0 0 3px rgba(13,110,253,0.35); border-color: var(--pl-primary); }
+    .alert-banner {
+      padding: 0.75rem 1rem;
+      border-radius: var(--pl-radius);
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: #cff4fc; border-color: #b6effb; color: #055160; }
+</style>
+</head>
+<body>
+  <nav class="pl-navbar">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
+      <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html">← Course Portal</a>
+    </div>
+    <div class="pl-nav-right">
+      <div id="timer-pill" class="timer-pill">⏱ --:--</div>
+    </div>
+  </nav>
+
+  <main class="pl-container">
+    <section id="view-overview">
+      <div class="overview-header">
+        <div>
+          <h1 class="overview-title" id="assessment-title"></h1>
+          <p class="overview-subtitle" id="assessment-desc"></p>
+        </div>
+        <div class="overview-actions">
+          <button id="btn-start-resume" class="btn btn-primary" onclick="openQuestion(0)">▶ Start / Resume</button>
+          <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
+          <button class="btn btn-outline-secondary" onclick="resetAssessment()">↻ Reset All Practice</button>
+        </div>
+      </div>
+
+      <div class="pl-card">
+        <div class="pl-card-header">
+          <span>Questions Summary</span>
+          <span id="overview-score-badge" class="badge badge-secondary">Total: 0 / 0 pts (0%)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="pl-table">
+            <thead>
+              <tr>
+                <th style="width:7%;">#</th>
+                <th style="width:45%;">Question</th>
+                <th style="width:11%;">Value</th>
+                <th style="width:15%;">Status</th>
+                <th style="width:10%;">Attempts</th>
+                <th style="width:12%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="overview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-focus" class="hidden">
+      <div class="focus-grid">
+        <div>
+          <div class="pl-card">
+            <div class="pl-card-header bg-primary">
+              <span id="q-card-title">Question 1</span>
+              <span id="q-card-points" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">1 pt</span>
+            </div>
+            <div class="pl-card-body">
+              <div id="q-prompt-area" class="q-prompt"></div>
+              <div id="q-visual-area"></div>
+              <div id="q-input-area"></div>
+
+              <div class="q-action-bar">
+                <div class="q-action-left">
+                  <button id="btn-save-grade" class="btn btn-primary" onclick="handleSaveAndGrade()">Save &amp; Grade</button>
+                  <button id="btn-save-only" class="btn btn-info" onclick="handleSaveOnly()">Save only</button>
+                </div>
+                <div class="q-action-right">
+                  <button id="btn-new-variant" class="btn btn-outline-secondary" onclick="handleNewVariant()">↻ New Variant</button>
+                </div>
+              </div>
+
+              <div id="q-feedback-area"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="pl-card">
+            <div class="pl-card-header">Assessment Status</div>
+            <div class="pl-card-body">
+              <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.85rem;">
+                <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
+                <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
+                <button class="btn btn-secondary" onclick="resetAssessment()">↻ Reset All Practice</button>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Time Remaining</span>
+                <span id="side-timer" class="meta-val">--:--</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Total Score</span>
+                <span id="side-score" class="meta-val">0 / 0 (0%)</span>
+              </div>
+              <div class="pl-progress">
+                <div id="side-progress-bar" class="pl-progress-bar" style="width:0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Question Info</div>
+            <div class="pl-card-body">
+              <div class="meta-row"><span class="meta-key">Question ID</span><span id="side-qid" class="meta-val">#000000</span></div>
+              <div class="meta-row"><span class="meta-key">Value</span><span id="side-points" class="meta-val">1 pt</span></div>
+              <div class="meta-row"><span class="meta-key">Attempts Left</span><span id="side-attempts" class="meta-val">Unlimited</span></div>
+              <div class="meta-row"><span class="meta-key">Variant</span><span id="side-variant" class="meta-val">1 / 1</span></div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Navigation</div>
+            <div class="pl-card-body">
+              <div class="nav-btn-row">
+                <button id="btn-prev" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(-1)">← Previous</button>
+                <button id="btn-next" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(1)">Next →</button>
+              </div>
+              <div id="q-jump-grid" class="q-jump-grid"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {"id": "ps_04", "title": "Problem Set 04: Rotation and Stereochemistry", "subtitle": "Enantiomers/diastereomers/meso relationships, chiral IUPAC naming, E/Z alkenes, Newman projections, cyclohexane chairs, 2ⁿ stereoisomer counting, and optical activity.", "durationMin": 35};
+    const QUESTIONS = [{"id": "ps04_q1", "title": "Stereochemical Relationships: Enantiomers vs Diastereomers vs Identical (Q1–Q3)", "type": "mcq", "points": 1, "variants": [{"prompt": "Determine the stereochemical relationship between the two compounds shown below (PS 04 Q1–Q3 style):", "visual": "<div class=\"chem-scheme\"><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='190' height='100' viewBox='0 0 190 100'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 38.2,47.0 L 62.6,37.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 62.6,37.9 L 82.7,54.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.7,54.5 L 82.0,64.8 L 80.0,64.4 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 77.4,74.4 L 81.2,75.0 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 80.0,64.4 L 77.4,74.4 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-3 atom-2 atom-4' d='M 82.7,54.5 L 107.1,45.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.3,42.0 L 108.0,42.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.6,38.6 L 108.9,38.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 109.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.1,31.8 L 110.6,32.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.3,28.4 L 111.5,28.9' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.6,25.0 L 112.4,25.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 107.1,45.4 L 127.2,62.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-6 atom-7' d='M 127.2,62.0 L 151.6,52.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.4,38.4 L 62.6,37.9 L 63.6,38.7' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 81.7,53.7 L 82.7,54.5 L 83.9,54.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 105.9,45.9 L 107.1,45.4 L 108.1,46.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 126.2,61.1 L 127.2,62.0 L 128.4,61.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 75.0 80.2\nQ 75.0 78.4, 75.9 77.4\nQ 76.8 76.4, 78.4 76.4\nQ 80.0 76.4, 80.9 77.4\nQ 81.8 78.4, 81.8 80.2\nQ 81.8 82.0, 80.9 83.0\nQ 80.0 84.0, 78.4 84.0\nQ 76.8 84.0, 75.9 83.0\nQ 75.0 82.0, 75.0 80.2\nM 78.4 83.2\nQ 79.5 83.2, 80.1 82.4\nQ 80.7 81.7, 80.7 80.2\nQ 80.7 78.7, 80.1 78.0\nQ 79.5 77.3, 78.4 77.3\nQ 77.3 77.3, 76.6 78.0\nQ 76.0 78.7, 76.0 80.2\nQ 76.0 81.7, 76.6 82.4\nQ 77.3 83.2, 78.4 83.2\n' fill='#FF0000'/>\n<path class='atom-3' d='M 82.9 76.5\nL 83.9 76.5\nL 83.9 79.6\nL 87.7 79.6\nL 87.7 76.5\nL 88.7 76.5\nL 88.7 83.9\nL 87.7 83.9\nL 87.7 80.5\nL 83.9 80.5\nL 83.9 83.9\nL 82.9 83.9\nL 82.9 76.5\n' fill='#FF0000'/>\n<path class='atom-5' d='M 108.0 19.7\nQ 108.0 18.0, 108.9 17.0\nQ 109.8 16.0, 111.4 16.0\nQ 113.0 16.0, 113.9 17.0\nQ 114.8 18.0, 114.8 19.7\nQ 114.8 21.5, 113.9 22.6\nQ 113.0 23.6, 111.4 23.6\nQ 109.8 23.6, 108.9 22.6\nQ 108.0 21.5, 108.0 19.7\nM 111.4 22.7\nQ 112.5 22.7, 113.1 22.0\nQ 113.8 21.2, 113.8 19.7\nQ 113.8 18.3, 113.1 17.6\nQ 112.5 16.8, 111.4 16.8\nQ 110.3 16.8, 109.7 17.6\nQ 109.1 18.3, 109.1 19.7\nQ 109.1 21.2, 109.7 22.0\nQ 110.3 22.7, 111.4 22.7\n' fill='#FF0000'/>\n<path class='atom-5' d='M 115.9 16.1\nL 116.9 16.1\nL 116.9 19.2\nL 120.7 19.2\nL 120.7 16.1\nL 121.7 16.1\nL 121.7 23.5\nL 120.7 23.5\nL 120.7 20.1\nL 116.9 20.1\nL 116.9 23.5\nL 115.9 23.5\nL 115.9 16.1\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">Compound I</div>\n      <div class=\"chem-mol-sub\">(3R,4R)-Hexane-3,4-diol</div>\n    </div><span class=\"chem-plus\">vs</span><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='190' height='100' viewBox='0 0 190 100'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 38.2,47.0 L 62.6,37.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 62.6,37.9 L 82.7,54.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.5,57.9 L 81.8,57.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.2,61.3 L 80.9,61.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 80.0,64.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 81.7,68.2 L 79.2,67.8' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 81.5,71.6 L 78.3,71.1' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 81.2,75.0 L 77.4,74.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 82.7,54.5 L 107.1,45.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.1,45.4 L 107.8,35.2 L 109.7,35.5 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 112.4,25.6 L 108.6,25.0 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 109.7,35.5 L 112.4,25.6 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-5 atom-4 atom-6' d='M 107.1,45.4 L 127.2,62.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-6 atom-7' d='M 127.2,62.0 L 151.6,52.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.4,38.4 L 62.6,37.9 L 63.6,38.7' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 81.7,53.7 L 82.7,54.5 L 83.9,54.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 105.9,45.9 L 107.1,45.4 L 108.1,46.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 126.2,61.1 L 127.2,62.0 L 128.4,61.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 75.0 80.2\nQ 75.0 78.4, 75.9 77.4\nQ 76.8 76.4, 78.4 76.4\nQ 80.0 76.4, 80.9 77.4\nQ 81.8 78.4, 81.8 80.2\nQ 81.8 82.0, 80.9 83.0\nQ 80.0 84.0, 78.4 84.0\nQ 76.8 84.0, 75.9 83.0\nQ 75.0 82.0, 75.0 80.2\nM 78.4 83.2\nQ 79.5 83.2, 80.1 82.4\nQ 80.7 81.7, 80.7 80.2\nQ 80.7 78.7, 80.1 78.0\nQ 79.5 77.3, 78.4 77.3\nQ 77.3 77.3, 76.6 78.0\nQ 76.0 78.7, 76.0 80.2\nQ 76.0 81.7, 76.6 82.4\nQ 77.3 83.2, 78.4 83.2\n' fill='#FF0000'/>\n<path class='atom-3' d='M 82.9 76.5\nL 83.9 76.5\nL 83.9 79.6\nL 87.7 79.6\nL 87.7 76.5\nL 88.7 76.5\nL 88.7 83.9\nL 87.7 83.9\nL 87.7 80.5\nL 83.9 80.5\nL 83.9 83.9\nL 82.9 83.9\nL 82.9 76.5\n' fill='#FF0000'/>\n<path class='atom-5' d='M 108.0 19.7\nQ 108.0 18.0, 108.9 17.0\nQ 109.8 16.0, 111.4 16.0\nQ 113.0 16.0, 113.9 17.0\nQ 114.8 18.0, 114.8 19.7\nQ 114.8 21.5, 113.9 22.6\nQ 113.0 23.6, 111.4 23.6\nQ 109.8 23.6, 108.9 22.6\nQ 108.0 21.5, 108.0 19.7\nM 111.4 22.7\nQ 112.5 22.7, 113.1 22.0\nQ 113.8 21.2, 113.8 19.7\nQ 113.8 18.3, 113.1 17.6\nQ 112.5 16.8, 111.4 16.8\nQ 110.3 16.8, 109.7 17.6\nQ 109.1 18.3, 109.1 19.7\nQ 109.1 21.2, 109.7 22.0\nQ 110.3 22.7, 111.4 22.7\n' fill='#FF0000'/>\n<path class='atom-5' d='M 115.9 16.1\nL 116.9 16.1\nL 116.9 19.2\nL 120.7 19.2\nL 120.7 16.1\nL 121.7 16.1\nL 121.7 23.5\nL 120.7 23.5\nL 120.7 20.1\nL 116.9 20.1\nL 116.9 23.5\nL 115.9 23.5\nL 115.9 16.1\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">Compound II</div>\n      <div class=\"chem-mol-sub\">(3S,4S)-Hexane-3,4-diol</div>\n    </div></div>", "options": [{"key": "A", "text": "Enantiomers"}, {"key": "B", "text": "Diastereomers"}, {"key": "C", "text": "Identical (meso)"}, {"key": "D", "text": "Constitutional isomers"}], "answer": "A", "explainEn": "Both chiral centers invert: <strong>(3R,4R)</strong> becomes <strong>(3S,4S)</strong>. Neither has an internal mirror plane, so they are non-superimposable mirror images = <strong>enantiomers</strong>.", "explainCn": "两个手性中心构型全部翻转（3R,4R → 3S,4S），且分子无内部对称面，互为不可重合的镜像，即<strong>对映异构体（Enantiomers）</strong>。"}, {"prompt": "Determine the relationship between <strong>(3R,4R)-hexane-3,4-diol</strong> and <strong>(3R,4S)-hexane-3,4-diol</strong>:", "visual": "<div class=\"chem-scheme\"><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='190' height='100' viewBox='0 0 190 100'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 38.2,47.0 L 62.6,37.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 62.6,37.9 L 82.7,54.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.7,54.5 L 82.0,64.8 L 80.0,64.4 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 77.4,74.4 L 81.2,75.0 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 80.0,64.4 L 77.4,74.4 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-3 atom-2 atom-4' d='M 82.7,54.5 L 107.1,45.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.3,42.0 L 108.0,42.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.6,38.6 L 108.9,38.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 109.7,35.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.1,31.8 L 110.6,32.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.3,28.4 L 111.5,28.9' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 108.6,25.0 L 112.4,25.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 107.1,45.4 L 127.2,62.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-6 atom-7' d='M 127.2,62.0 L 151.6,52.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.4,38.4 L 62.6,37.9 L 63.6,38.7' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 81.7,53.7 L 82.7,54.5 L 83.9,54.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 105.9,45.9 L 107.1,45.4 L 108.1,46.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 126.2,61.1 L 127.2,62.0 L 128.4,61.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 75.0 80.2\nQ 75.0 78.4, 75.9 77.4\nQ 76.8 76.4, 78.4 76.4\nQ 80.0 76.4, 80.9 77.4\nQ 81.8 78.4, 81.8 80.2\nQ 81.8 82.0, 80.9 83.0\nQ 80.0 84.0, 78.4 84.0\nQ 76.8 84.0, 75.9 83.0\nQ 75.0 82.0, 75.0 80.2\nM 78.4 83.2\nQ 79.5 83.2, 80.1 82.4\nQ 80.7 81.7, 80.7 80.2\nQ 80.7 78.7, 80.1 78.0\nQ 79.5 77.3, 78.4 77.3\nQ 77.3 77.3, 76.6 78.0\nQ 76.0 78.7, 76.0 80.2\nQ 76.0 81.7, 76.6 82.4\nQ 77.3 83.2, 78.4 83.2\n' fill='#FF0000'/>\n<path class='atom-3' d='M 82.9 76.5\nL 83.9 76.5\nL 83.9 79.6\nL 87.7 79.6\nL 87.7 76.5\nL 88.7 76.5\nL 88.7 83.9\nL 87.7 83.9\nL 87.7 80.5\nL 83.9 80.5\nL 83.9 83.9\nL 82.9 83.9\nL 82.9 76.5\n' fill='#FF0000'/>\n<path class='atom-5' d='M 108.0 19.7\nQ 108.0 18.0, 108.9 17.0\nQ 109.8 16.0, 111.4 16.0\nQ 113.0 16.0, 113.9 17.0\nQ 114.8 18.0, 114.8 19.7\nQ 114.8 21.5, 113.9 22.6\nQ 113.0 23.6, 111.4 23.6\nQ 109.8 23.6, 108.9 22.6\nQ 108.0 21.5, 108.0 19.7\nM 111.4 22.7\nQ 112.5 22.7, 113.1 22.0\nQ 113.8 21.2, 113.8 19.7\nQ 113.8 18.3, 113.1 17.6\nQ 112.5 16.8, 111.4 16.8\nQ 110.3 16.8, 109.7 17.6\nQ 109.1 18.3, 109.1 19.7\nQ 109.1 21.2, 109.7 22.0\nQ 110.3 22.7, 111.4 22.7\n' fill='#FF0000'/>\n<path class='atom-5' d='M 115.9 16.1\nL 116.9 16.1\nL 116.9 19.2\nL 120.7 19.2\nL 120.7 16.1\nL 121.7 16.1\nL 121.7 23.5\nL 120.7 23.5\nL 120.7 20.1\nL 116.9 20.1\nL 116.9 23.5\nL 115.9 23.5\nL 115.9 16.1\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">Compound I</div>\n      <div class=\"chem-mol-sub\">(3R,4R)</div>\n    </div><span class=\"chem-plus\">vs</span><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='190' height='100' viewBox='0 0 190 100'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 38.2,47.0 L 62.6,37.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 62.6,37.9 L 82.7,54.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 82.7,54.5 L 82.0,64.8 L 80.0,64.4 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 77.4,74.4 L 81.2,75.0 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.0,64.8 L 80.0,64.4 L 77.4,74.4 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-3 atom-2 atom-4' d='M 82.7,54.5 L 107.1,45.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.1,45.4 L 107.8,35.2 L 109.7,35.5 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 112.4,25.6 L 108.6,25.0 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-4 atom-4 atom-5' d='M 107.8,35.2 L 109.7,35.5 L 112.4,25.6 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-5 atom-4 atom-6' d='M 107.1,45.4 L 127.2,62.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-6 atom-7' d='M 127.2,62.0 L 151.6,52.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.4,38.4 L 62.6,37.9 L 63.6,38.7' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 81.7,53.7 L 82.7,54.5 L 83.9,54.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 105.9,45.9 L 107.1,45.4 L 108.1,46.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 126.2,61.1 L 127.2,62.0 L 128.4,61.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 75.0 80.2\nQ 75.0 78.4, 75.9 77.4\nQ 76.8 76.4, 78.4 76.4\nQ 80.0 76.4, 80.9 77.4\nQ 81.8 78.4, 81.8 80.2\nQ 81.8 82.0, 80.9 83.0\nQ 80.0 84.0, 78.4 84.0\nQ 76.8 84.0, 75.9 83.0\nQ 75.0 82.0, 75.0 80.2\nM 78.4 83.2\nQ 79.5 83.2, 80.1 82.4\nQ 80.7 81.7, 80.7 80.2\nQ 80.7 78.7, 80.1 78.0\nQ 79.5 77.3, 78.4 77.3\nQ 77.3 77.3, 76.6 78.0\nQ 76.0 78.7, 76.0 80.2\nQ 76.0 81.7, 76.6 82.4\nQ 77.3 83.2, 78.4 83.2\n' fill='#FF0000'/>\n<path class='atom-3' d='M 82.9 76.5\nL 83.9 76.5\nL 83.9 79.6\nL 87.7 79.6\nL 87.7 76.5\nL 88.7 76.5\nL 88.7 83.9\nL 87.7 83.9\nL 87.7 80.5\nL 83.9 80.5\nL 83.9 83.9\nL 82.9 83.9\nL 82.9 76.5\n' fill='#FF0000'/>\n<path class='atom-5' d='M 108.0 19.7\nQ 108.0 18.0, 108.9 17.0\nQ 109.8 16.0, 111.4 16.0\nQ 113.0 16.0, 113.9 17.0\nQ 114.8 18.0, 114.8 19.7\nQ 114.8 21.5, 113.9 22.6\nQ 113.0 23.6, 111.4 23.6\nQ 109.8 23.6, 108.9 22.6\nQ 108.0 21.5, 108.0 19.7\nM 111.4 22.7\nQ 112.5 22.7, 113.1 22.0\nQ 113.8 21.2, 113.8 19.7\nQ 113.8 18.3, 113.1 17.6\nQ 112.5 16.8, 111.4 16.8\nQ 110.3 16.8, 109.7 17.6\nQ 109.1 18.3, 109.1 19.7\nQ 109.1 21.2, 109.7 22.0\nQ 110.3 22.7, 111.4 22.7\n' fill='#FF0000'/>\n<path class='atom-5' d='M 115.9 16.1\nL 116.9 16.1\nL 116.9 19.2\nL 120.7 19.2\nL 120.7 16.1\nL 121.7 16.1\nL 121.7 23.5\nL 120.7 23.5\nL 120.7 20.1\nL 116.9 20.1\nL 116.9 23.5\nL 115.9 23.5\nL 115.9 16.1\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">Compound II</div>\n      <div class=\"chem-mol-sub\">(3R,4S) — meso</div>\n    </div></div>", "options": [{"key": "A", "text": "Enantiomers"}, {"key": "B", "text": "Diastereomers"}, {"key": "C", "text": "Conformers"}, {"key": "D", "text": "Constitutional isomers"}], "answer": "B", "explainEn": "One stereocenter stays identical (3R → 3R) while the other inverts (4R → 4S). Non-mirror-image stereoisomers are <strong>diastereomers</strong>.", "explainCn": "一个手性中心不变（3R），另一个翻转（4R → 4S），互不为镜像的立体异构体为<strong>非对映异构体（Diastereomers）</strong>。"}]}, {"id": "ps04_q2", "title": "IUPAC Naming with R/S Stereochemistry (PS 04 Q4)", "type": "mcq", "points": 1, "variants": [{"prompt": "What is the exact <strong>IUPAC name</strong> of the chiral halo-alcohol shown below? (From PS 04 Q4)", "visual": "<div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='210' height='110' viewBox='0 0 210 110'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-1 atom-0' d='M 142.5,49.1 L 172.1,28.5 L 174.9,33.2 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-1 atom-1 atom-2' d='M 142.5,49.1 L 142.6,64.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 142.6,64.1 L 142.7,79.0' style='fill:none;fill-rule:evenodd;stroke:#00CC00;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-1 atom-3' d='M 142.5,49.1 L 111.1,31.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 111.1,31.3 L 80.1,49.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 80.1,49.6 L 98.4,80.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 80.1,49.6 L 61.9,18.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-4 atom-7' d='M 80.1,49.6 L 67.5,57.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-6 atom-4 atom-7' d='M 67.5,57.0 L 54.9,64.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 142.5,49.8 L 142.5,49.1 L 140.9,48.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 112.7,32.2 L 111.1,31.3 L 109.6,32.2' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-2' d='M 138.8 85.4\nQ 138.8 82.9, 140.0 81.6\nQ 141.2 80.2, 143.5 80.2\nQ 145.6 80.2, 146.7 81.7\nL 145.7 82.5\nQ 144.9 81.4, 143.5 81.4\nQ 141.9 81.4, 141.1 82.4\nQ 140.3 83.5, 140.3 85.4\nQ 140.3 87.4, 141.1 88.5\nQ 142.0 89.5, 143.6 89.5\nQ 144.7 89.5, 146.0 88.8\nL 146.4 89.9\nQ 145.9 90.3, 145.1 90.5\nQ 144.3 90.7, 143.4 90.7\nQ 141.2 90.7, 140.0 89.3\nQ 138.8 88.0, 138.8 85.4\n' fill='#00CC00'/>\n<path class='atom-2' d='M 147.7 79.6\nL 149.0 79.6\nL 149.0 90.5\nL 147.7 90.5\nL 147.7 79.6\n' fill='#00CC00'/>\n<path class='atom-7' d='M 34.3 62.8\nL 35.7 62.8\nL 35.7 67.1\nL 40.9 67.1\nL 40.9 62.8\nL 42.3 62.8\nL 42.3 73.0\nL 40.9 73.0\nL 40.9 68.3\nL 35.7 68.3\nL 35.7 73.0\nL 34.3 73.0\nL 34.3 62.8\n' fill='#FF0000'/>\n<path class='atom-7' d='M 44.4 67.8\nQ 44.4 65.4, 45.6 64.0\nQ 46.8 62.7, 49.1 62.7\nQ 51.3 62.7, 52.5 64.0\nQ 53.8 65.4, 53.8 67.8\nQ 53.8 70.3, 52.5 71.7\nQ 51.3 73.1, 49.1 73.1\nQ 46.8 73.1, 45.6 71.7\nQ 44.4 70.3, 44.4 67.8\nM 49.1 72.0\nQ 50.6 72.0, 51.5 70.9\nQ 52.3 69.9, 52.3 67.8\nQ 52.3 65.8, 51.5 64.8\nQ 50.6 63.8, 49.1 63.8\nQ 47.5 63.8, 46.7 64.8\nQ 45.8 65.8, 45.8 67.8\nQ 45.8 69.9, 46.7 70.9\nQ 47.5 72.0, 49.1 72.0\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">Chiral Halo-alcohol</div>\n      <div class=\"chem-mol-sub\">Number to give –OH the lowest locant!</div>\n    </div>", "options": [{"key": "A", "text": "(S)-4-chloro-2-methylpentan-2-ol"}, {"key": "B", "text": "(R)-4-chloro-2-methylpentan-2-ol"}, {"key": "C", "text": "(4S, 2R)-4-chloro-2-methylpentan-2-ol"}, {"key": "D", "text": "(S)-2-chloro-4-methylpentan-2-ol"}, {"key": "E", "text": "(R)-2-chloro-4-methylpentan-2-ol"}], "answer": "A", "explainEn": "Number the 5-carbon chain to give the principal functional group (<strong>–OH</strong>) the lowest locant: <strong>2-methylpentan-2-ol</strong>, putting Cl at <strong>C4</strong>. Note C2 has two identical methyls so it is NOT chiral! At C4, CIP priorities are 1: –Cl, 2: –CH<sub>2</sub>C(CH<sub>3</sub>)<sub>2</sub>OH, 3: –CH<sub>3</sub>, 4: –H → <strong>(S)</strong>.", "explainCn": "主链为 5 碳醇，优先给羟基最小编号（C2），因此氯在 <strong>C4</strong> 位，名称为 4-chloro-2-methylpentan-2-ol（注意 C2 连有两个相同甲基，不是手性碳！）。C4 位按 CIP 规则排序为 Cl > –CH<sub>2</sub>C(CH<sub>3</sub>)<sub>2</sub>OH > –CH<sub>3</sub> > H，判定为 <strong>(S)</strong>。"}]}, {"id": "ps04_q3", "title": "E/Z Alkene Stereochemistry (CIP Rules)", "type": "mcq", "points": 1, "variants": [{"prompt": "Assign the <strong>(E) / (Z)</strong> configuration to the trisubstituted alkene shown below:", "visual": "<div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='200' height='105' viewBox='0 0 200 105'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 154.1,61.2 L 125.8,70.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 125.8,70.1 L 103.9,50.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 103.9,50.0 L 106.6,38.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 106.6,38.1 L 109.3,26.2' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 103.9,50.0 L 75.6,58.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 102.8,55.0 L 79.4,62.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 75.6,58.8 L 69.1,87.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 75.6,58.8 L 65.4,49.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 65.4,49.5 L 55.3,40.1' style='fill:none;fill-rule:evenodd;stroke:#00CC00;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 127.2,69.6 L 125.8,70.1 L 124.7,69.1' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 111.7 20.8\nQ 112.5 21.0, 112.9 21.5\nQ 113.3 22.0, 113.3 22.7\nQ 113.3 23.9, 112.5 24.6\nQ 111.8 25.2, 110.4 25.2\nL 107.6 25.2\nL 107.6 16.8\nL 110.1 16.8\nQ 111.5 16.8, 112.2 17.4\nQ 113.0 18.0, 113.0 19.0\nQ 113.0 20.3, 111.7 20.8\nM 108.7 17.8\nL 108.7 20.4\nL 110.1 20.4\nQ 110.9 20.4, 111.3 20.1\nQ 111.8 19.7, 111.8 19.0\nQ 111.8 17.8, 110.1 17.8\nL 108.7 17.8\nM 110.4 24.3\nQ 111.2 24.3, 111.7 23.9\nQ 112.1 23.5, 112.1 22.7\nQ 112.1 22.0, 111.6 21.7\nQ 111.1 21.3, 110.2 21.3\nL 108.7 21.3\nL 108.7 24.3\nL 110.4 24.3\n' fill='#7F4C19'/>\n<path class='atom-3' d='M 115.2 19.1\nL 115.3 19.9\nQ 116.0 19.0, 117.0 19.0\nQ 117.4 19.0, 117.8 19.1\nL 117.6 20.1\nQ 117.1 20.0, 116.8 20.0\nQ 116.3 20.0, 116.0 20.2\nQ 115.7 20.4, 115.4 20.8\nL 115.4 25.2\nL 114.3 25.2\nL 114.3 19.1\nL 115.2 19.1\n' fill='#7F4C19'/>\n<path class='atom-6' d='M 45.9 39.0\nQ 45.9 36.9, 46.9 35.8\nQ 47.8 34.7, 49.7 34.7\nQ 51.4 34.7, 52.4 35.9\nL 51.6 36.6\nQ 50.9 35.7, 49.7 35.7\nQ 48.4 35.7, 47.8 36.6\nQ 47.1 37.4, 47.1 39.0\nQ 47.1 40.7, 47.8 41.5\nQ 48.5 42.4, 49.8 42.4\nQ 50.8 42.4, 51.8 41.8\nL 52.2 42.7\nQ 51.7 43.0, 51.1 43.2\nQ 50.4 43.3, 49.7 43.3\nQ 47.8 43.3, 46.9 42.2\nQ 45.9 41.1, 45.9 39.0\n' fill='#00CC00'/>\n<path class='atom-6' d='M 53.2 34.2\nL 54.3 34.2\nL 54.3 43.2\nL 53.2 43.2\nL 53.2 34.2\n' fill='#00CC00'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">2-Bromo-3-chloropent-2-ene</div>\n      <div class=\"chem-mol-sub\">Compare CIP priorities on each alkene carbon</div>\n    </div>", "options": [{"key": "A", "text": "(E)-3-bromo-2-chloropent-2-ene"}, {"key": "B", "text": "(Z)-3-bromo-2-chloropent-2-ene"}, {"key": "C", "text": "Neither E nor Z (no geometric isomerism)"}, {"key": "D", "text": "(R)-3-bromo-2-chloropent-2-ene"}], "answer": "B", "explainEn": "On the left alkene carbon: <strong>–Br</strong> (Z=35) > –CH<sub>2</sub>CH<sub>3</sub> (Z=6). On the right alkene carbon: <strong>–Cl</strong> (Z=17) > –CH<sub>3</sub> (Z=6). Both higher-priority groups (–Br and –Cl) are on the <strong>SAME side</strong> of the double bond = <strong>(Z)</strong>.", "explainCn": "左侧烯碳：<strong>–Br</strong>（原子序数 35）> 乙基（6）；右侧烯碳：<strong>–Cl</strong>（17）> 甲基（6）。两个高优先基团位于双键<strong>同侧</strong>，因此为 <strong>(Z)</strong> 构型。"}]}, {"id": "ps04_q4", "title": "Conformational Analysis: Newman Projection of 1-Aminopropane (Q7)", "type": "mcq", "points": 1, "variants": [{"prompt": "Looking down the C1–C2 bond of <strong>1-aminopropane (H<sub>2</sub>N–CH<sub>2</sub>–CH<sub>2</sub>–CH<sub>3</sub>)</strong> (PS 04 Q7), examine the Newman projection shown below. Which conformation is lowest in energy (dihedral angle θ = 180°)?", "visual": "<svg viewBox=\"0 0 300 175\" width=\"300\" height=\"175\" xmlns=\"http://www.w3.org/2000/svg\">\n  <circle cx=\"150\" cy=\"88\" r=\"36\" fill=\"none\" stroke=\"#212529\" stroke-width=\"2.2\"/>\n  <g stroke=\"#212529\" stroke-width=\"2.2\" stroke-linecap=\"round\">\n    <line x1=\"150\" y1=\"88\" x2=\"150\" y2=\"32\"/>\n    <line x1=\"150\" y1=\"88\" x2=\"105\" y2=\"114\"/>\n    <line x1=\"150\" y1=\"88\" x2=\"195\" y2=\"114\"/>\n    <line x1=\"150\" y1=\"124\" x2=\"150\" y2=\"150\"/>\n    <line x1=\"119\" y1=\"70\" x2=\"96\" y2=\"56\"/>\n    <line x1=\"181\" y1=\"70\" x2=\"204\" y2=\"56\"/>\n  </g>\n  <text x=\"150\" y=\"23\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#0d6efd\">NH₂</text>\n  <text x=\"92\" y=\"122\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#212529\">H</text>\n  <text x=\"208\" y=\"122\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#212529\">H</text>\n  <text x=\"150\" y=\"166\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#dc3545\">CH₃</text>\n  <text x=\"84\" y=\"53\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#212529\">H</text>\n  <text x=\"216\" y=\"53\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#212529\">H</text>\n</svg>", "options": [{"key": "A", "text": "Anti staggered (θ = 180° between –NH₂ and –CH₃) — minimizes both torsional and steric strain."}, {"key": "B", "text": "Gauche staggered (θ = 60°) — always lower in energy than anti."}, {"key": "C", "text": "Totally eclipsed (θ = 0° between –NH₂ and –CH₃)."}, {"key": "D", "text": "Partially eclipsed (θ = 120°)."}], "answer": "A", "explainEn": "At θ = 180° (<strong>anti staggered</strong>), the two largest substituents (–NH<sub>2</sub> and –CH<sub>3</sub>) are maximally separated and all bonds are staggered, giving the global energy minimum.", "explainCn": "当 –NH<sub>2</sub> 与 –CH<sub>3</sub> 二面角为 180°（<strong>反式交叉构象 Anti staggered</strong>）时，两个最大基团相距最远，扭转张力与空间位阻均最小，能量最低。"}]}, {"id": "ps04_q5", "title": "Cyclohexane Chair Flip & Equatorial Preference", "type": "mcq", "points": 1, "variants": [{"prompt": "For <strong>cis-1-tert-butyl-3-methylcyclohexane</strong> (shown below), which chair conformer overwhelmingly dominates at equilibrium?", "visual": "<svg viewBox=\"0 0 340 165\" width=\"340\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\">\n  <g stroke=\"#212529\" stroke-width=\"2.3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <polyline points=\"60,92 115,66 185,84 240,58 185,120 115,102 60,92\"/>\n    <!-- C1 equatorial up t-Bu -->\n    <line x1=\"115\" y1=\"66\" x2=\"82\" y2=\"46\" stroke=\"#dc3545\" stroke-width=\"2.5\"/>\n    <!-- C3 equatorial up Me -->\n    <line x1=\"240\" y1=\"58\" x2=\"275\" y2=\"44\" stroke=\"#0d6efd\" stroke-width=\"2.5\"/>\n  </g>\n  <text x=\"65\" y=\"38\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#dc3545\">t-Bu (eq, up)</text>\n  <text x=\"292\" y=\"38\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"700\" fill=\"#0d6efd\">CH₃ (eq, up)</text>\n  <text x=\"160\" y=\"148\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#495057\">cis-1-tert-butyl-3-methylcyclohexane (both equatorial)</text>\n</svg>", "options": [{"key": "A", "text": "The diequatorial chair (both t-Bu and CH₃ equatorial) — zero 1,3-diaxial steric clashes."}, {"key": "B", "text": "The diaxial chair (both t-Bu and CH₃ axial)."}, {"key": "C", "text": "50:50 mixture of both chairs because cis-1,3 has one axial and one equatorial group."}, {"key": "D", "text": "A planar hexagon conformation."}], "answer": "A", "explainEn": "In a <strong>cis-1,3</strong> disubstituted cyclohexane, both substituents are on the same face (both UP), which corresponds to <strong>both equatorial</strong> in one chair (and both axial in the flipped chair). The diequatorial chair avoids massive 1,3-diaxial strain from the bulky tert-butyl group (>99.9% populated).", "explainCn": "<strong>顺式-1,3-二取代环己烷</strong>的两个基团均朝上，在一个椅式构象中可以<strong>同时处于平伏键（diequatorial）</strong>，完全避免了庞大的叔丁基产生严重的 1,3-双直立键空间排斥，因此占绝对优势（>99.9%）。"}]}, {"id": "ps04_q6", "title": "Chiral vs Achiral Acyclic Molecules with Two Stereocenters (PS 04 Q8)", "type": "mcq", "points": 1, "variants": [{"prompt": "From PS 04 Q8: Which of the following acyclic molecules contains <strong>TWO stereogenic carbons</strong> yet is <strong>ACHIRAL (a meso compound)</strong>?", "visual": "<div class=\"chem-grid\"><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='160' height='90' viewBox='0 0 160 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-1 atom-0' d='M 96.3,41.8 L 96.8,42.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 97.8,38.8 L 98.7,39.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 99.3,35.8 L 100.6,36.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 100.7,32.7 L 102.5,33.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 102.2,29.7 L 104.4,31.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 103.6,26.7 L 106.2,28.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 105.1,23.6 L 108.1,25.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 106.6,20.6 L 110.0,22.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 108.0,17.6 L 111.9,19.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 94.9,44.8 L 100.9,55.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 100.9,55.2 L 106.9,65.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-1 atom-3' d='M 94.9,44.8 L 64.7,44.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 64.7,44.8 L 58.8,34.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 58.8,34.5 L 52.8,24.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 63.3,47.9 L 62.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 61.8,50.9 L 60.9,50.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 60.4,53.9 L 59.1,53.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 58.9,56.9 L 57.2,55.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 57.4,60.0 L 55.3,58.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 56.0,63.0 L 53.4,61.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 54.5,66.0 L 51.5,64.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 53.1,69.1 L 49.6,67.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 51.6,72.1 L 47.7,69.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 95.2,45.4 L 94.9,44.8 L 93.4,44.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 66.2,44.8 L 64.7,44.8 L 64.4,44.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-2' d='M 106.0 71.0\nQ 106.0 68.9, 107.1 67.8\nQ 108.1 66.6, 110.0 66.6\nQ 111.9 66.6, 112.9 67.8\nQ 113.9 68.9, 113.9 71.0\nQ 113.9 73.0, 112.9 74.2\nQ 111.8 75.4, 110.0 75.4\nQ 108.1 75.4, 107.1 74.2\nQ 106.0 73.1, 106.0 71.0\nM 110.0 74.4\nQ 111.3 74.4, 112.0 73.6\nQ 112.7 72.7, 112.7 71.0\nQ 112.7 69.3, 112.0 68.5\nQ 111.3 67.6, 110.0 67.6\nQ 108.7 67.6, 108.0 68.4\nQ 107.3 69.3, 107.3 71.0\nQ 107.3 72.7, 108.0 73.6\nQ 108.7 74.4, 110.0 74.4\n' fill='#FF0000'/>\n<path class='atom-2' d='M 115.2 66.7\nL 116.4 66.7\nL 116.4 70.4\nL 120.7 70.4\nL 120.7 66.7\nL 121.9 66.7\nL 121.9 75.3\nL 120.7 75.3\nL 120.7 71.3\nL 116.4 71.3\nL 116.4 75.3\nL 115.2 75.3\nL 115.2 66.7\n' fill='#FF0000'/>\n<path class='atom-4' d='M 37.3 14.5\nL 38.5 14.5\nL 38.5 18.1\nL 42.8 18.1\nL 42.8 14.5\nL 44.0 14.5\nL 44.0 23.0\nL 42.8 23.0\nL 42.8 19.1\nL 38.5 19.1\nL 38.5 23.0\nL 37.3 23.0\nL 37.3 14.5\n' fill='#FF0000'/>\n<path class='atom-4' d='M 45.7 18.7\nQ 45.7 16.7, 46.7 15.5\nQ 47.8 14.4, 49.7 14.4\nQ 51.5 14.4, 52.6 15.5\nQ 53.6 16.7, 53.6 18.7\nQ 53.6 20.8, 52.6 22.0\nQ 51.5 23.2, 49.7 23.2\nQ 47.8 23.2, 46.7 22.0\nQ 45.7 20.8, 45.7 18.7\nM 49.7 22.2\nQ 51.0 22.2, 51.7 21.3\nQ 52.4 20.5, 52.4 18.7\nQ 52.4 17.1, 51.7 16.2\nQ 51.0 15.4, 49.7 15.4\nQ 48.4 15.4, 47.6 16.2\nQ 46.9 17.1, 46.9 18.7\nQ 46.9 20.5, 47.6 21.3\nQ 48.4 22.2, 49.7 22.2\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">A: (2R,3S)-Butane-2,3-diol</div>\n      \n    </div><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='160' height='90' viewBox='0 0 160 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-1 atom-0' d='M 96.3,41.8 L 96.8,42.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 97.8,38.8 L 98.7,39.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 99.3,35.8 L 100.6,36.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 100.7,32.7 L 102.5,33.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 102.2,29.7 L 104.4,31.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 103.6,26.7 L 106.2,28.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 105.1,23.6 L 108.1,25.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 106.6,20.6 L 110.0,22.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-0 atom-1 atom-0' d='M 108.0,17.6 L 111.9,19.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 94.9,44.8 L 100.9,55.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 100.9,55.2 L 106.9,65.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-1 atom-3' d='M 94.9,44.8 L 64.7,44.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 64.7,44.8 L 58.8,34.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 58.8,34.5 L 52.8,24.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 64.7,44.8 L 51.6,72.1 L 47.7,69.8 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 95.2,45.4 L 94.9,44.8 L 93.4,44.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 66.2,44.8 L 64.7,44.8 L 64.4,44.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-2' d='M 106.0 71.0\nQ 106.0 68.9, 107.1 67.8\nQ 108.1 66.6, 110.0 66.6\nQ 111.9 66.6, 112.9 67.8\nQ 113.9 68.9, 113.9 71.0\nQ 113.9 73.0, 112.9 74.2\nQ 111.8 75.4, 110.0 75.4\nQ 108.1 75.4, 107.1 74.2\nQ 106.0 73.1, 106.0 71.0\nM 110.0 74.4\nQ 111.3 74.4, 112.0 73.6\nQ 112.7 72.7, 112.7 71.0\nQ 112.7 69.3, 112.0 68.5\nQ 111.3 67.6, 110.0 67.6\nQ 108.7 67.6, 108.0 68.4\nQ 107.3 69.3, 107.3 71.0\nQ 107.3 72.7, 108.0 73.6\nQ 108.7 74.4, 110.0 74.4\n' fill='#FF0000'/>\n<path class='atom-2' d='M 115.2 66.7\nL 116.4 66.7\nL 116.4 70.4\nL 120.7 70.4\nL 120.7 66.7\nL 121.9 66.7\nL 121.9 75.3\nL 120.7 75.3\nL 120.7 71.3\nL 116.4 71.3\nL 116.4 75.3\nL 115.2 75.3\nL 115.2 66.7\n' fill='#FF0000'/>\n<path class='atom-4' d='M 37.3 14.5\nL 38.5 14.5\nL 38.5 18.1\nL 42.8 18.1\nL 42.8 14.5\nL 44.0 14.5\nL 44.0 23.0\nL 42.8 23.0\nL 42.8 19.1\nL 38.5 19.1\nL 38.5 23.0\nL 37.3 23.0\nL 37.3 14.5\n' fill='#FF0000'/>\n<path class='atom-4' d='M 45.7 18.7\nQ 45.7 16.7, 46.7 15.5\nQ 47.8 14.4, 49.7 14.4\nQ 51.5 14.4, 52.6 15.5\nQ 53.6 16.7, 53.6 18.7\nQ 53.6 20.8, 52.6 22.0\nQ 51.5 23.2, 49.7 23.2\nQ 47.8 23.2, 46.7 22.0\nQ 45.7 20.8, 45.7 18.7\nM 49.7 22.2\nQ 51.0 22.2, 51.7 21.3\nQ 52.4 20.5, 52.4 18.7\nQ 52.4 17.1, 51.7 16.2\nQ 51.0 15.4, 49.7 15.4\nQ 48.4 15.4, 47.6 16.2\nQ 46.9 17.1, 46.9 18.7\nQ 46.9 20.5, 47.6 21.3\nQ 48.4 22.2, 49.7 22.2\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">B: (2R,3R)-Butane-2,3-diol</div>\n      \n    </div><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='170' height='90' viewBox='0 0 170 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 43.5,39.3 L 66.4,32.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 66.4,32.2 L 84.1,48.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 84.1,48.4 L 82.9,57.8 L 81.1,57.4 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.9,57.8 L 78.2,66.4 L 81.7,67.2 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-2 atom-2 atom-3' d='M 82.9,57.8 L 81.1,57.4 L 78.2,66.4 Z' style='fill:#FF0000;fill-rule:evenodd;fill-opacity:1;stroke:#FF0000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-3 atom-2 atom-4' d='M 84.1,48.4 L 107.0,41.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 107.0,41.3 L 109.1,31.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 109.1,31.7 L 111.3,22.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 107.0,41.3 L 125.9,56.2 L 123.4,58.9 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 65.3,32.5 L 66.4,32.2 L 67.3,33.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 83.2,47.6 L 84.1,48.4 L 85.2,48.1' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 105.9,41.6 L 107.0,41.3 L 107.1,40.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 75.7 71.9\nQ 75.7 70.2, 76.5 69.3\nQ 77.3 68.4, 78.8 68.4\nQ 80.3 68.4, 81.1 69.3\nQ 82.0 70.2, 82.0 71.9\nQ 82.0 73.5, 81.1 74.5\nQ 80.3 75.4, 78.8 75.4\nQ 77.3 75.4, 76.5 74.5\nQ 75.7 73.5, 75.7 71.9\nM 78.8 74.6\nQ 79.9 74.6, 80.4 73.9\nQ 81.0 73.2, 81.0 71.9\nQ 81.0 70.5, 80.4 69.9\nQ 79.9 69.2, 78.8 69.2\nQ 77.8 69.2, 77.2 69.9\nQ 76.7 70.5, 76.7 71.9\nQ 76.7 73.2, 77.2 73.9\nQ 77.8 74.6, 78.8 74.6\n' fill='#FF0000'/>\n<path class='atom-3' d='M 83.0 68.5\nL 83.9 68.5\nL 83.9 71.4\nL 87.4 71.4\nL 87.4 68.5\nL 88.3 68.5\nL 88.3 75.3\nL 87.4 75.3\nL 87.4 72.2\nL 83.9 72.2\nL 83.9 75.3\nL 83.0 75.3\nL 83.0 68.5\n' fill='#FF0000'/>\n<path class='atom-5' d='M 109.1 17.9\nQ 109.1 16.2, 109.9 15.3\nQ 110.8 14.4, 112.3 14.4\nQ 113.8 14.4, 114.6 15.3\nQ 115.4 16.2, 115.4 17.9\nQ 115.4 19.5, 114.6 20.5\nQ 113.7 21.4, 112.3 21.4\nQ 110.8 21.4, 109.9 20.5\nQ 109.1 19.5, 109.1 17.9\nM 112.3 20.6\nQ 113.3 20.6, 113.9 19.9\nQ 114.4 19.2, 114.4 17.9\nQ 114.4 16.5, 113.9 15.9\nQ 113.3 15.2, 112.3 15.2\nQ 111.2 15.2, 110.7 15.8\nQ 110.1 16.5, 110.1 17.9\nQ 110.1 19.2, 110.7 19.9\nQ 111.2 20.6, 112.3 20.6\n' fill='#FF0000'/>\n<path class='atom-5' d='M 116.4 14.5\nL 117.4 14.5\nL 117.4 17.4\nL 120.8 17.4\nL 120.8 14.5\nL 121.8 14.5\nL 121.8 21.3\nL 120.8 21.3\nL 120.8 18.1\nL 117.4 18.1\nL 117.4 21.3\nL 116.4 21.3\nL 116.4 14.5\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">C: (2R,3S)-Pentane-2,3-diol</div>\n      \n    </div><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='160' height='90' viewBox='0 0 160 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-1 atom-0' d='M 94.9,44.8 L 108.0,17.6 L 111.9,19.8 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-1 atom-1 atom-2' d='M 94.9,44.8 L 100.9,55.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 100.9,55.2 L 106.9,65.6' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-1 atom-3' d='M 94.9,44.8 L 64.7,44.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 64.7,44.8 L 58.8,34.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 58.8,34.5 L 52.8,24.2' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 63.3,47.9 L 62.8,47.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 61.8,50.9 L 60.9,50.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 60.4,53.9 L 59.1,53.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 58.9,56.9 L 57.2,55.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 57.4,60.0 L 55.3,58.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 56.0,63.0 L 53.4,61.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 54.5,66.0 L 51.5,64.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 53.1,69.1 L 49.6,67.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 51.6,72.1 L 47.7,69.8' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 95.2,45.4 L 94.9,44.8 L 93.4,44.8' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 66.2,44.8 L 64.7,44.8 L 64.4,44.3' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-2' d='M 106.0 71.0\nQ 106.0 68.9, 107.1 67.8\nQ 108.1 66.6, 110.0 66.6\nQ 111.9 66.6, 112.9 67.8\nQ 113.9 68.9, 113.9 71.0\nQ 113.9 73.0, 112.9 74.2\nQ 111.8 75.4, 110.0 75.4\nQ 108.1 75.4, 107.1 74.2\nQ 106.0 73.1, 106.0 71.0\nM 110.0 74.4\nQ 111.3 74.4, 112.0 73.6\nQ 112.7 72.7, 112.7 71.0\nQ 112.7 69.3, 112.0 68.5\nQ 111.3 67.6, 110.0 67.6\nQ 108.7 67.6, 108.0 68.4\nQ 107.3 69.3, 107.3 71.0\nQ 107.3 72.7, 108.0 73.6\nQ 108.7 74.4, 110.0 74.4\n' fill='#FF0000'/>\n<path class='atom-2' d='M 115.2 66.7\nL 116.4 66.7\nL 116.4 70.4\nL 120.7 70.4\nL 120.7 66.7\nL 121.9 66.7\nL 121.9 75.3\nL 120.7 75.3\nL 120.7 71.3\nL 116.4 71.3\nL 116.4 75.3\nL 115.2 75.3\nL 115.2 66.7\n' fill='#FF0000'/>\n<path class='atom-4' d='M 37.3 14.5\nL 38.5 14.5\nL 38.5 18.1\nL 42.8 18.1\nL 42.8 14.5\nL 44.0 14.5\nL 44.0 23.0\nL 42.8 23.0\nL 42.8 19.1\nL 38.5 19.1\nL 38.5 23.0\nL 37.3 23.0\nL 37.3 14.5\n' fill='#FF0000'/>\n<path class='atom-4' d='M 45.7 18.7\nQ 45.7 16.7, 46.7 15.5\nQ 47.8 14.4, 49.7 14.4\nQ 51.5 14.4, 52.6 15.5\nQ 53.6 16.7, 53.6 18.7\nQ 53.6 20.8, 52.6 22.0\nQ 51.5 23.2, 49.7 23.2\nQ 47.8 23.2, 46.7 22.0\nQ 45.7 20.8, 45.7 18.7\nM 49.7 22.2\nQ 51.0 22.2, 51.7 21.3\nQ 52.4 20.5, 52.4 18.7\nQ 52.4 17.1, 51.7 16.2\nQ 51.0 15.4, 49.7 15.4\nQ 48.4 15.4, 47.6 16.2\nQ 46.9 17.1, 46.9 18.7\nQ 46.9 20.5, 47.6 21.3\nQ 48.4 22.2, 49.7 22.2\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">D: (2S,3S)-Butane-2,3-diol</div>\n      \n    </div></div>", "options": [{"key": "A", "text": "(2R,3S)-Butane-2,3-diol (A) — internal plane of symmetry bisects C2–C3"}, {"key": "B", "text": "(2R,3R)-Butane-2,3-diol (B)"}, {"key": "C", "text": "(2R,3S)-Pentane-2,3-diol (C)"}, {"key": "D", "text": "(2S,3S)-Butane-2,3-diol (D)"}], "answer": "A", "explainEn": "A <strong>meso compound</strong> requires opposite configurations (R,S) AND identical substituent sets on both halves so an internal plane of symmetry exists. <strong>A</strong> meets both criteria; C has a methyl on one end and an ethyl on the other, breaking symmetry (so C is chiral!).", "explainCn": "<strong>内消旋体（Meso）</strong>必须同时满足：① 两手性中心构型相反（R, S）；② 分子两端基团完全对称。<strong>A</strong> 满足内部对称面；C 一端是甲基另一端是乙基，无对称面，因此仍是手性分子。"}]}, {"id": "ps04_q7", "title": "Maximum Number of Stereoisomers (2ⁿ Rule & Meso Reduction)", "type": "blank", "points": 2, "variants": [{"prompt": "Determine the <strong>exact number of distinct stereoisomers</strong> for (a) <strong>2,3-dibromopentane</strong> (unsymmetrical) and (b) <strong>2,3-dibromobutane</strong> (symmetrical):", "visual": "<div class=\"chem-scheme\"><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='180' height='90' viewBox='0 0 180 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 49.1,39.4 L 72.1,32.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 72.1,32.2 L 89.8,48.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 89.8,48.5 L 87.6,58.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 87.6,58.1 L 85.5,67.8' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 89.8,48.5 L 112.8,41.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 112.8,41.3 L 114.9,31.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-4 atom-5' d='M 114.9,31.7 L 117.1,22.0' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-5 atom-4 atom-6' d='M 112.8,41.3 L 130.5,57.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 70.9,32.5 L 72.1,32.2 L 73.0,33.0' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-3' d='M 85.5 71.8\nQ 86.2 72.0, 86.5 72.4\nQ 86.8 72.8, 86.8 73.4\nQ 86.8 74.3, 86.2 74.9\nQ 85.6 75.4, 84.5 75.4\nL 82.2 75.4\nL 82.2 68.6\nL 84.2 68.6\nQ 85.4 68.6, 86.0 69.1\nQ 86.6 69.5, 86.6 70.4\nQ 86.6 71.4, 85.5 71.8\nM 83.1 69.4\nL 83.1 71.5\nL 84.2 71.5\nQ 84.9 71.5, 85.2 71.2\nQ 85.6 70.9, 85.6 70.4\nQ 85.6 69.4, 84.2 69.4\nL 83.1 69.4\nM 84.5 74.6\nQ 85.2 74.6, 85.5 74.3\nQ 85.9 74.0, 85.9 73.4\nQ 85.9 72.8, 85.5 72.5\nQ 85.1 72.3, 84.4 72.3\nL 83.1 72.3\nL 83.1 74.6\nL 84.5 74.6\n' fill='#7F4C19'/>\n<path class='atom-3' d='M 88.4 70.4\nL 88.5 71.1\nQ 89.0 70.4, 89.9 70.4\nQ 90.1 70.4, 90.5 70.5\nL 90.4 71.3\nQ 89.9 71.2, 89.7 71.2\nQ 89.3 71.2, 89.0 71.3\nQ 88.8 71.5, 88.6 71.9\nL 88.6 75.4\nL 87.7 75.4\nL 87.7 70.4\nL 88.4 70.4\n' fill='#7F4C19'/>\n<path class='atom-5' d='M 119.1 17.6\nQ 119.7 17.8, 120.0 18.2\nQ 120.4 18.6, 120.4 19.2\nQ 120.4 20.2, 119.8 20.7\nQ 119.2 21.2, 118.0 21.2\nL 115.7 21.2\nL 115.7 14.4\nL 117.8 14.4\nQ 118.9 14.4, 119.5 14.9\nQ 120.1 15.3, 120.1 16.2\nQ 120.1 17.2, 119.1 17.6\nM 116.7 15.2\nL 116.7 17.3\nL 117.8 17.3\nQ 118.4 17.3, 118.8 17.0\nQ 119.1 16.8, 119.1 16.2\nQ 119.1 15.2, 117.8 15.2\nL 116.7 15.2\nM 118.0 20.4\nQ 118.7 20.4, 119.1 20.1\nQ 119.4 19.8, 119.4 19.2\nQ 119.4 18.6, 119.0 18.4\nQ 118.6 18.1, 117.9 18.1\nL 116.7 18.1\nL 116.7 20.4\nL 118.0 20.4\n' fill='#7F4C19'/>\n<path class='atom-5' d='M 121.9 16.3\nL 122.0 17.0\nQ 122.5 16.2, 123.4 16.2\nQ 123.7 16.2, 124.0 16.3\nL 123.9 17.1\nQ 123.5 17.0, 123.2 17.0\nQ 122.8 17.0, 122.6 17.2\nQ 122.3 17.3, 122.1 17.7\nL 122.1 21.2\nL 121.2 21.2\nL 121.2 16.3\nL 121.9 16.3\n' fill='#7F4C19'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">2,3-Dibromopentane</div>\n      <div class=\"chem-mol-sub\">2 chiral centers (unsymmetrical)</div>\n    </div><span class=\"chem-plus\">|</span><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='170' height='90' viewBox='0 0 170 90'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 115.5,18.7 L 100.4,44.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 100.4,44.9 L 106.4,55.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 106.4,55.4 L 112.5,65.8' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-1 atom-3' d='M 100.4,44.9 L 70.1,44.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 70.1,44.9 L 64.0,34.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-3 atom-4' d='M 64.0,34.2 L 57.8,23.5' style='fill:none;fill-rule:evenodd;stroke:#7F4C19;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-4 atom-3 atom-5' d='M 70.1,44.9 L 55.0,71.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='atom-2' d='M 116.8 70.9\nQ 117.6 71.1, 118.0 71.6\nQ 118.4 72.1, 118.4 72.9\nQ 118.4 74.1, 117.7 74.7\nQ 116.9 75.4, 115.5 75.4\nL 112.6 75.4\nL 112.6 66.8\nL 115.2 66.8\nQ 116.6 66.8, 117.4 67.4\nQ 118.1 68.0, 118.1 69.1\nQ 118.1 70.4, 116.8 70.9\nM 113.8 67.8\nL 113.8 70.5\nL 115.2 70.5\nQ 116.0 70.5, 116.4 70.1\nQ 116.9 69.8, 116.9 69.1\nQ 116.9 67.8, 115.2 67.8\nL 113.8 67.8\nM 115.5 74.4\nQ 116.3 74.4, 116.8 74.0\nQ 117.2 73.6, 117.2 72.9\nQ 117.2 72.2, 116.7 71.8\nQ 116.3 71.5, 115.3 71.5\nL 113.8 71.5\nL 113.8 74.4\nL 115.5 74.4\n' fill='#7F4C19'/>\n<path class='atom-2' d='M 120.4 69.2\nL 120.5 70.0\nQ 121.2 69.1, 122.2 69.1\nQ 122.6 69.1, 123.0 69.2\nL 122.9 70.2\nQ 122.3 70.1, 122.0 70.1\nQ 121.5 70.1, 121.2 70.3\nQ 120.9 70.5, 120.6 71.0\nL 120.6 75.4\nL 119.5 75.4\nL 119.5 69.2\nL 120.4 69.2\n' fill='#7F4C19'/>\n<path class='atom-4' d='M 50.5 18.5\nQ 51.3 18.7, 51.8 19.2\nQ 52.2 19.7, 52.2 20.4\nQ 52.2 21.6, 51.4 22.3\nQ 50.7 23.0, 49.2 23.0\nL 46.4 23.0\nL 46.4 14.4\nL 48.9 14.4\nQ 50.4 14.4, 51.1 15.0\nQ 51.8 15.6, 51.8 16.7\nQ 51.8 18.0, 50.5 18.5\nM 47.5 15.4\nL 47.5 18.1\nL 48.9 18.1\nQ 49.7 18.1, 50.2 17.7\nQ 50.6 17.4, 50.6 16.7\nQ 50.6 15.4, 48.9 15.4\nL 47.5 15.4\nM 49.2 22.0\nQ 50.1 22.0, 50.5 21.6\nQ 51.0 21.2, 51.0 20.4\nQ 51.0 19.7, 50.5 19.4\nQ 50.0 19.0, 49.1 19.0\nL 47.5 19.0\nL 47.5 22.0\nL 49.2 22.0\n' fill='#7F4C19'/>\n<path class='atom-4' d='M 54.1 16.7\nL 54.3 17.6\nQ 54.9 16.6, 56.0 16.6\nQ 56.3 16.6, 56.8 16.8\nL 56.6 17.8\nQ 56.1 17.7, 55.8 17.7\nQ 55.3 17.7, 54.9 17.9\nQ 54.6 18.1, 54.3 18.5\nL 54.3 23.0\nL 53.2 23.0\nL 53.2 16.7\nL 54.1 16.7\n' fill='#7F4C19'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">2,3-Dibromobutane</div>\n      <div class=\"chem-mol-sub\">2 chiral centers (symmetrical)</div>\n    </div></div>", "blanks": [{"id": "n1", "label": "Stereoisomers of 2,3-dibromopentane =", "type": "text", "placeholder": "integer", "hint": "2ⁿ with no meso", "expected": "4"}, {"id": "n2", "label": "Stereoisomers of 2,3-dibromobutane =", "type": "text", "placeholder": "integer", "hint": "Subtract 1 for meso", "expected": "3"}], "explainEn": "2,3-Dibromopentane has 2 chiral centers and no symmetry: 2² = <strong>4</strong> stereoisomers (2 pairs of enantiomers). 2,3-Dibromobutane has a meso form where (2R,3S) ≡ (2S,3R), leaving 4 − 1 = <strong>3</strong> stereoisomers.", "explainCn": "2,3-二溴戊烷无对称性，共有 2² = <strong>4</strong> 种立体异构体；2,3-二溴丁烷因 (2R,3S) 与 (2S,3R) 重合为同一内消旋体，共有 4 − 1 = <strong>3</strong> 种立体异构体。"}]}, {"id": "ps04_q8", "title": "Optical Activity & Racemic Mixtures", "type": "mcq", "points": 1, "variants": [{"prompt": "A solution contains an exact <strong>50:50 mixture of (R)-2-butanol and (S)-2-butanol</strong>. What is its observed optical rotation [α]?", "visual": "<div class=\"chem-scheme\"><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='160' height='95' viewBox='0 0 160 95'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 32.2,36.7 L 63.3,18.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 63.3,18.7 L 94.5,36.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 94.5,36.7 L 124.3,16.4 L 127.0,21.1 Z' style='fill:#000000;fill-rule:evenodd;fill-opacity:1;stroke:#000000;stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='bond-3 atom-2 atom-4' d='M 94.5,36.7 L 94.5,51.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 94.5,51.5 L 94.5,66.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.8,19.6 L 63.3,18.7 L 64.9,19.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 93.0,35.8 L 94.5,36.7 L 94.5,37.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-4' d='M 89.8 72.7\nQ 89.8 70.3, 91.0 68.9\nQ 92.3 67.6, 94.5 67.6\nQ 96.8 67.6, 98.0 68.9\nQ 99.2 70.3, 99.2 72.7\nQ 99.2 75.2, 98.0 76.6\nQ 96.7 78.0, 94.5 78.0\nQ 92.3 78.0, 91.0 76.6\nQ 89.8 75.2, 89.8 72.7\nM 94.5 76.9\nQ 96.1 76.9, 96.9 75.8\nQ 97.8 74.8, 97.8 72.7\nQ 97.8 70.7, 96.9 69.7\nQ 96.1 68.7, 94.5 68.7\nQ 93.0 68.7, 92.1 69.7\nQ 91.3 70.7, 91.3 72.7\nQ 91.3 74.8, 92.1 75.8\nQ 93.0 76.9, 94.5 76.9\n' fill='#FF0000'/>\n<path class='atom-4' d='M 100.8 67.7\nL 102.2 67.7\nL 102.2 72.0\nL 107.4 72.0\nL 107.4 67.7\nL 108.8 67.7\nL 108.8 77.9\nL 107.4 77.9\nL 107.4 73.2\nL 102.2 73.2\nL 102.2 77.9\nL 100.8 77.9\nL 100.8 67.7\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">(R)-2-Butanol</div>\n      <div class=\"chem-mol-sub\">[α] = −13.5° (50%)</div>\n    </div><span class=\"chem-plus\">+</span><div class=\"chem-mol-card\">\n      <div class=\"chem-mol-svg\"><svg version='1.1' baseProfile='full'\n              xmlns='http://www.w3.org/2000/svg'\n                      xmlns:rdkit='http://www.rdkit.org/xml'\n                      xmlns:xlink='http://www.w3.org/1999/xlink'\n                  xml:space='preserve'\nwidth='160' height='95' viewBox='0 0 160 95'>\n<!-- END OF HEADER -->\n<path class='bond-0 atom-0 atom-1' d='M 32.2,36.7 L 63.3,18.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-1 atom-1 atom-2' d='M 63.3,18.7 L 94.5,36.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 97.5,34.7 L 97.8,35.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 100.5,32.6 L 101.0,33.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 103.5,30.6 L 104.3,32.0' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 106.4,28.6 L 107.5,30.4' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 109.4,26.5 L 110.8,28.9' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 112.4,24.5 L 114.0,27.3' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 115.4,22.5 L 117.3,25.7' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 118.4,20.4 L 120.5,24.2' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 121.4,18.4 L 123.8,22.6' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-2 atom-2 atom-3' d='M 124.3,16.4 L 127.0,21.1' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 94.5,36.7 L 94.5,51.5' style='fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path class='bond-3 atom-2 atom-4' d='M 94.5,51.5 L 94.5,66.4' style='fill:none;fill-rule:evenodd;stroke:#FF0000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1' />\n<path d='M 61.8,19.6 L 63.3,18.7 L 64.9,19.6' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path d='M 93.0,35.8 L 94.5,36.7 L 94.5,37.5' style='fill:none;stroke:#000000;stroke-width:2.0px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;' />\n<path class='atom-4' d='M 89.8 72.7\nQ 89.8 70.3, 91.0 68.9\nQ 92.3 67.6, 94.5 67.6\nQ 96.8 67.6, 98.0 68.9\nQ 99.2 70.3, 99.2 72.7\nQ 99.2 75.2, 98.0 76.6\nQ 96.7 78.0, 94.5 78.0\nQ 92.3 78.0, 91.0 76.6\nQ 89.8 75.2, 89.8 72.7\nM 94.5 76.9\nQ 96.1 76.9, 96.9 75.8\nQ 97.8 74.8, 97.8 72.7\nQ 97.8 70.7, 96.9 69.7\nQ 96.1 68.7, 94.5 68.7\nQ 93.0 68.7, 92.1 69.7\nQ 91.3 70.7, 91.3 72.7\nQ 91.3 74.8, 92.1 75.8\nQ 93.0 76.9, 94.5 76.9\n' fill='#FF0000'/>\n<path class='atom-4' d='M 100.8 67.7\nL 102.2 67.7\nL 102.2 72.0\nL 107.4 72.0\nL 107.4 67.7\nL 108.8 67.7\nL 108.8 77.9\nL 107.4 77.9\nL 107.4 73.2\nL 102.2 73.2\nL 102.2 77.9\nL 100.8 77.9\nL 100.8 67.7\n' fill='#FF0000'/>\n</svg></div>\n      <div class=\"chem-mol-title\" style=\"color:#212529;\">(S)-2-Butanol</div>\n      <div class=\"chem-mol-sub\">[α] = +13.5° (50%)</div>\n    </div></div>", "options": [{"key": "A", "text": "0° (optically inactive — racemic mixture)"}, {"key": "B", "text": "+13.5°"}, {"key": "C", "text": "−13.5°"}, {"key": "D", "text": "+27.0°"}], "answer": "A", "explainEn": "Enantiomers rotate plane-polarized light by equal magnitudes in opposite directions. A 50:50 <strong>racemic mixture</strong> cancels out completely to give <strong>0°</strong> net optical rotation.", "explainCn": "一对对映异构体的旋光度大小相等、方向相反；等量 50:50 混合而成的<strong>外消旋体（Racemic mixture）</strong>净旋光度恰好抵消为 <strong>0°</strong>（无旋光性）。"}]}];
+    
+    const STORAGE_KEY = "pl_chem233_ps_" + CONFIG.id;
+
+    function randomQid() {
+      return "#" + String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+    }
+
+    function createInitialState() {
+      return {
+        view: "overview",
+        currentIdx: 0,
+        secondsLeft: CONFIG.durationMin * 60,
+        questions: QUESTIONS.map((q) => ({
+          qid: randomQid(),
+          variantIdx: 0,
+          draft: q.type === "blank" ? {} : "",
+          submittedAnswer: null,
+          attemptsUsed: 0,
+          status: "unanswered",
+          score: 0
+        }))
+      };
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === QUESTIONS.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimerIfNeeded() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.secondsLeft > 0) {
+          state.secondsLeft -= 1;
+          saveState();
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("timer-pill");
+      const side = document.getElementById("side-timer");
+      const txt = formatTime(state.secondsLeft);
+      pill.textContent = `⏱ ${txt}`;
+      side.textContent = txt;
+      pill.classList.remove("warning", "expired");
+      if (state.secondsLeft === 0) pill.classList.add("expired");
+      else if (state.secondsLeft <= 180) pill.classList.add("warning");
+    }
+
+    function switchView(v) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.view = v;
+      saveState();
+      renderAll();
+    }
+
+    function openQuestion(idx) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.currentIdx = idx;
+      state.view = "focus";
+      startTimerIfNeeded();
+      saveState();
+      renderAll();
+    }
+
+    function navigateQuestion(delta) {
+      syncCurrentDraftQuietly();
+      const next = state.currentIdx + delta;
+      if (next >= 0 && next < QUESTIONS.length) {
+        state.currentIdx = next;
+        saveState();
+        renderFocus();
+      }
+    }
+
+    function readCurrentInput() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+      if (q.type === "mcq") {
+        const checked = document.querySelector('input[name="pl_mcq"]:checked');
+        return checked ? checked.value : "";
+      } else if (q.type === "blank") {
+        const ans = {};
+        variant.blanks.forEach((b) => {
+          const el = document.getElementById(`blank_${b.id}`);
+          ans[b.id] = el ? el.value.trim() : "";
+        });
+        return ans;
+      }
+      return "";
+    }
+
+    function syncCurrentDraftQuietly() {
+      const qs = state.questions[state.currentIdx];
+      const val = readCurrentInput();
+      const hasVal = typeof val === "string" ? val !== "" : Object.values(val).some((x) => x !== "");
+      qs.draft = val;
+      if (hasVal && qs.status === "unanswered") qs.status = "saved";
+      saveState();
+    }
+
+    function normalizeAns(s) {
+      return String(s || "").trim().replace(/−/g, "-").replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function evaluateAnswer(q, variant, ans) {
+      if (q.type === "mcq") {
+        const ok = normalizeAns(ans) === normalizeAns(variant.answer);
+        return { isCorrect: ok, score: ok ? q.points : 0 };
+      } else if (q.type === "blank") {
+        let correctCount = 0;
+        variant.blanks.forEach((b) => {
+          const u = normalizeAns(ans ? ans[b.id] : "");
+          const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+          const ok = accepted.some((exp) => {
+            if (b.tol !== undefined && u !== "" && !isNaN(Number(u)) && !isNaN(Number(exp))) {
+              return Math.abs(Number(u) - Number(exp)) <= b.tol;
+            }
+            return u === normalizeAns(exp);
+          });
+          if (ok) correctCount++;
+        });
+        const allOk = correctCount === variant.blanks.length;
+        const partial = Math.round((correctCount / variant.blanks.length) * q.points * 100) / 100;
+        return { isCorrect: allOk, score: partial };
+      }
+      return { isCorrect: false, score: 0 };
+    }
+
+    function handleSaveOnly() {
+      const qs = state.questions[state.currentIdx];
+      qs.draft = readCurrentInput();
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus("saved");
+    }
+
+    function handleSaveAndGrade() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+
+      const userAns = readCurrentInput();
+      qs.draft = userAns;
+      qs.submittedAnswer = userAns;
+      qs.attemptsUsed += 1;
+
+      const res = evaluateAnswer(q, variant, userAns);
+      qs.score = res.score;
+      qs.status = res.isCorrect ? "pass" : "fail";
+
+      saveState();
+      renderAll();
+    }
+
+    function manualGradeAll() {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      QUESTIONS.forEach((q, idx) => {
+        const qs = state.questions[idx];
+        const variant = q.variants[qs.variantIdx];
+        const ans = qs.draft;
+        qs.submittedAnswer = ans;
+        qs.attemptsUsed += 1;
+        const res = evaluateAnswer(q, variant, ans);
+        qs.score = res.score;
+        qs.status = res.isCorrect ? "pass" : "fail";
+      });
+      saveState();
+      renderAll();
+    }
+
+    function handleNewVariant() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      qs.variantIdx = (qs.variantIdx + 1) % q.variants.length;
+      qs.qid = randomQid();
+      qs.draft = q.type === "blank" ? {} : "";
+      qs.submittedAnswer = null;
+      qs.status = "unanswered";
+      qs.score = 0;
+      saveState();
+      renderAll();
+    }
+
+    function resetAssessment() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      if (timerInterval) clearInterval(timerInterval);
+      saveState();
+      renderAll();
+    }
+
+    function getTotalStats() {
+      const maxPts = QUESTIONS.reduce((s, q) => s + q.points, 0);
+      const earnedPts = Math.round(state.questions.reduce((s, qs) => s + qs.score, 0) * 100) / 100;
+      const pct = maxPts ? Math.round((earnedPts / maxPts) * 100) : 0;
+      return { earnedPts, maxPts, pct };
+    }
+
+    function renderAll() {
+      document.getElementById("view-overview").classList.toggle("hidden", state.view !== "overview");
+      document.getElementById("view-focus").classList.toggle("hidden", state.view !== "focus");
+      document.getElementById("nav-assessments").classList.toggle("active", state.view === "overview");
+      updateTimerUI();
+      renderOverview();
+      if (state.view === "focus") renderFocus();
+    }
+
+    function renderOverview() {
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      document.getElementById("assessment-title").textContent = CONFIG.title;
+      document.getElementById("assessment-desc").textContent = CONFIG.subtitle;
+      document.getElementById("overview-score-badge").textContent = `Total: ${earnedPts} / ${maxPts} pts (${pct}%)`;
+
+      const tbody = document.getElementById("overview-tbody");
+      tbody.innerHTML = QUESTIONS.map((q, idx) => {
+        const qs = state.questions[idx];
+        let badgeHtml = `<span class="badge badge-secondary">unanswered</span>`;
+        if (qs.status === "saved") {
+          badgeHtml = `<span class="badge badge-warning">saved (ungraded)</span>`;
+        } else if (qs.status === "pass" || qs.status === "fail") {
+          const qPct = Math.round((qs.score / q.points) * 100);
+          const cls = qs.status === "pass" ? "badge-success" : "badge-danger";
+          badgeHtml = `<span class="badge ${cls}">${qPct}%</span>`;
+        }
+        const btnLabel = qs.status === "unanswered" ? "Start" : "Open";
+        return `
+          <tr>
+            <td><strong>Q${idx + 1}</strong></td>
+            <td>${q.title}</td>
+            <td>${q.points} pt${q.points > 1 ? "s" : ""}</td>
+            <td>${badgeHtml}</td>
+            <td>∞</td>
+            <td><button class="btn btn-primary btn-sm" onclick="openQuestion(${idx})">${btnLabel}</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderFocus(justSavedFlag = null) {
+      const idx = state.currentIdx;
+      const q = QUESTIONS[idx];
+      const qs = state.questions[idx];
+      const variant = q.variants[qs.variantIdx];
+
+      document.getElementById("q-card-title").textContent = `Question ${idx + 1}: ${q.title}`;
+      document.getElementById("q-card-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("q-prompt-area").innerHTML = variant.prompt;
+      document.getElementById("q-visual-area").innerHTML = variant.visual ? `<div class="svg-wrap">${variant.visual}</div>` : "";
+
+      const inputArea = document.getElementById("q-input-area");
+      if (q.type === "mcq") {
+        inputArea.innerHTML = `<div class="select-group">` + variant.options.map((opt) => {
+          const isSel = qs.draft === opt.key;
+          return `
+            <label class="select-input ${isSel ? "selected" : ""}">
+              <input type="radio" name="pl_mcq" value="${opt.key}" ${isSel ? "checked" : ""} onchange="onRadioChange('${opt.key}')"/>
+              <span><strong>${opt.key}.</strong> ${opt.text}</span>
+            </label>`;
+        }).join("") + `</div>`;
+      } else if (q.type === "blank") {
+        const showValidation = (qs.status === "pass" || qs.status === "fail");
+        inputArea.innerHTML = `<div class="blank-list">` + variant.blanks.map((b) => {
+          const val = (qs.draft && qs.draft[b.id]) || "";
+          let validClass = "";
+          if (showValidation) {
+            const u = normalizeAns(val);
+            const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+            const ok = accepted.some((exp) => {
+              if (b.tol !== undefined && u !== "" && !isNaN(Number(u)) && !isNaN(Number(exp))) {
+                return Math.abs(Number(u) - Number(exp)) <= b.tol;
+              }
+              return u === normalizeAns(exp);
+            });
+            validClass = ok ? "is-valid" : "is-invalid";
+          }
+          if (b.type === "select") {
+            const opts = b.options.map((o) => `<option value="${o}" ${val === o ? "selected" : ""}>${o || "-- Select --"}</option>`).join("");
+            return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><select id="blank_${b.id}">${opts}</select></div>`;
+          }
+          return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><input type="text" id="blank_${b.id}" value="${val}" placeholder="${b.placeholder || ''}" /><span class="blank-hint">${b.hint || ''}</span></div>`;
+        }).join("") + `</div>`;
+      }
+
+      const newVarBtn = document.getElementById("btn-new-variant");
+      newVarBtn.classList.toggle("hidden", q.variants.length <= 1);
+
+      const fbArea = document.getElementById("q-feedback-area");
+      if (justSavedFlag === "saved") {
+        fbArea.innerHTML = `<div class="feedback-card"><div class="feedback-header saved"><span>Draft Saved</span><span>Not yet graded</span></div><div class="feedback-body">Your response is saved locally. Click <strong>Save &amp; Grade</strong> (or <strong>Submit &amp; Grade All</strong>) when you are ready to score.</div></div>`;
+      } else if (qs.status === "pass" || qs.status === "fail") {
+        const isPass = qs.status === "pass";
+        const stdAns = q.type === "blank"
+          ? variant.blanks.map((b) => `${b.label} <strong>${Array.isArray(b.expected) ? b.expected[0] : b.expected}</strong>`).join(" | ")
+          : `<strong>Option ${variant.answer}</strong>`;
+        const keyVisual = variant.keyVisual ? `<div class="svg-wrap" style="margin-top:0.75rem;">${variant.keyVisual}</div>` : "";
+        fbArea.innerHTML = `
+          <div class="feedback-card">
+            <div class="feedback-header ${isPass ? "pass" : "fail"}">
+              <span>${isPass ? "✓ Correct!" : "✗ Incorrect / Partial Credit"}</span>
+              <span>Score: ${qs.score} / ${q.points} pt${q.points > 1 ? "s" : ""}</span>
+            </div>
+            <div class="feedback-body">
+              <div><strong>Standard Answer:</strong> ${stdAns}</div>
+              ${keyVisual}
+              <div class="explain-en"><span class="explain-label" style="color:var(--pl-primary);">Step-by-Step Explanation (EN)</span>${variant.explainEn}</div>
+              <div class="explain-cn"><span class="explain-label" style="color:var(--pl-success);">中文逐步解析 (CN)</span>${variant.explainCn}</div>
+            </div>
+          </div>`;
+      } else {
+        fbArea.innerHTML = "";
+      }
+
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      document.getElementById("side-score").textContent = `${earnedPts} / ${maxPts} (${pct}%)`;
+      document.getElementById("side-progress-bar").style.width = `${pct}%`;
+      document.getElementById("side-qid").textContent = qs.qid;
+      document.getElementById("side-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("side-attempts").textContent = "Unlimited";
+      document.getElementById("side-variant").textContent = `${qs.variantIdx + 1} / ${q.variants.length}`;
+
+      document.getElementById("btn-prev").disabled = idx === 0;
+      document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;
+
+      const jumpGrid = document.getElementById("q-jump-grid");
+      jumpGrid.innerHTML = QUESTIONS.map((_, i) => {
+        const st = state.questions[i].status;
+        let cls = "";
+        if (st === "saved") cls = "st-saved";
+        else if (st === "pass") cls = "st-pass";
+        else if (st === "fail") cls = "st-fail";
+        if (i === idx) cls += " current";
+        return `<button class="q-jump-btn ${cls}" onclick="openQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function onRadioChange(val) {
+      const qs = state.questions[state.currentIdx];
+      qs.draft = val;
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

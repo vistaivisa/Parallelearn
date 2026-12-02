@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPEN 211 | Parallelearn</title>
+<style>
+/* ===== Tokens (values taken from Parallelearn's Bootstrap 5.3 build + local.css) ==== */
+:root {
+  --bs-primary: #0d6efd;
+  --bs-dark: #212529;
+  --bs-body-color: #212529;
+  --bs-border-color: #dee2e6;
+  --bs-border-color-translucent: rgba(0, 0, 0, 0.175);
+  --bs-border-radius: 0.375rem;
+  --bs-secondary-bg: #e9ecef;
+  --bs-link-color: #0a58ca;
+  --bs-link-hover-color: #084298;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  overflow-y: scroll;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: #fff;
+}
+.app-container { flex-grow: 1; }
+
+a { color: var(--bs-link-color); text-decoration: underline; }
+a:hover { color: var(--bs-link-hover-color); }
+h1, h2 { margin-top: 0; margin-bottom: .5rem; font-weight: 500; line-height: 1.2; }
+
+code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: .875em;
+  color: var(--bs-body-color);
+  background: var(--bs-secondary-bg);
+  padding: .2em .4em;
+  border-radius: 6px;
+}
+
+.visually-hidden,
+.visually-hidden-focusable:not(:focus):not(:focus-within) {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important;
+  padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* ===== Skip link bar (shown on keyboard focus only) ===== */
+.skip-nav { width: 100%; padding: 0 .75rem; background-color: var(--bs-primary); }
+.skip-nav a { display: inline-flex; padding: .5rem; margin: .5rem; color: #fff; }
+
+/* ===== Top navbar (navbar-dark bg-dark) ===== */
+.navbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding: .5rem 0;
+  background-color: var(--bs-dark);
+}
+.navbar-inner {
+  width: 100%;
+  padding: 0 .75rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+}
+.navbar-brand {
+  position: relative;
+  padding: .3125rem 0;
+  margin-right: 1rem;
+  font-size: 1.25rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navbar-brand:hover, .navbar-brand:focus { color: #fff; }
+.navbar-brand-label, .navbar-brand-hover-label { display: inline-block; transition: all .3s ease-out; }
+.navbar-brand-hover-label {
+  opacity: 0; position: absolute; left: 0; bottom: 0;
+  font-size: .8rem; transform: translate(0, -3px);
+}
+.navbar-brand:is(:hover, :focus) .navbar-brand-label { transform: translate(0, -7px); }
+.navbar-brand:is(:hover, :focus) .navbar-brand-hover-label { opacity: 1; transform: translate(0, 0); }
+
+.navbar-nav { display: flex; flex-direction: row; margin: 0 auto 0 0; padding: 0; list-style: none; }
+.nav-link {
+  display: block; padding: .5rem;
+  color: rgba(255, 255, 255, .55);
+  text-decoration: none;
+}
+.nav-link:hover, .nav-link:focus { color: rgba(255, 255, 255, .75); }
+.nav-link.active { color: #fff; }
+
+/* ===== Layout container (Bootstrap .container breakpoints) ===== */
+.container { width: 100%; padding: .75rem; margin: 0 auto; }
+@media (min-width: 576px)  { .container { max-width: 540px; } }
+@media (min-width: 768px)  { .container { max-width: 720px; } }
+@media (min-width: 992px)  { .container { max-width: 960px; } }
+@media (min-width: 1200px) { .container { max-width: 1140px; } }
+@media (min-width: 1400px) { .container { max-width: 1320px; } }
+.home-wrap { max-width: 960px; margin: 0 auto; padding-top: 3rem; }
+
+/* ===== Search (form-control) ===== */
+.form-control {
+  display: block; width: 100%;
+  padding: .375rem .75rem;
+  font: inherit; line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  appearance: none;
+  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+}
+.form-control::placeholder { color: rgba(33, 37, 41, .75); }
+.form-control:focus {
+  border-color: #86b7fe; outline: 0;
+  box-shadow: 0 0 0 .25rem rgba(13, 110, 253, .25);
+}
+.search-wrap { margin-bottom: 1.5rem; }
+
+/* ===== Card (card mb-4 > card-header bg-primary text-white) ===== */
+.card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-border-radius);
+  word-wrap: break-word;
+}
+.card-header {
+  display: flex; align-items: center;
+  padding: .5rem 1rem;
+  color: #fff;
+  background-color: var(--bs-primary);
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+  border-radius: calc(var(--bs-border-radius) - 1px) calc(var(--bs-border-radius) - 1px) 0 0;
+}
+.card-header > h2 { margin: 0; font-size: 1rem; font-weight: 400; line-height: 1.5rem; }
+.card-header .item-count { margin-left: auto; font-size: .875rem; }
+
+/* ===== Table (table table-sm table-hover table-striped) ===== */
+.table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { width: 100%; margin: 0; vertical-align: top; border-collapse: collapse; color: #000; }
+.table > tbody > tr > td {
+  padding: .25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  vertical-align: middle;
+}
+.table > tbody > tr:last-child > td { border-bottom: 0; }
+.table > tbody > tr > td:first-child { padding-left: 1.25rem; }
+.table > tbody > tr > td:last-child { padding-right: 1.25rem; }
+.table-striped > tbody > tr:nth-of-type(odd) > td { box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, .05); }
+.table-hover > tbody > tr:hover > td { box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, .075); }
+td a { overflow-wrap: anywhere; }
+.subpath-prefix { color: #6c757d; font-size: .875rem; }
+
+/* ===== Alerts (empty / error states) ===== */
+.alert { padding: 1rem; margin-bottom: 1rem; border: 1px solid transparent; border-radius: var(--bs-border-radius); }
+.alert-info { color: #055160; background-color: #cff4fc; border-color: #b6effb; }
+.alert-danger { color: #58151c; background-color: #f8d7da; border-color: #f1aeb5; }
+.alert code { color: inherit; background: rgba(255, 255, 255, .55); }
+
+/* ===== Footer (footer py-3 bg-light border-top) ===== */
+.footer { padding: 1rem 0; background-color: #f8f9fa; border-top: 1px solid var(--bs-border-color); }
+.footer-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  width: 100%; padding: 0 .75rem; margin: 0 auto;
+}
+@media (min-width: 576px)  { .footer-inner { max-width: 540px; } }
+@media (min-width: 768px)  { .footer-inner { max-width: 720px; } }
+@media (min-width: 992px)  { .footer-inner { max-width: 960px; } }
+@media (min-width: 1200px) { .footer-inner { max-width: 1140px; } }
+@media (min-width: 1400px) { .footer-inner { max-width: 1320px; } }
+.page-footer-text { color: #17468b; font-weight: 500; text-decoration: none; }
+.page-footer-text:hover { color: #17468b; text-decoration: underline; }
+.footer-meta { font-size: .875rem; color: #6c757d; }
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="app-top-nav">
+    <nav class="skip-nav visually-hidden-focusable" aria-label="Skip link">
+      <a href="#content">Skip to main content</a>
+    </nav>
+
+    <nav class="navbar" aria-label="Global navigation">
+      <div class="navbar-inner">
+        <a class="navbar-brand" href="https://parallelearn.pages.dev/dashboard" aria-label="Homepage">
+          <span class="navbar-brand-label">Parallelearn</span>
+          <span class="navbar-brand-hover-label">Go home ›</span>
+        </a>
+        <ul class="navbar-nav" id="main-nav">
+          <li><a class="nav-link" href="https://parallelearn.pages.dev/dashboard">Home</a></li>
+          <li><a class="nav-link active" id="nav-course" href="courseportal.html" aria-current="page">CPEN 211</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <main id="content" class="container">
+    <div class="home-wrap">
+      <h1 class="visually-hidden" id="page-h1">CPEN 211 Course Portal</h1>
+      <div class="search-wrap">
+        <input id="q" class="form-control" type="search" placeholder="Search practice and final items" aria-label="Search practice and final items" hidden>
+      </div>
+      <div id="list" aria-live="polite"></div>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="https://parallelearn.pages.dev/dashboard" class="page-footer-text">Parallelearn</a>
+    <span class="footer-meta" id="foot"></span>
+  </div>
+</footer>
+
+<script>
+(async () => {
+  const list = document.getElementById('list');
+  const q = document.getElementById('q');
+  const foot = document.getElementById('foot');
+  const navCourse = document.getElementById('nav-course');
+  const pageH1 = document.getElementById('page-h1');
+
+  const SECTIONS = [
+    { key: 'practice', label: 'Practice' },
+    { key: 'final',    label: 'Final' }
+  ];
+
+  function note(html, kind = 'info') {
+    list.replaceChildren();
+    const d = document.createElement('div');
+    d.className = 'alert alert-' + kind;
+    d.setAttribute('role', kind === 'danger' ? 'alert' : 'status');
+    d.innerHTML = html;
+    list.append(d);
+  }
+
+  // Detect current course folder name from URL path (e.g. .../CPEN211/courseportal.html -> "CPEN211")
+  const pathParts = window.location.pathname.split('/').filter(Boolean);
+  const currentFolder = pathParts.length >= 2
+    ? decodeURIComponent(pathParts[pathParts.length - 2])
+    : 'CPEN211';
+
+  // Fetch root ../manifest.json first (Parallelearn standard), fallback to local manifest.json
+  let data = null;
+  let fromRoot = true;
+  for (const candidate of ['../manifest.json', 'manifest.json']) {
+    try {
+      const res = await fetch(candidate, { cache: 'no-store' });
+      if (res.ok) {
+        data = await res.json();
+        fromRoot = (candidate === '../manifest.json');
+        break;
+      }
+    } catch (e) {}
+  }
+
+  if (!data) {
+    note('Unable to load course assessments.', 'danger');
+    return;
+  }
+
+  // Locate this course's items
+  let courseLabel = currentFolder.replace(/([A-Za-z]+)(\d+)/, '$1 $2');
+  let rawItems = [];
+
+  if (Array.isArray(data.courses)) {
+    const course = data.courses.find(
+      c => c.id && c.id.toLowerCase() === currentFolder.toLowerCase()
+    ) || data.courses.find(
+      c => c.id && c.id.toLowerCase() === 'cpen211'
+    );
+    if (course) {
+      courseLabel = course.label || courseLabel;
+      rawItems = Array.isArray(course.items) ? course.items : [];
+    }
+  } else if (Array.isArray(data.items)) {
+    rawItems = data.items;
+  }
+
+  document.title = `${courseLabel} | Parallelearn`;
+  navCourse.textContent = courseLabel;
+  pageH1.textContent = `${courseLabel} Course Portal`;
+
+  // Normalize & classify items under practice/ and Final/ subfolders
+  const grouped = { practice: [], final: [] };
+
+  for (const item of rawItems) {
+    if (!item || !item.href) continue;
+    const rawHref = String(item.href).replace(/^\/+/, '');
+    const segs = rawHref.split('/').filter(Boolean);
+
+    // Strip leading course folder segment if loaded from root manifest.json
+    let relSegs = segs;
+    if (fromRoot && segs.length >= 2 && segs[0].toLowerCase() === currentFolder.toLowerCase()) {
+      relSegs = segs.slice(1);
+    } else if (segs.length >= 2 && segs[0].toLowerCase() === 'cpen211') {
+      relSegs = segs.slice(1);
+    }
+
+    if (relSegs.length < 2) continue; // skip top-level files like courseportal.html
+
+    const folderKey = decodeURIComponent(relSegs[0]).toLowerCase();
+    if (folderKey !== 'practice' && folderKey !== 'final') continue;
+
+    // Preserve any deeper subfolder names inside practice/ or Final/ as a subtle prefix
+    const innerDirs = relSegs.slice(1, -1).map(s => decodeURIComponent(s));
+    const displayTitle = item.title || decodeURIComponent(relSegs[relSegs.length - 1]).replace(/\.html?$/i, '');
+
+    grouped[folderKey].push({
+      title: displayTitle,
+      prefix: innerDirs.length ? innerDirs.join(' / ') : '',
+      href: relSegs.join('/'),
+      locked: !!item.locked
+    });
+  }
+
+  // Natural alphanumeric sort (Quiz 1, Quiz 2, ..., Quiz 10)
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  for (const sec of SECTIONS) {
+    grouped[sec.key].sort((a, b) =>
+      collator.compare(a.prefix, b.prefix) || collator.compare(a.title, b.title)
+    );
+  }
+
+  const totalCount = grouped.practice.length + grouped.final.length;
+  if (!totalCount) {
+    note('No assessments available yet.');
+    return;
+  }
+
+  function render(filter) {
+    const term = filter.trim().toLowerCase();
+    list.replaceChildren();
+    let shown = 0;
+
+    for (const sec of SECTIONS) {
+      const allItems = grouped[sec.key];
+      if (!allItems.length) continue;
+
+      const secHit = sec.label.toLowerCase().includes(term);
+      const items = secHit
+        ? allItems
+        : allItems.filter(i =>
+            i.title.toLowerCase().includes(term) ||
+            i.prefix.toLowerCase().includes(term)
+          );
+
+      if (!items.length) continue;
+      shown++;
+
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      const h = document.createElement('h2');
+      h.textContent = sec.label;
+      const count = document.createElement('span');
+      count.className = 'item-count';
+      count.textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+      header.append(h, count);
+
+      const wrap = document.createElement('div');
+      wrap.className = 'table-responsive';
+      const table = document.createElement('table');
+      table.className = 'table table-sm table-hover table-striped';
+      table.setAttribute('aria-label', sec.label);
+
+      const tbody = document.createElement('tbody');
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        if (item.prefix) {
+          const sp = document.createElement('span');
+          sp.className = 'subpath-prefix';
+          sp.textContent = item.prefix + ' / ';
+          td.append(sp);
+        }
+        const a = document.createElement('a');
+        a.href = item.href;
+        a.textContent = item.title;
+        td.append(a);
+        if (item.locked) {
+          const tag = document.createElement('span');
+          tag.textContent = ' 🔒';
+          tag.title = 'Access code required';
+          td.append(tag);
+        }
+        tr.append(td);
+        tbody.append(tr);
+      }
+
+      table.append(tbody);
+      wrap.append(table);
+      card.append(header, wrap);
+      list.append(card);
+    }
+
+    if (!shown) note('No matching practice or final items.');
+  }
+
+  q.hidden = false;
+  q.addEventListener('input', () => render(q.value));
+  render('');
+  if (data.generatedAt) foot.textContent = 'Last updated ' + new Date(data.generatedAt).toLocaleString('en-US');
+})();
+</script>
+</body>
+</html>

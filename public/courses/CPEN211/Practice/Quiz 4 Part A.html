@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 4 Part A — CPEN 211, 2026W1 | Parallelearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* Parallelearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic Parallelearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons (Bootstrap 5 / Parallelearn style) */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-outline-secondary {
+    background: #fff;
+    border-color: var(--pl-secondary);
+    color: var(--pl-secondary);
+  }
+  .btn-outline-secondary:hover:not(:disabled) {
+    background: var(--pl-secondary);
+    color: #fff;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .pl-card-footer .btn { font-size: 1rem; font-weight: 400; padding: 0.375rem 0.75rem; }
+  .pl-card-footer .footer-left { gap: 0.25rem; }
+  .btn-note { font-size: 0.88rem; font-style: italic; margin-left: 0.45rem; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (~72% / ~28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col { min-width: 0; }
+  .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td {
+    border-top: none;
+  }
+  .side-table td:first-child {
+    color: #495057;
+    white-space: nowrap;
+    width: 40%;
+  }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+  }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover {
+    border-color: var(--pl-primary);
+    color: var(--pl-primary);
+  }
+  .jump-btn.correct {
+    background: #d1e7dd;
+    border-color: var(--pl-success);
+    color: #0f5132;
+  }
+  .jump-btn.wrong {
+    background: #f8d7da;
+    border-color: var(--pl-danger);
+    color: #842029;
+  }
+  .jump-btn.current {
+    box-shadow: 0 0 0 2px var(--pl-primary);
+    border-color: var(--pl-primary);
+    font-weight: 700;
+  }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt {
+    font-size: 0.97rem;
+    margin-bottom: 1rem;
+  }
+  .q-prompt p { margin: 0 0 0.6rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  .mini-tbl {
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.85rem 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.86rem;
+  }
+  .mini-tbl th, .mini-tbl td {
+    border: 1px solid var(--pl-border);
+    padding: 5px 11px;
+    text-align: center;
+  }
+  .mini-tbl th { background: #f1f5f9; font-weight: 700; }
+
+  /* Answer Inputs */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+  }
+  .mcq-opt.selected {
+    background: #e7f1ff;
+    border-color: var(--pl-primary);
+  }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key {
+    font-weight: 600;
+    color: #495057;
+    margin-right: 0.25rem;
+    flex-shrink: 0;
+  }
+  .mcq-opt pre {
+    margin: 2px 0 0 0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+  }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint {
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 0.35rem;
+  }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note {
+    font-size: 0.78rem;
+    font-style: italic;
+    color: var(--pl-muted);
+  }
+
+  /* Grading / Correct Answer Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en {
+    margin: 0 0 0.65rem 0;
+    font-size: 0.93rem;
+  }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
+    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPEN 211, 2026W1</a>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="text-decoration:none;">← Course Portal</a></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  const WELCOME_TITLE = 'CPEN 211 — Quiz 4 Part A (Ch 6 & Lab 7 SimpleCPU)';
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz4-partA:v1';
+
+  const ASSESSMENTS = [
+    { key: 'all',  title: 'All Topics — Comprehensive Practice', shortTitle: 'All Topics', desc: 'SimpleCPU ISA & Lab 7 SW[9:0], Datapath & ALU Tracing, Multi-Cycle FSM & Sync RAM, MMIO & Lab 7 Programs' },
+    { key: 'isa',  title: 'SimpleCPU ISA & Lab 7 SW[9:0]', shortTitle: 'ISA & SW[9:0]', desc: '16-bit SimpleCPU fields, Lab 7 10-bit SW[9:0] encoding/decoding & Endianness' },
+    { key: 'dp',   title: 'Datapath & ALU/RegFile Tracing', shortTitle: 'Datapath & ALU', desc: 'nsel/vsel/asel/bsel muxes, sximm8/sximm5, Lab 7 6 condition codes & register tracing' },
+    { key: 'ctrl', title: 'Multi-Cycle FSM & Sync RAM', shortTitle: 'Multi-Cycle FSM', desc: 'IF1->IF2->UpdatePC->DEC, STR shift=2\'b00 bug, LDR vs STR cycles & CPI' },
+    { key: 'mmio', title: 'MMIO, Tri-State & Lab 7 Programs', shortTitle: 'MMIO & Lab 7', desc: 'msel=~mem_addr[8], 0x100 LEDR, 0x140 SW, Lab 7 OutReg (~wrA & dataB[7]) & Mystery Programs' }
+  ];
+
+
+  const TOPIC_LABELS = { isa: 'SimpleCPU ISA & Lab 7 SW[9:0]', dp: 'Datapath & ALU Tracing', ctrl: 'Multi-Cycle FSM & Sync RAM', mmio: 'MMIO & Lab 7 Programs' };
+
+
+  const TEMPLATES = [
+    // -------- TOPIC 1: SIMPLECPU ISA & LAB 7 SW[9:0] (10) --------
+    {
+      id: 'I-01', topic: 'isa', type: 'fill', answerMode: 'bin',
+      generate() {
+        const rA = randInt(0, 3);
+        const imm = pick([0, 1]); // 0 -> +1, 1 -> -1
+        const ans = `1${toBin(rA,2)}0000${imm}11`;
+        return {
+          vars: { instr: `MOV R${rA}, ${imm ? '-1' : '+1'}` },
+          prompt: `<p><em>(Lab 7 SW[9:0])</em> Recall <code class="inline">SW[9:0] = wA[9] | rA[8:7] | rB[6:5] | aluOp[4:3] | Imm[2] | selR[1:0]</code> (unused <code class="inline">rB, aluOp = 00</code>). Enter the 10-bit binary machine code for <code class="inline">MOV R${rA}, ${imm ? '-1' : '+1'}</code>.</p>`,
+          answer: ans, hint: 'Enter 10 bits (underscores allowed, e.g., 1_00_00_00_0_11)',
+          explainEn: `wA=1, rA=${toBin(rA,2)}, rB=00, aluOp=00, Imm=${imm} (${imm?'-1':'+1'}), selR=11 (Imm) → <strong>${ans}</strong>.`,
+          explainCn: `寫暫存器 wA=1、目標 rA=${toBin(rA,2)}、立即數 Imm=${imm}、selR=11，組合成 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'I-02', topic: 'isa', type: 'fill', answerMode: 'bin',
+      generate() {
+        const rA = randInt(0, 3), rB = randInt(0, 3);
+        const ops = [{ n:'ADD', c:'00' }, { n:'SUB', c:'01' }, { n:'MUL', c:'10' }, { n:'AND', c:'11' }];
+        const op = pick(ops);
+        const ans = `1${toBin(rA,2)}${toBin(rB,2)}${op.c}001`;
+        return {
+          vars: { instr: `${op.n} R${rA}, R${rB}` },
+          prompt: `<p><em>(Lab 7 SW[9:0])</em> Encode the ALU register instruction <code class="inline">${op.n} R${rA}, R${rB}</code> (<code class="inline">R${rA} ← R${rA} ${op.n} R${rB}</code>) into 10-bit binary <code class="inline">SW[9:0]</code> (set unused <code class="inline">Imm=0</code>).</p>`,
+          answer: ans, hint: 'Enter 10 bits',
+          explainEn: `wA=1, rA=${toBin(rA,2)}, rB=${toBin(rB,2)}, aluOp=${op.c} (${op.n}), Imm=0, selR=01 (ALU) → <strong>${ans}</strong>.`,
+          explainCn: `wA=1, rA=${toBin(rA,2)}, rB=${toBin(rB,2)}, aluOp=${op.c}, Imm=0, selR=01 → <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'I-03', topic: 'isa', type: 'mcq',
+      generate() {
+        const rA = randInt(0, 3), rB = randInt(0, 3);
+        const mode = pick(['ADD', 'MUL', 'MOVR', 'STORE']);
+        let sw, ans;
+        if (mode === 'ADD') { sw = `1_${toBin(rA,2)}_${toBin(rB,2)}_00_0_01`; ans = `ADD R${rA}, R${rB}`; }
+        else if (mode === 'MUL') { sw = `1_${toBin(rA,2)}_${toBin(rB,2)}_10_0_01`; ans = `MUL R${rA}, R${rB}`; }
+        else if (mode === 'MOVR') { sw = `1_${toBin(rA,2)}_${toBin(rB,2)}_00_0_10`; ans = `MOV R${rA}, R${rB}`; }
+        else { sw = `0_${toBin(rA,2)}_${toBin(rB,2)}_00_0_00`; ans = `STORE R${rA}, [R${rB}]`; }
+        return {
+          vars: { SW: sw },
+          prompt: `<p><em>(Lab 7 Disassembly)</em> Decode the 10-bit SimpleCPU switch setting <code class="inline">SW[9:0] = ${sw}</code>:</p>`,
+          options: makeDistinctOpts(ans, [`ADD R${rA}, R${rB}`, `MUL R${rA}, R${rB}`, `MOV R${rA}, R${rB}`, `STORE R${rA}, [R${rB}]`, `LOAD R${rA}, [R${rB}]`]),
+          answer: ans,
+          explainEn: `Parsing wA|rA|rB|aluOp|Imm|selR on ${sw} decodes directly to <strong>${ans}</strong>.`,
+          explainCn: `拆解位域 wA|rA|rB|aluOp|Imm|selR 可反組譯為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'I-04', topic: 'isa', type: 'fill', answerMode: 'bin',
+      generate() {
+        const rA = randInt(0, 3), rB = randInt(0, 3);
+        const isLoad = Math.random() < 0.5;
+        const ans = `${isLoad ? '1' : '0'}${toBin(rA,2)}${toBin(rB,2)}00000`;
+        return {
+          vars: { instr: isLoad ? `LOAD R${rA}, [R${rB}]` : `STORE R${rA}, [R${rB}]` },
+          prompt: `<p><em>(Lab 7 Memory Ops)</em> Enter the 10-bit <code class="inline">SW[9:0]</code> encoding for <code class="inline">${isLoad ? `LOAD R${rA}, [R${rB}]` : `STORE R${rA}, [R${rB}]`}</code> (set unused bits to 0).</p>`,
+          answer: ans, hint: 'Enter 10 bits',
+          explainEn: isLoad ? `LOAD writes RAM[R${rB}] into R${rA}: wA=1, selR=00 → <strong>${ans}</strong>.` : `STORE writes R${rA} to RAM/OutReg[R${rB}]: wA=0 → <strong>${ans}</strong>.`,
+          explainCn: isLoad ? `LOAD 寫入暫存器故 wA=1 且 selR=00（選 RAM）→ <strong>${ans}</strong>。` : `STORE 寫入記憶體/OutReg 故 wA=0 → <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'I-05', topic: 'isa', type: 'mcq',
+      generate() {
+        return {
+          vars: { instr: 'NOP in Lab 7' },
+          prompt: `<p><em>(Lab 7 SimpleCPU)</em> Which 10-bit <code class="inline">SW[9:0]</code> instruction acts as a safe <strong>NOP</strong> (modifies neither any register nor RAM/OutReg)?</p>`,
+          options: shuffle([
+            'MOV R0, R0 (1_00_00_00_0_10) — copies R0 back into itself without touching memory',
+            'All zeros (0_00_00_00_0_00) — that is STORE R0, [R0] which overwrites RAM!',
+            '1_00_00_00_0_11 — that overwrites R0 with +1',
+            '1_00_00_00_0_01 — that doubles R0 (ADD R0, R0)'
+          ]),
+          answer: 'MOV R0, R0 (1_00_00_00_0_10) — copies R0 back into itself without touching memory',
+          explainEn: 'Beware: 10\'b0 has wA=0, which executes STORE R0, [R0] and corrupts RAM! MOV R0, R0 (selR=10) is a true NOP.',
+          explainCn: '注意全 0 會觸發 wA=0 的 STORE 寫壞 RAM！唯有 MOV R0, R0（selR=10）才是真正無副作用的 NOP。'
+        };
+      }
+    },
+    {
+      id: 'I-06', topic: 'isa', type: 'mcq',
+      generate() {
+        const word = pick(['0x12345678', '0xDEADBEEF', '0x0A1B2C3D']);
+        const b0 = word.slice(8, 10), b3 = word.slice(2, 4);
+        const isLittle = Math.random() < 0.5;
+        const ans = '0x' + (isLittle ? b0 : b3);
+        return {
+          vars: { word_32b: word, endian: isLittle ? 'Little-Endian' : 'Big-Endian' },
+          prompt: `<p>The 32-bit word <code class="inline">${word}</code> is stored at byte address <code class="inline">0x1000</code> in a <strong>${isLittle ? 'Little-Endian' : 'Big-Endian'}</strong> machine. What single byte is stored at the lowest address <code class="inline">0x1000</code>?</p>`,
+          options: makeDistinctOpts(ans, ['0x'+b0, '0x'+b3, '0x'+word.slice(4,6), '0x'+word.slice(6,8)]),
+          answer: ans,
+          explainEn: isLittle ? `Little-Endian places the LSB (0x${b0}) at the lowest address.` : `Big-Endian places the MSB (0x${b3}) at the lowest address.`,
+          explainCn: isLittle ? `小端序（Little-Endian）將最低有效位元組 0x${b0} 存於最低位址。` : `大端序（Big-Endian）將最高有效位元組 0x${b3} 存於最低位址。`
+        };
+      }
+    },
+    {
+      id: 'I-07', topic: 'isa', type: 'mcq',
+      generate() {
+        return {
+          vars: { concept: 'RISC vs CISC' },
+          prompt: `<p>Which design characteristic defines a <strong>RISC (Reduced Instruction Set Computer)</strong> architecture such as RISC-V?</p>`,
+          options: shuffle([
+            'Load/Store architecture (only load/store access memory), fixed-length instructions, and simple uniform decoding.',
+            'Variable-length instructions (1–15 bytes) with direct memory-to-memory arithmetic operations.',
+            'No general-purpose registers (stack-only execution).',
+            'Microcoded complex string instructions in every ALU cycle.'
+          ]),
+          answer: 'Load/Store architecture (only load/store access memory), fixed-length instructions, and simple uniform decoding.',
+          explainEn: 'RISC prioritizes regularity, fixed-width encodings, and load/store memory access to enable fast pipelining.',
+          explainCn: 'RISC 核心特徵為 Load/Store 架構、固定長度指令與規整編碼，極利於高速管線化。'
+        };
+      }
+    },
+    {
+      id: 'I-08', topic: 'isa', type: 'mcq',
+      generate() {
+        return {
+          vars: { fields: '16-bit SimpleCPU IR' },
+          prompt: `<p>In the 16-bit SimpleCPU instruction format, which bit slices hold <code class="inline">opcode</code> and <code class="inline">ALUop</code>?</p>`,
+          options: shuffle([
+            'opcode = ir[15:13], ALUop = ir[12:11]',
+            'opcode = ir[15:12], ALUop = ir[11:8]',
+            'opcode = ir[2:0], ALUop = ir[4:3]',
+            'opcode = ir[7:5], ALUop = ir[1:0]'
+          ]),
+          answer: 'opcode = ir[15:13], ALUop = ir[12:11]',
+          explainEn: 'SimpleCPU uses the top 3 bits ir[15:13] as opcode and ir[12:11] as ALUop.',
+          explainCn: '16 位元 SimpleCPU 高 3 位 ir[15:13] 為 opcode，ir[12:11] 為 ALUop。'
+        };
+      }
+    },
+    {
+      id: 'I-09', topic: 'isa', type: 'fill', answerMode: 'number',
+      generate() {
+        const k = pick([4, 8, 16]);
+        const bits = Math.log2(k);
+        return {
+          vars: { registers: k },
+          prompt: `<p>In a SimpleCPU ISA with <strong>${k}</strong> architectural registers (<code class="inline">R0..R${k-1}</code>), how many bits are needed to encode each register operand (<code class="inline">Rn, Rd, Rm</code>) inside the instruction word?</p>`,
+          answer: String(bits), hint: 'Enter an integer',
+          explainEn: `log<sub>2</sub>(${k}) = <strong>${bits}</strong> bits per register field.`,
+          explainCn: `每個暫存器欄位需要 log<sub>2</sub>(${k}) = <strong>${bits}</strong> 位元。`
+        };
+      }
+    },
+    {
+      id: 'I-10', topic: 'isa', type: 'mcq',
+      generate() {
+        const sel = pick([
+          { c: "2'b00", m: 'Data RAM output (LOAD)' },
+          { c: "2'b01", m: 'ALU result R (ADD/SUB/MUL/AND)' },
+          { c: "2'b10", m: 'Register B output dataB (MOV rA, rB)' },
+          { c: "2'b11", m: 'Immediate constant (+1 or -1)' }
+        ]);
+        return {
+          vars: { selR: sel.c },
+          prompt: `<p><em>(Lab 7 SimpleCPU)</em> What write-back data source is selected when <code class="inline">selR (SW[1:0]) = ${sel.c}</code>?</p>`,
+          options: shuffle(['Data RAM output (LOAD)', 'ALU result R (ADD/SUB/MUL/AND)', 'Register B output dataB (MOV rA, rB)', 'Immediate constant (+1 or -1)']),
+          answer: sel.m,
+          explainEn: `Lab 7 4:1 write-back mux: 00=RAM, 01=ALU, 10=R_B, 11=Imm (+1/-1).`,
+          explainCn: `Lab 7 回寫 4:1 多工器編碼：00=RAM、01=ALU、10=R_B、11=立即數。`
+        };
+      }
+    },
+
+    // -------- TOPIC 2: DATAPATH & ALU/REGFILE TRACING (10) --------
+    {
+      id: 'D-01', topic: 'dp', type: 'fill', answerMode: 'hex',
+      generate() {
+        const a4 = randInt(8, 15); // negative 4-bit signed
+        const ext = 0xF0 | a4;
+        const ans = toHex(ext, 2);
+        return {
+          vars: { SW_4b: toHex(a4, 1), signed_val: a4 - 16 },
+          prompt: `<p><em>(Lab 7 Part A ALU Mode)</em> When you set 4-bit switch <code class="inline">SW[7:4] = ${toHex(a4,1)}</code> (<code class="inline">4'b${toBin(a4,4)}</code>), the hardware sign-extends it to 8 bits on <code class="inline">HEX5:4</code>. What 2-digit hex value is displayed?</p>`,
+          answer: ans, hint: 'Enter 2-digit hex (e.g., 0xF8)',
+          explainEn: `MSB of 4'b${toBin(a4,4)} is 1, so sign-extending to 8 bits prepends 4'hF → <strong>${ans}</strong> (${a4-16}).`,
+          explainCn: `4 位開關最高位為 1，符號擴展至 8 位在高 4 位補 F，故顯示 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'D-02', topic: 'dp', type: 'fill', answerMode: 'hex',
+      generate() {
+        const a = randInt(2, 9), b = randInt(2, 9);
+        const p = (a * b) & 0xFF;
+        const ans = toHex(p, 2);
+        return {
+          vars: { dataA: toHex(a,2), dataB: toHex(b,2), aluOp: "2'b10 (MUL)" },
+          prompt: `<p><em>(Lab 7 alu.sv)</em> Compute the 8-bit hex result <code class="inline">R</code> when <code class="inline">dataA = ${toHex(a,2)}</code>, <code class="inline">dataB = ${toHex(b,2)}</code>, and <code class="inline">aluOp = 2'b10</code> (MUL).</p>`,
+          answer: ans, hint: 'Enter 2-digit hex (e.g., 0x18)',
+          explainEn: `${a} × ${b} = ${p} = <strong>${ans}</strong>.`,
+          explainCn: `${a} × ${b} = ${p}，換算十六進位為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'D-03', topic: 'dp', type: 'mcq',
+      generate() {
+        return {
+          vars: { expr: 'Z = ~|R[7:0]' },
+          prompt: `<p><em>(Lab 7 TA Q&amp;A)</em> In <code class="inline">alu.sv</code>, what does the expression <code class="inline">Z = ~|R[7:0]</code> compute?</p>`,
+          options: shuffle([
+            'Reduction NOR: outputs 1 if and only if ALL 8 bits of R are 0.',
+            'Bitwise NOR: outputs an 8-bit inverted vector.',
+            'Reduction OR: outputs 1 if any bit of R is 1.',
+            'Negative flag: checks if R[7] == 0.'
+          ]),
+          answer: 'Reduction NOR: outputs 1 if and only if ALL 8 bits of R are 0.',
+          explainEn: 'Unary ~| ORs all 8 bits together and inverts the result, yielding 1 iff R == 8\'h00.',
+          explainCn: '一元歸約或非 ~| 將 8 位元全部 OR 後取反，僅當 R 全為 0 時輸出 1。'
+        };
+      }
+    },
+    {
+      id: 'D-04', topic: 'dp', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = randInt(1, 5);
+        // Trace: R0 = +1, R1 = R0+R0 (2), R0 = a*... simplified clean trace:
+        // Step 1: MOV R0, +1 -> 1; Step 2: ADD R0, R0 -> 2; Step 3: MOV R1, R0 -> 2; Step 4: ADD R1, R0 -> 4; Step 5: repeat a times?
+        const ops = [
+          { t: 'MOV R0, +1', fn: (R)=>{ R[0]=1; } },
+          { t: 'ADD R0, R0', fn: (R)=>{ R[0]=(R[0]+R[0])&0xFF; } },
+          { t: 'MOV R1, +1', fn: (R)=>{ R[1]=1; } },
+          { t: 'ADD R1, R0', fn: (R)=>{ R[1]=(R[1]+R[0])&0xFF; } },
+          { t: a%2===0 ? 'MUL R0, R1' : 'ADD R0, R1', fn: (R)=>{ R[0]=(a%2===0 ? R[0]*R[1] : R[0]+R[1])&0xFF; } },
+          { t: a>2 ? 'ADD R0, R1' : 'MUL R0, R0', fn: (R)=>{ R[0]=(a>2 ? R[0]+R[1] : R[0]*R[0])&0xFF; } }
+        ];
+        const R = [0,0,0,0];
+        ops.forEach(o => o.fn(R));
+        return {
+          vars: { variant: a },
+          prompt: `<p><em>(Lab 7 Register Trace)</em> Starting with all registers reset to 0, trace the following SimpleCPU instructions. What is the final decimal value of <code class="inline">R0</code>?</p><pre class="code-block">${ops.map((o,i)=>`${i+1}. ${o.t}`).join('\n')}</pre>`,
+          answer: String(R[0]), hint: 'Enter an integer',
+          explainEn: `After step 4: R0=2, R1=3. Step 5 sets R0=${a%2===0?6:5}; Step 6 sets R0=<strong>${R[0]}</strong>.`,
+          explainCn: `前 4 步得 R0=2, R1=3，經第 5、6 步運算後最終 R0 = <strong>${R[0]}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'D-05', topic: 'dp', type: 'fill', answerMode: 'bin',
+      generate() {
+        const imm5 = randInt(-16, -1);
+        const b5 = toBin(imm5, 5);
+        const ans = '11111111111' + b5;
+        return {
+          vars: { im5: b5, signed_val: imm5 },
+          prompt: `<p>In 16-bit SimpleCPU, <code class="inline">sximm5</code> sign-extends the 5-bit immediate <code class="inline">im5 = ${b5}</code> (${imm5}) to 16 bits. Enter the 16-bit binary result.</p>`,
+          answer: ans, hint: 'Enter 16 bits',
+          explainEn: `Replicate MSB (1) eleven times ahead of ${b5} → <strong>${ans}</strong>.`,
+          explainCn: `將 5 位立即數最高位 (1) 複製 11 次補齊 16 位 → <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'D-06', topic: 'dp', type: 'mcq',
+      generate() {
+        const vs = pick([
+          { c: "2'b00", d: 'C (ALU output register)' },
+          { c: "2'b01", d: 'PC (for BL link register R7)' },
+          { c: "2'b10", d: 'sximm8 (for MOV Rn, #imm8)' },
+          { c: "2'b11", d: 'mdata (16-bit memory read data for LDR)' }
+        ]);
+        return {
+          vars: { vsel: vs.c },
+          prompt: `<p>In the 16-bit SimpleCPU Datapath, the 4:1 write-back mux (<code class="inline">vsel</code>) feeds <code class="inline">data_in</code> of the Register File. What source is used for <code class="inline">${vs.d.split(' ')[0]}</code>?</p>`,
+          options: shuffle(['C (ALU output register)', 'PC (for BL link register R7)', 'sximm8 (for MOV Rn, #imm8)', 'mdata (16-bit memory read data for LDR)']),
+          answer: vs.d,
+          explainEn: `SimpleCPU datapath write-back mux selects among C, PC, sximm8, and mdata — matching <strong>${vs.d}</strong>.`,
+          explainCn: `SimpleCPU 數據通路回寫多工器（vsel）在 C、PC、sximm8 與 mdata 之間切換。`
+        };
+      }
+    },
+    {
+      id: 'D-07', topic: 'dp', type: 'mcq',
+      generate() {
+        const a = randInt(1, 5), b = a + randInt(1, 4); // a < b -> Borrow B = 1, C = 0
+        return {
+          vars: { A: a, B: b, op: 'SUB (A - B)' },
+          prompt: `<p><em>(Lab 7 alu.sv)</em> In 8-bit subtraction <code class="inline">${a} - ${b}</code> (<code class="inline">R9 = {1'b0, A} + {1'b0, ~B} + 9'd1</code>), what are the Carry (<code class="inline">C = R9[8]</code>) and Borrow (<code class="inline">B = ~R9[8]</code>) flags?</p>`,
+          options: shuffle(['C = 0, B = 1 (Borrow occurred because A < B)', 'C = 1, B = 0 (No borrow)', 'C = 1, B = 1', 'C = 0, B = 0']),
+          answer: 'C = 0, B = 1 (Borrow occurred because A < B)',
+          explainEn: `Since unsigned ${a} < ${b}, R9[8] = 0, so C = 0 and B = ~R9[8] = 1.`,
+          explainCn: `因無號數 ${a} < ${b} 發生借位，R9[8]=0，故 C=0 且 B=~R9[8]=1。`
+        };
+      }
+    },
+    {
+      id: 'D-08', topic: 'dp', type: 'mcq',
+      generate() {
+        return {
+          vars: { reg: 'A & B pipeline registers' },
+          prompt: `<p>Why does the SimpleCPU datapath place registers <code class="inline">A</code> and <code class="inline">B</code> between the Register File and the ALU?</p>`,
+          options: shuffle([
+            'So a single-read-port Register File can fetch Rn in one cycle (loada) and Rm in the next cycle (loadb) before executing the ALU operation.',
+            'To convert 16-bit data into 32-bit IEEE 754.',
+            'Because the ALU is asynchronous.',
+            'To replace the Instruction Register (IR).'
+          ]),
+          answer: 'So a single-read-port Register File can fetch Rn in one cycle (loada) and Rm in the next cycle (loadb) before executing the ALU operation.',
+          explainEn: 'Holding Rn in A and Rm in B across cycles lets a single-port RF supply both ALU operands in multi-cycle execution.',
+          explainCn: '暫存器 A 與 B 讓單讀端口的 Register File 能在連續兩拍分別讀取 Rn 與 Rm 再送入 ALU 運算。'
+        };
+      }
+    },
+    {
+      id: 'D-09', topic: 'dp', type: 'mcq',
+      generate() {
+        return {
+          vars: { mux: 'asel / bsel' },
+          prompt: `<p>In SimpleCPU, when executing <code class="inline">MOV Rd, Rm, LSL #1</code> (which passes <code class="inline">0 + shifted(Rm)</code> through the ALU), how must <code class="inline">asel</code> and <code class="inline">bsel</code> be set?</p>`,
+          options: shuffle([
+            'asel = 1 (selects 16\'b0), bsel = 0 (selects shifted B)',
+            'asel = 0 (selects A), bsel = 1 (selects sximm5)',
+            'asel = 1 (selects 16\'b0), bsel = 1 (selects sximm5)',
+            'asel = 0 (selects A), bsel = 0 (selects shifted B)'
+          ]),
+          answer: 'asel = 1 (selects 16\'b0), bsel = 0 (selects shifted B)',
+          explainEn: 'For MOV Rd, Rm, sh, ALU computes 0 + sout by forcing Ain = 16\'b0 (asel=1) and Bin = sout (bsel=0).',
+          explainCn: 'MOV 指令透過令 asel=1（輸入 0）與 bsel=0（選移位後之 Rm）計算 0 + sout。'
+        };
+      }
+    },
+    {
+      id: 'D-10', topic: 'dp', type: 'mcq',
+      generate() {
+        return {
+          vars: { lab: 'Lab 7 Part B RegFile' },
+          prompt: `<p><em>(Lab 7 RegFile Demo)</em> When displaying <code class="inline">R0..R3</code> on <code class="inline">HEX5:4</code> by toggling <code class="inline">SW[8:7]</code>, why do you NOT need to press <code class="inline">KEY[1]</code> (clock)?</p>`,
+          options: shuffle([
+            'Because RegFile read ports (dataA = rf[rA]) are combinational logic and update immediately when SW[8:7] changes.',
+            'Because KEY[1] is disconnected in RegFile mode.',
+            'Because HEX5:4 is connected directly to SW[7:0].',
+            'Because the 50 MHz clock automatically steps R0..R3.'
+          ]),
+          answer: 'Because RegFile read ports (dataA = rf[rA]) are combinational logic and update immediately when SW[8:7] changes.',
+          explainEn: 'Reads are combinational (zero clock latency); only writes require a rising clock edge on KEY[1].',
+          explainCn: 'RegFile 讀端口為組合邏輯，撥動讀位址開關 SW[8:7] 即可即時顯示數值，不需按時脈。'
+        };
+      }
+    },
+
+    // -------- TOPIC 3: MULTI-CYCLE FSM & SYNCHRONOUS RAM (10) --------
+    {
+      id: 'CT-01', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { fetch: 'IF1 -> IF2' },
+          prompt: `<p>Why does the SimpleCPU Controller FSM require <strong>TWO</strong> fetch states (<code class="inline">IF1</code> and <code class="inline">IF2</code>) before latching the instruction into <code class="inline">IR</code>?</p>`,
+          options: shuffle([
+            'Synchronous RAM has 1-clock-cycle read latency: IF1 presents PC to RAM, and the instruction word only appears on dout in IF2 (when load_ir=1).',
+            'Because instructions are 32 bits wide and RAM is 16 bits wide.',
+            'Because PC takes 2 cycles to increment.',
+            'To prevent hold-time violations on the LEDs.'
+          ]),
+          answer: 'Synchronous RAM has 1-clock-cycle read latency: IF1 presents PC to RAM, and the instruction word only appears on dout in IF2 (when load_ir=1).',
+          explainEn: 'FPGA Block RAM (M9K) is synchronous: address registered on IF1 edge → valid data arrives during IF2.',
+          explainCn: 'FPGA 同步 RAM 讀出存在 1 拍延遲：IF1 送出 PC 位址，下一拍 IF2 資料才穩定出現並由 load_ir=1 鎖存。'
+        };
+      }
+    },
+    {
+      id: 'CT-02', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { bug: 'STR Shift Bug' },
+          prompt: `<p>What classic SimpleCPU bug occurs if the Instruction Decoder assigns <code class="inline">shift = ir[4:3]</code> unconditionally for <strong>STR</strong> (<code class="inline">opcode == 3'b100</code>)?</p>`,
+          options: shuffle([
+            'Bits ir[4:3] belong to the 5-bit offset im5, so non-zero im5[4:3] accidentally shifts the store data Rd before writing it to RAM!',
+            'The RAM address gets shifted instead of the data.',
+            'STR turns into LDR.',
+            'The FSM gets stuck in HALT.'
+          ]),
+          answer: 'Bits ir[4:3] belong to the 5-bit offset im5, so non-zero im5[4:3] accidentally shifts the store data Rd before writing it to RAM!',
+          explainEn: 'For STR, ir[4:0] is im5; the decoder must force shift = 2\'b00 when opcode == 3\'b100.',
+          explainCn: 'STR 指令的 [4:3] 是立即數偏移 im5 的一部分，若不強制 shift=2\'b00，寫入記憶體的資料會被錯誤移位！'
+        };
+      }
+    },
+    {
+      id: 'CT-03', topic: 'ctrl', type: 'mcq',
+      generate() {
+        const st = pick([
+          { s: 'IF1', c: 'addr_sel=1, mem_cmd=MREAD, load_ir=0, load_pc=0' },
+          { s: 'IF2', c: 'addr_sel=1, mem_cmd=MREAD, load_ir=1, load_pc=0' },
+          { s: 'UpdatePC', c: 'load_pc=1, load_ir=0, mem_cmd=MNONE' }
+        ]);
+        return {
+          vars: { state: st.s },
+          prompt: `<p>During SimpleCPU fetch state <code class="inline">${st.s}</code>, which control signal combination is asserted?</p>`,
+          options: shuffle([
+            'addr_sel=1, mem_cmd=MREAD, load_ir=0, load_pc=0',
+            'addr_sel=1, mem_cmd=MREAD, load_ir=1, load_pc=0',
+            'load_pc=1, load_ir=0, mem_cmd=MNONE',
+            'addr_sel=0, mem_cmd=MWRITE, load_ir=1, load_pc=1'
+          ]),
+          answer: st.c,
+          explainEn: `In ${st.s}: <strong>${st.c}</strong>.`,
+          explainCn: `在 ${st.s} 狀態下，控制字應為 <strong>${st.c}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'CT-04', topic: 'ctrl', type: 'fill', answerMode: 'number',
+      generate() {
+        const cAdd = 7, cLdr = 9, cStr = 8;
+        const nAdd = randInt(2, 6), nLdr = randInt(1, 4), nStr = randInt(1, 4);
+        const totalCyc = nAdd * cAdd + nLdr * cLdr + nStr * cStr;
+        return {
+          vars: { nADD: nAdd, nLDR: nLdr, nSTR: nStr },
+          prompt: `<p>Suppose SimpleCPU takes <strong>${cAdd} cycles</strong> per ADD, <strong>${cLdr} cycles</strong> per LDR, and <strong>${cStr} cycles</strong> per STR. How many total clock cycles are needed to execute a program of <strong>${nAdd} ADDs, ${nLdr} LDRs, and ${nStr} STRs</strong>?</p>`,
+          answer: String(totalCyc), hint: 'Enter an integer',
+          explainEn: `${nAdd}×${cAdd} + ${nLdr}×${cLdr} + ${nStr}×${cStr} = <strong>${totalCyc}</strong> cycles.`,
+          explainCn: `總週期數 = ${nAdd}×${cAdd} + ${nLdr}×${cLdr} + ${nStr}×${cStr} = <strong>${totalCyc}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'CT-05', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { compare: 'LDR vs STR' },
+          prompt: `<p>Why does <code class="inline">LDR Rd, [Rn, #im5]</code> require an extra wait cycle after presenting the data address to synchronous RAM compared to <code class="inline">STR</code>?</p>`,
+          options: shuffle([
+            'LDR must wait 1 cycle for synchronous RAM to output mdata before writing it to Rd, whereas STR writes Rd into RAM on the same clock edge.',
+            'STR does not use the ALU to compute Rn + sximm5.',
+            'LDR must read two 16-bit words from RAM.',
+            'STR bypasses the Data Address register.'
+          ]),
+          answer: 'LDR must wait 1 cycle for synchronous RAM to output mdata before writing it to Rd, whereas STR writes Rd into RAM on the same clock edge.',
+          explainEn: 'Sync RAM writes commit on the single MWRITE clock edge, while reads need 1 cycle for mdata to emerge before write-back.',
+          explainCn: '同步 RAM 寫入於單一 MWRITE 時脈邊緣完成；讀取則需多等 1 拍待 mdata 輸出後才能寫回暫存器。'
+        };
+      }
+    },
+    {
+      id: 'CT-06', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { instr: 'HALT' },
+          prompt: `<p>Once SimpleCPU decodes the <code class="inline">HALT</code> instruction (<code class="inline">opcode == 3'b111</code>), how does the Controller FSM behave?</p>`,
+          options: shuffle([
+            'It loops indefinitely in the HALT state (keeping write=0, mem_cmd=MNONE) until reset is asserted.',
+            'It immediately resets PC to 0 and restarts the program.',
+            'It halts the FPGA 50 MHz crystal oscillator.',
+            'It clears all 8 general-purpose registers to 0.'
+          ]),
+          answer: 'It loops indefinitely in the HALT state (keeping write=0, mem_cmd=MNONE) until reset is asserted.',
+          explainEn: 'HALT is a terminal self-loop state with all write enables de-asserted until reset returns the FSM to RST/IF1.',
+          explainCn: 'HALT 狀態自我循環並關閉所有寫使能，直到外部復位信號重新啟動系統。'
+        };
+      }
+    },
+    {
+      id: 'CT-07', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { instr: 'CMP Rn, Rm' },
+          prompt: `<p>How does <code class="inline">CMP Rn, Rm</code> differ from <code class="inline">SUB Rd, Rn, Rm</code> in the SimpleCPU controller?</p>`,
+          options: shuffle([
+            'CMP asserts loads=1 to update status flags {Z, N, V} but keeps write=0 so no register is overwritten.',
+            'CMP writes the difference into R0.',
+            'CMP skips the ALU completely.',
+            'CMP asserts load_pc=1 unconditionally.'
+          ]),
+          answer: 'CMP asserts loads=1 to update status flags {Z, N, V} but keeps write=0 so no register is overwritten.',
+          explainEn: 'CMP performs Rn - Rm purely to latch {Z, N, V} (loads=1) without writing back to the Register File (write=0).',
+          explainCn: 'CMP 僅拉高 loads=1 更新狀態旗標 {Z, N, V}，同時保持 write=0 不修改任何暫存器。'
+        };
+      }
+    },
+    {
+      id: 'CT-08', topic: 'ctrl', type: 'fill', answerMode: 'number',
+      generate() {
+        const f_mhz = pick([50, 100]);
+        const cpi = pick([4, 5, 8]);
+        const mips = Number((f_mhz / cpi).toFixed(2));
+        return {
+          vars: { f_clk: f_mhz+' MHz', CPI: cpi },
+          prompt: `<p>A multi-cycle SimpleCPU runs at <code class="inline">${f_mhz} MHz</code> with an average <code class="inline">CPI = ${cpi}</code>. What is its throughput in <strong>MIPS (Millions of Instructions Per Second)</strong>?</p>`,
+          answer: String(mips), hint: 'Enter number in MIPS',
+          explainEn: `MIPS = f<sub>clk</sub>(MHz) / CPI = ${f_mhz} / ${cpi} = <strong>${mips} MIPS</strong>.`,
+          explainCn: `吞吐量 = f<sub>clk</sub> / CPI = ${f_mhz} / ${cpi} = <strong>${mips} MIPS</strong>。`
+        };
+      }
+    },
+    {
+      id: 'CT-09', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { mux: 'addr_sel' },
+          prompt: `<p>What does the <code class="inline">addr_sel</code> multiplexer select when driving <code class="inline">mem_addr</code> in SimpleCPU?</p>`,
+          options: shuffle([
+            'addr_sel=1 selects PC (instruction fetch); addr_sel=0 selects Data Address register (LDR/STR).',
+            'addr_sel=1 selects R7; addr_sel=0 selects R0.',
+            'addr_sel=1 selects SW; addr_sel=0 selects LEDR.',
+            'addr_sel=1 selects sximm8; addr_sel=0 selects sximm5.'
+          ]),
+          answer: 'addr_sel=1 selects PC (instruction fetch); addr_sel=0 selects Data Address register (LDR/STR).',
+          explainEn: 'Unified Von Neumann memory shares one address port between PC (fetch, addr_sel=1) and Data Address (LDR/STR, addr_sel=0).',
+          explainCn: '馮紐曼統一記憶體共用位址匯流排：取指時 addr_sel=1 選 PC，讀寫資料時 addr_sel=0 選 Data Address。'
+        };
+      }
+    },
+    {
+      id: 'CT-10', topic: 'ctrl', type: 'mcq',
+      generate() {
+        return {
+          vars: { instr: 'BL & BX' },
+          prompt: `<p>When SimpleCPU executes <code class="inline">BL label</code> (Branch with Link), where is the return address (<code class="inline">PC + 1</code>) saved?</p>`,
+          options: shuffle([
+            'Into the link register R7 (so BX R7 can later return to the caller).',
+            'Into RAM address 0x000.',
+            'Into the Instruction Register IR.',
+            'Into the status register {Z, N, V}.'
+          ]),
+          answer: 'Into the link register R7 (so BX R7 can later return to the caller).',
+          explainEn: 'BL saves the updated PC into R7 (link register) and jumps; BX R7 copies R7 back into PC.',
+          explainCn: 'BL 將返回位址存入連結暫存器 R7，函式結束時由 BX R7 跳回呼叫處。'
+        };
+      }
+    },
+
+    // -------- TOPIC 4: MMIO, TRI-STATE & LAB 7 PROGRAMS (10) --------
+    {
+      id: 'IO-01', topic: 'mmio', type: 'mcq',
+      generate() {
+        const addr = pick([0x000, 0x07F, 0x0FF, 0x100, 0x140]);
+        const isRam = (addr & 0x100) === 0;
+        const ans = isRam ? 'msel = 1 (Main RAM selected)' : 'msel = 0 (RAM disabled — MMIO peripheral region)';
+        return {
+          vars: { mem_addr: toHex(addr, 3) },
+          prompt: `<p>In SimpleCPU, RAM chip-select is <code class="inline">msel = ~mem_addr[8]</code>. What is <code class="inline">msel</code> when <code class="inline">mem_addr = 9'h${toHex(addr,3).slice(2)}</code>?</p>`,
+          options: shuffle([
+            'msel = 1 (Main RAM selected)',
+            'msel = 0 (RAM disabled — MMIO peripheral region)',
+            'msel = X (Bus contention)',
+            'msel depends only on mem_addr[0]'
+          ]),
+          answer: ans,
+          explainEn: `Bit 8 of ${toHex(addr,3)} is ${(addr>>8)&1} → msel = ~${(addr>>8)&1} = <strong>${isRam?1:0}</strong>.`,
+          explainCn: `位址 ${toHex(addr,3)} 的第 8 位元為 ${(addr>>8)&1}，故 msel = ~mem_addr[8] = <strong>${isRam?1:0}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IO-02', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { mmio: '0x100 LEDR' },
+          prompt: `<p>Why MUST <code class="inline">msel = ~mem_addr[8]</code> be gated into RAM write-enable when writing to <code class="inline">LEDR</code> at <code class="inline">9'h100</code>?</p>`,
+          options: shuffle([
+            'Without msel=0, RAM only uses the lower 8 bits mem_addr[7:0]=0x00, so writing to LEDR (0x100) would silently overwrite RAM[0x00]!',
+            'Without msel=0, the LEDs cannot turn on.',
+            'Because 0x100 is read-only.',
+            'To invert the LED polarity.'
+          ]),
+          answer: 'Without msel=0, RAM only uses the lower 8 bits mem_addr[7:0]=0x00, so writing to LEDR (0x100) would silently overwrite RAM[0x00]!',
+          explainEn: 'Address aliasing: 0x100 and 0x000 share identical lower 8 bits [7:0]; gating with msel prevents corrupting RAM[0x00].',
+          explainCn: '0x100 與 0x000 低 8 位完全相同，若不以 msel=0 關閉 RAM 寫使能，寫入 LEDR 時會意外覆蓋 RAM[0x00] 的程式碼！'
+        };
+      }
+    },
+    {
+      id: 'IO-03', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { lab7: '~wrA & dataB[7]' },
+          prompt: `<p><em>(Lab 7 cpu.sv TA Q&amp;A)</em> What does the expression <code class="inline">out_en = ~wrA &amp; dataB[7];</code> control?</p>`,
+          options: shuffle([
+            'Enables writing dataA into OutReg (HEX3:2) only on a STORE instruction (wrA=0) whose target address is >= 128 (dataB[7]=1).',
+            'Enables writing to the 128-byte Data RAM (addresses 0..127).',
+            'Enables reading from SW[7:0].',
+            'Resets all registers when KEY[0] is pressed.'
+          ]),
+          answer: 'Enables writing dataA into OutReg (HEX3:2) only on a STORE instruction (wrA=0) whose target address is >= 128 (dataB[7]=1).',
+          explainEn: 'In Lab 7, addresses 0..127 (dataB[7]=0) map to 128B RAM, while 128..255 (dataB[7]=1, e.g., -1 = 0xFF) map to OutReg.',
+          explainCn: 'Lab 7 中僅當 STORE（wrA=0）且位址最高位 dataB[7]=1（≥ 128，如 0xFF）時才寫入 OutReg。'
+        };
+      }
+    },
+    {
+      id: 'IO-04', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const n = pick([3, 4, 5]);
+        let f = 1; for (let i = 2; i <= n; i++) f *= i;
+        const ans = toHex(f, 2);
+        return {
+          vars: { mystery: `${n}!` },
+          prompt: `<p><em>(Lab 7 Mystery Program)</em> If your SimpleCPU Mystery Program computes <code class="inline">${n}!</code> and stores it to <code class="inline">OutReg</code>, what 2-digit hexadecimal value is displayed on <code class="inline">HEX3:2</code>?</p>`,
+          answer: ans, hint: 'Enter 2-digit hex (e.g., 0x78)',
+          explainEn: `${n}! = ${f} = <strong>${ans}</strong> (fits in unsigned/signed 8-bit).`,
+          explainCn: `${n}! = ${f}，轉成十六進位顯示在 HEX3:2 為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IO-05', topic: 'mmio', type: 'fill', answerMode: 'hex',
+      generate() {
+        const n = randInt(4, 10);
+        const s = n * (n + 1) / 2;
+        const ans = toHex(s, 2);
+        return {
+          vars: { N: n },
+          prompt: `<p><em>(Lab 7 Mystery Program)</em> A SimpleCPU program computes the arithmetic sum <code class="inline">1 + 2 + ... + ${n}</code> and writes it to <code class="inline">OutReg</code>. What 2-digit hex value appears on <code class="inline">HEX3:2</code>?</p>`,
+          answer: ans, hint: 'Enter 2-digit hex',
+          explainEn: `${n}×(${n}+1)/2 = ${s} = <strong>${ans}</strong>.`,
+          explainCn: `等差級數和為 ${s}，十六進位為 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IO-06', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { addr: '0x140 SW' },
+          prompt: `<p>When SimpleCPU reads the 8 switches at MMIO address <code class="inline">9'h140</code> onto the 16-bit <code class="inline">read_data</code> bus, how are the upper 8 bits <code class="inline">read_data[15:8]</code> driven?</p>`,
+          options: shuffle([
+            'Zero-extended with 8\'h00 ({8\'h00, SW[7:0]}) through a tri-state driver enabled by read_sw.',
+            'Sign-extended from SW[7].',
+            'Left floating (8\'hZZ) while lower 8 bits are driven.',
+            'Driven by the Program Counter PC[7:0].'
+          ]),
+          answer: 'Zero-extended with 8\'h00 ({8\'h00, SW[7:0]}) through a tri-state driver enabled by read_sw.',
+          explainEn: 'SW[7:0] is zero-extended to 16 bits ({8\'h00, SW[7:0]}) and gated onto read_data by a tri-state buffer.',
+          explainCn: '讀取 0x140 開關值時高 8 位補 0（{8\'h00, SW[7:0]}），經由 read_sw 控制的三態門送上 16 位資料匯流排。'
+        };
+      }
+    },
+    {
+      id: 'IO-07', topic: 'mmio', type: 'fill', answerMode: 'number',
+      generate() {
+        // Fibonacci F(k) where F(1)=1, F(2)=1, F(3)=2...
+        const fib = [0,1,1,2,3,5,8,13,21,34,55,89];
+        const k = randInt(5, 11);
+        return {
+          vars: { k },
+          prompt: `<p><em>(Lab 7 Mystery Program)</em> A SimpleCPU program computes Fibonacci numbers (<code class="inline">F<sub>1</sub>=1, F<sub>2</sub>=1, F<sub>3</sub>=2, ...</code>) using repeated <code class="inline">ADD</code> instructions. What is the decimal value of <code class="inline">F<sub>${k}</sub></code>?</p>`,
+          answer: String(fib[k]), hint: 'Enter an integer',
+          explainEn: `Fibonacci sequence: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89 → F<sub>${k}</sub> = <strong>${fib[k]}</strong>.`,
+          explainCn: `費氏數列第 ${k} 項為 <strong>${fib[k]}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IO-08', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { bus: 'Tri-State Bus Rules' },
+          prompt: `<p>On the SimpleCPU shared 16-bit <code class="inline">read_data</code> bus (shared by RAM dout and SW tri-state driver), what invariant MUST always hold?</p>`,
+          options: shuffle([
+            'At most ONE tri-state driver may be enabled at any instant (mutual exclusion: msel & MREAD cannot overlap with read_sw).',
+            'Both RAM and SW drivers must always be enabled simultaneously.',
+            'Tri-state drivers are only allowed on write_data, never read_data.',
+            'read_sw must remain 1 during MWRITE.'
+          ]),
+          answer: 'At most ONE tri-state driver may be enabled at any instant (mutual exclusion: msel & MREAD cannot overlap with read_sw).',
+          explainEn: 'Mutual exclusion prevents two drivers from fighting on the shared bus (contention X).',
+          explainCn: '共享三態匯流排在任意時刻最多只能有一個驅動器致能，以防止匯流排衝突（X）。'
+        };
+      }
+    },
+    {
+      id: 'IO-09', topic: 'mmio', type: 'fill', answerMode: 'number',
+      generate() {
+        const pairs = [[48, 18, 6], [56, 21, 7], [42, 30, 6], [60, 24, 12], [45, 20, 5], [36, 15, 3]];
+        const [a, b, g] = pick(pairs);
+        return {
+          vars: { A: a, B: b },
+          prompt: `<p><em>(Lab 7 Euclidean GCD)</em> Using live <code class="inline">Z</code> and <code class="inline">B</code> flags on SimpleCPU to repeatedly subtract the smaller register from the larger, what is <code class="inline">gcd(${a}, ${b})</code>?</p>`,
+          answer: String(g), hint: 'Enter an integer',
+          explainEn: `Repeated subtraction (Euclidean algorithm) on (${a}, ${b}) terminates with Z=1 at <strong>${g}</strong>.`,
+          explainCn: `輾轉相減法求最大公因數 gcd(${a}, ${b}) = <strong>${g}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'IO-10', topic: 'mmio', type: 'mcq',
+      generate() {
+        return {
+          vars: { lab7: 'MOV R3, -1' },
+          prompt: `<p><em>(Lab 7 Trick)</em> Why do Lab 7 Mystery Programs typically execute <code class="inline">MOV R3, -1</code> right before <code class="inline">STORE R0, [R3]</code>?</p>`,
+          options: shuffle([
+            'Because -1 in 8-bit Two\'s Complement is 0xFF (bit 7 = 1, addr >= 128), which immediately targets OutReg in a single instruction!',
+            'Because -1 resets the CPU.',
+            'Because R3 can only hold negative numbers.',
+            'Because 0xFF is the address of RAM[0].'
+          ]),
+          answer: 'Because -1 in 8-bit Two\'s Complement is 0xFF (bit 7 = 1, addr >= 128), which immediately targets OutReg in a single instruction!',
+          explainEn: 'Imm=1 loads -1 = 8\'hFF (MSB=1) in 1 step, setting dataB[7]=1 so STORE writes directly to OutReg (HEX3:2).',
+          explainCn: '二補數 -1 即 0xFF（最高位 dataB[7]=1，≥128），只需 1 條指令即可指向 OutReg 輸出位址！'
+        };
+      }
+    }
+  ];
+
+
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const toBin = (n, w) => ((n & ((1 << w) - 1)) >>> 0).toString(2).padStart(w, '0');
+  const toHex = (n, digits) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(digits, '0');
+
+  function highlightSV(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(module|endmodule|input|output|logic|wire|assign|always_comb|always_ff|posedge|negedge|begin|end|if|else|case|casez|endcase|default|typedef|enum|parameter|localparam)\b/g, (m) => {
+      if (['logic','wire','input','output','parameter','localparam'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  function makeDistinctOpts(ans, cands) {
+    const s = new Set([String(ans)]);
+    const out = [String(ans)];
+    for (const c of cands) {
+      const sc = String(c);
+      if (out.length < 4 && !s.has(sc)) { s.add(sc); out.push(sc); }
+    }
+    return shuffle(out);
+  }
+
+  const state = {
+    view: 'welcome',
+    assessmentKey: 'all',
+    focusIdx: 0,
+    instances: {}
+  };
+
+  function getActiveIds() {
+    const used = new Set();
+    for (const k of Object.keys(state.instances)) {
+      if (state.instances[k] && state.instances[k].questionId) used.add(state.instances[k].questionId);
+    }
+    return used;
+  }
+
+  function genQuestionId() {
+    const used = getActiveIds();
+    let qid;
+    do { qid = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(qid));
+    return qid;
+  }
+
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) {
+      history.push(prev.status === 'ok' ? '100%' : '0%');
+    }
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(),
+      data: tpl.generate(),
+      userAns: '',
+      status: null,
+      revealed: false,
+      saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null,
+      history
+    };
+  }
+
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: TEMPLATE_SIG,
+        view: state.view,
+        assessmentKey: state.assessmentKey,
+        focusIdx: state.focusIdx,
+        instances: state.instances
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false;
+      }
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (inst.firstStatus === undefined) {
+          inst.firstStatus = inst.history.length ? (inst.history[0] === '100%' ? 'ok' : 'err') : inst.status;
+        }
+      }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) {
+    return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key);
+  }
+
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) {
+      const inst = state.instances[t.id];
+      if (inst && inst.firstStatus != null) {
+        answered++;
+        if (inst.firstStatus === 'ok') correct++;
+      }
+    }
+    const total = list.length;
+    const pct = total ? Math.round((correct / total) * 100) : 0;
+    return { total, answered, correct, pct };
+  }
+
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(Number(n.toFixed(4))) : s.toLowerCase();
+    }
+    if (mode === 'bin') {
+      return s.replace(/^0b/i, '').replace(/[_\s]/g, '').toLowerCase();
+    }
+    if (mode === 'hex') {
+      return s.replace(/^0x/i, '').replace(/^8'h|^16'h|^4'h|^9'h/i, '').replace(/[_\s]/g, '').toUpperCase().replace(/^0+(?=[0-9A-F])/, '');
+    }
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey);
+      crumb.textContent = meta ? meta.shortTitle : 'Practice';
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const btnText = st.answered > 0 ? 'Continue' : 'Start';
+      const badge = a.key === 'all'
+        ? `<span class="badge badge-topic-pill">All ${ASSESSMENTS.length - 1} Topics</span>`
+        : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr>
+        <td>
+          <button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}
+          <span class="assess-sub">${esc(a.desc)}</span>
+        </td>
+        <td>${st.total}</td>
+        <td>${renderProgressBar(st.pct)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${btnText}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-intro">
+        <h1>${esc(WELCOME_TITLE)}</h1>
+        <p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Assessments</h2>
+          <button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Assessments">
+            <thead>
+              <tr>
+                <th style="width:52%;">Assessment</th>
+                <th style="width:14%;">Questions</th>
+                <th style="width:20%;">Score</th>
+                <th style="width:14%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+
+    const tpl = list[state.focusIdx];
+    const inst = state.instances[tpl.id];
+    const d = inst.data;
+    const stats = getAssessmentStats(state.assessmentKey);
+    const locked = inst.status !== null;
+
+    const varChips = Object.entries(d.vars || {})
+      .map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`)
+      .join('');
+
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list" role="radiogroup" aria-label="Multiple choice options">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        const checked = inst.userAns === opt ? 'checked' : '';
+        const selClass = inst.userAns === opt ? 'selected' : '';
+        const content = d.isCodeOptions ? `<pre>${esc(opt)}</pre>` : `<span>${esc(opt)}</span>`;
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}">
+          <input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}>
+          <span class="mcq-key">(${letter})</span>
+          <div>${content}</div>
+        </label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div>
+        <input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}>
+        <div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div>
+      </div>`;
+    }
+
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = 'bg-secondary', hdrTitle = 'Solution';
+      if (inst.status === 'ok') { hdrClass = 'bg-success'; hdrTitle = 'Correct!'; }
+      else if (inst.status === 'err') { hdrClass = 'bg-danger'; hdrTitle = 'Incorrect'; }
+
+      gradingCardHtml = `<div class="pl-card">
+        <div class="pl-card-header ${hdrClass}">
+          <h2>${hdrTitle}</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div>
+          <p class="explain-en">${d.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    const histBadges = inst.history.map(h => {
+      const cls = h === '100%' ? 'badge-success' : 'badge-danger';
+      return `<span class="badge ${cls}">${h}</span>`;
+    }).join('');
+    let currentBadge = `<span class="badge badge-info">Open</span>`;
+    if (inst.status === 'ok') currentBadge = `<span class="badge badge-success">100%</span>`;
+    else if (inst.status === 'err') currentBadge = `<span class="badge badge-danger">0%</span>`;
+
+    const statusLabel = inst.status === 'ok'
+      ? `<span class="badge badge-success">correct</span>`
+      : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = [
+        'jump-btn',
+        i === state.focusIdx ? 'current' : '',
+        st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')
+      ].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="Question #${state.instances[t.id].questionId}">${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <h1>Question #${inst.questionId}</h1>
+              <span class="badge badge-topic-light">${esc(TOPIC_LABELS[tpl.topic] || tpl.topic)}</span>
+            </div>
+          </div>
+          <div class="pl-card-body">
+            <details class="var-details">
+              <summary>Current Variant Parameters</summary>
+              <div class="var-chips">${varChips}</div>
+            </details>
+            <div class="q-prompt">${d.prompt}</div>
+            <div class="answer-area">${answerHtml}</div>
+          </div>
+          <div class="pl-card-footer">
+            <div class="footer-left">
+              <button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button>
+              <button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+              ${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}
+            </div>
+            <div class="footer-right">
+              ${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}
+            </div>
+          </div>
+        </div>
+        ${gradingCardHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>${esc(meta.shortTitle)}</h2>
+          </div>
+          <div class="side-overview-wrap">
+            <button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button>
+          </div>
+          <table class="side-table" aria-label="Assessment score">
+            <tbody>
+              <tr>
+                <td>Answered:</td>
+                <td><strong>${stats.answered} / ${stats.total}</strong></td>
+              </tr>
+              <tr>
+                <td>Score:</td>
+                <td>${renderProgressBar(stats.pct)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary">
+            <h2>Question #${inst.questionId}</h2>
+          </div>
+          <table class="side-table" aria-label="Question status">
+            <tbody>
+              <tr>
+                <td>Question ID:</td>
+                <td><span class="mono-id">${inst.questionId}</span></td>
+              </tr>
+              <tr>
+                <td colspan="2">
+                  <div style="color:#495057;">All variants:</div>
+                  <div class="variants-list">${histBadges}${currentBadge}</div>
+                </td>
+              </tr>
+              <tr>
+                <td>Status:</td>
+                <td>${statusLabel}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    saveState();
+  }
+
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      const val = inst.data.options[Number(checked.value)];
+      inst.userAns = val;
+      inst.status = (val === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      const normUser = normalizeAns(inst.userAns, tpl.answerMode);
+      const normAns = normalizeAns(inst.data.answer, tpl.answerMode);
+      inst.status = (normUser === normAns) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false;
+    render();
+  }
+
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp || inp.value.trim() === '') return;
+      inst.userAns = inp.value;
+    }
+    inst.saved = true;
+    render();
+  }
+
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) {
+      state.assessmentKey = startBtn.dataset.start;
+      state.focusIdx = 0;
+      state.view = 'quiz';
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-reset-all')) {
+      clearSavedState();
+      TEMPLATES.forEach(t => initQuestion(t, true));
+      render();
+      return;
+    }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) {
+      const list = getTemplatesForAssessment(state.assessmentKey);
+      if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (action === 'check') checkQuestion(id);
+      else if (action === 'save') saveOnly(id);
+      else if (action === 'regen') {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); }
+      }
+      return;
+    }
+
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) {
+      state.instances[id].userAns = e.target.value;
+      state.instances[id].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) {
+      checkQuestion(e.target.id.replace(/^inp_/, ''));
+    }
+  });
+
+  render();
+
+})();
+</script>
+</body>
+</html>

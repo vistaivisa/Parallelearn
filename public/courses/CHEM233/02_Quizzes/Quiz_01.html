@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHEM 233 Quiz 1 — Structure, Hybridization &amp; Aromaticity | Parallelearn CHEM 233</title>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --pl-primary: #0d6efd;
+      --pl-primary-hover: #0b5ed7;
+      --pl-secondary: #6c757d;
+      --pl-bg: #f8f9fa;
+      --pl-card: #ffffff;
+      --pl-border: #dee2e6;
+      --pl-success: #198754;
+      --pl-danger: #dc3545;
+      --pl-warning: #ffc107;
+      --pl-info: #0dcaf0;
+      --pl-text: #212529;
+      --pl-muted: #6c757d;
+      --pl-radius: 0.375rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--pl-bg);
+      color: var(--pl-text);
+      line-height: 1.5;
+    }
+    .pl-navbar {
+      background-color: var(--pl-dark);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .pl-nav-left, .pl-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .pl-brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .pl-course-badge {
+      color: rgba(255,255,255,0.85);
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+    .pl-nav-link {
+      color: rgba(255,255,255,0.78);
+      text-decoration: none;
+      font-size: 0.93rem;
+      cursor: pointer;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--pl-radius);
+    }
+    .pl-nav-link:hover, .pl-nav-link.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.14);
+    }
+    .mode-pill {
+      padding: 0.26rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .mode-pill.mode-a {
+      background: #dc3545;
+      color: #fff;
+    }
+    .mode-pill.mode-b {
+      background: #198754;
+      color: #fff;
+    }
+    .timer-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .timer-pill.warning { background: rgba(255,193,7,0.25); border-color: var(--pl-warning); color: #ffe69c; }
+    .timer-pill.expired { background: rgba(220,53,69,0.3); border-color: var(--pl-danger); color: #f8d7da; }
+    .pl-container {
+      max-width: 1320px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    .hidden { display: none !important; }
+    .pl-card {
+      background: var(--pl-card);
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .pl-card-header {
+      padding: 0.75rem 1.15rem;
+      background: #f1f3f5;
+      border-bottom: 1px solid var(--pl-border);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .pl-card-header.bg-primary {
+      background-color: var(--pl-primary);
+      color: #fff;
+      border-bottom-color: var(--pl-primary);
+    }
+    .pl-card-body { padding: 1.25rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: var(--pl-radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+    .btn-info { background: var(--pl-info); color: #000; border-color: var(--pl-info); }
+    .btn-info:hover:not(:disabled) { background: #31d2f2; }
+    .btn-secondary { background: var(--pl-secondary); color: #fff; }
+    .btn-outline-secondary { background: transparent; color: var(--pl-secondary); border-color: var(--pl-border); }
+    .btn-outline-secondary:hover:not(:disabled) { background: #e9ecef; color: var(--pl-dark); }
+    .btn-success { background: var(--pl-success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #157347; }
+    .btn-danger { background: var(--pl-danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #bb2d3b; }
+    .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.84rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 0.25rem;
+      line-height: 1;
+    }
+    .badge-secondary { background: #e9ecef; color: #495057; }
+    .badge-success { background: var(--pl-success); color: #fff; }
+    .badge-danger { background: var(--pl-danger); color: #fff; }
+    .badge-warning { background: var(--pl-warning); color: #000; }
+    .badge-info { background: #cff4fc; color: #055160; }
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .overview-title { margin: 0 0 0.3rem 0; font-size: 1.48rem; }
+    .overview-subtitle { margin: 0; color: var(--pl-muted); font-size: 0.93rem; }
+    .overview-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .pl-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    .pl-table th, .pl-table td {
+      padding: 0.78rem 0.95rem;
+      border-bottom: 1px solid var(--pl-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .pl-table th { background: #f8f9fa; font-weight: 600; color: #495057; }
+    .pl-table tbody tr:hover { background: #f8f9fa; }
+    .focus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 73%) minmax(0, 27%);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .focus-grid { grid-template-columns: 1fr; } }
+    .q-prompt { font-size: 1rem; margin-bottom: 0.9rem; }
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 0.85rem;
+      margin: 0.9rem 0;
+      overflow-x: auto;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; }
+    .select-group { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0 1.2rem 0; }
+    .select-input {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      cursor: pointer;
+    }
+    .select-input:hover { background: #f8f9fa; border-color: #adb5bd; }
+    .select-input.selected { border-color: var(--pl-primary); background: #e7f1ff; }
+    .select-input.disabled { cursor: default; opacity: 0.9; }
+    .select-input input[type="radio"] { transform: scale(1.15); accent-color: var(--pl-primary); flex-shrink: 0; }
+    .blank-list { display: flex; flex-direction: column; gap: 0.85rem; margin: 1rem 0 1.2rem 0; }
+    .blank-item {
+      background: #f8f9fa;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .blank-item.is-valid { border-color: var(--pl-success); background: #eaf7f0; }
+    .blank-item.is-invalid { border-color: var(--pl-danger); background: #fdf0f1; }
+    .blank-item label { font-weight: 600; min-width: 170px; }
+    .blank-item input[type="text"], .blank-item select {
+      padding: 0.42rem 0.65rem;
+      border: 1px solid #ced4da;
+      border-radius: var(--pl-radius);
+      font-size: 0.95rem;
+      min-width: 165px;
+      background: #fff;
+    }
+    .blank-hint { font-size: 0.83rem; color: var(--pl-muted); }
+    .q-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--pl-border);
+    }
+    .q-action-left, .q-action-right { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .feedback-card {
+      margin-top: 1.2rem;
+      border-radius: var(--pl-radius);
+      border: 1px solid var(--pl-border);
+      overflow: hidden;
+    }
+    .feedback-header {
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .feedback-header.pass { background: #d1e7dd; color: #0f5132; border-bottom: 1px solid #badbcc; }
+    .feedback-header.fail { background: #f8d7da; color: #842029; border-bottom: 1px solid #f5c2c7; }
+    .feedback-header.saved { background: #cff4fc; color: #055160; border-bottom: 1px solid #b6effb; }
+    .feedback-body { padding: 1rem; background: #fff; font-size: 0.94rem; }
+    .explain-en {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-primary);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-cn {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-success);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0 0 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-label {
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 0.28rem;
+      display: block;
+    }
+    .pl-progress {
+      width: 100%;
+      height: 0.85rem;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.45rem 0 0.7rem 0;
+    }
+    .pl-progress-bar { height: 100%; background: var(--pl-success); transition: width 0.3s ease; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      font-size: 0.89rem;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { color: var(--pl-muted); }
+    .meta-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .nav-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.8rem; }
+    .q-jump-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.42rem; }
+    .q-jump-btn {
+      padding: 0.42rem 0;
+      border: 2px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .q-jump-btn:hover { background: #e9ecef; }
+    .q-jump-btn.st-pass { background: var(--pl-success); color: #fff; border-color: var(--pl-success); }
+    .q-jump-btn.st-fail { background: var(--pl-danger); color: #fff; border-color: var(--pl-danger); }
+    .q-jump-btn.st-saved { background: var(--pl-warning); color: #000; border-color: var(--pl-warning); }
+    .q-jump-btn.current { box-shadow: 0 0 0 3px rgba(13,110,253,0.35); border-color: var(--pl-primary); }
+    .alert-banner {
+      padding: 0.75rem 1rem;
+      border-radius: var(--pl-radius);
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: #cff4fc; border-color: #b6effb; color: #055160; }
+    .alert-success { background: #d1e7dd; border-color: #badbcc; color: #0f5132; }
+    .alert-warning { background: #fff3cd; border-color: #ffecb5; color: #664d03; }
+    /* Flashcard styles (used in pKa Memorizer) */
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.85rem; }
+    .fc-card {
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      padding: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      position: relative;
+    }
+    .fc-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.07); border-color: var(--pl-primary); }
+    .fc-card.flipped { background: #e7f1ff; border-color: var(--pl-primary); }
+    .fc-pka-val { font-size: 1.55rem; font-weight: 800; color: var(--pl-primary); margin-top: 0.35rem; }
+  </style>
+</head>
+<body>
+  <nav class="pl-navbar">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
+      <span class="pl-course-badge">CHEM 233, 2026W</span>
+      <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
+      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html">← Course Portal</a>
+    </div>
+    <div class="pl-nav-right">
+      <span id="nav-mode-pill" class="mode-pill"></span>
+      <div id="timer-pill" class="timer-pill">⏱ --:--</div>
+    </div>
+  </nav>
+
+  <main class="pl-container">
+    <section id="view-overview">
+      <div class="overview-header">
+        <div>
+          <div style="margin-bottom:0.35rem;">
+            <span id="overview-mode-badge" class="mode-pill" style="display:none;"></span>
+          </div>
+          <h1 class="overview-title" id="assessment-title"></h1>
+          <p class="overview-subtitle" id="assessment-desc"></p>
+        </div>
+        <div class="overview-actions">
+          <button id="btn-start-resume" class="btn btn-primary" onclick="openQuestion(0)">▶ Start / Resume</button>
+          <button id="btn-overview-grade-all" class="btn btn-success hidden" onclick="manualGradeAllModeB()">✓ Submit &amp; Grade All</button>
+          <button id="btn-overview-reset" class="btn btn-outline-secondary" onclick="resetAssessment()">↻ Reset</button>
+        </div>
+      </div>
+
+      <div id="overview-info-banner" class="alert-banner alert-info hidden" style="display:none;"></div>
+      <div id="overview-lock-banner" class="alert-banner alert-success hidden"></div>
+
+      
+
+      <div class="pl-card">
+        <div class="pl-card-header">
+          <span>Questions Summary</span>
+          <span id="overview-score-badge" class="badge badge-secondary">Total: 0 / 0 pts (0%)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="pl-table">
+            <thead>
+              <tr>
+                <th style="width:7%;">#</th>
+                <th style="width:45%;">Question</th>
+                <th style="width:11%;">Value</th>
+                <th style="width:15%;">Status</th>
+                <th style="width:10%;">Attempts</th>
+                <th style="width:12%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="overview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-focus" class="hidden">
+      <div class="focus-grid">
+        <div>
+          <div class="pl-card">
+            <div class="pl-card-header bg-primary">
+              <span id="q-card-title">Question 1</span>
+              <span id="q-card-points" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">1 pt</span>
+            </div>
+            <div class="pl-card-body">
+              <div id="q-prompt-area" class="q-prompt"></div>
+              <div id="q-visual-area"></div>
+              <div id="q-input-area"></div>
+
+              <div class="q-action-bar">
+                <div class="q-action-left">
+                  <button id="btn-save-grade" class="btn btn-primary" onclick="handleSaveAndGrade()">Save &amp; Grade</button>
+                  <button id="btn-save-only" class="btn btn-info" onclick="handleSaveOnly()">Save only</button>
+                </div>
+                <div class="q-action-right">
+                  <button id="btn-new-variant" class="btn btn-outline-secondary" onclick="handleNewVariant()">↻ New Variant</button>
+                </div>
+              </div>
+
+              <div id="q-feedback-area"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="pl-card">
+            <div class="pl-card-header">Assessment Status</div>
+            <div class="pl-card-body">
+              <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.85rem;">
+                <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
+                <button id="btn-finish-exam" class="btn btn-danger hidden" onclick="finishAndSubmitExam()">Finish &amp; Submit Exam</button>
+                <button id="btn-grade-all-b" class="btn btn-success hidden" onclick="manualGradeAllModeB()">✓ Submit &amp; Grade All</button>
+                <button id="btn-sidebar-reset" class="btn btn-secondary hidden" onclick="resetAssessment()">↻ Reset &amp; Retake</button>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Mode</span>
+                <span id="side-mode" class="meta-val"></span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Time Remaining</span>
+                <span id="side-timer" class="meta-val">--:--</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Total Score</span>
+                <span id="side-score" class="meta-val">0 / 0 (0%)</span>
+              </div>
+              <div class="pl-progress">
+                <div id="side-progress-bar" class="pl-progress-bar" style="width:0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Question Info</div>
+            <div class="pl-card-body">
+              <div class="meta-row"><span class="meta-key">Question ID</span><span id="side-qid" class="meta-val">#000000</span></div>
+              <div class="meta-row"><span class="meta-key">Value</span><span id="side-points" class="meta-val">1 pt</span></div>
+              <div class="meta-row"><span class="meta-key">Attempts Left</span><span id="side-attempts" class="meta-val">Unlimited</span></div>
+              <div class="meta-row"><span class="meta-key">Variant</span><span id="side-variant" class="meta-val">1 / 1</span></div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Navigation</div>
+            <div class="pl-card-body">
+              <div class="nav-btn-row">
+                <button id="btn-prev" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(-1)">← Previous</button>
+                <button id="btn-next" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(1)">Next →</button>
+              </div>
+              <div id="q-jump-grid" class="q-jump-grid"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CONFIG = {"id": "quiz_01", "title": "CHEM 233 Quiz 1 — Structure, Hybridization & Aromaticity", "subtitle": "Formal timed quiz covering Module 1–2 fundamentals (bond polarity, hybridization, resonance, Hückel rule).", "mode": "A", "durationMin": 20};
+    const QUESTIONS = [{"id": "qz1_q1", "title": "Hückel Aromaticity Criteria", "type": "mcq", "points": 1, "variants": [{"prompt": "Which set of conditions is required for a monocyclic molecule to be <strong>aromatic</strong>?", "svg": "<svg viewBox=\"0 0 260 165\" width=\"260\" height=\"165\" xmlns=\"http://www.w3.org/2000/svg\">\n  <g stroke=\"#212529\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\">\n    <line x1=\"115\" y1=\"48\" x2=\"74\" y2=\"78\"/><line x1=\"145\" y1=\"48\" x2=\"186\" y2=\"78\"/>\n    <line x1=\"74\" y1=\"78\" x2=\"92\" y2=\"132\"/><line x1=\"83\" y1=\"83\" x2=\"98\" y2=\"124\"/>\n    <line x1=\"92\" y1=\"132\" x2=\"168\" y2=\"132\"/><line x1=\"186\" y1=\"78\" x2=\"168\" y2=\"132\"/>\n    <line x1=\"177\" y1=\"83\" x2=\"162\" y2=\"124\"/>\n  </g>\n  <text x=\"130\" y=\"48\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" fill=\"#0d6efd\">N</text>\n  <text x=\"130\" y=\"26\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"700\" fill=\"#212529\">H</text>\n  <circle cx=\"125\" cy=\"57\" r=\"2.2\" fill=\"#0d6efd\"/><circle cx=\"135\" cy=\"57\" r=\"2.2\" fill=\"#0d6efd\"/>\n  <text x=\"130\" y=\"156\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#6c757d\">Pyrrole (C4H5N)</text>\n</svg>", "options": [{"key": "A", "text": "Cyclic, planar, fully conjugated, and 4n + 2 π electrons"}, {"key": "B", "text": "Cyclic, planar, fully conjugated, and 4n π electrons"}, {"key": "C", "text": "Any cyclic molecule with alternating double bonds"}, {"key": "D", "text": "Any molecule containing a benzene ring only"}], "answer": "A", "explainEn": "Hückel's rule requires a cyclic, planar, continuously conjugated p-orbital array with <strong>4n + 2 π electrons</strong> (2, 6, 10, ...).", "explainCn": "芳香性需同时满足：环状、平面、完全共轭，且 π 电子数符合 <strong>4n + 2 规则</strong>。"}]}, {"id": "qz1_q2", "title": "Valid Resonance Structures", "type": "mcq", "points": 1, "variants": [{"prompt": "Which rule must NEVER be violated when drawing resonance contributors of second-row elements (C, N, O)?", "svg": "<svg viewBox=\"0 0 360 120\" width=\"360\" height=\"120\" xmlns=\"http://www.w3.org/2000/svg\">\n      <rect x=\"4\" y=\"4\" width=\"352\" height=\"112\" rx=\"8\" fill=\"#ffffff\" stroke=\"#dee2e6\" stroke-width=\"1.5\"/>\n      <rect x=\"10\" y=\"10\" width=\"96\" height=\"22\" rx=\"4\" fill=\"#e7f1ff\"/><text x=\"58\" y=\"25\" text-anchor=\"middle\" font-size=\"11\" font-weight=\"700\" fill=\"#0d6efd\">CHEM 233</text>\n      <text x=\"180\" y=\"58\" text-anchor=\"middle\" font-size=\"20\" font-weight=\"700\" fill=\"#212529\">Resonance Rules</text>\n      <text x=\"180\" y=\"84\" text-anchor=\"middle\" font-size=\"13.5\" font-weight=\"600\" fill=\"#495057\">Move ONLY π electrons and lone pairs</text>\n      <text x=\"180\" y=\"103\" text-anchor=\"middle\" font-size=\"11.5\" fill=\"#6c757d\">Never exceed 8 electrons on C, N, O</text>\n    </svg>", "options": [{"key": "A", "text": "Never move σ-bonded atoms and never exceed an octet (8 valence e⁻) on C, N, or O"}, {"key": "B", "text": "Total formal charge can change between contributors"}, {"key": "C", "text": "All resonance contributors must have identical energy"}, {"key": "D", "text": "Hydrogens can shift to stabilize negative charge"}], "answer": "A", "explainEn": "Resonance only delocalizes π/lone-pair electrons; nuclei never move, net charge is conserved, and 2nd-row atoms cannot exceed 8 electrons.", "explainCn": "共振只能移动 π 电子和孤对电子，原子核不动、总电荷守恒，且 C/N/O 绝对不能超过 8 电子八隅体。"}]}];
+
+    const STORAGE_KEY = "pl_chem233_" + CONFIG.id;
+    const MAX_ATTEMPTS_MODE_A = 1;
+
+    function randomQid() {
+      return "#" + String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+    }
+
+    function createInitialState() {
+      return {
+        view: "overview",
+        currentIdx: 0,
+        locked: false,
+        secondsLeft: CONFIG.durationMin * 60,
+        questions: QUESTIONS.map((q) => ({
+          qid: randomQid(),
+          variantIdx: 0,
+          draft: q.type === "blank" ? {} : "",
+          submittedAnswer: null,
+          attemptsUsed: 0,
+          status: "unanswered", // 'unanswered' | 'saved' | 'pass' | 'fail'
+          score: 0
+        }))
+      };
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === QUESTIONS.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimerIfNeeded() {
+      if (timerInterval) clearInterval(timerInterval);
+      if (state.locked) return;
+      timerInterval = setInterval(() => {
+        if (state.locked) { clearInterval(timerInterval); return; }
+        if (state.secondsLeft > 0) {
+          state.secondsLeft -= 1;
+          saveState();
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          if (CONFIG.mode === "A") finishAndSubmitExam(true);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("timer-pill");
+      const side = document.getElementById("side-timer");
+      const txt = formatTime(state.secondsLeft);
+      pill.textContent = state.locked ? `🔒 Locked (${txt})` : `⏱ ${txt}`;
+      side.textContent = txt;
+      pill.classList.remove("warning", "expired");
+      if (state.locked || state.secondsLeft === 0) pill.classList.add("expired");
+      else if (state.secondsLeft <= 180) pill.classList.add("warning");
+    }
+
+    function switchView(v) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.view = v;
+      saveState();
+      renderAll();
+    }
+
+    function openQuestion(idx) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.currentIdx = idx;
+      state.view = "focus";
+      startTimerIfNeeded();
+      saveState();
+      renderAll();
+    }
+
+    function navigateQuestion(delta) {
+      syncCurrentDraftQuietly();
+      const next = state.currentIdx + delta;
+      if (next >= 0 && next < QUESTIONS.length) {
+        state.currentIdx = next;
+        saveState();
+        renderFocus();
+      }
+    }
+
+    function readCurrentInput() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+      if (q.type === "mcq") {
+        const checked = document.querySelector('input[name="pl_mcq"]:checked');
+        return checked ? checked.value : "";
+      } else if (q.type === "blank") {
+        const ans = {};
+        variant.blanks.forEach((b) => {
+          const el = document.getElementById(`blank_${b.id}`);
+          ans[b.id] = el ? el.value.trim() : "";
+        });
+        return ans;
+      }
+      return "";
+    }
+
+    function syncCurrentDraftQuietly() {
+      const qs = state.questions[state.currentIdx];
+      if (state.locked) return;
+      if (CONFIG.mode === "A" && qs.attemptsUsed >= MAX_ATTEMPTS_MODE_A) return;
+      const val = readCurrentInput();
+      const hasVal = typeof val === "string" ? val !== "" : Object.values(val).some((x) => x !== "");
+      qs.draft = val;
+      if (hasVal && qs.status === "unanswered") qs.status = "saved";
+      saveState();
+    }
+
+    function normalizeAns(s) {
+      return String(s || "").trim().replace(/−/g, "-").replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function evaluateAnswer(q, variant, ans) {
+      if (q.type === "mcq") {
+        const ok = normalizeAns(ans) === normalizeAns(variant.answer);
+        return { isCorrect: ok, score: ok ? q.points : 0 };
+      } else if (q.type === "blank") {
+        let correctCount = 0;
+        variant.blanks.forEach((b) => {
+          const u = normalizeAns(ans ? ans[b.id] : "");
+          const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+          const ok = accepted.some((exp) => {
+            if (b.tol !== undefined && u !== "" && !isNaN(Number(u)) && !isNaN(Number(exp))) {
+              return Math.abs(Number(u) - Number(exp)) <= b.tol;
+            }
+            return u === normalizeAns(exp);
+          });
+          if (ok) correctCount++;
+        });
+        const allOk = correctCount === variant.blanks.length;
+        const partial = Math.round((correctCount / variant.blanks.length) * q.points * 100) / 100;
+        return { isCorrect: allOk, score: partial };
+      }
+      return { isCorrect: false, score: 0 };
+    }
+
+    function handleSaveOnly() {
+      const qs = state.questions[state.currentIdx];
+      if (state.locked) return;
+      qs.draft = readCurrentInput();
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus("saved");
+    }
+
+    function handleSaveAndGrade() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+      if (state.locked) return;
+      if (CONFIG.mode === "A" && qs.attemptsUsed >= MAX_ATTEMPTS_MODE_A) return;
+
+      const userAns = readCurrentInput();
+      qs.draft = userAns;
+      qs.submittedAnswer = userAns;
+      qs.attemptsUsed += 1;
+
+      const res = evaluateAnswer(q, variant, userAns);
+      qs.score = res.score;
+      qs.status = res.isCorrect ? "pass" : "fail";
+
+      // IMPORTANT: NEVER auto-submit or auto-lock when all questions are answered!
+      // Both Mode A and Mode B require explicit manual submission via the Submit button.
+      saveState();
+      renderAll();
+    }
+
+    // Mode B: Manual "Submit & Grade All" button (grades all saved/entered answers on demand, never locks)
+    function manualGradeAllModeB() {
+      if (CONFIG.mode !== "B") return;
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      QUESTIONS.forEach((q, idx) => {
+        const qs = state.questions[idx];
+        const variant = q.variants[qs.variantIdx];
+        const ans = qs.draft;
+        qs.submittedAnswer = ans;
+        qs.attemptsUsed += 1;
+        const res = evaluateAnswer(q, variant, ans);
+        qs.score = res.score;
+        qs.status = res.isCorrect ? "pass" : "fail";
+      });
+      saveState();
+      renderAll();
+    }
+
+    function handleNewVariant() {
+      if (CONFIG.mode !== "B") return;
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      qs.variantIdx = (qs.variantIdx + 1) % q.variants.length;
+      qs.qid = randomQid();
+      qs.draft = q.type === "blank" ? {} : "";
+      qs.submittedAnswer = null;
+      qs.status = "unanswered";
+      qs.score = 0;
+      saveState();
+      renderAll();
+    }
+
+    function finishAndSubmitExam(isTimeout = false) {
+      if (CONFIG.mode !== "A" || state.locked) return;
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      if (!isTimeout && !confirm("Submit and lock this formal assessment? You will see your full score and bilingual explanations after submission.")) {
+        return;
+      }
+      QUESTIONS.forEach((q, idx) => {
+        const qs = state.questions[idx];
+        const variant = q.variants[qs.variantIdx];
+        if (qs.submittedAnswer === null) {
+          qs.submittedAnswer = qs.draft;
+          const res = evaluateAnswer(q, variant, qs.draft);
+          qs.score = res.score;
+          qs.status = res.isCorrect ? "pass" : "fail";
+          qs.attemptsUsed = Math.max(qs.attemptsUsed, 1);
+        }
+      });
+      state.locked = true;
+      if (timerInterval) clearInterval(timerInterval);
+      saveState();
+      renderAll();
+    }
+
+    function resetAssessment() {
+      if (CONFIG.mode === "A" && !state.locked) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      if (timerInterval) clearInterval(timerInterval);
+      saveState();
+      renderAll();
+    }
+
+    function getTotalStats() {
+      const maxPts = QUESTIONS.reduce((s, q) => s + q.points, 0);
+      const earnedPts = Math.round(state.questions.reduce((s, qs) => s + qs.score, 0) * 100) / 100;
+      const pct = maxPts ? Math.round((earnedPts / maxPts) * 100) : 0;
+      return { earnedPts, maxPts, pct };
+    }
+
+    function renderAll() {
+      const isModeA = CONFIG.mode === "A";
+      const modeText = isModeA ? "Timed Assessment" : "Practice";
+      const modeCls = isModeA ? "mode-a" : "mode-b";
+
+      const navPill = document.getElementById("nav-mode-pill");
+      navPill.textContent = modeText;
+      navPill.className = "mode-pill " + modeCls;
+
+      const ovBadge = document.getElementById("overview-mode-badge");
+      ovBadge.textContent = modeText;
+      ovBadge.className = "mode-pill " + modeCls;
+
+      document.getElementById("side-mode").textContent = isModeA ? "Mode A (Formal)" : "Mode B (Practice)";
+
+      document.getElementById("view-overview").classList.toggle("hidden", state.view !== "overview");
+      document.getElementById("view-focus").classList.toggle("hidden", state.view !== "focus");
+      document.getElementById("nav-assessments").classList.toggle("active", state.view === "overview");
+
+      updateTimerUI();
+      renderOverview();
+      if (state.view === "focus") renderFocus();
+    }
+
+    function renderOverview() {
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      const isModeA = CONFIG.mode === "A";
+
+      document.getElementById("assessment-title").textContent = CONFIG.title;
+      document.getElementById("assessment-desc").textContent = CONFIG.subtitle;
+
+      const infoBanner = document.getElementById("overview-info-banner");
+      if (isModeA) {
+        infoBanner.innerHTML = "";
+      } else {
+        infoBanner.innerHTML = "";
+      }
+
+      const gradeAllBtn = document.getElementById("btn-overview-grade-all");
+      gradeAllBtn.classList.toggle("hidden", isModeA);
+
+      const resetBtn = document.getElementById("btn-overview-reset");
+      if (isModeA) {
+        resetBtn.textContent = "↻ Reset & Retake Exam";
+        resetBtn.classList.toggle("hidden", !state.locked);
+      } else {
+        resetBtn.textContent = "↻ Reset All Practice";
+        resetBtn.classList.remove("hidden");
+      }
+
+      const lockBanner = document.getElementById("overview-lock-banner");
+      if (state.locked) {
+        lockBanner.classList.remove("hidden");
+        lockBanner.innerHTML = `<strong>Exam Submitted &amp; Locked.</strong> Final Score: <strong>${earnedPts} / ${maxPts} (${pct}%)</strong>. Open any question to review step-by-step bilingual explanations, or click <em>Reset &amp; Retake Exam</em>.`;
+      } else {
+        lockBanner.classList.add("hidden");
+      }
+
+      const showScores = !isModeA || state.locked;
+      document.getElementById("overview-score-badge").textContent = showScores
+        ? `Total: ${earnedPts} / ${maxPts} pts (${pct}%)`
+        : `Total: Hidden until submitted`;
+
+      const tbody = document.getElementById("overview-tbody");
+      tbody.innerHTML = QUESTIONS.map((q, idx) => {
+        const qs = state.questions[idx];
+        let badgeHtml = `<span class="badge badge-secondary">unanswered</span>`;
+        if (qs.status === "saved") {
+          badgeHtml = `<span class="badge badge-warning">saved (ungraded)</span>`;
+        } else if (qs.status === "pass" || qs.status === "fail") {
+          if (showScores) {
+            const qPct = Math.round((qs.score / q.points) * 100);
+            const cls = qs.status === "pass" ? "badge-success" : "badge-danger";
+            badgeHtml = `<span class="badge ${cls}">${qPct}%</span>`;
+          } else {
+            badgeHtml = `<span class="badge badge-info">recorded</span>`;
+          }
+        }
+        const attemptsText = isModeA ? `${Math.max(0, MAX_ATTEMPTS_MODE_A - qs.attemptsUsed)} left` : "∞";
+        const btnLabel = state.locked ? "Review" : qs.status === "unanswered" ? "Start" : "Open";
+        return `
+          <tr>
+            <td><strong>Q${idx + 1}</strong></td>
+            <td>${q.title}</td>
+            <td>${q.points} pt${q.points > 1 ? "s" : ""}</td>
+            <td>${badgeHtml}</td>
+            <td>${attemptsText}</td>
+            <td><button class="btn btn-primary btn-sm" onclick="openQuestion(${idx})">${btnLabel}</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderFocus(justSavedFlag = null) {
+      const idx = state.currentIdx;
+      const q = QUESTIONS[idx];
+      const qs = state.questions[idx];
+      const variant = q.variants[qs.variantIdx];
+      const isModeA = CONFIG.mode === "A";
+      const isDisabled = state.locked || (isModeA && qs.attemptsUsed >= MAX_ATTEMPTS_MODE_A);
+
+      document.getElementById("q-card-title").textContent = `Question ${idx + 1}: ${q.title}`;
+      document.getElementById("q-card-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("q-prompt-area").innerHTML = variant.prompt;
+      document.getElementById("q-visual-area").innerHTML = variant.svg ? `<div class="svg-wrap">${variant.svg}</div>` : "";
+
+      const inputArea = document.getElementById("q-input-area");
+      if (q.type === "mcq") {
+        inputArea.innerHTML = `<div class="select-group">` + variant.options.map((opt) => {
+          const isSel = qs.draft === opt.key;
+          return `
+            <label class="select-input ${isSel ? "selected" : ""} ${isDisabled ? "disabled" : ""}">
+              <input type="radio" name="pl_mcq" value="${opt.key}" ${isSel ? "checked" : ""} ${isDisabled ? "disabled" : ""} onchange="onRadioChange('${opt.key}')"/>
+              <span><strong>${opt.key}.</strong> ${opt.text}</span>
+            </label>`;
+        }).join("") + `</div>`;
+      } else if (q.type === "blank") {
+        const showValidation = (!isModeA || state.locked) && (qs.status === "pass" || qs.status === "fail");
+        inputArea.innerHTML = `<div class="blank-list">` + variant.blanks.map((b) => {
+          const val = (qs.draft && qs.draft[b.id]) || "";
+          let validClass = "";
+          if (showValidation) {
+            const u = normalizeAns(val);
+            const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+            const ok = accepted.some((exp) => {
+              if (b.tol !== undefined && u !== "" && !isNaN(Number(u)) && !isNaN(Number(exp))) {
+                return Math.abs(Number(u) - Number(exp)) <= b.tol;
+              }
+              return u === normalizeAns(exp);
+            });
+            validClass = ok ? "is-valid" : "is-invalid";
+          }
+          if (b.type === "select") {
+            const opts = b.options.map((o) => `<option value="${o}" ${val === o ? "selected" : ""}>${o || "-- Select --"}</option>`).join("");
+            return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><select id="blank_${b.id}" ${isDisabled ? "disabled" : ""}>${opts}</select></div>`;
+          }
+          return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><input type="text" id="blank_${b.id}" value="${val}" placeholder="${b.placeholder || ''}" ${isDisabled ? "disabled" : ""} /><span class="blank-hint">${b.hint || ''}</span></div>`;
+        }).join("") + `</div>`;
+      }
+
+      document.getElementById("btn-save-grade").disabled = isDisabled;
+      document.getElementById("btn-save-only").disabled = isDisabled;
+      const newVarBtn = document.getElementById("btn-new-variant");
+      newVarBtn.classList.toggle("hidden", isModeA || q.variants.length <= 1);
+
+      const fbArea = document.getElementById("q-feedback-area");
+      const canReveal = !isModeA || state.locked;
+
+      if (justSavedFlag === "saved") {
+        fbArea.innerHTML = `<div class="feedback-card"><div class="feedback-header saved"><span>Draft Saved</span><span>Not yet graded</span></div><div class="feedback-body">Your response is saved locally. It will NOT auto-grade; click <strong>Save &amp; Grade</strong> (or <strong>Submit &amp; Grade All</strong>) when ready.</div></div>`;
+      } else if (qs.status === "pass" || qs.status === "fail") {
+        if (!canReveal) {
+          fbArea.innerHTML = `<div class="feedback-card"><div class="feedback-header saved"><span>Answer Recorded (Mode A)</span><span>Hidden until Final Submission</span></div><div class="feedback-body">Your response has been recorded. Click <strong>Finish &amp; Submit Exam</strong> in the right sidebar when you have completed all questions to unlock your score and bilingual explanations.</div></div>`;
+        } else {
+          const isPass = qs.status === "pass";
+          const stdAns = q.type === "blank"
+            ? variant.blanks.map((b) => `${b.label} <strong>${Array.isArray(b.expected) ? b.expected[0] : b.expected}</strong>`).join(" | ")
+            : `<strong>Option ${variant.answer}</strong>`;
+          fbArea.innerHTML = `
+            <div class="feedback-card">
+              <div class="feedback-header ${isPass ? "pass" : "fail"}">
+                <span>${isPass ? "✓ Correct!" : "✗ Incorrect / Partial Credit"}</span>
+                <span>Score: ${qs.score} / ${q.points} pt${q.points > 1 ? "s" : ""}</span>
+              </div>
+              <div class="feedback-body">
+                <div><strong>Standard Answer:</strong> ${stdAns}</div>
+                <div class="explain-en"><span class="explain-label" style="color:var(--pl-primary);">Step-by-Step Explanation (EN)</span>${variant.explainEn}</div>
+                <div class="explain-cn"><span class="explain-label" style="color:var(--pl-success);">中文逐步解析 (CN)</span>${variant.explainCn}</div>
+              </div>
+            </div>`;
+        }
+      } else {
+        fbArea.innerHTML = "";
+      }
+
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      document.getElementById("side-score").textContent = canReveal ? `${earnedPts} / ${maxPts} (${pct}%)` : "Hidden";
+      document.getElementById("side-progress-bar").style.width = canReveal ? `${pct}%` : "0%";
+      document.getElementById("side-qid").textContent = qs.qid;
+      document.getElementById("side-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("side-attempts").textContent = isModeA ? `${Math.max(0, MAX_ATTEMPTS_MODE_A - qs.attemptsUsed)} / ${MAX_ATTEMPTS_MODE_A}` : "Unlimited";
+      document.getElementById("side-variant").textContent = `${qs.variantIdx + 1} / ${q.variants.length}`;
+
+      document.getElementById("btn-finish-exam").classList.toggle("hidden", !isModeA || state.locked);
+      document.getElementById("btn-grade-all-b").classList.toggle("hidden", isModeA);
+      document.getElementById("btn-sidebar-reset").classList.toggle("hidden", isModeA ? !state.locked : false);
+      document.getElementById("btn-sidebar-reset").textContent = isModeA ? "↻ Reset & Retake Exam" : "↻ Reset All Practice";
+
+      document.getElementById("btn-prev").disabled = idx === 0;
+      document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;
+
+      const jumpGrid = document.getElementById("q-jump-grid");
+      jumpGrid.innerHTML = QUESTIONS.map((_, i) => {
+        const st = state.questions[i].status;
+        let cls = "";
+        if (st === "saved") cls = "st-saved";
+        else if (st === "pass") cls = canReveal ? "st-pass" : "st-saved";
+        else if (st === "fail") cls = canReveal ? "st-fail" : "st-saved";
+        if (i === idx) cls += " current";
+        return `<button class="q-jump-btn ${cls}" onclick="openQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function onRadioChange(val) {
+      const qs = state.questions[state.currentIdx];
+      qs.draft = val;
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus();
+    }
+
+    
+    renderAll();
+  </script>
+</body>
+</html>
