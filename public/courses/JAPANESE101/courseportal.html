@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JAPANESE 101 | ParallelLearn Course Portal</title>
+  <style>
+    :root { --pl-dark:#212529; --pl-primary:#0d6efd; --pl-bg:#f8f9fa; --pl-card:#fff; --pl-border:#dee2e6; --pl-success:#198754; --pl-danger:#dc3545; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic","PingFang SC","Microsoft YaHei",sans-serif; background:var(--pl-bg); color:#212529; }
+    .pl-navbar { background:var(--pl-dark); color:#fff; padding:0.75rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; position:sticky; top:0; z-index:100; box-shadow:0 2px 4px rgba(0,0,0,0.15); }
+    .pl-nav-left { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .pl-brand { font-size:1.2rem; font-weight:700; color:#fff; text-decoration:none; }
+    .pl-nav-link { color:rgba(255,255,255,0.82); text-decoration:none; font-size:0.93rem; padding:0.22rem 0.5rem; border-radius:0.3rem; }
+    .pl-nav-link:hover, .pl-nav-link.active { color:#fff; background:rgba(255,255,255,0.14); }
+    .pl-container { max-width:1320px; margin:1.5rem auto; padding:0 1rem; }
+    .pl-banner { background:#e7f1ff; border:1px solid #b6d4fe; color:#084298; padding:0.95rem 1.15rem; border-radius:0.375rem; margin-bottom:1.15rem; font-size:0.93rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; }
+    .pl-banner-actions { display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; }
+    .pl-btn-sm { background:#fff; color:#0d6efd; border:1px solid #b6d4fe; border-radius:0.3rem; padding:0.28rem 0.65rem; font-size:0.82rem; font-weight:600; cursor:pointer; }
+    .pl-btn-sm:hover { background:#0d6efd; color:#fff; }
+    .pl-progress-wrap { width:100%; height:0.55rem; background:#dbeafe; border-radius:999px; overflow:hidden; margin-top:0.5rem; }
+    .pl-progress-fill { height:100%; background:#198754; width:0%; transition:width 0.3s ease; }
+    .pl-card { background:var(--pl-card); border:1px solid var(--pl-border); border-radius:0.375rem; margin-bottom:1.25rem; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+    .pl-card-header { padding:0.78rem 1.15rem; background:#f1f3f5; border-bottom:1px solid var(--pl-border); font-weight:700; font-size:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+    .collapsible-header { cursor:pointer; user-select:none; transition:background 0.15s; }
+    .collapsible-header:hover { background:#e9ecef; }
+    .stage-title-wrap { display:inline-flex; align-items:center; gap:0.45rem; }
+    .collapse-arrow { display:inline-block; width:1rem; text-align:center; transition:transform 0.18s ease; color:#495057; }
+    .pl-card.is-collapsed .collapse-arrow { transform:rotate(-90deg); }
+    .pl-card.is-collapsed .pl-card-body { display:none; }
+    .pl-card.is-collapsed .pl-card-header { border-bottom:none; }
+    .pl-card-body { padding:1.15rem; }
+    .portal-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(285px, 1fr)); gap:0.9rem; }
+    .portal-card { display:block; text-decoration:none; color:inherit; border:1px solid var(--pl-border); border-radius:0.375rem; padding:0.9rem 1rem; background:#fff; transition:all 0.15s; }
+    .portal-card:hover { border-color:var(--pl-primary); box-shadow:0 4px 12px rgba(13,110,253,0.1); transform:translateY(-2px); }
+    .portal-card-title { font-weight:700; font-size:0.98rem; color:#0d6efd; }
+    .portal-type-tag { font-size:0.72rem; font-weight:600; padding:0.12rem 0.45rem; border-radius:999px; background:#f1f3f5; color:#495057; }
+    .portal-card-desc { font-size:0.84rem; color:#6c757d; margin-bottom:0.55rem; line-height:1.45; }
+    .portal-card-status { font-size:0.78rem; font-weight:600; color:#495057; background:#f8f9fa; padding:0.2rem 0.55rem; border-radius:4px; display:inline-block; }
+    .portal-card.is-locked-upcoming { background:#f8f9fa; border-style:dashed; cursor:not-allowed; opacity:0.88; }
+    .portal-card.is-locked-upcoming:hover { border-color:var(--pl-border); box-shadow:none; transform:none; }
+    .portal-card.is-locked-upcoming .portal-card-title { color:#6c757d; }
+    .portal-sched-tag { display:inline-block; margin-left:0.4rem; font-size:0.76rem; font-weight:600; color:#0a58ca; background:#e7f1ff; padding:0.12rem 0.45rem; border-radius:4px; }
+    .portal-sched-tag.is-upcoming { color:#664d03; background:#fff3cd; }
+    @media (max-width: 768px) {
+      .pl-navbar { padding:0.65rem 0.9rem; }
+      .pl-container { margin:1rem auto; padding:0 0.75rem; }
+      .pl-card-header { padding:0.65rem 0.9rem; font-size:0.95rem; }
+      .pl-card-body { padding:0.85rem; }
+      .portal-grid { grid-template-columns:1fr; gap:0.75rem; }
+    }
+    @media (max-width: 480px) {
+      .pl-brand { font-size:1.08rem; }
+      .pl-nav-link { font-size:0.85rem; padding:0.2rem 0.4rem; }
+      .portal-card { padding:0.8rem 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="pl-navbar navbar-dark">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+      <a class="pl-nav-link active" href="./courseportal.html">JAPANESE 101</a>
+      <a class="pl-nav-link" href="/dashboard.html">← Dashboard</a>
+    </div>
+    <div style="font-size:0.85rem;opacity:0.88;">JAPANESE 101 · 32 Interactive Study &amp; Exam Modules</div>
+  </nav>
+  <main class="pl-container">
+    <div class="pl-banner">
+      <div style="flex:1;min-width:240px;">
+        <div><strong>JAPANESE 101 — 日语入门：五十音全阶突破与阶段自测</strong> · 选择下方模块开始学习或评测</div>
+        <div style="font-size:0.82rem;margin-top:0.25rem;color:#0a58ca;" id="overall-progress-text">整体进度：0 / 32 模块已开始</div>
+        <div class="pl-progress-wrap"><div class="pl-progress-fill" id="overall-progress-bar"></div></div>
+      </div>
+      <div class="pl-banner-actions">
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(false)">全部展开</button>
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(true)">全部折叠</button>
+      </div>
+    </div>
+
+    <div class="pl-card" id="stage_0">
+      <div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}">
+        <span class="stage-title-wrap"><span class="collapse-arrow">▾</span> 第 1 阶段：平假名精讲与自测 (01_Hiragana)</span>
+        <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">8 单元 · 五十音清音入门、描红与盲听通关</span>
+      </div>
+      <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="01_Hiragana/01_vowels_a_i_u_e_o.html" data-cid="hira_01">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">01. あ行元音 (a, i, u, e, o)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">五大元音发音、笔顺描红、字源记忆与 10 题自测</div>
+          <div class="portal-card-status" id="st_hira_01">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/02_ka_row.html" data-cid="hira_02">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">02. か行 (ka, ki, ku, ke, ko)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">か行清音精讲、例词朗读与即时评分练习</div>
+          <div class="portal-card-status" id="st_hira_02">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/03_sa_row.html" data-cid="hira_03">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">03. さ行 (sa, shi, su, se, so)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">さ行精讲与特殊发音「し (shi)」专项训练</div>
+          <div class="portal-card-status" id="st_hira_03">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/04_ta_row.html" data-cid="hira_04">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">04. た行 (ta, chi, tsu, te, to)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">攻克「ち (chi)」「つ (tsu)」发音与拼写</div>
+          <div class="portal-card-status" id="st_hira_04">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/05_na_ha_row.html" data-cid="hira_05">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">05. な行 &amp; は行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">10 个平假名精讲与「は/ほ」「ふ」辨析</div>
+          <div class="portal-card-status" id="st_hira_05">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/06_ma_ya_row.html" data-cid="hira_06">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">06. ま行 &amp; や行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">8 个平假名精讲与「め/ぬ」字形对比</div>
+          <div class="portal-card-status" id="st_hira_06">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/07_ra_wa_n_row.html" data-cid="hira_07">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">07. ら行、わ行与拨音 ん</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">弹舌音、助词「を」与「れ/わ/ね」「る/ろ」辨析</div>
+          <div class="portal-card-status" id="st_hira_07">Not started</div>
+        </a>
+        <a class="portal-card" href="01_Hiragana/quiz_hiragana_checkpoint.html" data-cid="quiz_hiragana_checkpoint">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">★ 阶段一 46 清音盲听盲认评测</span><span class="portal-type-tag">Checkpoint</span>
+          </div>
+          <div class="portal-card-desc">20 题阶段通关测验 · 盲听、罗马字盲打与词义认读</div>
+          <div class="portal-card-status" id="st_quiz_hiragana_checkpoint">Not started</div>
+        </a>
+      </div></div>
+    </div>
+    <div class="pl-card" id="stage_1">
+      <div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}">
+        <span class="stage-title-wrap"><span class="collapse-arrow">▾</span> 第 2 阶段：片假名对应与外来语 (02_Katakana)</span>
+        <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">8 单元 · 平片互译、易混字对比与外来语速拼</span>
+      </div>
+      <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="02_Katakana/01_katakana_a_row.html" data-cid="kata_01">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">01. 片假名：ア行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">ア・イ・ウ・エ・オ 笔顺描红与平片对应</div>
+          <div class="portal-card-status" id="st_kata_01">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/02_katakana_ka_row.html" data-cid="kata_02">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">02. 片假名：カ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">カ・キ・ク・ケ・コ 字源拆解与听读训练</div>
+          <div class="portal-card-status" id="st_kata_02">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/03_katakana_sa_row.html" data-cid="kata_03">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">03. 片假名：サ行 (对比 シ vs ツ)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">サ行精讲，专题对比高频易混假名「シ」与「ツ」</div>
+          <div class="portal-card-status" id="st_kata_03">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/04_katakana_ta_row.html" data-cid="kata_04">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">04. 片假名：タ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">タ・チ・ツ・テ・ト 笔顺与形态区分</div>
+          <div class="portal-card-status" id="st_kata_04">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/05_katakana_na_ha_row.html" data-cid="kata_05">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">05. 片假名：ナ行 &amp; ハ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">ナ行与ハ行 10 假名精讲及平片互译</div>
+          <div class="portal-card-status" id="st_kata_05">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/06_katakana_ma_ya_row.html" data-cid="kata_06">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">06. 片假名：マ行 &amp; ヤ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">マ行与ヤ行 8 假名精讲与外来语认读</div>
+          <div class="portal-card-status" id="st_kata_06">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/07_katakana_ra_wa_n_row.html" data-cid="kata_07">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">07. 片假名：ラ行、ワ行与ン (シ/ツ/ソ/ン)</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">片假名收官与「シ/ツ/ソ/ン」四字终极辨析</div>
+          <div class="portal-card-status" id="st_kata_07">Not started</div>
+        </a>
+        <a class="portal-card" href="02_Katakana/quiz_katakana_mastery.html" data-cid="quiz_katakana_mastery">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">★ 阶段二片假名外来语速拼测试</span><span class="portal-type-tag">Checkpoint</span>
+          </div>
+          <div class="portal-card-desc">20 题阶段评测 · 平片互译、盲听与外来语速拼</div>
+          <div class="portal-card-status" id="st_quiz_katakana_mastery">Not started</div>
+        </a>
+      </div></div>
+    </div>
+    <div class="pl-card" id="stage_2">
+      <div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}">
+        <span class="stage-title-wrap"><span class="collapse-arrow">▾</span> 第 3 阶段：浊音、半浊音与拗音特训 (03_Voiced_and_Contracted)</span>
+        <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">6 单元 · 浊音、半浊音、拗音、促音与长音全突破</span>
+      </div>
+      <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="03_Voiced_and_Contracted/01_dakuon_ga_za.html" data-cid="dakuon_01">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">01. 浊音(一)：が行 &amp; ざ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">浊点「゛」规则与 が/ざ 行 10 音发音训练</div>
+          <div class="portal-card-status" id="st_dakuon_01">Not started</div>
+        </a>
+        <a class="portal-card" href="03_Voiced_and_Contracted/02_dakuon_da_ba_pa.html" data-cid="dakuon_02">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">02. 浊半浊：だ行、ば行与ぱ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">浊音だ/ば行与半浊音「゜」ぱ行 15 音辨析</div>
+          <div class="portal-card-status" id="st_dakuon_02">Not started</div>
+        </a>
+        <a class="portal-card" href="03_Voiced_and_Contracted/03_yoon_kya_sha_cha.html" data-cid="yoon_01">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">03. 拗音(一)：きゃ / しゃ / ちゃ行</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">小字 ゃ/ゅ/ょ 拼合单拍发音与例词训练</div>
+          <div class="portal-card-status" id="st_yoon_01">Not started</div>
+        </a>
+        <a class="portal-card" href="03_Voiced_and_Contracted/04_yoon_nya_hya_mya_rya.html" data-cid="yoon_02">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">04. 拗音(二)：にゃ~ぴゃ 8 行全解</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">清音与浊/半浊拗音 24 音系统训练</div>
+          <div class="portal-card-status" id="st_yoon_02">Not started</div>
+        </a>
+        <a class="portal-card" href="03_Voiced_and_Contracted/05_sokuon_chouon.html" data-cid="sokuon_chouon">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">05. 特殊发音：促音 (っ/ッ) 与长音</span><span class="portal-type-tag">Lesson</span>
+          </div>
+          <div class="portal-card-desc">12 组最小对立词听辨与节拍拼写特训</div>
+          <div class="portal-card-status" id="st_sokuon_chouon">Not started</div>
+        </a>
+        <a class="portal-card" href="03_Voiced_and_Contracted/quiz_special_sounds.html" data-cid="quiz_special_sounds">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">★ 阶段三特殊发音综合辨析测验</span><span class="portal-type-tag">Checkpoint</span>
+          </div>
+          <div class="portal-card-desc">20 题阶段评测 · 浊音、半浊音、拗音与促长音综合</div>
+          <div class="portal-card-status" id="st_quiz_special_sounds">Not started</div>
+        </a>
+      </div></div>
+    </div>
+    <div class="pl-card" id="stage_3">
+      <div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}">
+        <span class="stage-title-wrap"><span class="collapse-arrow">▾</span> 第 4 阶段：高频生活词汇与情境速记 (04_Core_Vocab_Drills)</span>
+        <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">5 单元 · 实用场景词卡与 50 词双向速打跑分</span>
+      </div>
+      <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="04_Core_Vocab_Drills/01_numbers_and_time.html" data-cid="vocab_01">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">01. 数字、时间与日期</span><span class="portal-type-tag">Vocab</span>
+          </div>
+          <div class="portal-card-desc">いち/に/さん、今/明/昨与时间问答表达</div>
+          <div class="portal-card-status" id="st_vocab_01">Not started</div>
+        </a>
+        <a class="portal-card" href="04_Core_Vocab_Drills/02_daily_greetings.html" data-cid="vocab_02">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">02. 经典日常问候与寒暄语</span><span class="portal-type-tag">Vocab</span>
+          </div>
+          <div class="portal-card-desc">15 句高频礼貌寒暄语点播朗读与情景自测</div>
+          <div class="portal-card-status" id="st_vocab_02">Not started</div>
+        </a>
+        <a class="portal-card" href="04_Core_Vocab_Drills/03_food_and_drinks.html" data-cid="vocab_03">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">03. 饮食与居酒屋点餐常用语</span><span class="portal-type-tag">Vocab</span>
+          </div>
+          <div class="portal-card-desc">料理、饮品与餐厅点单高频词与外来语</div>
+          <div class="portal-card-status" id="st_vocab_03">Not started</div>
+        </a>
+        <a class="portal-card" href="04_Core_Vocab_Drills/04_school_and_classroom.html" data-cid="vocab_04">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">04. 校园与教学指令常用词汇</span><span class="portal-type-tag">Vocab</span>
+          </div>
+          <div class="portal-card-desc">校园设施、文具与课堂指令日语速记</div>
+          <div class="portal-card-status" id="st_vocab_04">Not started</div>
+        </a>
+        <a class="portal-card" href="04_Core_Vocab_Drills/quiz_vocab_speedrun.html" data-cid="quiz_vocab_speedrun">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">★ 阶段四核心 50 词双向限时速打</span><span class="portal-type-tag">Speedrun</span>
+          </div>
+          <div class="portal-card-desc">50 题限时跑分 · 日↔中英双向词汇综合检验</div>
+          <div class="portal-card-status" id="st_quiz_vocab_speedrun">Not started</div>
+        </a>
+      </div></div>
+    </div>
+    <div class="pl-card" id="stage_4">
+      <div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}">
+        <span class="stage-title-wrap"><span class="collapse-arrow">▾</span> 第 5 阶段：期末模拟卷与通关自测 (05_Quizzes_and_Exams)</span>
+        <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">5 套全真模拟试卷 · 计时评分与完整双语解析</span>
+      </div>
+      <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="05_Quizzes_and_Exams/mock_exam_1_hiragana_katakana.html" data-cid="mock_exam_1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">Mock 01: 平假名与片假名全量能力认证</span><span class="portal-type-tag">40 题</span>
+          </div>
+          <div class="portal-card-desc">40 题 · 30 min · 清音平片互译、盲听与拼写全量认证</div>
+          <div class="portal-card-status" id="st_mock_exam_1">Not started</div>
+        </a>
+        <a class="portal-card" href="05_Quizzes_and_Exams/mock_exam_2_phonetics_and_romaji.html" data-cid="mock_exam_2">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">Mock 02: 促音长音与罗马字盲打模拟</span><span class="portal-type-tag">35 题</span>
+          </div>
+          <div class="portal-card-desc">35 题 · 30 min · 促音、长音、浊拗音节拍与罗马字盲打</div>
+          <div class="portal-card-status" id="st_mock_exam_2">Not started</div>
+        </a>
+        <a class="portal-card" href="05_Quizzes_and_Exams/mock_exam_3_katakana_loanwords.html" data-cid="mock_exam_3">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">Mock 03: 片假名高频外来语拼写与还原</span><span class="portal-type-tag">30 题</span>
+          </div>
+          <div class="portal-card-desc">30 题 · 25 min · 高频外来语语义还原与拼写实战</div>
+          <div class="portal-card-status" id="st_mock_exam_3">Not started</div>
+        </a>
+        <a class="portal-card" href="05_Quizzes_and_Exams/mock_exam_4_vocab_and_listening.html" data-cid="mock_exam_4">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">Mock 04: 听音选假名与生活基础词综合卷</span><span class="portal-type-tag">35 题</span>
+          </div>
+          <div class="portal-card-desc">35 题 · 30 min · 假名盲听与生活核心词综合评测</div>
+          <div class="portal-card-status" id="st_mock_exam_4">Not started</div>
+        </a>
+        <a class="portal-card" href="05_Quizzes_and_Exams/mock_exam_5_jlpt_n5_phonetics.html" data-cid="mock_exam_5">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+            <span class="portal-card-title">Mock 05: JLPT N5 文字·发音冲刺实战</span><span class="portal-type-tag">50 题</span>
+          </div>
+          <div class="portal-card-desc">50 题 · 40 min · 对标 JLPT N5 文字词汇与语音听辨标准卷</div>
+          <div class="portal-card-status" id="st_mock_exam_5">Not started</div>
+        </a>
+      </div></div>
+    </div>
+  </main>
+  <script>
+    function toggleStage(headerEl) {
+      const card = headerEl.closest('.pl-card');
+      const collapsed = card.classList.toggle('is-collapsed');
+      headerEl.setAttribute('aria-expanded', String(!collapsed));
+    }
+
+    function setAllStages(collapse) {
+      document.querySelectorAll('.pl-card').forEach(card => {
+        card.classList.toggle('is-collapsed', collapse);
+        const h = card.querySelector('.collapsible-header');
+        if (h) h.setAttribute('aria-expanded', String(!collapse));
+      });
+    }
+
+    (async () => {
+      const fmtTime = iso => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+      };
+
+      const normPath = p => {
+        try { p = decodeURIComponent(p); } catch {}
+        return p.replace(/^\.\//, '').replace(/^\//, '').toLowerCase();
+      };
+
+      const metaByHref = new Map();
+      try {
+        const res = await fetch('/courses/manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          for (const course of (data.courses || [])) {
+            for (const item of (course.items || [])) {
+              const key = normPath(item.href || '');
+              if (key) metaByHref.set(key, item);
+            }
+          }
+        }
+      } catch (e) {}
+
+      const now = Date.now();
+      let startedCount = 0;
+      let completedCount = 0;
+      const cards = Array.from(document.querySelectorAll('.portal-card'));
+
+      cards.forEach(card => {
+        const cid = card.getAttribute('data-cid');
+        const rawHref = card.getAttribute('href') || '';
+        const fullKey = normPath('JAPANESE101/' + rawHref);
+        const meta = metaByHref.get(fullKey) || metaByHref.get(normPath('courses/JAPANESE101/' + rawHref));
+
+        const releaseAt = meta?.releaseAt || null;
+        const retractAt = meta?.retractAt || null;
+        const canPreview = Boolean(meta?.canPreview);
+        const isUpcoming = Boolean(releaseAt && now < Date.parse(releaseAt));
+        const isClosed = Boolean(retractAt && now >= Date.parse(retractAt));
+
+        if (isClosed && !canPreview) {
+          card.remove();
+          return;
+        }
+
+        let schedText = '';
+        if (isClosed) schedText = `Closed ${fmtTime(retractAt)}`;
+        else if (isUpcoming && retractAt) schedText = `Opens ${fmtTime(releaseAt)} · Closes ${fmtTime(retractAt)}`;
+        else if (isUpcoming) schedText = `Opens ${fmtTime(releaseAt)}`;
+        else if (retractAt) schedText = `Closes ${fmtTime(retractAt)}`;
+
+        if (schedText) {
+          const titleRow = card.querySelector('.portal-card-title')?.parentElement;
+          if (titleRow && !titleRow.querySelector('.portal-sched-tag')) {
+            const tag = document.createElement('span');
+            tag.className = 'portal-sched-tag' + (isUpcoming ? ' is-upcoming' : '');
+            tag.textContent = schedText;
+            titleRow.append(tag);
+          }
+        }
+
+        if (isUpcoming && !canPreview) {
+          card.classList.add('is-locked-upcoming');
+          card.setAttribute('aria-disabled', 'true');
+          card.addEventListener('click', ev => ev.preventDefault());
+        }
+
+        try {
+          const raw = localStorage.getItem('pl_jp101_v1_' + cid);
+          if (!raw) return;
+          const st = JSON.parse(raw);
+          const el = document.getElementById('st_' + cid);
+          if (!st || !Array.isArray(st.questions) || !el) return;
+          const total = st.questions.length;
+          const done = st.questions.filter(q => q.status !== 'unanswered').length;
+          const passed = st.questions.filter(q => q.status === 'pass').length;
+          const graded = st.questions.filter(q => q.status === 'pass' || q.status === 'fail').length;
+          if (done > 0) startedCount++;
+          if (graded === total && total > 0) {
+            completedCount++;
+            const pct = Math.round((passed / total) * 100);
+            el.textContent = `✓ Completed (${passed}/${total} · ${pct}%)`;
+            el.style.background = '#d1e7dd';
+            el.style.color = '#0f5132';
+          } else if (done > 0) {
+            el.textContent = `In progress: ${done}/${total} answered`;
+            el.style.background = '#fff3cd';
+            el.style.color = '#664d03';
+          }
+        } catch (e) {}
+      });
+
+      const totalVisible = document.querySelectorAll('.portal-card').length;
+      const pctAll = totalVisible ? Math.round((completedCount / totalVisible) * 100) : 0;
+      const pText = document.getElementById('overall-progress-text');
+      const pBar = document.getElementById('overall-progress-bar');
+      if (pText) pText.textContent = `整体进度：已完成 ${completedCount} / ${totalVisible} 个模块（已开始 ${startedCount} 个 · ${pctAll}%）`;
+      if (pBar) pBar.style.width = `${pctAll}%`;
+    })();
+  </script>
+</body>
+</html>

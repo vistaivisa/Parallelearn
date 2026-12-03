@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04. 拗音(二)：にゃ/ひゃ/みゃ/りゃ/ぎゃ/じゃ/びゃ/ぴゃ | ParallelLearn JAPANESE 101</title>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --pl-primary: #0d6efd;
+      --pl-primary-hover: #0b5ed7;
+      --pl-secondary: #6c757d;
+      --pl-bg: #f8f9fa;
+      --pl-card: #ffffff;
+      --pl-border: #dee2e6;
+      --pl-success: #198754;
+      --pl-danger: #dc3545;
+      --pl-warning: #ffc107;
+      --pl-info: #0dcaf0;
+      --pl-text: #212529;
+      --pl-muted: #6c757d;
+      --pl-radius: 0.375rem;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Yu Gothic", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--pl-bg);
+      color: var(--pl-text);
+      line-height: 1.5;
+    }
+    .pl-navbar {
+      background-color: var(--pl-dark);
+      color: #fff;
+      padding: 0.65rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .pl-nav-left, .pl-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .pl-brand { font-size: 1.15rem; font-weight: 700; color: #fff; text-decoration: none; cursor: pointer; }
+    .pl-nav-link {
+      color: rgba(255,255,255,0.78);
+      text-decoration: none;
+      font-size: 0.93rem;
+      cursor: pointer;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--pl-radius);
+      transition: background 0.15s, color 0.15s;
+    }
+    .pl-nav-link:hover, .pl-nav-link.active { color: #fff; background-color: rgba(255,255,255,0.14); }
+    .speech-rate-select {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 999px;
+      padding: 0.22rem 0.6rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .speech-rate-select option { color: #212529; background: #fff; }
+    .timer-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .timer-pill.warning { background: rgba(255,193,7,0.25); border-color: var(--pl-warning); color: #ffe69c; }
+    .timer-pill.expired { background: rgba(220,53,69,0.3); border-color: var(--pl-danger); color: #f8d7da; }
+    .pl-container { max-width: 1320px; margin: 1.5rem auto; padding: 0 1rem; }
+    .hidden { display: none !important; }
+    .pl-card {
+      background: var(--pl-card);
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .pl-card-header {
+      padding: 0.75rem 1.15rem;
+      background: #f1f3f5;
+      border-bottom: 1px solid var(--pl-border);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .pl-card-header.bg-primary {
+      background-color: var(--pl-primary);
+      color: #fff;
+      border-bottom-color: var(--pl-primary);
+    }
+    .pl-card-body { padding: 1.25rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.92rem;
+      font-weight: 500;
+      border-radius: var(--pl-radius);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+    .btn-info { background: var(--pl-info); color: #000; border-color: var(--pl-info); }
+    .btn-info:hover:not(:disabled) { background: #31d2f2; }
+    .btn-secondary { background: var(--pl-secondary); color: #fff; }
+    .btn-outline-secondary { background: #fff; color: var(--pl-secondary); border-color: var(--pl-border); }
+    .btn-outline-secondary:hover:not(:disabled) { background: #e9ecef; color: var(--pl-dark); }
+    .btn-outline-secondary.active { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+    .btn-success { background: var(--pl-success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #157347; }
+    .btn-audio { background: #e7f1ff; color: #0a58ca; border: 1px solid #b6d4fe; }
+    .btn-audio:hover:not(:disabled) { background: #0d6efd; color: #fff; }
+    .btn-sm { padding: 0.28rem 0.65rem; font-size: 0.84rem; }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border-radius: 0.25rem;
+      line-height: 1;
+    }
+    .badge-secondary { background: #e9ecef; color: #495057; }
+    .badge-success { background: var(--pl-success); color: #fff; }
+    .badge-danger { background: var(--pl-danger); color: #fff; }
+    .badge-warning { background: var(--pl-warning); color: #000; }
+    .badge-info { background: #cff4fc; color: #055160; }
+    .overview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .overview-title { margin: 0 0 0.3rem 0; font-size: 1.48rem; }
+    .overview-subtitle { margin: 0; color: var(--pl-muted); font-size: 0.93rem; }
+    .overview-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .pl-table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+    .pl-table th, .pl-table td {
+      padding: 0.72rem 0.9rem;
+      border-bottom: 1px solid var(--pl-border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .pl-table th { background: #f8f9fa; font-weight: 600; color: #495057; }
+    .pl-table tbody tr:hover { background: #f8f9fa; }
+    .focus-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 73%) minmax(0, 27%);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .focus-grid { grid-template-columns: 1fr; } }
+    .q-prompt { font-size: 1.02rem; margin-bottom: 0.9rem; }
+    .jp-visual-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: #fff;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 1.1rem;
+      margin: 0.9rem 0;
+    }
+    .jp-hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: var(--pl-radius);
+      padding: 1rem 1.5rem;
+      min-width: 200px;
+    }
+    .jp-big-kana {
+      font-size: 3.4rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--pl-dark);
+      letter-spacing: 0.04em;
+    }
+    .jp-sub-meta { font-size: 0.86rem; color: var(--pl-muted); margin-top: 0.35rem; }
+    .audio-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+      background: #f0f6ff;
+      border: 2px dashed var(--pl-primary);
+      border-radius: var(--pl-radius);
+      padding: 1.15rem 1.5rem;
+      min-width: 240px;
+      text-align: center;
+    }
+    .audio-btn-row { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+    /* Inputs & Feedback */
+    .select-group { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0 1.2rem 0; }
+    .select-input {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.72rem 0.95rem;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      cursor: pointer;
+    }
+    .select-input:hover { background: #f8f9fa; border-color: #adb5bd; }
+    .select-input.selected { border-color: var(--pl-primary); background: #e7f1ff; }
+    .select-input input[type="radio"] { transform: scale(1.15); accent-color: var(--pl-primary); flex-shrink: 0; }
+    .blank-list { display: flex; flex-direction: column; gap: 0.85rem; margin: 1rem 0 1.2rem 0; }
+    .blank-item {
+      background: #f8f9fa;
+      border: 1px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .blank-item.is-valid { border-color: var(--pl-success); background: #eaf7f0; }
+    .blank-item.is-invalid { border-color: var(--pl-danger); background: #fdf0f1; }
+    .blank-item label { font-weight: 600; min-width: 170px; }
+    .blank-item input[type="text"], .blank-item select {
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #ced4da;
+      border-radius: var(--pl-radius);
+      font-size: 0.98rem;
+      min-width: 185px;
+      background: #fff;
+    }
+    .blank-hint { font-size: 0.83rem; color: var(--pl-muted); }
+    .q-action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--pl-border);
+    }
+    .q-action-left, .q-action-right { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .feedback-card {
+      margin-top: 1.2rem;
+      border-radius: var(--pl-radius);
+      border: 1px solid var(--pl-border);
+      overflow: hidden;
+    }
+    .feedback-header {
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .feedback-header.pass { background: #d1e7dd; color: #0f5132; border-bottom: 1px solid #badbcc; }
+    .feedback-header.fail { background: #f8d7da; color: #842029; border-bottom: 1px solid #f5c2c7; }
+    .feedback-header.saved { background: #cff4fc; color: #055160; border-bottom: 1px solid #b6effb; }
+    .feedback-body { padding: 1rem; background: #fff; font-size: 0.94rem; }
+    .explain-en {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-primary);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-cn {
+      background: #f8f9fa;
+      border-left: 4px solid var(--pl-success);
+      padding: 0.72rem 0.95rem;
+      margin: 0.7rem 0 0 0;
+      border-radius: 0 var(--pl-radius) var(--pl-radius) 0;
+    }
+    .explain-label {
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 0.28rem;
+      display: block;
+    }
+    .pl-progress {
+      width: 100%;
+      height: 0.85rem;
+      background: #e9ecef;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.45rem 0 0.7rem 0;
+    }
+    .pl-progress-bar { height: 100%; background: var(--pl-success); transition: width 0.3s ease; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.35rem 0;
+      font-size: 0.89rem;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key { color: var(--pl-muted); }
+    .meta-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .nav-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.8rem; }
+    .q-jump-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.42rem; max-height: 280px; overflow-y: auto; padding: 2px; }
+    .q-jump-btn {
+      padding: 0.42rem 0;
+      border: 2px solid var(--pl-border);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .q-jump-btn:hover { background: #e9ecef; }
+    .q-jump-btn.st-pass { background: var(--pl-success); color: #fff; border-color: var(--pl-success); }
+    .q-jump-btn.st-fail { background: var(--pl-danger); color: #fff; border-color: var(--pl-danger); }
+    .q-jump-btn.st-saved { background: var(--pl-warning); color: #000; border-color: var(--pl-warning); }
+    .q-jump-btn.current { box-shadow: 0 0 0 3px rgba(13,110,253,0.35); border-color: var(--pl-primary); }
+    /* Study Deck & Kana Cards */
+    .fc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--pl-border);
+    }
+    .fc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 0.9rem; }
+    .fc-card {
+      border: 1px solid var(--pl-border);
+      border-left: 4px solid var(--pl-primary);
+      border-radius: var(--pl-radius);
+      background: #fff;
+      padding: 0.9rem;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.45rem;
+    }
+    .fc-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .fc-card.speaking { border-color: var(--pl-success); background: #eaf7f0; box-shadow: 0 0 0 3px rgba(25,135,84,0.2); }
+    .fc-top-row { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; }
+    .fc-kana-main { font-size: 2.5rem; font-weight: 700; color: var(--pl-dark); line-height: 1.1; }
+    .fc-kana-pair { font-size: 1.05rem; color: var(--pl-muted); margin-left: 0.35rem; font-weight: 500; }
+    .fc-romaji { font-size: 1.08rem; font-weight: 700; color: var(--pl-primary); }
+    .fc-meta-tag { font-size: 0.74rem; background: #f1f3f5; color: #495057; padding: 0.15rem 0.45rem; border-radius: 999px; font-weight: 600; }
+    .fc-stroke-cue { font-size: 0.8rem; color: #055160; background: #cff4fc; padding: 0.32rem 0.55rem; border-radius: 0.25rem; }
+    .fc-mnem { font-size: 0.83rem; color: #495057; }
+    .fc-examples { border-top: 1px dashed #dee2e6; padding-top: 0.45rem; display: flex; flex-direction: column; gap: 0.28rem; }
+    .fc-ex-row { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; font-size: 0.82rem; }
+    .fc-ex-btn { background: none; border: 1px solid #dee2e6; border-radius: 4px; padding: 0.1rem 0.4rem; cursor: pointer; font-size: 0.78rem; color: #0d6efd; }
+    .fc-ex-btn:hover { background: #e7f1ff; }
+    .contrast-box {
+      background: #fff3cd;
+      border: 1px solid #ffecb5;
+      border-left: 4px solid #ffc107;
+      border-radius: var(--pl-radius);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #664d03;
+    }
+    /* Interactive Writing Pad Modal */
+    .pad-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48);
+      display: flex; align-items: center; justify-content: center; z-index: 999; padding: 1rem;
+    }
+    .pad-modal {
+      background: #fff; border-radius: 0.5rem; max-width: 420px; width: 100%;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.22); overflow: hidden;
+    }
+    .pad-canvas-wrap {
+      position: relative; width: 280px; height: 280px; margin: 0.75rem auto;
+      border: 2px solid #ced4da; border-radius: 0.5rem; background: #fff; touch-action: none;
+    }
+    .pad-ghost {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11.5rem; color: rgba(13,110,253,0.14); pointer-events: none; user-select: none;
+    }
+    .pad-grid-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(to right, transparent 49.5%, rgba(220,53,69,0.18) 50%, transparent 50.5%),
+                        linear-gradient(to bottom, transparent 49.5%, rgba(220,53,69,0.18) 50%, transparent 50.5%);
+    }
+    #trace-canvas { position: relative; z-index: 2; width: 280px; height: 280px; cursor: crosshair; }
+    @media (max-width: 768px) {
+      .pl-navbar { padding: 0.6rem 0.85rem; }
+      .pl-container { margin: 1rem auto; padding: 0 0.75rem; }
+      .pl-card-body { padding: 0.95rem; }
+      .overview-title { font-size: 1.25rem; }
+      .fc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .pl-brand { font-size: 1.05rem; }
+      .pl-nav-link { font-size: 0.84rem; padding: 0.2rem 0.4rem; }
+      .blank-item label { min-width: 100%; }
+      .blank-item input[type="text"], .blank-item select { width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="pl-navbar navbar-dark">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+      <a class="pl-nav-link" href="../courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">JAPANESE 101</a>
+      <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Overview / 概览</a>
+      <a class="pl-nav-link" href="../courseportal.html">← Course Portal</a>
+    </div>
+    <div class="pl-nav-right">
+      <select id="speech-rate" class="speech-rate-select" title="日语朗读语速" aria-label="Speech speed">
+        <option value="0.72">🐢 0.7x 慢速</option>
+        <option value="0.95" selected>🔊 1.0x 标准</option>
+        <option value="1.15">⚡ 1.15x 较快</option>
+      </select>
+      <div id="timer-pill" class="timer-pill">⏱ --:--</div>
+    </div>
+  </nav>
+
+  <main class="pl-container">
+    <section id="view-overview">
+      <div class="overview-header">
+        <div>
+          <h1 class="overview-title" id="assessment-title"></h1>
+          <p class="overview-subtitle" id="assessment-desc"></p>
+        </div>
+        <div class="overview-actions">
+          <button id="btn-start-resume" class="btn btn-primary" onclick="openQuestion(0)">▶ Start / Resume</button>
+          <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
+          <button class="btn btn-outline-secondary" onclick="resetAssessment()">↻ Reset Practice</button>
+        </div>
+      </div>
+
+      <div class="pl-card">
+  <div class="pl-card-header">
+    <span>🃏 04. 拗音(二)：にゃ/ひゃ/みゃ/りゃ/ぎゃ/じゃ/びゃ/ぴゃ（拗音拼读卡）</span>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button class="btn btn-audio btn-sm" type="button" onclick='playDeckSequence(["にゃ", "にゅ", "にょ", "ひゃ", "ひゅ", "ひょ", "みゃ", "みゅ", "みょ", "りゃ", "りゅ", "りょ", "ぎゃ", "ぎゅ", "ぎょ", "じゃ", "じゅ", "じょ", "びゃ", "びゅ", "びょ", "ぴゃ", "ぴゅ", "ぴょ"])'>▶ 连续朗读</button>
+      <button class="btn btn-outline-secondary btn-sm" type="button" onclick="stopSequence()">⏹ 停止</button>
+      <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('study-deck-body').classList.toggle('hidden')">展开 / 折叠</button>
+    </div>
+  </div>
+  <div id="study-deck-body" class="pl-card-body"><div class="fc-grid">      <div class="fc-card" id="fc_card_0">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">にゃ</span><span class="fc-kana-pair">片 ニャ</span></div>
+            <span class="fc-romaji">nya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：に + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>にゃんこ</strong> (nyanko) · 猫咪</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('にゃんこ')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('にゃ')">🔊 朗读 にゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_1">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">にゅ</span><span class="fc-kana-pair">片 ニュ</span></div>
+            <span class="fc-romaji">nyu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：に + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ぎゅうにゅう</strong> (gyuunyuu) · 牛奶</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ぎゅうにゅう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('にゅ')">🔊 朗读 にゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_2">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">にょ</span><span class="fc-kana-pair">片 ニョ</span></div>
+            <span class="fc-romaji">nyo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：に + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>にょうぼう</strong> (nyoubou) · 妻子</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('にょうぼう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('にょ')">🔊 朗读 にょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_3">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ひゃ</span><span class="fc-kana-pair">片 ヒャ</span></div>
+            <span class="fc-romaji">hya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ひ + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ひゃく</strong> (hyaku) · 一百</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ひゃく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ひゃ')">🔊 朗读 ひゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_4">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ひゅ</span><span class="fc-kana-pair">片 ヒュ</span></div>
+            <span class="fc-romaji">hyu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ひ + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ひゅうが</strong> (hyuuga) · 日向</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ひゅうが')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ひゅ')">🔊 朗读 ひゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_5">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ひょ</span><span class="fc-kana-pair">片 ヒョ</span></div>
+            <span class="fc-romaji">hyo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ひ + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ひょう</strong> (hyou) · 表格 / 豹</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ひょう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ひょ')">🔊 朗读 ひょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_6">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">みゃ</span><span class="fc-kana-pair">片 ミャ</span></div>
+            <span class="fc-romaji">mya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：み + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>みゃく</strong> (myaku) · 脉搏</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('みゃく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('みゃ')">🔊 朗读 みゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_7">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">みゅ</span><span class="fc-kana-pair">片 ミュ</span></div>
+            <span class="fc-romaji">myu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：み + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ミュージック</strong> (myuujikku) · 音乐</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ミュージック')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('みゅ')">🔊 朗读 みゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_8">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">みょ</span><span class="fc-kana-pair">片 ミョ</span></div>
+            <span class="fc-romaji">myo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：み + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>みょうじ</strong> (myouji) · 姓氏</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('みょうじ')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('みょ')">🔊 朗读 みょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_9">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">りゃ</span><span class="fc-kana-pair">片 リャ</span></div>
+            <span class="fc-romaji">rya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：り + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>りゃくご</strong> (ryakugo) · 缩略语</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('りゃくご')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('りゃ')">🔊 朗读 りゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_10">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">りゅ</span><span class="fc-kana-pair">片 リュ</span></div>
+            <span class="fc-romaji">ryu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：り + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>りゅうがく</strong> (ryuugaku) · 留学</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('りゅうがく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('りゅ')">🔊 朗读 りゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_11">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">りょ</span><span class="fc-kana-pair">片 リョ</span></div>
+            <span class="fc-romaji">ryo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：り + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>りょこう</strong> (ryokou) · 旅行</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('りょこう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('りょ')">🔊 朗读 りょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_12">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぎゃ</span><span class="fc-kana-pair">片 ギャ</span></div>
+            <span class="fc-romaji">gya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぎ + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ぎゃく</strong> (gyaku) · 相反</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ぎゃく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぎゃ')">🔊 朗读 ぎゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_13">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぎゅ</span><span class="fc-kana-pair">片 ギュ</span></div>
+            <span class="fc-romaji">gyu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぎ + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ぎゅうにく</strong> (gyuuniku) · 牛肉</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ぎゅうにく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぎゅ')">🔊 朗读 ぎゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_14">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぎょ</span><span class="fc-kana-pair">片 ギョ</span></div>
+            <span class="fc-romaji">gyo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぎ + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ぎょうざ</strong> (gyouza) · 饺子</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ぎょうざ')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぎょ')">🔊 朗读 ぎょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_15">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">じゃ</span><span class="fc-kana-pair">片 ジャ</span></div>
+            <span class="fc-romaji">ja</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：じ + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>じゃあね</strong> (jaane) · 再见</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('じゃあね')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('じゃ')">🔊 朗读 じゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_16">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">じゅ</span><span class="fc-kana-pair">片 ジュ</span></div>
+            <span class="fc-romaji">ju</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：じ + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>じゅぎょう</strong> (jugyou) · 课程</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('じゅぎょう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('じゅ')">🔊 朗读 じゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_17">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">じょ</span><span class="fc-kana-pair">片 ジョ</span></div>
+            <span class="fc-romaji">jo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：じ + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>じょうず</strong> (jouzu) · 擅长</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('じょうず')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('じょ')">🔊 朗读 じょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_18">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">びゃ</span><span class="fc-kana-pair">片 ビャ</span></div>
+            <span class="fc-romaji">bya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：び + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>さんびゃく</strong> (sanbyaku) · 三百</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('さんびゃく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('びゃ')">🔊 朗读 びゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_19">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">びゅ</span><span class="fc-kana-pair">片 ビュ</span></div>
+            <span class="fc-romaji">byu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：び + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>インタビュー</strong> (intabyuu) · 采访</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('インタビュー')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('びゅ')">🔊 朗读 びゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_20">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">びょ</span><span class="fc-kana-pair">片 ビョ</span></div>
+            <span class="fc-romaji">byo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：び + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>びょういん</strong> (byouin) · 医院</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('びょういん')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('びょ')">🔊 朗读 びょ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_21">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぴゃ</span><span class="fc-kana-pair">片 ピャ</span></div>
+            <span class="fc-romaji">pya</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぴ + 小ゃ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>ろっぴゃく</strong> (roppyaku) · 六百</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('ろっぴゃく')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぴゃ')">🔊 朗读 ぴゃ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_22">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぴゅ</span><span class="fc-kana-pair">片 ピュ</span></div>
+            <span class="fc-romaji">pyu</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぴ + 小ゅ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>コンピューター</strong> (konpyuutaa) · 电脑</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('コンピューター')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぴゅ')">🔊 朗读 ぴゅ</button>
+        </div>
+      </div>
+      <div class="fc-card" id="fc_card_23">
+        <div>
+          <div class="fc-top-row">
+            <div><span class="fc-kana-main" style="font-size:2.1rem;">ぴょ</span><span class="fc-kana-pair">片 ピョ</span></div>
+            <span class="fc-romaji">pyo</span>
+          </div>
+          <div class="fc-stroke-cue" style="margin:0.35rem 0;">拼合：ぴ + 小ょ（合读一拍）</div>
+        </div>
+        <div>
+          <div class="fc-examples">
+            <div class="fc-ex-row"><span><strong>はっぴょう</strong> (happyou) · 发表 / 演讲</span>
+            <button class="fc-ex-btn" type="button" onclick="speakJa('はっぴょう')">🔊</button></div>
+          </div>
+          <button class="btn btn-audio btn-sm" style="width:100%;margin-top:0.5rem;" type="button" onclick="speakJa('ぴょ')">🔊 朗读 ぴょ</button>
+        </div>
+      </div></div></div>
+</div>
+
+      <div class="pl-card">
+        <div class="pl-card-header">
+          <span>Questions Summary / 题目列表</span>
+          <span id="overview-score-badge" class="badge badge-secondary">Total: 0 / 0 pts (0%)</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="pl-table">
+            <thead>
+              <tr>
+                <th style="width:7%;">#</th>
+                <th style="width:45%;">Question</th>
+                <th style="width:11%;">Value</th>
+                <th style="width:15%;">Status</th>
+                <th style="width:10%;">Attempts</th>
+                <th style="width:12%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="overview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-focus" class="hidden">
+      <div class="focus-grid">
+        <div>
+          <div class="pl-card">
+            <div class="pl-card-header bg-primary">
+              <span id="q-card-title">Question 1</span>
+              <span id="q-card-points" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;">1 pt</span>
+            </div>
+            <div class="pl-card-body">
+              <div id="q-prompt-area" class="q-prompt"></div>
+              <div id="q-visual-area"></div>
+              <div id="q-input-area"></div>
+
+              <div class="q-action-bar">
+                <div class="q-action-left">
+                  <button id="btn-save-grade" class="btn btn-primary" onclick="handleSaveAndGrade()">Save &amp; Grade</button>
+                  <button id="btn-save-only" class="btn btn-info" onclick="handleSaveOnly()">Save only</button>
+                </div>
+                <div class="q-action-right">
+                  <button id="btn-new-variant" class="btn btn-outline-secondary" onclick="handleNewVariant()">↻ New Variant</button>
+                </div>
+              </div>
+
+              <div id="q-feedback-area"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="pl-card">
+            <div class="pl-card-header">Assessment Status</div>
+            <div class="pl-card-body">
+              <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.85rem;">
+                <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
+                <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
+                <button class="btn btn-secondary" onclick="resetAssessment()">↻ Reset Practice</button>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Time Remaining</span>
+                <span id="side-timer" class="meta-val">--:--</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-key">Total Score</span>
+                <span id="side-score" class="meta-val">0 / 0 (0%)</span>
+              </div>
+              <div class="pl-progress">
+                <div id="side-progress-bar" class="pl-progress-bar" style="width:0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Question Info</div>
+            <div class="pl-card-body">
+              <div class="meta-row"><span class="meta-key">Question ID</span><span id="side-qid" class="meta-val">#000000</span></div>
+              <div class="meta-row"><span class="meta-key">Value</span><span id="side-points" class="meta-val">1 pt</span></div>
+              <div class="meta-row"><span class="meta-key">Attempts</span><span id="side-attempts" class="meta-val">Unlimited</span></div>
+              <div class="meta-row"><span class="meta-key">Variant</span><span id="side-variant" class="meta-val">1 / 1</span></div>
+            </div>
+          </div>
+
+          <div class="pl-card">
+            <div class="pl-card-header">Navigation</div>
+            <div class="pl-card-body">
+              <div class="nav-btn-row">
+                <button id="btn-prev" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(-1)">← Previous</button>
+                <button id="btn-next" class="btn btn-outline-secondary btn-sm" onclick="navigateQuestion(1)">Next →</button>
+              </div>
+              <div id="q-jump-grid" class="q-jump-grid"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive Stroke Tracing Modal -->
+  <div id="trace-modal" class="pad-modal-backdrop hidden" onclick="if(event.target===this)closeTraceModal()">
+    <div class="pad-modal">
+      <div class="pl-card-header">
+        <span id="trace-modal-title">✍️ 描红与笔顺练习</span>
+        <button class="btn btn-outline-secondary btn-sm" onclick="closeTraceModal()">✕</button>
+      </div>
+      <div class="pl-card-body" style="text-align:center;">
+        <div id="trace-cue-text" class="fc-stroke-cue" style="margin-bottom:0.5rem;"></div>
+        <div class="pad-canvas-wrap">
+          <div class="pad-grid-lines"></div>
+          <div class="pad-ghost" id="trace-ghost">あ</div>
+          <canvas id="trace-canvas" width="280" height="280"></canvas>
+        </div>
+        <div style="display:flex;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+          <button class="btn btn-audio btn-sm" onclick="speakJa(currentTraceChar)">🔊 朗读</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="clearTraceCanvas()">🧹 清空重画</button>
+          <button class="btn btn-primary btn-sm" onclick="closeTraceModal()">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {"id": "yoon_02", "title": "04. 拗音(二)：にゃ/ひゃ/みゃ/りゃ/ぎゃ/じゃ/びゃ/ぴゃ", "subtitle": "系统掌握其余 8 行清音与浊/半浊拗音及高频复合词", "durationMin": 15};
+    const QUESTIONS = [{"id": "yq_1", "title": "拗音认读：びゅ", "type": "mcq", "points": 1, "variants": [{"prompt": "请选出拗音 <strong>びゅ（ビュ）</strong> 的正确罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.8rem;\">びゅ / ビュ</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('びゅ')\">🔊 朗读</button></div></div>", "audioText": "びゅ", "options": [{"key": "A", "text": "byu"}, {"key": "B", "text": "bya"}, {"key": "C", "text": "rya"}, {"key": "D", "text": "byo"}], "answer": "A", "explainEn": "Contracted sound <strong>びゅ</strong> (び + 小ゅ) is read as a single mora: <strong>byu</strong>.", "explainCn": "拗音 <strong>びゅ</strong>（び + 小ゅ）合读为一拍，罗马字写作 <strong>byu</strong>。例词：インタビュー（采访）。"}]}, {"id": "yq_2", "title": "拗音认读：じょ", "type": "mcq", "points": 1, "variants": [{"prompt": "请选出拗音 <strong>じょ（ジョ）</strong> 的正确罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.8rem;\">じょ / ジョ</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('じょ')\">🔊 朗读</button></div></div>", "audioText": "じょ", "options": [{"key": "A", "text": "jo"}, {"key": "B", "text": "kya"}, {"key": "C", "text": "cho"}, {"key": "D", "text": "pya"}], "answer": "A", "explainEn": "Contracted sound <strong>じょ</strong> (じ + 小ょ) is read as a single mora: <strong>jo</strong>.", "explainCn": "拗音 <strong>じょ</strong>（じ + 小ょ）合读为一拍，罗马字写作 <strong>jo</strong>。例词：じょうず（擅长）。"}]}, {"id": "yq_3", "title": "拗音认读：にゅ", "type": "mcq", "points": 1, "variants": [{"prompt": "请选出拗音 <strong>にゅ（ニュ）</strong> 的正确罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.8rem;\">にゅ / ニュ</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('にゅ')\">🔊 朗读</button></div></div>", "audioText": "にゅ", "options": [{"key": "A", "text": "hyo"}, {"key": "B", "text": "gyo"}, {"key": "C", "text": "nyu"}, {"key": "D", "text": "cho"}], "answer": "C", "explainEn": "Contracted sound <strong>にゅ</strong> (に + 小ゅ) is read as a single mora: <strong>nyu</strong>.", "explainCn": "拗音 <strong>にゅ</strong>（に + 小ゅ）合读为一拍，罗马字写作 <strong>nyu</strong>。例词：ぎゅうにゅう（牛奶）。"}]}, {"id": "yq_4", "title": "拗音认读：みょ", "type": "mcq", "points": 1, "variants": [{"prompt": "请选出拗音 <strong>みょ（ミョ）</strong> 的正确罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.8rem;\">みょ / ミョ</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('みょ')\">🔊 朗读</button></div></div>", "audioText": "みょ", "options": [{"key": "A", "text": "myo"}, {"key": "B", "text": "sha"}, {"key": "C", "text": "kya"}, {"key": "D", "text": "hya"}], "answer": "A", "explainEn": "Contracted sound <strong>みょ</strong> (み + 小ょ) is read as a single mora: <strong>myo</strong>.", "explainCn": "拗音 <strong>みょ</strong>（み + 小ょ）合读为一拍，罗马字写作 <strong>myo</strong>。例词：みょうじ（姓氏）。"}]}, {"id": "yq_5", "title": "拗音盲听辨认 #1", "type": "mcq", "points": 1, "variants": [{"prompt": "点击听音，选出对应的拗音平假名：", "audioText": "ぎょ", "audioOnly": true, "options": [{"key": "A", "text": "にょ"}, {"key": "B", "text": "みゅ"}, {"key": "C", "text": "ぎょ"}, {"key": "D", "text": "りょ"}], "answer": "C", "explainEn": "The spoken contracted syllable is <strong>ぎょ (gyo)</strong>.", "explainCn": "音频读作 <strong>gyo</strong>，对应拗音 <strong>ぎょ（ギョ）</strong>。"}]}, {"id": "yq_6", "title": "拗音盲听辨认 #2", "type": "mcq", "points": 1, "variants": [{"prompt": "点击听音，选出对应的拗音平假名：", "audioText": "ひゃ", "audioOnly": true, "options": [{"key": "A", "text": "ひゅ"}, {"key": "B", "text": "きゃ"}, {"key": "C", "text": "ひゃ"}, {"key": "D", "text": "ぴゃ"}], "answer": "C", "explainEn": "The spoken contracted syllable is <strong>ひゃ (hya)</strong>.", "explainCn": "音频读作 <strong>hya</strong>，对应拗音 <strong>ひゃ（ヒャ）</strong>。"}]}, {"id": "yq_7", "title": "拗音盲听辨认 #3", "type": "mcq", "points": 1, "variants": [{"prompt": "点击听音，选出对应的拗音平假名：", "audioText": "ひゅ", "audioOnly": true, "options": [{"key": "A", "text": "りゃ"}, {"key": "B", "text": "ひゅ"}, {"key": "C", "text": "にゅ"}, {"key": "D", "text": "きゃ"}], "answer": "B", "explainEn": "The spoken contracted syllable is <strong>ひゅ (hyu)</strong>.", "explainCn": "音频读作 <strong>hyu</strong>，对应拗音 <strong>ひゅ（ヒュ）</strong>。"}]}, {"id": "yq_8", "title": "拗音词汇拼写：ぎゃく", "type": "blank", "points": 1, "variants": [{"prompt": "请输入含拗音的单词 <strong>ぎゃく</strong>（相反）的罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.2rem;\">ぎゃく</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('ぎゃく')\">🔊 朗读</button></div></div>", "audioText": "ぎゃく", "blanks": [{"id": "r", "label": "罗马字 =", "type": "text", "placeholder": "输入罗马字", "hint": "含拗音 gya", "expected": ["gyaku", "ぎゃく"]}], "explainEn": "<strong>ぎゃく</strong> is read <strong>gyaku</strong> (reverse).", "explainCn": "<strong>ぎゃく</strong> 读作 <strong>gyaku</strong>，意为「相反」。"}]}, {"id": "yq_9", "title": "拗音词汇拼写：びょういん", "type": "blank", "points": 1, "variants": [{"prompt": "请输入含拗音的单词 <strong>びょういん</strong>（医院）的罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.2rem;\">びょういん</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('びょういん')\">🔊 朗读</button></div></div>", "audioText": "びょういん", "blanks": [{"id": "r", "label": "罗马字 =", "type": "text", "placeholder": "输入罗马字", "hint": "含拗音 byo", "expected": ["byouin", "びょういん"]}], "explainEn": "<strong>びょういん</strong> is read <strong>byouin</strong> (hospital).", "explainCn": "<strong>びょういん</strong> 读作 <strong>byouin</strong>，意为「医院」。"}]}, {"id": "yq_10", "title": "拗音词汇拼写：ぎゅうにく", "type": "blank", "points": 1, "variants": [{"prompt": "请输入含拗音的单词 <strong>ぎゅうにく</strong>（牛肉）的罗马字：", "visual": "<div class=\"jp-hero-card\"><div class=\"jp-big-kana\" style=\"font-size:2.2rem;\">ぎゅうにく</div><div class=\"jp-sub-meta\"><button class=\"btn btn-audio btn-sm\" type=\"button\" onclick=\"speakJa('ぎゅうにく')\">🔊 朗读</button></div></div>", "audioText": "ぎゅうにく", "blanks": [{"id": "r", "label": "罗马字 =", "type": "text", "placeholder": "输入罗马字", "hint": "含拗音 gyu", "expected": ["gyuuniku", "ぎゅうにく"]}], "explainEn": "<strong>ぎゅうにく</strong> is read <strong>gyuuniku</strong> (beef).", "explainCn": "<strong>ぎゅうにく</strong> 读作 <strong>gyuuniku</strong>，意为「牛肉」。"}]}];
+    const STORAGE_KEY = "pl_jp101_v1_" + CONFIG.id;
+
+    // ===== Native Web Speech API (ja-JP) Engine =====
+    let jaVoice = null;
+    let seqStopFlag = false;
+
+    function loadJaVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      jaVoice = voices.find(v => v.lang && v.lang.toLowerCase() === "ja-jp")
+             || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"))
+             || null;
+    }
+    if ("speechSynthesis" in window) {
+      loadJaVoice();
+      window.speechSynthesis.onvoiceschanged = loadJaVoice;
+    }
+
+    function getSpeechRate(override) {
+      if (typeof override === "number") return override;
+      const sel = document.getElementById("speech-rate");
+      return sel ? parseFloat(sel.value) || 0.95 : 0.95;
+    }
+
+    function speakJa(text, rateOverride) {
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        alert("当前浏览器不支持原生 Web Speech 语音朗读，请使用 Chrome / Edge / Safari 最新版。");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = "ja-JP";
+      if (jaVoice) u.voice = jaVoice;
+      u.rate = getSpeechRate(rateOverride);
+      u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+
+    function stopSequence() {
+      seqStopFlag = true;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.querySelectorAll(".fc-card.speaking").forEach(el => el.classList.remove("speaking"));
+    }
+
+    function playDeckSequence(items) {
+      if (!("speechSynthesis" in window)) {
+        alert("当前浏览器不支持 Web Speech 语音朗读。");
+        return;
+      }
+      stopSequence();
+      seqStopFlag = false;
+      let idx = 0;
+      function next() {
+        if (seqStopFlag || idx >= items.length) {
+          document.querySelectorAll(".fc-card.speaking").forEach(el => el.classList.remove("speaking"));
+          return;
+        }
+        const item = items[idx];
+        document.querySelectorAll(".fc-card.speaking").forEach(el => el.classList.remove("speaking"));
+        const cardEl = document.getElementById("fc_card_" + idx);
+        if (cardEl) cardEl.classList.add("speaking");
+        const u = new SpeechSynthesisUtterance(item);
+        u.lang = "ja-JP";
+        if (jaVoice) u.voice = jaVoice;
+        u.rate = getSpeechRate();
+        u.onend = () => {
+          idx++;
+          setTimeout(next, 320);
+        };
+        u.onerror = () => {
+          idx++;
+          setTimeout(next, 250);
+        };
+        window.speechSynthesis.speak(u);
+      }
+      next();
+    }
+
+    // ===== Interactive Stroke Tracing Canvas =====
+    let currentTraceChar = "あ";
+    let traceDrawing = false;
+    const traceCanvas = document.getElementById("trace-canvas");
+    const traceCtx = traceCanvas ? traceCanvas.getContext("2d") : null;
+
+    function openTraceModal(ch, romaji, cue) {
+      currentTraceChar = ch;
+      document.getElementById("trace-modal-title").textContent = `✍️ 描红练习：${ch} (${romaji})`;
+      document.getElementById("trace-ghost").textContent = ch;
+      document.getElementById("trace-cue-text").textContent = cue || "对照虚影沿正确笔顺描红";
+      clearTraceCanvas();
+      document.getElementById("trace-modal").classList.remove("hidden");
+      speakJa(ch, 0.8);
+    }
+
+    function closeTraceModal() {
+      document.getElementById("trace-modal").classList.add("hidden");
+    }
+
+    function clearTraceCanvas() {
+      if (!traceCtx) return;
+      traceCtx.clearRect(0, 0, traceCanvas.width, traceCanvas.height);
+    }
+
+    if (traceCanvas && traceCtx) {
+      traceCtx.lineWidth = 7;
+      traceCtx.lineCap = "round";
+      traceCtx.lineJoin = "round";
+      traceCtx.strokeStyle = "#212529";
+
+      const getPos = (e) => {
+        const rect = traceCanvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return {
+          x: (pt.clientX - rect.left) * (traceCanvas.width / rect.width),
+          y: (pt.clientY - rect.top) * (traceCanvas.height / rect.height)
+        };
+      };
+      const startDraw = (e) => {
+        e.preventDefault();
+        traceDrawing = true;
+        const p = getPos(e);
+        traceCtx.beginPath();
+        traceCtx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (e) => {
+        if (!traceDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        traceCtx.lineTo(p.x, p.y);
+        traceCtx.stroke();
+      };
+      const endDraw = () => { traceDrawing = false; };
+      traceCanvas.addEventListener("mousedown", startDraw);
+      traceCanvas.addEventListener("mousemove", moveDraw);
+      window.addEventListener("mouseup", endDraw);
+      traceCanvas.addEventListener("touchstart", startDraw, { passive: false });
+      traceCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+      window.addEventListener("touchend", endDraw);
+    }
+
+    // ===== ParallelLearn Assessment State Machine =====
+    function randomQid() {
+      return "#" + String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+    }
+
+    function createInitialState() {
+      return {
+        view: "overview",
+        currentIdx: 0,
+        secondsLeft: CONFIG.durationMin * 60,
+        questions: QUESTIONS.map((q) => ({
+          qid: randomQid(),
+          variantIdx: 0,
+          draft: q.type === "blank" ? {} : "",
+          submittedAnswer: null,
+          attemptsUsed: 0,
+          status: "unanswered",
+          score: 0
+        }))
+      };
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === QUESTIONS.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(Math.max(0, sec) / 60);
+      const s = Math.max(0, sec) % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startTimerIfNeeded() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (state.secondsLeft > 0) {
+          state.secondsLeft -= 1;
+          saveState();
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("timer-pill");
+      const side = document.getElementById("side-timer");
+      const txt = formatTime(state.secondsLeft);
+      pill.textContent = `⏱ ${txt}`;
+      side.textContent = txt;
+      pill.classList.remove("warning", "expired");
+      if (state.secondsLeft === 0) pill.classList.add("expired");
+      else if (state.secondsLeft <= 180) pill.classList.add("warning");
+    }
+
+    function switchView(v) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.view = v;
+      saveState();
+      renderAll();
+    }
+
+    function openQuestion(idx) {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      state.currentIdx = idx;
+      state.view = "focus";
+      startTimerIfNeeded();
+      saveState();
+      renderAll();
+    }
+
+    function navigateQuestion(delta) {
+      syncCurrentDraftQuietly();
+      const next = state.currentIdx + delta;
+      if (next >= 0 && next < QUESTIONS.length) {
+        state.currentIdx = next;
+        saveState();
+        renderFocus();
+      }
+    }
+
+    function readCurrentInput() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+      if (q.type === "mcq") {
+        const checked = document.querySelector('input[name="pl_mcq"]:checked');
+        return checked ? checked.value : "";
+      } else if (q.type === "blank") {
+        const ans = {};
+        variant.blanks.forEach((b) => {
+          const el = document.getElementById(`blank_${b.id}`);
+          ans[b.id] = el ? el.value.trim() : "";
+        });
+        return ans;
+      }
+      return "";
+    }
+
+    function syncCurrentDraftQuietly() {
+      const qs = state.questions[state.currentIdx];
+      const val = readCurrentInput();
+      const hasVal = typeof val === "string" ? val !== "" : Object.values(val).some((x) => x !== "");
+      qs.draft = val;
+      if (hasVal && qs.status === "unanswered") qs.status = "saved";
+      saveState();
+    }
+
+    function normalizeAns(s) {
+      return String(s || "")
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+        .replace(/[‐‑‒–—−]/g, "-")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function evaluateAnswer(q, variant, ans) {
+      if (q.type === "mcq") {
+        const ok = normalizeAns(ans) === normalizeAns(variant.answer);
+        return { isCorrect: ok, score: ok ? q.points : 0 };
+      } else if (q.type === "blank") {
+        let correctCount = 0;
+        variant.blanks.forEach((b) => {
+          const u = normalizeAns(ans ? ans[b.id] : "");
+          const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+          const ok = accepted.some((exp) => u === normalizeAns(exp));
+          if (ok) correctCount++;
+        });
+        const allOk = correctCount === variant.blanks.length;
+        const partial = Math.round((correctCount / variant.blanks.length) * q.points * 100) / 100;
+        return { isCorrect: allOk, score: partial };
+      }
+      return { isCorrect: false, score: 0 };
+    }
+
+    function handleSaveOnly() {
+      const qs = state.questions[state.currentIdx];
+      qs.draft = readCurrentInput();
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus("saved");
+    }
+
+    function handleSaveAndGrade() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      const variant = q.variants[qs.variantIdx];
+
+      const userAns = readCurrentInput();
+      qs.draft = userAns;
+      qs.submittedAnswer = userAns;
+      qs.attemptsUsed += 1;
+
+      const res = evaluateAnswer(q, variant, userAns);
+      qs.score = res.score;
+      qs.status = res.isCorrect ? "pass" : "fail";
+
+      saveState();
+      renderAll();
+    }
+
+    function manualGradeAll() {
+      if (state.view === "focus") syncCurrentDraftQuietly();
+      QUESTIONS.forEach((q, idx) => {
+        const qs = state.questions[idx];
+        const variant = q.variants[qs.variantIdx];
+        const ans = qs.draft;
+        qs.submittedAnswer = ans;
+        qs.attemptsUsed += 1;
+        const res = evaluateAnswer(q, variant, ans);
+        qs.score = res.score;
+        qs.status = res.isCorrect ? "pass" : "fail";
+      });
+      saveState();
+      renderAll();
+    }
+
+    function handleNewVariant() {
+      const q = QUESTIONS[state.currentIdx];
+      const qs = state.questions[state.currentIdx];
+      qs.variantIdx = (qs.variantIdx + 1) % q.variants.length;
+      qs.qid = randomQid();
+      qs.draft = q.type === "blank" ? {} : "";
+      qs.submittedAnswer = null;
+      qs.status = "unanswered";
+      qs.score = 0;
+      saveState();
+      renderAll();
+    }
+
+    function resetAssessment() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      if (timerInterval) clearInterval(timerInterval);
+      saveState();
+      renderAll();
+    }
+
+    function getTotalStats() {
+      const maxPts = QUESTIONS.reduce((s, q) => s + q.points, 0);
+      const earnedPts = Math.round(state.questions.reduce((s, qs) => s + qs.score, 0) * 100) / 100;
+      const pct = maxPts ? Math.round((earnedPts / maxPts) * 100) : 0;
+      return { earnedPts, maxPts, pct };
+    }
+
+    function renderAll() {
+      document.getElementById("view-overview").classList.toggle("hidden", state.view !== "overview");
+      document.getElementById("view-focus").classList.toggle("hidden", state.view !== "focus");
+      document.getElementById("nav-assessments").classList.toggle("active", state.view === "overview");
+      updateTimerUI();
+      renderOverview();
+      if (state.view === "focus") renderFocus();
+    }
+
+    function renderOverview() {
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      document.getElementById("assessment-title").textContent = CONFIG.title;
+      document.getElementById("assessment-desc").textContent = CONFIG.subtitle;
+      document.getElementById("overview-score-badge").textContent = `Total: ${earnedPts} / ${maxPts} pts (${pct}%)`;
+
+      const tbody = document.getElementById("overview-tbody");
+      tbody.innerHTML = QUESTIONS.map((q, idx) => {
+        const qs = state.questions[idx];
+        let badgeHtml = `<span class="badge badge-secondary">unanswered</span>`;
+        if (qs.status === "saved") {
+          badgeHtml = `<span class="badge badge-warning">saved (ungraded)</span>`;
+        } else if (qs.status === "pass" || qs.status === "fail") {
+          const qPct = Math.round((qs.score / q.points) * 100);
+          const cls = qs.status === "pass" ? "badge-success" : "badge-danger";
+          badgeHtml = `<span class="badge ${cls}">${qPct}%</span>`;
+        }
+        const btnLabel = qs.status === "unanswered" ? "Start" : "Open";
+        return `
+          <tr>
+            <td><strong>Q${idx + 1}</strong></td>
+            <td>${q.title}</td>
+            <td>${q.points} pt${q.points > 1 ? "s" : ""}</td>
+            <td>${badgeHtml}</td>
+            <td>${qs.attemptsUsed} / ∞</td>
+            <td><button class="btn btn-primary btn-sm" onclick="openQuestion(${idx})">${btnLabel}</button></td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderFocus(justSavedFlag = null) {
+      const idx = state.currentIdx;
+      const q = QUESTIONS[idx];
+      const qs = state.questions[idx];
+      const variant = q.variants[qs.variantIdx];
+
+      document.getElementById("q-card-title").textContent = `Question ${idx + 1}: ${q.title}`;
+      document.getElementById("q-card-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("q-prompt-area").innerHTML = variant.prompt;
+
+      let visHtml = "";
+      if (variant.audioText && variant.audioOnly) {
+        const safeAudio = variant.audioText.replace(/'/g, "\\'");
+        visHtml = `
+          <div class="jp-visual-wrap">
+            <div class="audio-box">
+              <div style="font-weight:700;color:var(--pl-primary);">🎧 听音辨析题 / Listening Prompt</div>
+              <div class="audio-btn-row">
+                <button class="btn btn-primary" type="button" onclick="speakJa('${safeAudio}')">🔊 播放日语朗读</button>
+                <button class="btn btn-audio" type="button" onclick="speakJa('${safeAudio}', 0.68)">🐢 慢速播放</button>
+              </div>
+              <div style="font-size:0.8rem;color:var(--pl-muted);">使用浏览器原生 Web Speech (ja-JP) 实时合成</div>
+            </div>
+          </div>`;
+      } else if (variant.visual) {
+        visHtml = `<div class="jp-visual-wrap">${variant.visual}</div>`;
+      }
+      document.getElementById("q-visual-area").innerHTML = visHtml;
+
+      const inputArea = document.getElementById("q-input-area");
+      if (q.type === "mcq") {
+        inputArea.innerHTML = `<div class="select-group">` + variant.options.map((opt) => {
+          const isSel = qs.draft === opt.key;
+          return `
+            <label class="select-input ${isSel ? "selected" : ""}">
+              <input type="radio" name="pl_mcq" value="${opt.key}" ${isSel ? "checked" : ""} onchange="onRadioChange('${opt.key}')"/>
+              <span><strong>${opt.key}.</strong> ${opt.text}</span>
+            </label>`;
+        }).join("") + `</div>`;
+      } else if (q.type === "blank") {
+        const showValidation = (qs.status === "pass" || qs.status === "fail");
+        inputArea.innerHTML = `<div class="blank-list">` + variant.blanks.map((b) => {
+          const val = (qs.draft && qs.draft[b.id]) || "";
+          let validClass = "";
+          if (showValidation) {
+            const u = normalizeAns(val);
+            const accepted = Array.isArray(b.expected) ? b.expected : [b.expected];
+            const ok = accepted.some((exp) => u === normalizeAns(exp));
+            validClass = ok ? "is-valid" : "is-invalid";
+          }
+          if (b.type === "select") {
+            const opts = b.options.map((o) => `<option value="${o}" ${val === o ? "selected" : ""}>${o || "-- 请选择 --"}</option>`).join("");
+            return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><select id="blank_${b.id}">${opts}</select></div>`;
+          }
+          const safeVal = String(val).replace(/"/g, "&quot;");
+          return `<div class="blank-item ${validClass}"><label for="blank_${b.id}">${b.label}</label><input type="text" id="blank_${b.id}" value="${safeVal}" placeholder="${b.placeholder || ''}" onkeydown="if(event.key==='Enter')handleSaveAndGrade()" /><span class="blank-hint">${b.hint || ''}</span></div>`;
+        }).join("") + `</div>`;
+      }
+
+      const newVarBtn = document.getElementById("btn-new-variant");
+      newVarBtn.classList.toggle("hidden", q.variants.length <= 1);
+
+      const fbArea = document.getElementById("q-feedback-area");
+      if (justSavedFlag === "saved") {
+        fbArea.innerHTML = `<div class="feedback-card"><div class="feedback-header saved"><span>Draft Saved / 草稿已保存</span><span>Not yet graded</span></div><div class="feedback-body">您的作答已自动缓存至本地 localStorage。点击 <strong>Save &amp; Grade</strong> 即可立即评分并查看中英双语解析。</div></div>`;
+      } else if (qs.status === "pass" || qs.status === "fail") {
+        const isPass = qs.status === "pass";
+        const stdAns = q.type === "blank"
+          ? variant.blanks.map((b) => `${b.label} <strong>${Array.isArray(b.expected) ? b.expected[0] : b.expected}</strong>`).join(" | ")
+          : `<strong>Option ${variant.answer}</strong>`;
+        const replayBtn = variant.audioText
+          ? `<button class="btn btn-audio btn-sm" style="margin-left:0.6rem;" onclick="speakJa('${variant.audioText.replace(/'/g, "\\'")}')">🔊 朗读答案发音</button>`
+          : "";
+        fbArea.innerHTML = `
+          <div class="feedback-card">
+            <div class="feedback-header ${isPass ? "pass" : "fail"}">
+              <span>${isPass ? "✓ Correct! 回答正确" : "✗ Incorrect / 再接再厉"}</span>
+              <span>Score: ${qs.score} / ${q.points} pt${q.points > 1 ? "s" : ""}</span>
+            </div>
+            <div class="feedback-body">
+              <div style="display:flex;align-items:center;flex-wrap:wrap;gap:0.4rem;"><strong>Standard Answer:</strong> ${stdAns} ${replayBtn}</div>
+              <div class="explain-en"><span class="explain-label" style="color:var(--pl-primary);">Step-by-Step Explanation (EN)</span>${variant.explainEn}</div>
+              <div class="explain-cn"><span class="explain-label" style="color:var(--pl-success);">中文逐步解析 (CN)</span>${variant.explainCn}</div>
+            </div>
+          </div>`;
+      } else {
+        fbArea.innerHTML = "";
+      }
+
+      const { earnedPts, maxPts, pct } = getTotalStats();
+      document.getElementById("side-score").textContent = `${earnedPts} / ${maxPts} (${pct}%)`;
+      document.getElementById("side-progress-bar").style.width = `${pct}%`;
+      document.getElementById("side-qid").textContent = qs.qid;
+      document.getElementById("side-points").textContent = `${q.points} pt${q.points > 1 ? "s" : ""}`;
+      document.getElementById("side-attempts").textContent = `${qs.attemptsUsed} / ∞`;
+      document.getElementById("side-variant").textContent = `${qs.variantIdx + 1} / ${q.variants.length}`;
+
+      document.getElementById("btn-prev").disabled = idx === 0;
+      document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;
+
+      const jumpGrid = document.getElementById("q-jump-grid");
+      jumpGrid.innerHTML = QUESTIONS.map((_, i) => {
+        const st = state.questions[i].status;
+        let cls = "";
+        if (st === "saved") cls = "st-saved";
+        else if (st === "pass") cls = "st-pass";
+        else if (st === "fail") cls = "st-fail";
+        if (i === idx) cls += " current";
+        return `<button class="q-jump-btn ${cls}" onclick="openQuestion(${i})">${i + 1}</button>`;
+      }).join("");
+    }
+
+    function onRadioChange(val) {
+      const qs = state.questions[state.currentIdx];
+      qs.draft = val;
+      if (qs.status === "unanswered") qs.status = "saved";
+      saveState();
+      renderFocus();
+    }
+
+    
+
+    renderAll();
+  </script>
+</body>
+</html>
