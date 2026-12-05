@@ -406,7 +406,41 @@
     resize: vertical;
   }
 
-  /* Short Answer & Sub-Inputs */
+  /* Multiple Choice & Sub-Inputs */
+  .mcq-group {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.9rem;
+  }
+  .mcq-q-title {
+    font-weight: 600;
+    font-size: 0.93rem;
+    margin-bottom: 0.6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .mcq-opts { display: flex; flex-direction: column; gap: 0.45rem; }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.55rem 0.75rem;
+    background: #fff;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: border-color 0.14s, background-color 0.14s;
+  }
+  .mcq-opt:hover { border-color: var(--pl-primary); background: #f8fbff; }
+  .mcq-opt input { margin-top: 0.22rem; accent-color: var(--pl-primary); }
+  .mcq-opt.opt-correct { border-color: var(--pl-success); background: #d1e7dd; color: #0f5132; font-weight: 600; }
+  .mcq-opt.opt-wrong { border-color: var(--pl-danger); background: #f8d7da; color: #842029; }
   .sa-group {
     background: #f8f9fa;
     border: 1px solid var(--pl-border);
@@ -1126,89 +1160,114 @@
     {
       id: 'Q1',
       num: 1,
-      type: 'short-answer',
-      badge: 'Short Answer · Real Test 6 Q1',
-      topic: 'Branch Prediction (Ch. 7D)',
+      type: 'mcq-group',
+      badge: 'Multiple Choice · Auto-Graded',
+      topic: 'Branch Prediction & Control Hazards (Ch. 7B / 7D)',
       points: 6,
-      title: 'Branch Prediction: Pipelined vs. Multi-Cycle CPU',
-      promptHtml: `<p>Answer the two sub-questions below concisely (<strong>use up to ~40 words for each response</strong>, matching the CPEN 211 Test 6 limit):</p>
-        <div class="exam-tip"><strong>Test 6 Tip:</strong> State the exact microarchitectural mechanism (speculative fetch &amp; flush penalty vs. single instruction in flight) rather than vague statements.</div>`,
-      subPrompts: [
-        { key: 'a', label: '(a) Why is branch prediction important in a pipelined CPU? (3 pts)', maxWords: 40 },
-        { key: 'b', label: '(b) Is branch prediction important in a multi-cycle CPU? Why or why not? (3 pts)', maxWords: 40 }
+      title: 'Branch Prediction in Pipelined vs. Multi-Cycle CPUs',
+      promptHtml: `<p>Select the single best answer for each sub-question below (<strong>3 pts each, auto-graded</strong>):</p>`,
+      mcqItems: [
+        {
+          key: 'a',
+          pts: 3,
+          prompt: '(a) Why is branch prediction critical for performance in a 5-stage pipelined RISC-V processor?',
+          options: [
+            { val: 'A', text: 'Because branches shorten the critical path of the ALU and allow a higher clock frequency.' },
+            { val: 'B', text: 'Because subsequent instructions are speculatively fetched before the branch resolves in Execute; mispredictions require flushing wrong-path instructions (2-cycle penalty), which inflates CPI.' },
+            { val: 'C', text: 'Because a pipelined CPU shares one unified memory for instructions and data, causing structural hazards on every branch.' },
+            { val: 'D', text: 'Because the Register File cannot be read and written in the same clock cycle during a branch instruction.' }
+          ],
+          expected: 'B'
+        },
+        {
+          key: 'b',
+          pts: 3,
+          prompt: '(b) Would adding a dynamic branch predictor meaningfully improve the CPI of a classic Harris & Harris multi-cycle RISC-V CPU?',
+          options: [
+            { val: 'A', text: 'Yes — it eliminates the 2-cycle flush penalty after S10: BEQ.' },
+            { val: 'B', text: 'Yes — it allows S0: Fetch and S1: Decode to overlap with the previous branch.' },
+            { val: 'C', text: 'No — a multi-cycle CPU executes only one instruction at a time and does not fetch the next instruction until the current branch finishes updating PC, so there is no speculative fetch or flush penalty.' },
+            { val: 'D', text: 'No — because a multi-cycle CPU does not support conditional branch instructions.' }
+          ],
+          expected: 'C'
+        }
       ],
-      rubricChecklist: [
-        '(a) 3 pts: Mentions speculative fetching before branch resolves in Execute/Decode AND that misprediction flushes wrong-path instructions (2-cycle penalty), hurting CPI/throughput.',
-        '(b) 3 pts: Clearly answers NO — a multi-cycle CPU only executes one instruction at a time and does not fetch the next instruction until the branch finishes updating PC (no speculation, zero flush penalty).'
-      ],
-      rubricOptions: [0, 2, 3, 4, 6],
-      explainEn: `<strong>(a) Model Answer (~33 words):</strong> In a pipelined CPU, instructions are speculatively fetched before a branch resolves in Execute. Branch prediction guesses the outcome/target early to avoid flushing wrong-path instructions (2-cycle penalty) and keep CPI near 1.<br><br>
-        <strong>(b) Model Answer (~32 words):</strong> No. A multi-cycle CPU executes only one instruction at a time and fetches the next instruction only after the branch finishes updating PC, so there is no speculative fetch or flush penalty.`,
-      explainCn: `<strong>(a) 参考要点：</strong>五级管线会在分支尚未于 E 阶段算出结果前就推测取指（speculative fetch）；若预测错误需冲刷 2 条推测指令（2 周期惩罚），严重拉高 CPI，因此分支预测至关重要。<br>
-        <strong>(b) 参考要点：</strong><strong>不重要（No）</strong>。多周期 CPU 同一时间只执行一条指令，必须等当前分支在 S10 更新完 PC 后才回到 S0 取下一条指令，不存在推测取指，也没有控制冒险冲刷惩罚。`
+      explainEn: `<strong>(a) B:</strong> In a 5-stage pipeline, 2 instructions are speculatively fetched before <code class="inline">beq</code> resolves in Execute. Without accurate prediction, every taken branch incurs a 2-cycle flush penalty (<code class="inline">FlushD = FlushE = 1</code>), severely degrading CPI.<br><br>
+        <strong>(b) C:</strong> In a multi-cycle CPU, only <em>one instruction is in flight at a time</em>. The next instruction is not fetched in <code class="inline">S0</code> until <code class="inline">S10: BEQ</code> has already updated <code class="inline">PC</code>, so there is zero speculative fetching and nothing to flush.`,
+      explainCn: `<strong>(a) 选 B：</strong>五级管线在分支于 E 阶段算出结果前，就已经推测取入了后续 2 条指令；预测失败必须冲刷这 2 条指令（2 周期惩罚），会显著拉高 CPI，因此分支预测至关重要。<br>
+        <strong>(b) 选 C：</strong>多周期 CPU 同一时间只执行一条指令，必须等当前分支在 <code class="inline">S10</code> 更新完 PC 后才回到 <code class="inline">S0</code> 取下一条指令，不存在推测取指与冲刷惩罚，加分支预测器没有收益。`
     },
     {
       id: 'Q2',
       num: 2,
       type: 'draw',
-      badge: 'Draw · Single-Cycle (Real Test 6 Q2)',
-      topic: 'Single-Cycle MMIO Hardware (Ch. 7A)',
+      badge: 'Draw · Single-Cycle MMIO',
+      topic: 'Single-Cycle MMIO Address Decoding (Ch. 7A)',
       points: 8,
-      title: 'Add a 1-Bit Output Register LEDR (Addr 0x8) to Single-Cycle CPU',
-      promptHtml: `<p>Draw the required <strong>datapath and control logic</strong> directly on the Single-Cycle schematic below to add a <strong>1-bit output register named <code class="inline">LEDR</code></strong>.</p>
+      title: 'Add a 4-Bit Output Register GPIO_OUT[3:0] (Addr 0xA, Exclusive Write)',
+      promptHtml: `<p>Draw the required <strong>datapath and control logic</strong> directly on the Single-Cycle schematic below to add a <strong>4-bit memory-mapped output register named <code class="inline">GPIO_OUT[3:0]</code></strong>.</p>
         <ul>
-          <li>A <code class="inline">sw</code> instruction with data memory address <code class="inline">0x8</code> (assume a 4-bit address <code class="inline">ALUResult[3:0] = 4'b1000</code> for simplicity) must write <strong>both</strong> Data Memory and <code class="inline">LEDR</code>.</li>
-          <li>Clearly label the flip-flop inputs (<code class="inline">CLK</code>, <code class="inline">D</code>, <code class="inline">EN</code>), bit slice (<code class="inline">WriteData[0]</code>), and address-decoding logic gates.</li>
+          <li>A <code class="inline">sw</code> instruction targeting data memory address <code class="inline">0xA</code> (assume a 4-bit address <code class="inline">ALUResult[3:0] = 4'b1010</code> for simplicity) must write <code class="inline">WriteData[3:0]</code> to <strong><code class="inline">GPIO_OUT</code> ONLY</strong> and <strong>MUST NOT write to Data Memory</strong>!</li>
+          <li>All other <code class="inline">sw</code> addresses (<code class="inline">A[3:0] != 0xA</code>) must still write Data Memory normally and leave <code class="inline">GPIO_OUT</code> unchanged.</li>
+          <li>Clearly label the 4-bit register (<code class="inline">CLK</code>, <code class="inline">D[3:0]</code>, <code class="inline">EN</code>), bit slices, address decoder, and the modified Data Memory <code class="inline">WE</code> logic.</li>
         </ul>`,
       bgSvg: singleCycleBaseSvg(),
       solSvg: singleCycleBaseSvg(`
-        <!-- Red-Pen Solution: 1-bit LEDR DFF + Address Comparator + AND gate -->
+        <!-- Red-Pen Solution: 4-bit GPIO_OUT[3:0] at 0xA (4'b1010), exclusive write (gates DMEM.WE) -->
         <g stroke="#dc2626" fill="none" stroke-width="2.1">
           <!-- Tap ALUResult[3:0] -->
           <circle cx="592" cy="205" r="3.5" fill="#dc2626"/>
-          <polyline points="592,205 592,316 626,316" marker-end="url(#arr-red)"/>
-          <!-- Comparator box A[3:0] == 4'b1000 -->
-          <rect x="628" y="300" width="92" height="32" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-          <!-- Tap MemWrite -->
-          <polyline points="540,56 678,56 678,154"/>
-          <circle cx="678" cy="116" r="3.5" fill="#dc2626"/>
-          <polyline points="678,116 742,116 742,304 748,304" marker-end="url(#arr-red)"/>
-          <!-- AND gate -->
-          <path d="M 750,296 L 768,296 A 14,14 0 0,1 768,324 L 750,324 Z" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
-          <line x1="720" y1="316" x2="748" y2="316" marker-end="url(#arr-red)"/>
-          <!-- LEDR 1-bit Reg -->
-          <rect x="812" y="294" width="66" height="58" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <polyline points="592,205 592,316 622,316" marker-end="url(#arr-red)"/>
+          <!-- Comparator box A[3:0] == 4'b1010 -->
+          <rect x="624" y="299" width="96" height="34" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <!-- Tap MemWrite from Control Unit -->
+          <polyline points="540,56 678,56 678,108"/>
+          <circle cx="678" cy="108" r="3.5" fill="#dc2626"/>
+          <!-- Gate DMEM WE: MemWrite & ~AddrMatch -->
+          <path d="M 664,120 L 664,134 A 14,12 0 0,0 692,134 L 692,120 Z" fill="#fef2f2" stroke="#dc2626" stroke-width="1.7"/>
+          <circle cx="696" cy="126" r="3.2" fill="#fff" stroke="#dc2626" stroke-width="1.6"/>
+          <line x1="678" y1="146" x2="678" y2="154" marker-end="url(#arr-red)"/>
+          <!-- AddrMatch to inverted DMEM AND input -->
+          <polyline points="720,308 732,308 732,126 700,126"/>
+          <!-- MemWrite to GPIO AND gate -->
+          <polyline points="678,108 746,108 746,304 752,304" marker-end="url(#arr-red)"/>
+          <!-- GPIO AND gate -->
+          <path d="M 754,296 L 770,296 A 14,14 0 0,1 770,324 L 754,324 Z" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <line x1="720" y1="316" x2="752" y2="316" marker-end="url(#arr-red)"/>
+          <!-- GPIO_OUT 4-bit Reg -->
+          <rect x="810" y="292" width="70" height="60" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
           <polygon points="838,352 845,343 852,352" fill="none" stroke="#dc2626" stroke-width="1.5"/>
-          <!-- AND out to LEDR EN -->
-          <line x1="782" y1="310" x2="810" y2="310" marker-end="url(#arr-red)"/>
-          <!-- WriteData[0] to LEDR D -->
+          <line x1="784" y1="310" x2="808" y2="310" marker-end="url(#arr-red)"/>
+          <!-- WriteData[3:0] to GPIO D -->
           <circle cx="606" cy="280" r="3.5" fill="#dc2626"/>
-          <polyline points="606,280 606,342 810,342" marker-end="url(#arr-red)"/>
-          <!-- LEDR output -->
-          <line x1="878" y1="322" x2="896" y2="322" marker-end="url(#arr-red)"/>
+          <polyline points="606,280 606,342 808,342" marker-end="url(#arr-red)"/>
+          <!-- GPIO_OUT[3:0] output -->
+          <line x1="880" y1="322" x2="896" y2="322" marker-end="url(#arr-red)"/>
         </g>
-        <g font-size="9" font-weight="700" fill="#b91c1c">
-          <text x="674" y="314" text-anchor="middle">A[3:0] == 4'b1000</text>
-          <text x="674" y="326" text-anchor="middle" font-size="7.8">(A3 &amp; ~A2 &amp; ~A1 &amp; ~A0)</text>
-          <text x="765" y="313" text-anchor="middle" font-size="8.5">&amp;</text>
-          <text x="845" y="318" text-anchor="middle" font-size="11">LEDR</text>
-          <text x="845" y="331" text-anchor="middle" font-size="8">1-bit DFF</text>
-          <text x="816" y="313" font-size="8">EN</text>
-          <text x="816" y="344" font-size="8">D</text>
+        <g font-size="8.8" font-weight="700" fill="#b91c1c">
+          <text x="672" y="313" text-anchor="middle">A[3:0] == 4'b1010</text>
+          <text x="672" y="326" text-anchor="middle" font-size="7.5">(A3 &amp; ~A2 &amp; A1 &amp; ~A0)</text>
+          <text x="678" y="136" text-anchor="middle" font-size="8">&amp;</text>
+          <text x="615" y="128" font-size="7.8">WE=MemWrite&amp;~Match</text>
+          <text x="768" y="313" text-anchor="middle" font-size="8.5">&amp;</text>
+          <text x="845" y="315" text-anchor="middle" font-size="9.5">GPIO_OUT</text>
+          <text x="845" y="328" text-anchor="middle" font-size="7.8">4-bit Reg</text>
+          <text x="814" y="312" font-size="7.8">EN</text>
+          <text x="814" y="344" font-size="7.8">D</text>
           <text x="845" y="363" text-anchor="middle" font-size="8">CLK</text>
-          <text x="692" y="354">WriteData[0] (1-bit)</text>
-          <text x="745" y="110">MemWrite</text>
+          <text x="692" y="354">WriteData[3:0] (4-bit)</text>
+          <text x="752" y="103">MemWrite</text>
         </g>
       `),
       rubricChecklist: [
-        '2 pts: 1-bit D flip-flop named LEDR with CLK, D, EN, and 1-bit output clearly drawn.',
-        '2 pts: Data input D wired from WriteData[0] (bit 0 of RD2 / Data Memory WD).',
-        '2 pts: Address decoder checks ALUResult[3:0] == 4\'b1000 (i.e. A[3] & ~A[2] & ~A[1] & ~A[0]).',
-        '2 pts: Enable logic LEDR_EN = MemWrite & (A[3:0] == 0x8), while Data Memory WE stays connected to MemWrite so BOTH are written.'
+        '2 pts: 4-bit register GPIO_OUT[3:0] drawn with CLK, D[3:0] = WriteData[3:0], EN, and 4-bit output.',
+        '2 pts: Address decoder checks ALUResult[3:0] == 4\'b1010 (A[3] & ~A[2] & A[1] & ~A[0]).',
+        '2 pts: Peripheral enable logic GPIO_EN = MemWrite & AddrMatch.',
+        '2 pts: Exclusive write protection: Data Memory WE is gated to DMEM_WE = MemWrite & ~AddrMatch so address 0xA does NOT overwrite Data Memory!'
       ],
       rubricOptions: [0, 2, 4, 6, 8],
-      explainEn: `<strong>Key Design:</strong> Memory-mapped I/O uses address decoding gated by <code class="inline">MemWrite</code>. Because <code class="inline">sw</code> to <code class="inline">0x8</code> must write <em>both</em> Data Memory and <code class="inline">LEDR</code>, do NOT disable Data Memory's <code class="inline">WE</code>! Simply tap <code class="inline">ALUResult[3:0]</code> into a comparator (<code class="inline">A[3] &amp; ~A[2] &amp; ~A[1] &amp; ~A[0]</code>), AND it with <code class="inline">MemWrite</code> to drive <code class="inline">LEDR.EN</code>, and wire <code class="inline">WriteData[0]</code> to <code class="inline">LEDR.D</code>.`,
-      explainCn: `<strong>核心思路：</strong>单周期添加内存映射输出寄存器 <code class="inline">LEDR</code> 时，题目要求地址 <code class="inline">0x8</code> 同时写入 Data Memory 与 LEDR，因此 <strong>Data Memory 的 WE 保持直连 MemWrite</strong>；新增 1-bit 触发器 <code class="inline">LEDR</code>，其 <code class="inline">D = WriteData[0]</code>，<code class="inline">EN = MemWrite &amp; (ALUResult[3:0] == 4'b1000)</code>，接上 <code class="inline">CLK</code> 即可。`
+      explainEn: `<strong>Exclusive MMIO Decoding:</strong> Compute <code class="inline">AddrMatch = (ALUResult[3:0] == 4'b1010) = A[3] &amp; ~A[2] &amp; A[1] &amp; ~A[0]</code>. Drive <code class="inline">GPIO_OUT.EN = MemWrite &amp; AddrMatch</code> with <code class="inline">D = WriteData[3:0]</code>. Crucially, unlike a shadow-write peripheral, we must <strong>gate Data Memory's write enable</strong> to <code class="inline">DMEM.WE = MemWrite &amp; ~AddrMatch</code> so storing to <code class="inline">0xA</code> writes only <code class="inline">GPIO_OUT</code>.`,
+      explainCn: `<strong>互斥内存映射译码：</strong>先用地址比较器算出 <code class="inline">AddrMatch = (A[3:0] == 4'b1010) = A[3] &amp; ~A[2] &amp; A[1] &amp; ~A[0]</code>。外设寄存器 <code class="inline">GPIO_OUT</code> 接入 <code class="inline">D = WriteData[3:0]</code> 与 <code class="inline">EN = MemWrite &amp; AddrMatch</code>；最关键的是必须切断 Data Memory 的写使能，将 <code class="inline">DMEM.WE</code> 改为 <code class="inline">MemWrite &amp; ~AddrMatch</code>，确保地址 <code class="inline">0xA</code> 只写外设、不污染数据存储器。`
     },
     {
       id: 'Q3',
@@ -1265,58 +1324,64 @@
       id: 'Q4',
       num: 4,
       type: 'draw',
-      badge: 'Draw · Multicycle + FSM (Real Test 6 Q3)',
-      topic: 'Multicycle BEQI Instruction (Ch. 7B)',
+      badge: 'Draw · Multicycle + FSM',
+      topic: 'Multicycle Custom Instruction SWI (Ch. 7B)',
       points: 10,
-      title: 'Multicycle Datapath & FSM Modification for BEQI (Branch Equals Immediate)',
-      promptHtml: `<p>RISC-V International wants to add a new instruction, <strong><code class="inline">BEQI</code></strong> (branch equals immediate, <code class="inline">op = 1101011</code>):</p>
+      title: 'Multicycle Datapath & FSM Modification for SWI (Store 5-Bit Immediate)',
+      promptHtml: `<p>A custom embedded RISC-V extension adds a new instruction, <strong><code class="inline">SWI</code></strong> (Store Word Immediate, <code class="inline">op = 0101011</code>), which writes a small constant directly into memory without consuming a second register:</p>
         <ul>
-          <li>Like <code class="inline">BEQ</code>, it branches to <code class="inline">PC + Offset</code> if its two operands are equal.</li>
-          <li>Instead of comparing <code class="inline">rs1</code> and <code class="inline">rs2</code>, <code class="inline">BEQI</code> compares <code class="inline">Reg[rs1]</code> to <code class="inline">SignExt(immB)</code>, where <code class="inline">immB</code> is a <strong>5-bit signed immediate in bits <code class="inline">Instr[24:20]</code></strong> (the same position normally used for <code class="inline">rs2</code>).</li>
-          <li><strong>(a)</strong> Draw minimal but essential additions/changes to the <strong>Multicycle Datapath</strong> (top half).</li>
-          <li><strong>(b)</strong> Draw minimal but essential additions/changes to the <strong>FSM</strong> (bottom half). <em>Use a word (not binary pattern) for <code class="inline">ALUControl</code> or <code class="inline">ImmSrc</code>.</em></li>
+          <li><strong>Semantics:</strong> <code class="inline">Mem[Reg[rs1] + SignExt(offset)] &lt;= SignExt(immV)</code>, where <code class="inline">offset</code> is the standard 12-bit S-type offset (<code class="inline">{Instr[31:25], Instr[11:7]}</code>) and <code class="inline">immV</code> is a <strong>5-bit signed immediate in bits <code class="inline">Instr[24:20]</code></strong> (the field normally used for <code class="inline">rs2</code>).</li>
+          <li><strong>(a)</strong> Draw minimal but essential additions/changes to the <strong>Multicycle Datapath</strong> (top half) so Unified Memory's <code class="inline">WD</code> port can receive <code class="inline">SignExt(immV)</code>.</li>
+          <li><strong>(b)</strong> Draw minimal but essential additions/changes to the <strong>FSM</strong> (bottom half), reusing <code class="inline">S2: MemAdr</code> so <code class="inline">SWI</code> completes in 4 cycles. <em>Use a word (not binary pattern) for <code class="inline">ImmSrc</code> or <code class="inline">ALUControl</code>.</em></li>
         </ul>
         <table class="instr-format-table">
           <thead><tr><th>31:25</th><th>24:20</th><th>19:15</th><th>14:12</th><th>11:7</th><th>6:0</th></tr></thead>
-          <tbody><tr><td>imm[12|10:5]</td><td><strong>immB (5-bit)</strong></td><td>rs1</td><td>funct3</td><td>imm[4:1|11]</td><td>1101011 (BEQI)</td></tr></tbody>
+          <tbody><tr><td>offset[11:5]</td><td><strong>immV (5-bit signed)</strong></td><td>rs1</td><td>funct3</td><td>offset[4:0]</td><td>0101011 (SWI)</td></tr></tbody>
         </table>`,
       bgSvg: multicycleCombinedSvg(),
       solSvg: multicycleCombinedSvg(`
-        <!-- Red-Pen Solution: Extend supports ImmSrc=ImmB (Instr[24:20] sign-ext) + FSM S11: BEQI -->
+        <!-- Red-Pen Solution: Extend (+ImmV) + 2:1 MemWDSrc mux on Memory WD + FSM S2 -> S11: SWI_Write -->
         <g stroke="#dc2626" fill="none" stroke-width="2">
-          <!-- Highlight Extend unit upgrade -->
-          <rect x="286" y="178" width="92" height="42" rx="5" fill="#fef2f2" fill-opacity="0.85" stroke="#dc2626" stroke-width="2.1"/>
-          <text x="332" y="195" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c" stroke="none">Extend (+ImmB)</text>
-          <text x="332" y="207" text-anchor="middle" font-size="7.6" fill="#b91c1c" stroke="none">SignExt(Instr[24:20])</text>
-          <text x="332" y="217" text-anchor="middle" font-size="7.4" fill="#b91c1c" stroke="none">already feeds ALUSrcB 01!</text>
-          <!-- Highlight wire from Extend to ALUSrcB 01 -->
-          <polyline points="378,198 462,198 462,165 476,165" marker-end="url(#m-red)"/>
+          <!-- Upgrade Extend unit to support ImmSrc = ImmV -->
+          <rect x="286" y="178" width="92" height="42" rx="5" fill="#fef2f2" fill-opacity="0.88" stroke="#dc2626" stroke-width="2"/>
+          <text x="332" y="195" text-anchor="middle" font-size="9.2" font-weight="700" fill="#b91c1c" stroke="none">Extend (+ImmV)</text>
+          <text x="332" y="207" text-anchor="middle" font-size="7.5" fill="#b91c1c" stroke="none">SignExt(Instr[24:20])</text>
+          <text x="332" y="217" text-anchor="middle" font-size="7.3" fill="#b91c1c" stroke="none">when ImmSrc = ImmV</text>
 
-          <!-- FSM transition S1 -> S11: BEQI -->
-          <line x1="342" y1="316" x2="462" y2="366" marker-end="url(#m-red)"/>
-          <!-- S11: BEQI state bubble -->
-          <ellipse cx="534" cy="398" rx="92" ry="44" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
-          <!-- Return arrow S11 -> S0 -->
+          <!-- 2:1 MemWDSrc mux before Instr/Data Memory WD -->
+          <polygon points="74,154 96,162 96,192 74,200" fill="#fef2f2" stroke="#dc2626" stroke-width="1.9"/>
+          <line x1="96" y1="177" x2="112" y2="177" marker-end="url(#m-red)"/>
+          <!-- Port 0 from WriteData (WD reg), Port 1 from ImmExt -->
+          <polyline points="420,164 420,218 54,218 54,166 72,166" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+          <polyline points="378,204 400,204 400,226 62,226 62,188 72,188" marker-end="url(#m-red)"/>
+
+          <!-- FSM: S1 -> S2 also accepts op=0101011, then S2 -> S11: SWI_Write -> S0 -->
+          <line x1="150" y1="392" x2="438" y2="398" marker-end="url(#m-red)"/>
+          <ellipse cx="534" cy="398" rx="96" ry="44" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
           <polyline points="534,442 534,488 18,488 18,296 45,296" marker-end="url(#m-red)"/>
         </g>
-        <g font-size="8.6" font-weight="700" fill="#b91c1c" text-anchor="middle">
-          <text x="415" y="338">op = 1101011 (BEQI)</text>
-          <text x="534" y="374" font-size="9.8">S11: BEQI</text>
-          <text x="534" y="388">ALUSrcA = 10 (A), ALUSrcB = 01 (ImmExt)</text>
-          <text x="534" y="401">ImmSrc = ImmB, ALUControl = subtract</text>
-          <text x="534" y="414">ResultSrc = 00 (ALUOut), Branch = 1</text>
-          <text x="534" y="427" font-size="7.8" fill="#7f1d1d">(PCWrite = Branch &amp; Zero → S0)</text>
+        <g font-size="8.4" font-weight="700" fill="#b91c1c" text-anchor="middle">
+          <text x="85" y="170" font-size="8">0</text>
+          <text x="85" y="189" font-size="8">1</text>
+          <text x="85" y="211" font-size="7.6">MemWDSrc</text>
+          <text x="160" y="346" font-size="8">S1→S2: add op=0101011 (SWI)</text>
+          <text x="330" y="388" font-size="8.3">op = 0101011 (SWI)</text>
+          <text x="534" y="374" font-size="9.6">S11: SWI_Write (4 cyc)</text>
+          <text x="534" y="388">ResultSrc = 00 (ALUOut), AdrSrc = 1</text>
+          <text x="534" y="401">ImmSrc = ImmV (word), MemWDSrc = 1</text>
+          <text x="534" y="414">MemWrite = 1 → Mem[ALUOut] &lt;= ImmExt</text>
+          <text x="534" y="427" font-size="7.8" fill="#7f1d1d">(unconditional return to S0: Fetch)</text>
         </g>
       `),
       rubricChecklist: [
-        '3 pts (Datapath): Add ImmB mode to Extend unit (sign-extending Instr[24:20] 5→32 bits, reusing existing ImmExt→ALUSrcB 01 path) OR add a 5→32 sign-extender on Instr[24:20] wired to a new ALUSrcB port 11.',
-        '2 pts (FSM Transition): Branch from S1: Decode on op = 1101011 to new state S11: BEQI, and return unconditionally to S0: Fetch.',
-        '3 pts (FSM ALU & Imm): ALUSrcA = 10 (A), ALUSrcB = 01 (ImmExt) [or 11 if separate mux port], ImmSrc = ImmB (word), ALUControl = subtract (word).',
-        '2 pts (FSM Branch Update): ResultSrc = 00 (ALUOut holds OldPC+Offset computed in S1) and Branch = 1 (updates PC when Zero = 1).'
+        '3 pts (Datapath Extend): Add ImmV mode to Extend unit sign-extending Instr[24:20] from 5 to 32 bits (reusing Extend because S-type offset was already used in S2!).',
+        '2 pts (Datapath Mux): Insert a 2:1 MemWDSrc mux before Unified Memory WD (0 = WriteData reg for sw, 1 = ImmExt for SWI) with select line to Control Unit.',
+        '2 pts (FSM Reuse & Transitions): Add op = 0101011 to S1 → S2: MemAdr (computes ALUOut <= A + S-offset), branch from S2 on op = 0101011 to S11: SWI_Write, and return unconditionally to S0.',
+        '3 pts (FSM S11 Outputs): ResultSrc = 00, AdrSrc = 1, ImmSrc = ImmV (word), MemWDSrc = 1, MemWrite = 1.'
       ],
       rubricOptions: [0, 3, 5, 7, 8, 10],
-      explainEn: `<strong>Why this is truly minimal:</strong> In <code class="inline">S1: Decode</code>, the Extend unit already uses B-type mode to compute <code class="inline">ALUOut &lt;= OldPC + Offset</code>. By <code class="inline">S11: BEQI</code>, the branch target is safely stored inside <code class="inline">ALUOut</code>, so the Extend unit is free to switch to <code class="inline">ImmSrc = ImmB</code> (sign-extending <code class="inline">Instr[24:20]</code> to 32 bits) and feed the ALU through the <em>existing</em> <code class="inline">ALUSrcB = 01</code> port! Then <code class="inline">ALUControl = subtract</code> compares <code class="inline">A - ImmExt</code>, while <code class="inline">ResultSrc = 00</code> and <code class="inline">Branch = 1</code> update <code class="inline">PC</code> if <code class="inline">Zero == 1</code>.<br><em>(Alternative valid datapath: a dedicated 5-to-32 sign-extender on <code class="inline">Instr[24:20]</code> wired to a new <code class="inline">ALUSrcB = 11</code> port.)</em>`,
-      explainCn: `<strong>极简设计关键：</strong>在 <code class="inline">S1: Decode</code> 时，<code class="inline">ALUOut</code> 已经算好并锁存了 <code class="inline">OldPC + Offset</code>；进入新状态 <code class="inline">S11: BEQI</code> 后，Extend 单元空闲出来，只需为其新增 <code class="inline">ImmSrc = ImmB</code> 模式（将 <code class="inline">Instr[24:20]</code> 5 位符号扩展到 32 位），直接复用原有 <code class="inline">ALUSrcB = 01</code> 通路，零新增多工器！FSM 输出：<code class="inline">ALUSrcA=10</code>、<code class="inline">ALUSrcB=01</code>、<code class="inline">ImmSrc=ImmB</code>、<code class="inline">ALUControl=subtract</code>、<code class="inline">ResultSrc=00</code>、<code class="inline">Branch=1</code>，随后无条件回到 <code class="inline">S0</code>。`
+      explainEn: `<strong>Why this design is minimal (4 cycles):</strong> In <code class="inline">S2: MemAdr</code> (shared with <code class="inline">lw</code>/<code class="inline">sw</code>), <code class="inline">Extend</code> uses S-type mode so the ALU computes <code class="inline">ALUOut &lt;= A + Offset</code>. Once <code class="inline">ALUOut</code> latches the target memory address, <code class="inline">Extend</code> is free during <code class="inline">S11: SWI_Write</code> to switch to <code class="inline">ImmSrc = ImmV</code> (<code class="inline">{{27{Instr[24]}}, Instr[24:20]}</code>). A single 2:1 <code class="inline">MemWDSrc</code> mux on Memory's <code class="inline">WD</code> port selects <code class="inline">ImmExt</code> (<code class="inline">MemWDSrc=1</code>) while <code class="inline">ResultSrc=00, AdrSrc=1, MemWrite=1</code> writes the sign-extended immediate to memory and returns to <code class="inline">S0</code>.`,
+      explainCn: `<strong>极简设计关键（4 周期）：</strong><code class="inline">SWI</code> 复用 <code class="inline">S2: MemAdr</code>（<code class="inline">ImmSrc = S-type</code>），先算出目标地址并锁存进 <code class="inline">ALUOut</code>；进入新状态 <code class="inline">S11: SWI_Write</code> 后，Extend 单元已经空闲，切换为 <code class="inline">ImmSrc = ImmV</code>（将 <code class="inline">Instr[24:20]</code> 5 位符号扩展到 32 位），再在统一存储器的 <code class="inline">WD</code> 端口前加一个 2:1 <code class="inline">MemWDSrc</code> 多工器（<code class="inline">0 = WriteData</code> 给 <code class="inline">sw</code>，<code class="inline">1 = ImmExt</code> 给 <code class="inline">SWI</code>），配合 <code class="inline">ResultSrc=00, AdrSrc=1, MemWrite=1</code> 完成写入后回到 <code class="inline">S0</code>。`
     },
     {
       id: 'Q5',
@@ -1517,7 +1582,7 @@
      3. STATE, PERSISTENCE & DRAWING ENGINE (CHEM 233 STYLE + SVG OVERLAY)
      ========================================================================= */
   const MAX_TOTAL = QUESTIONS.reduce((acc, q) => acc + q.points, 0);
-  const STORAGE_KEY = 'parallelLearn:cpen211:quiz6-partB:v2';
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz6-partB:v3';
   const SIG = QUESTIONS.map(q => q.id).join('|');
 
   const state = {
@@ -1531,6 +1596,7 @@
       drawingDataUrl: '',
       notes: '',
       shortAnswers: {},
+      mcqValues: {},
       ctrlValues: {},
       calcValues: {},
       autoScore: 0,
@@ -1733,9 +1799,24 @@
     return { pts, details };
   }
 
+  function gradeMcqGroup(q, ans) {
+    let pts = 0;
+    const details = q.mcqItems.map(item => {
+      const val = String((ans.mcqValues || {})[item.key] || '');
+      const pass = val === item.expected;
+      if (pass) pts += item.pts;
+      return { key: item.key, pass, expected: item.expected };
+    });
+    return { pts, details };
+  }
+
   function recomputeQuestionScore(q) {
     const ans = state.answers[q.id];
-    if (q.type === 'calc') {
+    if (q.type === 'mcq-group') {
+      const res = gradeMcqGroup(q, ans);
+      ans.autoScore = res.pts;
+      ans.score = res.pts;
+    } else if (q.type === 'calc') {
       const res = gradeCalc(q, ans);
       ans.autoScore = res.pts;
       ans.score = res.pts;
@@ -1792,7 +1873,7 @@
         <button class="q-link-btn" data-open="${idx}" type="button">${esc(q.title)}</button>
         <span class="q-sig-sub">${esc(q.topic)}</span>
       </td>
-      <td><span class="badge ${q.type === 'calc' ? 'badge-info' : (q.type === 'short-answer' ? 'badge-topic' : 'badge-purple')}">${esc(q.badge)}</span></td>
+      <td><span class="badge ${q.type === 'calc' ? 'badge-info' : (q.type === 'mcq-group' || q.type === 'short-answer' ? 'badge-topic' : 'badge-purple')}">${esc(q.badge)}</span></td>
       <td>${q.points} pts</td>
       <td>${statusBadgeHtml(q)}</td>
       <td style="text-align:right;"><button class="btn btn-primary btn-sm" data-open="${idx}" type="button">Open</button></td>
@@ -1881,6 +1962,33 @@
   }
 
   function renderSubInputsHtml(q, ans) {
+    if (q.type === 'mcq-group') {
+      const mcqRes = ans.revealed ? gradeMcqGroup(q, ans) : null;
+      return q.mcqItems.map((item, idx) => {
+        const chosen = (ans.mcqValues || {})[item.key] || '';
+        const statusBadge = mcqRes
+          ? (mcqRes.details[idx].pass
+              ? `<span class="badge badge-success">✓ +${item.pts} pts</span>`
+              : `<span class="badge badge-danger">✗ Correct: ${item.expected}</span>`)
+          : `<span class="badge badge-secondary">${item.pts} pts</span>`;
+        const optsHtml = item.options.map(o => {
+          let optCls = '';
+          if (ans.revealed) {
+            if (o.val === item.expected) optCls = 'opt-correct';
+            else if (chosen === o.val) optCls = 'opt-wrong';
+          }
+          return `<label class="mcq-opt ${optCls}">
+            <input type="radio" name="mcq-${q.id}-${item.key}" data-mcq="${item.key}" value="${o.val}" ${chosen === o.val ? 'checked' : ''}>
+            <span><strong>${o.val}.</strong> ${esc(o.text)}</span>
+          </label>`;
+        }).join('');
+        return `<div class="mcq-group">
+          <div class="mcq-q-title"><span>${esc(item.prompt)}</span>${statusBadge}</div>
+          <div class="mcq-opts">${optsHtml}</div>
+        </div>`;
+      }).join('');
+    }
+
     if (q.type === 'short-answer') {
       return q.subPrompts.map(sp => {
         const val = ans.shortAnswers[sp.key] || '';
@@ -1937,7 +2045,7 @@
 
   function renderFeedbackHtml(q, ans) {
     if (!ans.revealed) return '';
-    const isCalc = q.type === 'calc';
+    const isAutoOnly = q.type === 'calc' || q.type === 'mcq-group';
     let hdrCls = 'rubric';
     let hdrRight = 'Reference Solution & TA Rubric';
     if (ans.score !== null) {
@@ -1958,7 +2066,7 @@
           ${q.ctrlFields.map(f => `<code class="inline" style="margin-right:6px;">${esc(f.label)} = ${esc(f.ans[0])}</code>`).join('')}
          </div>` : '';
 
-    const rubricHtml = !isCalc ? `
+    const rubricHtml = !isAutoOnly ? `
       <div class="rubric-box">
         <div class="rubric-title">📋 TA Grading Checklist — Self-Grade Your ${q.type === 'short-answer' ? 'Response' : 'Drawing'} (${q.type === 'draw-ctrl' ? (q.points / 2) + ' drawing pts' : q.points + ' pts'})</div>
         <ul class="rubric-checklist">${q.rubricChecklist.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
@@ -2018,7 +2126,7 @@
           </div>
           <div class="pl-card-footer">
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-              <button class="btn btn-primary" id="btn-check" type="button">${q.type === 'calc' ? 'Save & Grade' : 'Save & Reveal Red-Pen Solution'}</button>
+              <button class="btn btn-primary" id="btn-check" type="button">${(q.type === 'calc' || q.type === 'mcq-group') ? 'Save & Grade' : 'Save & Reveal Red-Pen Solution'}</button>
               ${ans.revealed ? `<button class="btn btn-outline-secondary" id="btn-hide-sol" type="button">Hide Solution</button>` : ''}
             </div>
             <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Auto-saved locally in browser</span>
@@ -2142,6 +2250,13 @@
     if (state.view !== 'focus') return;
     const q = QUESTIONS[state.currentIdx];
     const ans = state.answers[q.id];
+    if (e.target.dataset.mcq) {
+      if (!ans.mcqValues) ans.mcqValues = {};
+      ans.mcqValues[e.target.dataset.mcq] = e.target.value;
+      ans.saved = true;
+      saveState();
+      return;
+    }
     if (e.target.dataset.calc) {
       ans.calcValues[e.target.dataset.calc] = e.target.value;
       ans.saved = true;
@@ -2231,7 +2346,7 @@
       ans.saved = true;
       recomputeQuestionScore(q);
       render();
-      if (q.type === 'calc') {
+      if (q.type === 'calc' || q.type === 'mcq-group') {
         showToast(`${q.id} graded: ${ans.score} / ${q.points} pts`);
       } else {
         showToast(`${q.id} solution revealed — self-grade using the TA checklist below.`);
