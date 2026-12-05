@@ -532,26 +532,23 @@
   /* =========================================================================
      1. EMBEDDED C-TO-JS TRANSPILER & VIRTUAL MMIO / VGA SANDBOX
      ========================================================================= */
-  const C_TYPES_RE = '(?:(?:volatile|const|static|unsigned|signed)\s+)*(?:int|short|long|char|uint32_t|uint16_t|int32_t|void)';
+  const C_TYPES_RE = '(?:(?:volatile|const|static|unsigned|signed)\\s+)*(?:int|short|long|char|uint32_t|uint16_t|int32_t|void)';
 
   function transpileEmbeddedC(rawCode, targetFnName) {
-    let code = rawCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^
-]*/g, '');
+    let code = rawCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     const defines = [];
-    code = code.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+([^
-]+)$/gm, (_, name, val) => {
+    code = code.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+([^\n]+)$/gm, (_, name, val) => {
       defines.push(`const ${name} = ${val.trim()};`);
       return '';
     });
-    code = code.replace(/^\s*#[^
-]*$/gm, '');
+    code = code.replace(/^\s*#[^\n]*$/gm, '');
 
     // Strip C pointer casts like (volatile int*), (int*), (short*), (unsigned int)
     code = code.replace(/\(\s*(?:volatile\s+|const\s+|unsigned\s+|signed\s+)*(?:int|short|long|char|uint32_t|uint16_t)\s*\*+\s*\)/g, '');
     code = code.replace(/\(\s*(?:unsigned\s+|signed\s+)?(?:int|short|long|char|uint32_t|uint16_t)\s*\)/g, '');
 
     // Convert function definitions
-    const fnRe = new RegExp(`(${C_TYPES_RE})\s*(?:\*+\s*)?([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{`, 'g');
+    const fnRe = new RegExp(`(${C_TYPES_RE})\\s*(?:\\*+\\s*)?([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
     code = code.replace(fnRe, (full, retType, fnName, params) => {
       if (['if','while','for','switch','else'].includes(fnName)) return full;
       const trimmed = params.trim();
@@ -566,25 +563,24 @@
     });
 
     // Convert for-loop init declarations
-    code = code.replace(new RegExp(`\bfor\s*\(\s*${C_TYPES_RE}\s*(?:\*+\s*)?`, 'g'), 'for (let ');
+    code = code.replace(new RegExp(`\\bfor\\s*\\(\\s*${C_TYPES_RE}\\s*(?:\\*+\\s*)?`, 'g'), 'for (let ');
 
     // Convert local variable declarations (int, short, volatile int*, etc.)
-    const varDeclRe = new RegExp(`(^|[{;])(\s*)${C_TYPES_RE}(\s*\*+\s*|\s+)([^;{}]+;)`, 'gm');
+    const varDeclRe = new RegExp(`(^|[{;])(\\s*)${C_TYPES_RE}(\\s*\\*+\\s*|\\s+)([^;{}]+;)`, 'gm');
     for (let pass = 0; pass < 3; pass++) {
       code = code.replace(varDeclRe, (full, pre, ws, stars, rest) => {
-        if (/^\s*return/.test(rest)) return full;
+        if (/^\s*return\b/.test(rest)) return full;
         const cleaned = rest.replace(/(^|,)\s*\*+/g, '$1 ');
         return `${pre}${ws}let ${cleaned}`;
       });
     }
 
     // Inject loop guard
-    code = code.replace(/(while|for)\s*\(([^)]*)\)\s*\{/g, '$1 ($2) { __guard();');
+    code = code.replace(/\b(while|for)\s*\(([^)]*)\)\s*\{/g, '$1 ($2) { __guard();');
 
     return `
       "use strict";
-      ${defines.join('
-')}
+      ${defines.join('\n')}
       ${code}
       if (typeof ${targetFnName} !== 'function') throw new Error('Function "${targetFnName}" not defined.');
       return ${targetFnName};

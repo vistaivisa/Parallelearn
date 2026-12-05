@@ -559,16 +559,14 @@
   }
 
   function assembleRV32(rawCode, entryLabel) {
-    const lines = rawCode.split(/
-?
-/);
+    const lines = rawCode.split(/\r?\n/);
     const instrs = [];
     const labels = {};
     for (let ln = 0; ln < lines.length; ln++) {
       let line = lines[ln].replace(/#.*$/, '').replace(/\/\/.*$/, '').trim();
       if (!line) continue;
       // Handle directives
-      if (/^\.(globl|global|text|section|align|equ)/i.test(line)) continue;
+      if (/^\.(globl|global|text|section|align|equ)\b/i.test(line)) continue;
       while (true) {
         const lm = line.match(/^([A-Za-z_.$][A-Za-z0-9_.$]*):/);
         if (!lm) break;
