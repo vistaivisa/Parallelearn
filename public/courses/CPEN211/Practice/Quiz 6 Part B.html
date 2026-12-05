@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz 6 Part B Coding — CPEN 211 | Parallelearn</title>
+<title>Quiz 6 Part B — Microarchitecture &amp; Logic Diagram Drawing | CPEN 211 | Parallelearn</title>
 <style>
   :root {
     --pl-dark: #212529;
@@ -19,15 +19,13 @@
     --pl-warning-fg: #664d03;
     --pl-danger: #dc3545;
     --pl-danger-bg: #f8d7da;
+    --pl-purple: #6f42c1;
+    --pl-purple-bg: #e2d9f3;
     --pl-bg: #f8f9fa;
     --pl-card: #ffffff;
     --pl-border: #dee2e6;
     --pl-text: #212529;
     --pl-muted: #6c757d;
-    --ide-bg: #1e293b;
-    --ide-gutter: #0f172a;
-    --ide-fg: #e2e8f0;
-    --ide-border: #334155;
     --radius: 0.375rem;
   }
 
@@ -42,6 +40,7 @@
     font-size: 15px;
   }
 
+  /* Navbar */
   .pl-navbar {
     background-color: var(--pl-dark);
     color: #fff;
@@ -53,7 +52,6 @@
   }
   .pl-navbar-inner {
     width: 100%;
-    max-width: none;
     margin: 0 auto;
     display: flex;
     flex-wrap: wrap;
@@ -69,13 +67,15 @@
     background: none;
     border: none;
     padding: 0;
+    text-decoration: none;
     letter-spacing: -0.01em;
   }
   .pl-brand:hover { color: #e9ecef; }
   .pl-nav-course {
-    color: rgba(255, 255, 255, 0.65);
+    color: rgba(255, 255, 255, 0.9);
     font-size: 0.92rem;
     font-weight: 500;
+    text-decoration: none;
   }
   .pl-nav-links {
     display: flex;
@@ -88,22 +88,31 @@
   .pl-nav-btn {
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.72);
+    color: rgba(255, 255, 255, 0.75);
     font-size: 0.92rem;
     cursor: pointer;
     padding: 0.25rem 0.4rem;
     border-radius: 4px;
+    text-decoration: none;
   }
   .pl-nav-btn:hover { color: #fff; }
   .pl-nav-btn.active { color: #fff; font-weight: 600; }
   .pl-nav-sep { color: rgba(255, 255, 255, 0.35); user-select: none; }
 
+  /* Layout */
   .pl-container {
-    max-width: 1240px;
+    max-width: 1260px;
     margin: 1.4rem auto 3rem auto;
     padding: 0 1rem;
   }
+  .pl-focus-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 1.25rem;
+    align-items: start;
+  }
 
+  /* Cards */
   .pl-card {
     background: var(--pl-card);
     border: 1px solid var(--pl-border);
@@ -124,7 +133,7 @@
   }
   .pl-card-header h1, .pl-card-header h2 {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 1.03rem;
     font-weight: 600;
     line-height: 1.3;
   }
@@ -133,6 +142,7 @@
   .pl-card-header.bg-success { background: var(--pl-success); color: #fff; border-bottom-color: var(--pl-success); }
   .pl-card-header.bg-danger { background: var(--pl-danger); color: #fff; border-bottom-color: var(--pl-danger); }
   .pl-card-header.bg-dark { background: var(--pl-dark); color: #fff; border-bottom-color: var(--pl-dark); }
+  .pl-card-header.bg-purple { background: var(--pl-purple); color: #fff; border-bottom-color: var(--pl-purple); }
   .pl-card-body { padding: 1.1rem 1.25rem; }
   .pl-card-footer {
     background: #f8f9fa;
@@ -145,58 +155,70 @@
     gap: 0.75rem;
   }
 
+  /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
+    font-family: inherit;
     font-size: 0.88rem;
     font-weight: 500;
-    padding: 0.42rem 0.9rem;
+    padding: 0.42rem 0.85rem;
     border-radius: var(--radius);
     border: 1px solid transparent;
     cursor: pointer;
     transition: background-color 0.14s, border-color 0.14s, color 0.14s;
-    line-height: 1.4;
+    text-decoration: none;
   }
-  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
-  .btn-sm { padding: 0.25rem 0.62rem; font-size: 0.82rem; }
-  .btn-primary { background: var(--pl-primary); border-color: var(--pl-primary); color: #fff; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.82rem; }
+  .btn-primary { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
   .btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
-  .btn-info { background: var(--pl-info); border-color: var(--pl-info); color: #000; }
+  .btn-success { background: var(--pl-success); color: #fff; border-color: var(--pl-success); }
+  .btn-success:hover:not(:disabled) { background: #157347; }
+  .btn-info { background: var(--pl-info); color: #000; border-color: var(--pl-info); font-weight: 600; }
   .btn-info:hover:not(:disabled) { background: #31d2f2; }
-  .btn-outline-secondary { background: #fff; border-color: var(--pl-secondary); color: var(--pl-secondary); }
-  .btn-outline-secondary:hover:not(:disabled) { background: var(--pl-secondary); color: #fff; }
-  .btn-outline-light { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); color: #fff; }
-  .btn-outline-light:hover:not(:disabled) { background: rgba(255,255,255,0.24); }
+  .btn-outline-secondary { background: #fff; color: #495057; border-color: #ced4da; }
+  .btn-outline-secondary:hover:not(:disabled) { background: #e9ecef; }
+  .btn-outline-danger { background: #fff; color: var(--pl-danger); border-color: #f5c2c7; }
+  .btn-outline-danger:hover:not(:disabled) { background: var(--pl-danger-bg); }
+  .btn-outline-primary { background: #fff; color: var(--pl-primary); border-color: #9ec5fe; }
+  .btn-outline-primary:hover:not(:disabled) { background: #cfe2ff; }
+  .btn-active-tool { background: var(--pl-primary) !important; color: #fff !important; border-color: var(--pl-primary) !important; }
 
+  /* Badges */
   .badge {
     display: inline-block;
-    padding: 0.22em 0.55em;
+    padding: 0.22em 0.56em;
     font-size: 0.76rem;
     font-weight: 600;
-    line-height: 1.2;
-    border-radius: 0.3rem;
-    vertical-align: middle;
+    border-radius: 999px;
+    white-space: nowrap;
   }
-  .badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.35); font-weight: 500; }
-  .badge-topic { background: #e7f1ff; color: #084298; font-weight: 600; }
-  .badge-success { background: var(--pl-success); color: #fff; }
-  .badge-warning { background: var(--pl-warning); color: #000; }
-  .badge-danger { background: var(--pl-danger); color: #fff; }
-  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+  .badge-light-outline { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+  .badge-secondary { background: #e9ecef; color: #495057; }
+  .badge-success { background: var(--pl-success-bg); color: #0f5132; }
+  .badge-warning { background: var(--pl-warning-bg); color: var(--pl-warning-fg); }
+  .badge-danger { background: var(--pl-danger-bg); color: #842029; }
+  .badge-purple { background: var(--pl-purple-bg); color: #3d0a91; }
+  .badge-info { background: #cff4fc; color: #055160; }
+  .badge-topic { background: #e7f1ff; color: #084298; border: 1px solid #b6d4fe; }
 
+  /* Progress Bar */
   .pl-progress {
     position: relative;
+    width: 100%;
     height: 22px;
-    background: #fff;
-    border: 1px solid var(--pl-success);
-    border-radius: 0.25rem;
+    background: #e9ecef;
+    border-radius: 999px;
     overflow: hidden;
-    min-width: 100px;
-    max-width: 220px;
   }
-  .pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s ease; }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
   .pl-progress-label {
     position: absolute;
     inset: 0;
@@ -204,286 +226,413 @@
     align-items: center;
     justify-content: center;
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 700;
     color: #212529;
   }
-  .pl-progress-label.on-green { color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+  .pl-progress-label.on-green { color: #fff; }
 
-  .overview-wrap { max-width: 1040px; margin: 0 auto; }
+  /* Overview */
   .overview-summary {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.9rem 1.2rem;
+    gap: 0.85rem;
+    padding: 0.9rem 1.25rem;
     background: #f8f9fa;
     border-bottom: 1px solid var(--pl-border);
   }
-  .overview-score-meta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .pl-table { width: 100%; border-collapse: collapse; margin: 0; }
+  .overview-score-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex: 1 1 320px;
+  }
+  .overview-score-meta .pl-progress { max-width: 240px; }
+  .table-responsive { overflow-x: auto; }
+  .pl-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   .pl-table th, .pl-table td {
-    padding: 0.7rem 0.9rem;
+    padding: 0.65rem 0.9rem;
     border-bottom: 1px solid var(--pl-border);
     text-align: left;
     vertical-align: middle;
   }
-  .pl-table thead th {
-    background: #f8f9fa;
-    font-size: 0.84rem;
-    font-weight: 600;
-    color: #495057;
-    border-bottom: 2px solid var(--pl-border);
-  }
-  .pl-table tbody tr:last-child td { border-bottom: none; }
-  .pl-table tbody tr:hover { background: #f8f9fa; }
+  .pl-table th { background: #f8f9fa; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--pl-muted); }
+  .pl-table tbody tr:hover { background: #f8fbff; }
   .q-link-btn {
     background: none;
     border: none;
     padding: 0;
     color: var(--pl-primary);
-    font-size: 0.95rem;
     font-weight: 600;
+    font-size: 0.93rem;
     cursor: pointer;
     text-align: left;
   }
-  .q-link-btn:hover { text-decoration: underline; color: var(--pl-primary-hover); }
-  .q-sig-sub {
-    display: block;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 0.8rem;
-    color: var(--pl-muted);
-    margin-top: 2px;
-  }
-  .table-responsive { width: 100%; overflow-x: auto; }
+  .q-link-btn:hover { text-decoration: underline; }
+  .q-sig-sub { display: block; font-size: 0.79rem; color: var(--pl-muted); margin-top: 2px; }
 
-  .ref-grid {
+  /* Rules Grid */
+  .rules-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
   }
-  .ref-box {
+  .rule-box {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-left: 4px solid var(--pl-primary);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.85rem;
+  }
+  .rule-box strong { display: block; margin-bottom: 0.2rem; color: #084298; }
+
+  /* Question Spec */
+  .spec-block { font-size: 0.95rem; margin-bottom: 0.95rem; }
+  .spec-block p { margin: 0 0 0.6rem 0; }
+  .spec-block ul, .spec-block ol { margin: 0.35rem 0 0.7rem 0; padding-left: 1.35rem; }
+  .spec-block li { margin-bottom: 0.3rem; }
+  code.inline {
+    background: #eef2f7;
+    color: #0f172a;
+    padding: 0.12em 0.38em;
+    border-radius: 4px;
+    font-family: Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.87em;
+  }
+  .exam-tip {
+    background: #e7f1ff;
+    border: 1px solid #b6d4fe;
+    color: #084298;
+    border-radius: var(--radius);
+    padding: 0.55rem 0.85rem;
+    font-size: 0.85rem;
+    margin: 0.65rem 0;
+  }
+  .instr-format-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6rem 0 0.9rem 0;
+    font-family: Consolas, monospace;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .instr-format-table th, .instr-format-table td {
+    border: 1px solid #adb5bd;
+    padding: 0.3rem 0.4rem;
+  }
+  .instr-format-table th { background: #e9ecef; color: #212529; }
+
+  /* CHEM 233-Style Interactive Sketchpad with Layered SVG Schematic */
+  .sketch-wrap {
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    background: #f8f9fa;
+    padding: 0.75rem;
+    margin: 0.9rem 0;
+  }
+  .sketch-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .sketch-tools-left, .sketch-tools-right {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #adb5bd;
+    cursor: pointer;
+    padding: 0;
+  }
+  .color-dot.active { box-shadow: 0 0 0 2.5px var(--pl-primary); transform: scale(1.08); }
+  .sketch-stage {
+    position: relative;
+    width: 100%;
+    background: #ffffff;
+    border: 1.5px dashed #adb5bd;
+    border-radius: 5px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .sketch-bg {
+    width: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .sketch-bg svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .sketch-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+  }
+  .sketch-hint {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--pl-muted);
+    margin-top: 0.45rem;
+  }
+  .sketch-notes {
+    width: 100%;
+    min-height: 76px;
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+  }
+
+  /* Short Answer & Sub-Inputs */
+  .sa-group {
     background: #f8f9fa;
     border: 1px solid var(--pl-border);
     border-radius: var(--radius);
     padding: 0.85rem 1rem;
-    font-size: 0.87rem;
+    margin-bottom: 0.85rem;
   }
-  .ref-box h3 { margin: 0 0 0.45rem 0; font-size: 0.92rem; color: var(--pl-dark); }
-
-  .pl-focus-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 74%) minmax(260px, 26%);
-    gap: 1.25rem;
-    align-items: start;
-  }
-  .pl-main-col, .pl-side-col { min-width: 0; }
-
-  .spec-block p { margin: 0 0 0.65rem 0; }
-  .spec-block ul { margin: 0.3rem 0 0.75rem 0; padding-left: 1.3rem; }
-  .spec-block li { margin-bottom: 0.25rem; }
-  code.inline {
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    border-radius: 4px;
-    padding: 1px 5px;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 0.87em;
-    color: #0f172a;
-  }
-  pre.static-code {
-    background: #f8f9fa;
-    border: 1px solid var(--pl-border);
-    border-radius: 5px;
-    padding: 0.65rem 0.85rem;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 0.84rem;
-    line-height: 1.45;
-    overflow-x: auto;
-    margin: 0.5rem 0 0.85rem 0;
-    color: #0f172a;
-  }
-
-  .editor-shell {
-    border: 1px solid var(--ide-border);
-    border-radius: 6px;
-    overflow: hidden;
-    background: var(--ide-bg);
-    margin-top: 0.85rem;
-  }
-  .editor-toolbar {
-    background: #0f172a;
-    color: #cbd5e1;
-    padding: 0.45rem 0.85rem;
+  .sa-label-row {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    border-bottom: 1px solid var(--ide-border);
-    font-size: 0.82rem;
-  }
-  .editor-filename {
-    font-family: Consolas, "Courier New", monospace;
-    font-weight: 600;
-    color: #f8fafc;
-    display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    font-weight: 600;
+    font-size: 0.92rem;
   }
-  .editor-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #38bdf8;
-    display: inline-block;
-  }
-  .editor-body {
-    display: flex;
-    position: relative;
-    height: 320px;
-  }
-  .editor-gutter {
-    width: 46px;
-    background: var(--ide-gutter);
-    color: #64748b;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 13.5px;
-    line-height: 1.5;
-    padding: 12px 8px 12px 4px;
-    text-align: right;
-    user-select: none;
-    overflow: hidden;
-    border-right: 1px solid var(--ide-border);
-    white-space: pre;
-    flex-shrink: 0;
-  }
-  .editor-textarea {
-    flex: 1;
-    width: 100%;
-    height: 100%;
-    background: var(--ide-bg);
-    color: var(--ide-fg);
-    border: none;
-    outline: none;
-    resize: none;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 13.5px;
-    line-height: 1.5;
-    padding: 12px 14px;
-    tab-size: 4;
-    white-space: pre;
-    overflow: auto;
-  }
-  .editor-hint {
-    background: #0f172a;
-    color: #94a3b8;
-    border-top: 1px solid var(--ide-border);
-    padding: 0.32rem 0.85rem;
+  .word-pill {
     font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #e9ecef;
+    color: #495057;
+  }
+  .word-pill.over { background: var(--pl-danger-bg); color: #842029; }
+  .sa-textarea {
+    width: 100%;
+    min-height: 82px;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.92rem;
+    resize: vertical;
+  }
+
+  /* Auto-graded sub-questions / control table */
+  .subq-box {
+    background: #f8fbff;
+    border: 1px solid #cfe2ff;
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    margin: 0.85rem 0;
+  }
+  .subq-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #084298;
+    margin: 0 0 0.6rem 0;
+  }
+  .ctrl-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.55rem;
+  }
+  .ctrl-item label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.2rem;
+    font-family: Consolas, monospace;
+  }
+  .ctrl-input, .ctrl-select {
+    width: 100%;
+    padding: 0.36rem 0.55rem;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 0.86rem;
+    background: #fff;
+  }
+  .ctrl-input.is-ok, .ctrl-select.is-ok { border-color: var(--pl-success); background: #f0fdf4; }
+  .ctrl-input.is-bad, .ctrl-select.is-bad { border-color: var(--pl-danger); background: #fef2f2; }
+  .calc-row {
+    background: #fff;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.8rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .calc-row p { margin: 0 0 0.5rem 0; font-size: 0.92rem; }
+  .calc-input-wrap { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .calc-input-wrap input, .calc-input-wrap select { max-width: 240px; }
+
+  /* Rubric & Feedback (CHEM 233 style) */
+  .rubric-box {
+    background: var(--pl-warning-bg);
+    border: 1px solid #ffecb5;
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    margin-top: 0.9rem;
+  }
+  .rubric-title { font-weight: 700; font-size: 0.9rem; color: var(--pl-warning-fg); margin: 0 0 0.35rem 0; }
+  .rubric-checklist { margin: 0.35rem 0 0.65rem 0; padding-left: 1.2rem; font-size: 0.87rem; color: #495057; }
+  .rubric-btns { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; }
+
+  .feedback-card {
+    margin-top: 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--pl-border);
+    overflow: hidden;
+    background: #fff;
+  }
+  .feedback-header {
+    padding: 0.62rem 1rem;
+    font-weight: 600;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-
-  .score-banner {
-    font-size: 1.35rem;
-    font-weight: 700;
-    margin: 0 0 0.85rem 0;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+  .feedback-header.pass { background: var(--pl-success-bg); color: #0f5132; border-bottom: 1px solid #badbcc; }
+  .feedback-header.partial { background: var(--pl-warning-bg); color: var(--pl-warning-fg); border-bottom: 1px solid #ffecb5; }
+  .feedback-header.fail { background: var(--pl-danger-bg); color: #842029; border-bottom: 1px solid #f5c2c7; }
+  .feedback-header.rubric { background: var(--pl-purple-bg); color: #3d0a91; border-bottom: 1px solid #c5b3e6; }
+  .feedback-body { padding: 1rem 1.15rem; font-size: 0.92rem; }
+  .sol-svg-wrap {
+    border: 1px solid #dee2e6;
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 0.5rem;
+    margin: 0.6rem 0 0.9rem 0;
+    cursor: zoom-in;
+    position: relative;
   }
-  .score-banner.full { color: var(--pl-success); }
-  .score-banner.partial { color: #b45309; }
-  .score-banner.zero { color: var(--pl-danger); }
-
-  .test-accordion { display: flex; flex-direction: column; gap: 0.55rem; }
-  .test-item { border: 1px solid var(--pl-border); border-radius: var(--radius); overflow: hidden; background: #fff; }
-  .test-summary {
-    padding: 0.6rem 0.9rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.6rem;
-    background: #f8f9fa;
-    font-size: 0.9rem;
-    font-weight: 600;
-    list-style: none;
-    user-select: none;
-  }
-  .test-summary::-webkit-details-marker { display: none; }
-  .test-summary-left { display: flex; align-items: center; gap: 0.55rem; }
-  .test-icon { font-weight: 800; font-size: 1rem; }
-  .test-icon.pass { color: var(--pl-success); }
-  .test-icon.fail { color: var(--pl-danger); }
-  .test-pts { font-family: Consolas, monospace; font-size: 0.82rem; padding: 1px 6px; border-radius: 4px; }
-  .test-pts.pass { background: var(--pl-success-bg); color: #0f5132; }
-  .test-pts.fail { background: var(--pl-danger-bg); color: #842029; }
-  .test-detail { padding: 0.8rem 1rem; border-top: 1px solid var(--pl-border); font-size: 0.85rem; background: #fff; }
-  .test-diag { padding: 0.55rem 0.75rem; border-radius: 5px; margin-bottom: 0.7rem; font-family: Consolas, monospace; font-size: 0.82rem; white-space: pre-wrap; }
-  .test-diag.err { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f5c2c7; }
-  .test-diag.ok { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #badbcc; }
-
-  .subcase-block { border: 1px solid #e9ecef; border-radius: 5px; padding: 0.65rem 0.8rem; margin-bottom: 0.6rem; background: #fcfcfd; }
-  .subcase-block:last-child { margin-bottom: 0; }
-  .subcase-hdr { font-weight: 600; margin-bottom: 0.45rem; display: flex; justify-content: space-between; font-size: 0.84rem; }
-  .io-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.6rem; }
-  .io-pane label { display: block; font-size: 0.75rem; font-weight: 600; color: var(--pl-muted); margin-bottom: 3px; text-transform: uppercase; }
-  .io-pre {
-    margin: 0;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
+  .sol-svg-wrap svg { width: 100%; height: auto; display: block; }
+  .sol-zoom-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(33,37,41,0.78);
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 2px 7px;
     border-radius: 4px;
-    padding: 0.45rem 0.6rem;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 0.8rem;
-    line-height: 1.38;
-    overflow-x: auto;
-    white-space: pre;
-    color: #0f172a;
+    pointer-events: none;
   }
-
-  .ref-sol-code {
-    background: var(--ide-bg);
-    color: var(--ide-fg);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
-    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
-    font-size: 0.85rem;
-    line-height: 1.48;
-    overflow-x: auto;
-    margin: 0 0 0.85rem 0;
-    white-space: pre;
+  .explain-en {
+    background: #f8f9fa;
+    border-left: 4px solid var(--pl-primary);
+    padding: 0.7rem 0.95rem;
+    margin: 0.65rem 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
   }
   .explain-cn {
-    margin: 0.55rem 0 0 0;
-    padding-top: 0.55rem;
-    border-top: 1px dashed var(--pl-border);
+    background: #f8f9fa;
+    border-left: 4px solid var(--pl-success);
+    padding: 0.7rem 0.95rem;
+    margin: 0.65rem 0 0 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .explain-label {
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 0.25rem;
+    display: block;
     color: #495057;
-    font-size: 0.89rem;
   }
 
+  /* Sidebar */
   .side-overview-wrap { padding: 0.85rem; display: flex; justify-content: center; border-bottom: 1px solid var(--pl-border); }
   .side-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
   .side-table td { padding: 0.48rem 0.85rem; border-top: 1px solid var(--pl-border); vertical-align: middle; }
   .side-table tr:first-child td { border-top: none; }
   .side-table td:first-child { color: #495057; white-space: nowrap; width: 42%; }
-  .side-nav-btns { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
-  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
-
+  .side-nav-btns { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
+  .side-nav-btns .btn { flex: 1; }
   .jump-card { background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: var(--radius); padding: 0.75rem; }
   .jump-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--pl-muted); margin: 0 0 0.5rem 0; }
-  .jump-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .jump-btn { height: 32px; border-radius: 4px; border: 1px solid var(--pl-border); background: #fff; color: #495057; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+  .jump-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .jump-btn { height: 34px; border-radius: 4px; border: 1px solid var(--pl-border); background: #fff; color: #495057; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
   .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
   .jump-btn.full { background: var(--pl-success-bg); border-color: var(--pl-success); color: #0f5132; }
   .jump-btn.partial { background: var(--pl-warning-bg); border-color: #d97706; color: var(--pl-warning-fg); }
   .jump-btn.zero { background: var(--pl-danger-bg); border-color: var(--pl-danger); color: #842029; }
-  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+  .jump-btn.saved { background: var(--pl-purple-bg); border-color: var(--pl-purple); color: #3d0a91; }
+  .jump-btn.current { box-shadow: 0 0 0 2.5px rgba(13,110,253,0.45); border-color: var(--pl-primary); font-weight: 700; }
 
+  /* Zoom Modal (CHEM 233 style) */
+  .zoom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .zoom-modal.open { display: flex; }
+  .zoom-modal-card {
+    background: #fff;
+    border-radius: 8px;
+    width: min(1120px, 96vw);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+  }
+  .zoom-modal-header {
+    padding: 0.65rem 1rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--pl-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .zoom-modal-stage {
+    flex: 1;
+    overflow: auto;
+    padding: 1.25rem;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .zoom-stage-inner { transform-origin: top center; transition: transform 0.12s ease; width: 100%; max-width: 980px; }
+  .zoom-stage-inner svg { width: 100%; height: auto; display: block; }
+
+  /* Toast */
   .toast-msg {
     position: fixed;
     bottom: 18px;
@@ -497,11 +646,13 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
-    z-index: 999;
+    z-index: 2500;
   }
   .toast-msg.show { opacity: 1; }
-  @media (max-width: 920px) { .pl-focus-grid { grid-template-columns: 1fr; } .editor-body { height: 270px; } }
 
+  @media (max-width: 940px) {
+    .pl-focus-grid { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -509,10 +660,10 @@
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
     <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPEN 211, 2026W1</a>
+    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html">CPEN 211, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="text-decoration:none;">← Course Portal</a></li>
+      <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html">← Course Portal</a></li>
       <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>
@@ -520,510 +671,1594 @@
 </nav>
 
 <main class="pl-container" id="app-root"></main>
+
+<div class="zoom-modal" id="zoom-modal" role="dialog" aria-modal="true" aria-label="Zoom Diagram">
+  <div class="zoom-modal-card">
+    <div class="zoom-modal-header">
+      <strong id="zoom-modal-title">Reference Red-Pen Solution</strong>
+      <div style="display:flex;gap:0.4rem;align-items:center;">
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="zoom-out">−</button>
+        <span id="zoom-pct" style="font-size:0.82rem;font-weight:600;min-width:44px;text-align:center;">100%</span>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="zoom-in">+</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="zoom-reset">Reset</button>
+        <button type="button" class="btn btn-primary btn-sm" id="zoom-close">Close</button>
+      </div>
+    </div>
+    <div class="zoom-modal-stage">
+      <div class="zoom-stage-inner" id="zoom-stage-inner"></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
 
 <script>
 (function() {
   'use strict';
 
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const toHex = (n, d) => '0x' + (n >>> 0).toString(16).toUpperCase().padStart(d, '0');
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* =========================================================================
-     1. EMBEDDED C-TO-JS TRANSPILER & VIRTUAL MMIO / VGA SANDBOX
+     1. CLEAN VECTOR SCHEMATICS (BASELINE & RED-PEN REFERENCE SOLUTIONS)
      ========================================================================= */
-  const C_TYPES_RE = '(?:(?:volatile|const|static|unsigned|signed)\\s+)*(?:int|short|long|char|uint32_t|uint16_t|int32_t|void)';
 
-  function transpileEmbeddedC(rawCode, targetFnName) {
-    let code = rawCode.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
-    const defines = [];
-    code = code.replace(/^\s*#define\s+([A-Za-z_]\w*)\s+([^\n]+)$/gm, (_, name, val) => {
-      defines.push(`const ${name} = ${val.trim()};`);
-      return '';
-    });
-    code = code.replace(/^\s*#[^\n]*$/gm, '');
+  function singleCycleBaseSvg(extraRed = '') {
+    return `<svg viewBox="0 0 900 420" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="arr-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+        </marker>
+        <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+      </defs>
+      <rect width="900" height="420" fill="#ffffff"/>
+      <text x="16" y="22" font-size="12" font-weight="700" fill="#334155">Single-Cycle RISC-V Datapath (Harris &amp; Harris Ch. 7A)</text>
 
-    // Strip C pointer casts like (volatile int*), (int*), (short*), (unsigned int)
-    code = code.replace(/\(\s*(?:volatile\s+|const\s+|unsigned\s+|signed\s+)*(?:int|short|long|char|uint32_t|uint16_t)\s*\*+\s*\)/g, '');
-    code = code.replace(/\(\s*(?:unsigned\s+|signed\s+)?(?:int|short|long|char|uint32_t|uint16_t)\s*\)/g, '');
+      <!-- Control Unit -->
+      <rect x="330" y="28" width="210" height="44" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.6"/>
+      <text x="435" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350f">Control Unit (Main + ALU Dec)</text>
+      <text x="435" y="63" text-anchor="middle" font-size="9.5" fill="#92400e">PCSrc · RegWrite · ImmSrc · ALUSrc · MemWrite · ResultSrc</text>
 
-    // Convert function definitions
-    const fnRe = new RegExp(`(${C_TYPES_RE})\\s*(?:\\*+\\s*)?([A-Za-z_]\\w*)\\s*\\(([^)]*)\\)\\s*\\{`, 'g');
-    code = code.replace(fnRe, (full, retType, fnName, params) => {
-      if (['if','while','for','switch','else'].includes(fnName)) return full;
-      const trimmed = params.trim();
-      let jsParams = '';
-      if (trimmed && trimmed !== 'void') {
-        jsParams = trimmed.split(',').map(p => {
-          const m = p.trim().match(/([A-Za-z_]\w*)\s*(?:\[\s*\])?$/);
-          return m ? m[1] : p.trim();
-        }).join(', ');
-      }
-      return `function ${fnName}(${jsParams}) { __guard();`;
-    });
+      <!-- PC Mux -->
+      <polygon points="36,158 58,170 58,214 36,226" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="46" y="182" text-anchor="middle" font-size="9.5" fill="#1e293b">0</text>
+      <text x="46" y="212" text-anchor="middle" font-size="9.5" fill="#1e293b">1</text>
+      <text x="47" y="150" text-anchor="middle" font-size="9" fill="#475569">PCSrc</text>
 
-    // Convert for-loop init declarations
-    code = code.replace(new RegExp(`\\bfor\\s*\\(\\s*${C_TYPES_RE}\\s*(?:\\*+\\s*)?`, 'g'), 'for (let ');
+      <!-- PC Reg -->
+      <rect x="78" y="164" width="38" height="58" rx="3" fill="#eff6ff" stroke="#1e293b" stroke-width="1.7"/>
+      <text x="97" y="197" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">PC</text>
+      <polygon points="90,222 97,213 104,222" fill="none" stroke="#1e293b" stroke-width="1.2"/>
 
-    // Convert local variable declarations (int, short, volatile int*, etc.)
-    const varDeclRe = new RegExp(`(^|[{;])(\\s*)${C_TYPES_RE}(\\s*\\*+\\s*|\\s+)([^;{}]+;)`, 'gm');
-    for (let pass = 0; pass < 3; pass++) {
-      code = code.replace(varDeclRe, (full, pre, ws, stars, rest) => {
-        if (/^\s*return\b/.test(rest)) return full;
-        const cleaned = rest.replace(/(^|,)\s*\*+/g, '$1 ');
-        return `${pre}${ws}let ${cleaned}`;
-      });
-    }
+      <!-- PC+4 Adder -->
+      <rect x="132" y="88" width="66" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+      <text x="165" y="110" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">PC + 4</text>
 
-    // Inject loop guard
-    code = code.replace(/\b(while|for)\s*\(([^)]*)\)\s*\{/g, '$1 ($2) { __guard();');
+      <!-- IMEM -->
+      <rect x="144" y="154" width="84" height="86" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.7"/>
+      <text x="186" y="191" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Instruction</text>
+      <text x="186" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Memory</text>
+      <text x="150" y="196" font-size="9" fill="#475569">A</text>
+      <text x="212" y="196" font-size="9" fill="#475569">RD</text>
 
-    return `
-      "use strict";
-      ${defines.join('\n')}
-      ${code}
-      if (typeof ${targetFnName} !== 'function') throw new Error('Function "${targetFnName}" not defined.');
-      return ${targetFnName};
-    `;
+      <!-- Register File -->
+      <rect x="284" y="140" width="114" height="114" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.7"/>
+      <text x="341" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Register</text>
+      <text x="341" y="210" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">File</text>
+      <text x="290" y="160" font-size="9" fill="#475569">A1 [19:15]</text>
+      <text x="290" y="184" font-size="9" fill="#475569">A2 [24:20]</text>
+      <text x="290" y="212" font-size="9" fill="#475569">A3 [11:7]</text>
+      <text x="290" y="238" font-size="9" fill="#475569">WD3</text>
+      <text x="373" y="166" font-size="9" fill="#475569">RD1</text>
+      <text x="373" y="220" font-size="9" fill="#475569">RD2</text>
+      <text x="341" y="152" text-anchor="middle" font-size="8.5" fill="#475569">WE3</text>
+
+      <!-- Extend -->
+      <rect x="294" y="286" width="96" height="44" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="342" y="307" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Extend</text>
+      <text x="342" y="321" text-anchor="middle" font-size="8.5" fill="#475569">Instr[31:7] · ImmSrc</text>
+
+      <!-- ALUSrc Mux -->
+      <polygon points="442,198 466,210 466,254 442,266" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="453" y="222" text-anchor="middle" font-size="9.5" fill="#1e293b">0</text>
+      <text x="453" y="252" text-anchor="middle" font-size="9.5" fill="#1e293b">1</text>
+      <text x="454" y="191" text-anchor="middle" font-size="9" fill="#475569">ALUSrc</text>
+
+      <!-- Branch Adder -->
+      <rect x="488" y="88" width="84" height="36" rx="4" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+      <text x="530" y="105" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0c4a6e">PCTarget</text>
+      <text x="530" y="118" text-anchor="middle" font-size="9" fill="#0369a1">PC + ImmExt</text>
+
+      <!-- ALU -->
+      <polygon points="502,152 558,174 558,236 502,258 502,218 518,205 502,192" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="535" y="209" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">ALU</text>
+      <text x="562" y="185" font-size="8.5" fill="#475569">Zero</text>
+
+      <!-- Data Memory -->
+      <rect x="630" y="156" width="96" height="106" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.7"/>
+      <text x="678" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Data</text>
+      <text x="678" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">Memory</text>
+      <text x="678" y="168" text-anchor="middle" font-size="8.5" fill="#475569">WE (MemWrite)</text>
+      <text x="636" y="206" font-size="9" fill="#475569">A</text>
+      <text x="636" y="248" font-size="9" fill="#475569">WD</text>
+      <text x="706" y="206" font-size="9" fill="#475569">RD</text>
+
+      <!-- ResultSrc Mux -->
+      <polygon points="770,164 798,178 798,242 770,256" fill="#f8fafc" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="783" y="185" text-anchor="middle" font-size="9" fill="#1e293b">00</text>
+      <text x="783" y="209" text-anchor="middle" font-size="9" fill="#1e293b">01</text>
+      <text x="783" y="233" text-anchor="middle" font-size="9" fill="#1e293b">10</text>
+      <text x="784" y="156" text-anchor="middle" font-size="9" fill="#475569">ResultSrc</text>
+
+      <!-- Baseline Wires -->
+      <g fill="none" stroke="#1e293b" stroke-width="1.5">
+        <!-- PC mux to PC -->
+        <line x1="58" y1="192" x2="76" y2="192" marker-end="url(#arr-blk)"/>
+        <!-- PC to IMEM & PC+4 & Branch Adder -->
+        <line x1="116" y1="192" x2="142" y2="192" marker-end="url(#arr-blk)"/>
+        <polyline points="124,192 124,106 130,106" marker-end="url(#arr-blk)"/>
+        <polyline points="124,106 124,80 472,80 472,98 486,98" marker-end="url(#arr-blk)"/>
+        <!-- PC+4 back to PC mux 0 & ResultSrc 10 -->
+        <polyline points="198,106 218,106 218,52 18,52 18,176 34,176" marker-end="url(#arr-blk)"/>
+        <polyline points="218,52 752,52 752,230 768,230" marker-end="url(#arr-blk)"/>
+        <!-- PCTarget back to PC mux 1 -->
+        <polyline points="572,106 592,106 592,16 10,16 10,208 34,208" marker-end="url(#arr-blk)"/>
+        <!-- IMEM to RF & Extend -->
+        <line x1="228" y1="192" x2="262" y2="192"/>
+        <polyline points="262,158 262,308 292,308" marker-end="url(#arr-blk)"/>
+        <line x1="262" y1="158" x2="282" y2="158" marker-end="url(#arr-blk)"/>
+        <line x1="262" y1="182" x2="282" y2="182" marker-end="url(#arr-blk)"/>
+        <line x1="262" y1="210" x2="282" y2="210" marker-end="url(#arr-blk)"/>
+        <!-- RD1 to ALU A -->
+        <line x1="398" y1="164" x2="500" y2="164" marker-end="url(#arr-blk)"/>
+        <!-- RD2 to ALUSrc 0 and DMEM WD -->
+        <line x1="398" y1="218" x2="440" y2="218" marker-end="url(#arr-blk)"/>
+        <polyline points="420,218 420,280 606,280 606,245 628,245" marker-end="url(#arr-blk)"/>
+        <!-- Extend to ALUSrc 1 and Branch Adder -->
+        <polyline points="390,308 430,308 430,248 440,248" marker-end="url(#arr-blk)"/>
+        <polyline points="430,248 430,114 486,114" marker-end="url(#arr-blk)"/>
+        <!-- ALUSrc to ALU B -->
+        <line x1="466" y1="232" x2="500" y2="232" marker-end="url(#arr-blk)"/>
+        <!-- ALU Result to DMEM A & ResultSrc 00 -->
+        <line x1="558" y1="205" x2="628" y2="205" marker-end="url(#arr-blk)"/>
+        <polyline points="592,205 592,144 744,144 744,182 768,182" marker-end="url(#arr-blk)"/>
+        <!-- DMEM RD to ResultSrc 01 -->
+        <line x1="726" y1="205" x2="768" y2="205" marker-end="url(#arr-blk)"/>
+        <!-- Result bus back to RF WD3 -->
+        <polyline points="798,210 834,210 834,368 250,368 250,236 282,236" marker-end="url(#arr-blk)"/>
+      </g>
+      <text x="572" y="220" font-size="8.5" fill="#475569">ALUResult</text>
+      <text x="536" y="275" font-size="8.5" fill="#475569">WriteData</text>
+      <text x="804" y="204" font-size="8.5" fill="#475569">Result</text>
+
+      <!-- Open drawing margin label -->
+      <text x="645" y="346" font-size="9.5" fill="#94a3b8" font-style="italic">(Open space for added registers / gates / muxes)</text>
+      ${extraRed}
+    </svg>`;
   }
 
-  function compileC(rawCode, fnName) {
-    try {
-      const jsSrc = transpileEmbeddedC(rawCode, fnName);
-      const factory = new Function('__guard', 'mmio_read', 'mmio_write', 'vga_write', 'HEX_LUT', jsSrc);
-      factory(() => {}, () => 0, () => {}, () => {}, []);
-      return { ok: true, factory };
-    } catch (err) {
-      return { ok: false, error: `Compilation Error: ${err.message}` };
-    }
+  function multicycleCombinedSvg(extraRed = '') {
+    return `<svg viewBox="0 0 900 500" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="m-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+        </marker>
+        <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+      </defs>
+      <rect width="900" height="500" fill="#ffffff"/>
+      <text x="14" y="18" font-size="11.5" font-weight="700" fill="#334155">Multicycle RISC-V Datapath (Top) &amp; Main FSM S0–S10 (Bottom) — Use words for ALUControl / ImmSrc</text>
+
+      <!-- TOP HALF: MULTICYCLE DATAPATH (y: 26..240) -->
+      <rect x="26" y="100" width="32" height="46" rx="3" fill="#eff6ff" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="42" y="127" text-anchor="middle" font-size="10.5" font-weight="700">PC</text>
+
+      <polygon points="74,98 92,106 92,138 74,146" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+      <text x="83" y="116" text-anchor="middle" font-size="8.5">0</text>
+      <text x="83" y="136" text-anchor="middle" font-size="8.5">1</text>
+      <text x="83" y="92" text-anchor="middle" font-size="8" fill="#475569">AdrSrc</text>
+
+      <rect x="112" y="88" width="76" height="72" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="150" y="118" text-anchor="middle" font-size="10" font-weight="700">Instr/Data</text>
+      <text x="150" y="132" text-anchor="middle" font-size="10" font-weight="700">Memory</text>
+
+      <!-- OldPC / Instr / Data non-arch regs -->
+      <rect x="210" y="50" width="42" height="28" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="231" y="68" text-anchor="middle" font-size="9" font-weight="700" fill="#713f12">OldPC</text>
+
+      <rect x="210" y="92" width="42" height="36" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="231" y="114" text-anchor="middle" font-size="9.5" font-weight="700" fill="#713f12">Instr</text>
+
+      <rect x="210" y="156" width="42" height="32" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="231" y="176" text-anchor="middle" font-size="9.5" font-weight="700" fill="#713f12">Data</text>
+
+      <!-- Register File -->
+      <rect x="284" y="84" width="90" height="80" rx="4" fill="#f1f5f9" stroke="#1e293b" stroke-width="1.5"/>
+      <text x="329" y="122" text-anchor="middle" font-size="10" font-weight="700">Register</text>
+      <text x="329" y="135" text-anchor="middle" font-size="10" font-weight="700">File</text>
+      <text x="289" y="102" font-size="8" fill="#475569">A1[19:15]</text>
+      <text x="289" y="120" font-size="8" fill="#475569">A2[24:20]</text>
+      <text x="289" y="138" font-size="8" fill="#475569">A3[11:7]</text>
+
+      <!-- Extend -->
+      <rect x="290" y="182" width="84" height="34" rx="4" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+      <text x="332" y="198" text-anchor="middle" font-size="9.5" font-weight="700">Extend</text>
+      <text x="332" y="210" text-anchor="middle" font-size="7.8" fill="#475569">ImmSrc · [31:7]</text>
+
+      <!-- A / WriteData Regs -->
+      <rect x="404" y="88" width="32" height="32" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="420" y="108" text-anchor="middle" font-size="10" font-weight="700" fill="#713f12">A</text>
+      <rect x="404" y="132" width="32" height="32" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="420" y="152" text-anchor="middle" font-size="8.5" font-weight="700" fill="#713f12">WD</text>
+
+      <!-- ALUSrcA Mux -->
+      <polygon points="478,66 502,76 502,116 478,126" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+      <text x="490" y="82" text-anchor="middle" font-size="8">00</text>
+      <text x="490" y="98" text-anchor="middle" font-size="8">01</text>
+      <text x="490" y="114" text-anchor="middle" font-size="8">10</text>
+      <text x="490" y="58" text-anchor="middle" font-size="8" fill="#475569">ALUSrcA</text>
+
+      <!-- ALUSrcB Mux -->
+      <polygon points="478,134 502,144 502,190 478,200" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+      <text x="490" y="150" text-anchor="middle" font-size="8">00</text>
+      <text x="490" y="167" text-anchor="middle" font-size="8">01</text>
+      <text x="490" y="184" text-anchor="middle" font-size="8">10</text>
+      <text x="462" y="186" text-anchor="end" font-size="8.5" font-weight="700" fill="#475569">4</text>
+      <text x="490" y="131" text-anchor="middle" font-size="8" fill="#475569">ALUSrcB</text>
+
+      <!-- ALU -->
+      <polygon points="534,88 584,108 584,162 534,182 534,148 548,135 534,122" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>
+      <text x="564" y="139" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">ALU</text>
+      <text x="588" y="116" font-size="8" fill="#475569">Zero</text>
+
+      <!-- ALUOut Reg -->
+      <rect x="620" y="118" width="46" height="34" rx="3" fill="#fef9c3" stroke="#854d0e" stroke-width="1.3"/>
+      <text x="643" y="139" text-anchor="middle" font-size="9" font-weight="700" fill="#713f12">ALUOut</text>
+
+      <!-- ResultSrc Mux -->
+      <polygon points="712,110 738,122 738,176 712,188" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+      <text x="725" y="129" text-anchor="middle" font-size="8">00</text>
+      <text x="725" y="149" text-anchor="middle" font-size="8">01</text>
+      <text x="725" y="169" text-anchor="middle" font-size="8">10</text>
+      <text x="725" y="103" text-anchor="middle" font-size="8" fill="#475569">ResultSrc</text>
+
+      <!-- Datapath Wires -->
+      <g fill="none" stroke="#1e293b" stroke-width="1.3">
+        <line x1="58" y1="114" x2="72" y2="114" marker-end="url(#m-blk)"/>
+        <polyline points="64,114 64,64 208,64" marker-end="url(#m-blk)"/>
+        <polyline points="64,64 64,40 462,40 462,78 476,78" marker-end="url(#m-blk)"/>
+        <line x1="92" y1="122" x2="110" y2="122" marker-end="url(#m-blk)"/>
+        <line x1="188" y1="110" x2="208" y2="110" marker-end="url(#m-blk)"/>
+        <polyline points="198,110 198,172 208,172" marker-end="url(#m-blk)"/>
+        <polyline points="252,64 452,64 452,95 476,95" marker-end="url(#m-blk)"/>
+        <line x1="252" y1="110" x2="282" y2="110" marker-end="url(#m-blk)"/>
+        <polyline points="268,110 268,198 288,198" marker-end="url(#m-blk)"/>
+        <line x1="374" y1="104" x2="402" y2="104" marker-end="url(#m-blk)"/>
+        <line x1="374" y1="148" x2="402" y2="148" marker-end="url(#m-blk)"/>
+        <line x1="436" y1="108" x2="476" y2="108" marker-end="url(#m-blk)"/>
+        <line x1="436" y1="148" x2="476" y2="148" marker-end="url(#m-blk)"/>
+        <polyline points="374,198 462,198 462,165 476,165" marker-end="url(#m-blk)"/>
+        <line x1="464" y1="182" x2="476" y2="182" marker-end="url(#m-blk)"/>
+        <line x1="502" y1="100" x2="532" y2="100" marker-end="url(#m-blk)"/>
+        <line x1="502" y1="166" x2="532" y2="166" marker-end="url(#m-blk)"/>
+        <line x1="584" y1="135" x2="618" y2="135" marker-end="url(#m-blk)"/>
+        <polyline points="602,135 602,170 710,170" marker-end="url(#m-blk)"/>
+        <line x1="666" y1="130" x2="710" y2="130" marker-end="url(#m-blk)"/>
+        <polyline points="252,172 264,172 264,228 696,228 696,150 710,150" marker-end="url(#m-blk)"/>
+        <polyline points="738,148 770,148 770,238 14,238 14,122 24,122" marker-end="url(#m-blk)"/>
+      </g>
+      <text x="744" y="143" font-size="8.5" fill="#475569">Result</text>
+
+      <!-- Divider -->
+      <line x1="12" y1="250" x2="888" y2="250" stroke="#cbd5e1" stroke-dasharray="5,4"/>
+
+      <!-- BOTTOM HALF: BASELINE FSM (y: 260..490) -->
+      <g font-size="8.5" text-anchor="middle">
+        <!-- S0 -->
+        <ellipse cx="115" cy="296" rx="68" ry="30" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="115" y="284" font-weight="700" font-size="9.5">S0: Fetch</text>
+        <text x="115" y="296">AdrSrc=0, IRWrite</text>
+        <text x="115" y="307">ALUSrcA=00, B=10, PCUpdate</text>
+
+        <!-- S1 -->
+        <ellipse cx="290" cy="296" rx="64" ry="28" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5"/>
+        <text x="290" y="286" font-weight="700" font-size="9.5">S1: Decode</text>
+        <text x="290" y="298">ALUSrcA=01, B=01</text>
+        <text x="290" y="309">ALUOp=00 (OldPC+Imm)</text>
+
+        <!-- S2 -->
+        <ellipse cx="95" cy="382" rx="58" ry="24" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+        <text x="95" y="376" font-weight="700" font-size="9">S2: MemAdr</text>
+        <text x="95" y="388">A=10, B=01 (lw/sw)</text>
+
+        <!-- S3 & S4 -->
+        <ellipse cx="62" cy="456" rx="46" ry="20" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+        <text x="62" y="454" font-weight="700" font-size="8.5">S3: MemRead</text>
+        <text x="62" y="465">AdrSrc=1</text>
+
+        <ellipse cx="168" cy="456" rx="46" ry="20" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+        <text x="168" y="454" font-weight="700" font-size="8.5">S4: MemWB</text>
+        <text x="168" y="465">Res=01, RegW</text>
+
+        <!-- S6 -->
+        <ellipse cx="242" cy="382" rx="54" ry="24" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4"/>
+        <text x="242" y="376" font-weight="700" font-size="9">S6: ExecuteR</text>
+        <text x="242" y="388">A=10, B=00</text>
+
+        <!-- S7 -->
+        <ellipse cx="288" cy="456" rx="50" ry="20" fill="#f8fafc" stroke="#1e293b" stroke-width="1.3"/>
+        <text x="288" y="454" font-weight="700" font-size="8.5">S7: ALUWB</text>
+        <text x="288" y="465">Res=00, RegW</text>
+
+        <!-- S10: BEQ -->
+        <ellipse cx="772" cy="382" rx="74" ry="26" fill="#f1f5f9" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <text x="772" y="376" font-weight="700" font-size="9">S10: BEQ (op=1100011)</text>
+        <text x="772" y="389" fill="#64748b">(signal values hidden)</text>
+      </g>
+
+      <!-- FSM Baseline Arrows -->
+      <g fill="none" stroke="#1e293b" stroke-width="1.3">
+        <line x1="183" y1="296" x2="224" y2="296" marker-end="url(#m-blk)"/>
+        <line x1="234" y1="312" x2="140" y2="362" marker-end="url(#m-blk)"/>
+        <line x1="274" y1="324" x2="250" y2="356" marker-end="url(#m-blk)"/>
+        <line x1="352" y1="308" x2="704" y2="368" marker-end="url(#m-blk)"/>
+        <line x1="80" y1="406" x2="68" y2="434" marker-end="url(#m-blk)"/>
+        <line x1="108" y1="456" x2="120" y2="456" marker-end="url(#m-blk)"/>
+        <line x1="254" y1="406" x2="274" y2="434" marker-end="url(#m-blk)"/>
+      </g>
+      <text x="530" y="328" font-size="8.5" fill="#475569">op = 1100011 (beq)</text>
+      <text x="520" y="425" font-size="10" fill="#94a3b8" font-style="italic">(Draw new FSM state(s), transition condition &amp; return arrow to S0 here)</text>
+      ${extraRed}
+    </svg>`;
   }
 
-  const HEX_LUT = [0x3F,0x06,0x5B,0x4F,0x66,0x6D,0x7D,0x07,0x7F,0x6F,0x77,0x7C,0x39,0x5E,0x79,0x71];
+  function fsmOnlyBaseSvg(extraRed = '') {
+    return `<svg viewBox="0 0 900 370" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="f-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+        </marker>
+        <marker id="f-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+      </defs>
+      <rect width="900" height="370" fill="#ffffff"/>
+      <text x="16" y="22" font-size="12" font-weight="700" fill="#334155">Multicycle Main FSM Canvas — Draw New States Branching from S1: Decode &amp; Reusing S7: ALUWB</text>
 
-  function runC(factory, args, initMMIO) {
-    let steps = 0;
-    const __guard = () => { if (++steps > 10000) throw new Error('Infinite loop detected (exceeded 10,000 iterations).'); };
-    const mmio = Object.assign({ 0xFF200000: 0, 0xFF200020: 0, 0xFF200040: 0, 0xFF200050: 0, 0xFF20005C: 0 }, initMMIO || {});
-    const vga = new Map(); // key = "x,y" -> color
+      <!-- S0 -->
+      <rect x="28" y="148" width="144" height="68" rx="10" fill="#1e3a8a" stroke="#1e3a8a"/>
+      <text x="100" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">S0: Fetch</text>
+      <text x="100" y="187" text-anchor="middle" font-size="9.5" fill="#dbeafe">Instr &lt;= Mem[PC]</text>
+      <text x="100" y="202" text-anchor="middle" font-size="9.5" fill="#dbeafe">OldPC &lt;= PC; PC &lt;= PC+4</text>
 
-    const mmio_read = (addr) => (mmio[addr >>> 0] || 0) >>> 0;
-    const mmio_write = (addr, val) => {
-      const a = addr >>> 0;
-      const v = val >>> 0;
-      if (a === 0xFF20005C) {
-        // KEY Edgecapture: Write-1-to-Clear (W1C)!
-        mmio[a] = (mmio[a] || 0) & (~v >>> 0);
-      } else {
-        mmio[a] = v;
-      }
-    };
-    const vga_write = (x, y, color) => {
-      vga.set(`${x},${y}`, color & 0xFFFF);
-    };
+      <!-- S1 -->
+      <rect x="210" y="148" width="152" height="68" rx="10" fill="#0f766e" stroke="#0f766e"/>
+      <text x="286" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">S1: Decode</text>
+      <text x="286" y="187" text-anchor="middle" font-size="9.5" fill="#ccfbf1">A &lt;= RD1; WD &lt;= RD2</text>
+      <text x="286" y="202" text-anchor="middle" font-size="9.5" fill="#ccfbf1">ALUOut &lt;= OldPC + Imm</text>
 
-    try {
-      const fn = factory(__guard, mmio_read, mmio_write, vga_write, HEX_LUT);
-      const ret = fn(...args);
-      return { ok: true, ret, mmio, vga };
-    } catch (err) {
-      return { ok: false, error: `Runtime Error: ${err.message}`, mmio, vga };
+      <!-- Existing S7: ALUWB -->
+      <rect x="708" y="148" width="160" height="68" rx="10" fill="#0f766e" stroke="#0f766e"/>
+      <text x="788" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Existing S7: ALUWB</text>
+      <text x="788" y="187" text-anchor="middle" font-size="9.5" fill="#ccfbf1">ResultSrc=00, RegWrite=1</text>
+      <text x="788" y="202" text-anchor="middle" font-size="9.5" fill="#ccfbf1">Reg[rd] &lt;= ALUOut → S0</text>
+
+      <line x1="172" y1="182" x2="208" y2="182" stroke="#1e293b" stroke-width="2" marker-end="url(#f-blk)"/>
+      <polyline points="788,148 788,52 100,52 100,146" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#f-blk)"/>
+      <text x="445" y="45" text-anchor="middle" font-size="9.5" fill="#64748b">Unconditional return to S0: Fetch</text>
+
+      <rect x="392" y="76" width="286" height="264" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6,4"/>
+      <text x="535" y="212" text-anchor="middle" font-size="10.5" fill="#94a3b8" font-style="italic">Draw S12 &amp; S13 bubbles + Moore outputs here</text>
+      ${extraRed}
+    </svg>`;
+  }
+
+  function pipelineGridBaseSvg(instrs, cycles, extraRed = '') {
+    const rowH = 54;
+    const topY = 58;
+    const leftW = 196;
+    const colW = Math.floor((880 - leftW) / cycles);
+    const totalH = topY + instrs.length * rowH + 34;
+
+    let cells = '';
+    for (let c = 0; c < cycles; c++) {
+      const x = leftW + c * colW;
+      cells += `<rect x="${x}" y="28" width="${colW}" height="30" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>`;
+      cells += `<text x="${x + colW / 2}" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">C${c + 1}</text>`;
     }
+    for (let r = 0; r < instrs.length; r++) {
+      const y = topY + r * rowH;
+      cells += `<rect x="14" y="${y}" width="${leftW - 14}" height="${rowH}" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>`;
+      cells += `<text x="24" y="${y + 32}" font-size="11.5" font-weight="700" font-family="Consolas, monospace" fill="#0f172a">${esc(instrs[r])}</text>`;
+      for (let c = 0; c < cycles; c++) {
+        const x = leftW + c * colW;
+        cells += `<rect x="${x}" y="${y}" width="${colW}" height="${rowH}" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>`;
+      }
+    }
+
+    return `<svg viewBox="0 0 900 ${totalH}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, Segoe UI, Arial, sans-serif">
+      <defs>
+        <marker id="p-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+        </marker>
+        <marker id="p-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803d"/>
+        </marker>
+      </defs>
+      <rect width="900" height="${totalH}" fill="#ffffff"/>
+      <text x="16" y="18" font-size="11.5" font-weight="700" fill="#334155">5-Stage RISC-V Pipeline Cycle Grid — Fill F / D / E / M / W, Stalls (D*/F*), FLUSH &amp; Forwarding Arrows</text>
+      <rect x="14" y="28" width="${leftW - 14}" height="30" fill="#1e3a8a" stroke="#1e3a8a"/>
+      <text x="${14 + (leftW - 14) / 2}" y="47" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">RISC-V Instruction</text>
+      ${cells}
+      ${extraRed}
+    </svg>`;
+  }
+
+  function pipeStageBox(colIdx, rowIdx, label, cycles, kind = 'normal') {
+    const leftW = 196;
+    const colW = Math.floor((880 - leftW) / cycles);
+    const rowH = 54;
+    const topY = 58;
+    const x = leftW + colIdx * colW + 6;
+    const y = topY + rowIdx * rowH + 10;
+    const w = colW - 12;
+    const h = 34;
+    const palette = {
+      F: ['#334155', '#fff', '#334155'],
+      D: ['#0f766e', '#fff', '#0f766e'],
+      E: ['#1d4ed8', '#fff', '#1d4ed8'],
+      M: ['#d97706', '#fff', '#d97706'],
+      W: ['#1e3a8a', '#fff', '#1e3a8a'],
+      stall: ['#fef3c7', '#92400e', '#d97706'],
+      flush: ['#fee2e2', '#b91c1c', '#dc2626']
+    };
+    const [fill, fg, stroke] = palette[kind] || palette[label] || ['#f1f5f9', '#0f172a', '#64748b'];
+    const dash = (kind === 'stall' || kind === 'flush') ? ' stroke-dasharray="4,2"' : '';
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.6"${dash}/><text x="${x + w / 2}" y="${y + 21}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${fg}">${label}</text>`;
   }
 
   /* =========================================================================
-     2. THE 6 FIXED BARE-METAL EMBEDDED C PROBLEMS
+     2. QUESTION BANK (8 HIGH-YIELD TEST 6 QUESTIONS)
      ========================================================================= */
-  const PROBLEMS = [
+  const QUESTIONS = [
     {
-      num: 1, id: 'Q1', filename: 'bit_ops.c', fnName: 'bit_ops',
-      title: 'Register Bit Manipulation (Set, Clear & Toggle)', topic: 'Bitwise C Formulas',
-      sig: 'int bit_ops(int val, int pos)',
-      specHtml: `<p>Write a C function <code class="inline">bit_ops(int val, int pos)</code> that performs three classic embedded register operations in order on <code class="inline">val</code> and returns the result:</p>
+      id: 'Q1',
+      num: 1,
+      type: 'short-answer',
+      badge: 'Short Answer · Real Test 6 Q1',
+      topic: 'Branch Prediction (Ch. 7D)',
+      points: 6,
+      title: 'Branch Prediction: Pipelined vs. Multi-Cycle CPU',
+      promptHtml: `<p>Answer the two sub-questions below concisely (<strong>use up to ~40 words for each response</strong>, matching the CPEN 211 Test 6 limit):</p>
+        <div class="exam-tip"><strong>Test 6 Tip:</strong> State the exact microarchitectural mechanism (speculative fetch &amp; flush penalty vs. single instruction in flight) rather than vague statements.</div>`,
+      subPrompts: [
+        { key: 'a', label: '(a) Why is branch prediction important in a pipelined CPU? (3 pts)', maxWords: 40 },
+        { key: 'b', label: '(b) Is branch prediction important in a multi-cycle CPU? Why or why not? (3 pts)', maxWords: 40 }
+      ],
+      rubricChecklist: [
+        '(a) 3 pts: Mentions speculative fetching before branch resolves in Execute/Decode AND that misprediction flushes wrong-path instructions (2-cycle penalty), hurting CPI/throughput.',
+        '(b) 3 pts: Clearly answers NO — a multi-cycle CPU only executes one instruction at a time and does not fetch the next instruction until the branch finishes updating PC (no speculation, zero flush penalty).'
+      ],
+      rubricOptions: [0, 2, 3, 4, 6],
+      explainEn: `<strong>(a) Model Answer (~33 words):</strong> In a pipelined CPU, instructions are speculatively fetched before a branch resolves in Execute. Branch prediction guesses the outcome/target early to avoid flushing wrong-path instructions (2-cycle penalty) and keep CPI near 1.<br><br>
+        <strong>(b) Model Answer (~32 words):</strong> No. A multi-cycle CPU executes only one instruction at a time and fetches the next instruction only after the branch finishes updating PC, so there is no speculative fetch or flush penalty.`,
+      explainCn: `<strong>(a) 参考要点：</strong>五级管线会在分支尚未于 E 阶段算出结果前就推测取指（speculative fetch）；若预测错误需冲刷 2 条推测指令（2 周期惩罚），严重拉高 CPI，因此分支预测至关重要。<br>
+        <strong>(b) 参考要点：</strong><strong>不重要（No）</strong>。多周期 CPU 同一时间只执行一条指令，必须等当前分支在 S10 更新完 PC 后才回到 S0 取下一条指令，不存在推测取指，也没有控制冒险冲刷惩罚。`
+    },
+    {
+      id: 'Q2',
+      num: 2,
+      type: 'draw',
+      badge: 'Draw · Single-Cycle (Real Test 6 Q2)',
+      topic: 'Single-Cycle MMIO Hardware (Ch. 7A)',
+      points: 8,
+      title: 'Add a 1-Bit Output Register LEDR (Addr 0x8) to Single-Cycle CPU',
+      promptHtml: `<p>Draw the required <strong>datapath and control logic</strong> directly on the Single-Cycle schematic below to add a <strong>1-bit output register named <code class="inline">LEDR</code></strong>.</p>
         <ul>
-          <li><strong>Set</strong> bit <code class="inline">pos</code> to 1.</li>
-          <li><strong>Clear</strong> bit <code class="inline">0</code> to 0.</li>
-          <li><strong>Toggle</strong> bit <code class="inline">3</code>.</li>
+          <li>A <code class="inline">sw</code> instruction with data memory address <code class="inline">0x8</code> (assume a 4-bit address <code class="inline">ALUResult[3:0] = 4'b1000</code> for simplicity) must write <strong>both</strong> Data Memory and <code class="inline">LEDR</code>.</li>
+          <li>Clearly label the flip-flop inputs (<code class="inline">CLK</code>, <code class="inline">D</code>, <code class="inline">EN</code>), bit slice (<code class="inline">WriteData[0]</code>), and address-decoding logic gates.</li>
         </ul>`,
-      starter: `int bit_ops(int val, int pos) {
-    // 1. Set bit pos
-    // 2. Clear bit 0
-    // 3. Toggle bit 3
-    return val;
-}`,
-      solution: `int bit_ops(int val, int pos) {
-    val = val | (1 << pos);
-    val = val & ~(1 << 0);
-    val = val ^ (1 << 3);
-    return val;
-}`,
-      explainEn: 'Use the 3 standard MMIO bit idioms: Set (| (1<<pos)), Clear (& ~(1<<0)), Toggle (^ (1<<3)).',
-      explainCn: '嵌入式位操作三大公式：置 1 用 | (1<<pos)，清 0 用 & ~(1<<0)，翻轉用 ^ (1<<3)。',
-      suites: [
-        { name: 'Test 1: Basic Set/Clear/Toggle', pts: 2, cases: [{ v: 0x01, p: 2, exp: 0x0C }] },
-        { name: 'Test 2: Toggle Bit 3 Off', pts: 3, cases: [{ v: 0x09, p: 4, exp: 0x10 }] },
-        { name: 'Test 3: Edge Bit Positions (pos=0, pos=3)', pts: 4, cases: [{ v: 0x00, p: 0, exp: 0x08 }, { v: 0xFF, p: 3, exp: 0xF6 }] }
+      bgSvg: singleCycleBaseSvg(),
+      solSvg: singleCycleBaseSvg(`
+        <!-- Red-Pen Solution: 1-bit LEDR DFF + Address Comparator + AND gate -->
+        <g stroke="#dc2626" fill="none" stroke-width="2.1">
+          <!-- Tap ALUResult[3:0] -->
+          <circle cx="592" cy="205" r="3.5" fill="#dc2626"/>
+          <polyline points="592,205 592,316 626,316" marker-end="url(#arr-red)"/>
+          <!-- Comparator box A[3:0] == 4'b1000 -->
+          <rect x="628" y="300" width="92" height="32" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <!-- Tap MemWrite -->
+          <polyline points="540,56 678,56 678,154"/>
+          <circle cx="678" cy="116" r="3.5" fill="#dc2626"/>
+          <polyline points="678,116 742,116 742,304 748,304" marker-end="url(#arr-red)"/>
+          <!-- AND gate -->
+          <path d="M 750,296 L 768,296 A 14,14 0 0,1 768,324 L 750,324 Z" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+          <line x1="720" y1="316" x2="748" y2="316" marker-end="url(#arr-red)"/>
+          <!-- LEDR 1-bit Reg -->
+          <rect x="812" y="294" width="66" height="58" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <polygon points="838,352 845,343 852,352" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+          <!-- AND out to LEDR EN -->
+          <line x1="782" y1="310" x2="810" y2="310" marker-end="url(#arr-red)"/>
+          <!-- WriteData[0] to LEDR D -->
+          <circle cx="606" cy="280" r="3.5" fill="#dc2626"/>
+          <polyline points="606,280 606,342 810,342" marker-end="url(#arr-red)"/>
+          <!-- LEDR output -->
+          <line x1="878" y1="322" x2="896" y2="322" marker-end="url(#arr-red)"/>
+        </g>
+        <g font-size="9" font-weight="700" fill="#b91c1c">
+          <text x="674" y="314" text-anchor="middle">A[3:0] == 4'b1000</text>
+          <text x="674" y="326" text-anchor="middle" font-size="7.8">(A3 &amp; ~A2 &amp; ~A1 &amp; ~A0)</text>
+          <text x="765" y="313" text-anchor="middle" font-size="8.5">&amp;</text>
+          <text x="845" y="318" text-anchor="middle" font-size="11">LEDR</text>
+          <text x="845" y="331" text-anchor="middle" font-size="8">1-bit DFF</text>
+          <text x="816" y="313" font-size="8">EN</text>
+          <text x="816" y="344" font-size="8">D</text>
+          <text x="845" y="363" text-anchor="middle" font-size="8">CLK</text>
+          <text x="692" y="354">WriteData[0] (1-bit)</text>
+          <text x="745" y="110">MemWrite</text>
+        </g>
+      `),
+      rubricChecklist: [
+        '2 pts: 1-bit D flip-flop named LEDR with CLK, D, EN, and 1-bit output clearly drawn.',
+        '2 pts: Data input D wired from WriteData[0] (bit 0 of RD2 / Data Memory WD).',
+        '2 pts: Address decoder checks ALUResult[3:0] == 4\'b1000 (i.e. A[3] & ~A[2] & ~A[1] & ~A[0]).',
+        '2 pts: Enable logic LEDR_EN = MemWrite & (A[3:0] == 0x8), while Data Memory WE stays connected to MemWrite so BOTH are written.'
       ],
-      runCase(factory, tc) {
-        const r = runC(factory, [tc.v, tc.p], null);
-        if (!r.ok) return { pass: false, input: `val=${toHex(tc.v,2)}, pos=${tc.p}`, expected: toHex(tc.exp,2), actual: 'ERROR', error: r.error };
-        const act = r.ret & 0xFF;
-        return { pass: act === tc.exp, input: `val=${toHex(tc.v,2)}, pos=${tc.p}`, expected: toHex(tc.exp,2), actual: toHex(act,2) };
-      }
+      rubricOptions: [0, 2, 4, 6, 8],
+      explainEn: `<strong>Key Design:</strong> Memory-mapped I/O uses address decoding gated by <code class="inline">MemWrite</code>. Because <code class="inline">sw</code> to <code class="inline">0x8</code> must write <em>both</em> Data Memory and <code class="inline">LEDR</code>, do NOT disable Data Memory's <code class="inline">WE</code>! Simply tap <code class="inline">ALUResult[3:0]</code> into a comparator (<code class="inline">A[3] &amp; ~A[2] &amp; ~A[1] &amp; ~A[0]</code>), AND it with <code class="inline">MemWrite</code> to drive <code class="inline">LEDR.EN</code>, and wire <code class="inline">WriteData[0]</code> to <code class="inline">LEDR.D</code>.`,
+      explainCn: `<strong>核心思路：</strong>单周期添加内存映射输出寄存器 <code class="inline">LEDR</code> 时，题目要求地址 <code class="inline">0x8</code> 同时写入 Data Memory 与 LEDR，因此 <strong>Data Memory 的 WE 保持直连 MemWrite</strong>；新增 1-bit 触发器 <code class="inline">LEDR</code>，其 <code class="inline">D = WriteData[0]</code>，<code class="inline">EN = MemWrite &amp; (ALUResult[3:0] == 4'b1000)</code>，接上 <code class="inline">CLK</code> 即可。`
     },
     {
-      num: 2, id: 'Q2', filename: 'update_leds.c', fnName: 'update_leds',
-      title: 'MMIO Switch-to-LEDR Driver (0xFF200040 -> 0xFF200000)', topic: 'MMIO Read/Write',
-      sig: 'void update_leds(void)',
-      specHtml: `<p>Read the 10-bit switches from <code class="inline">SW_BASE = 0xFF200040</code> using <code class="inline">mmio_read(0xFF200040)</code>, mask the lower 4 bits (<code class="inline">&amp; 0xF</code>), shift left by 2 bits, and write the result to <code class="inline">LEDR_BASE = 0xFF200000</code> using <code class="inline">mmio_write(0xFF200000, val)</code>.</p>`,
-      starter: `#define LEDR_BASE 0xFF200000
-#define SW_BASE   0xFF200040
-
-void update_leds(void) {
-    // Read SW, mask low 4 bits, shift left 2, write to LEDR
-}`,
-      solution: `#define LEDR_BASE 0xFF200000
-#define SW_BASE   0xFF200040
-
-void update_leds(void) {
-    int sw = mmio_read(SW_BASE);
-    int out = (sw & 0xF) << 2;
-    mmio_write(LEDR_BASE, out);
-}`,
-      explainEn: 'Mask SW with 0xF to isolate SW[3:0], shift left by 2 to align to LEDR[5:2], and write to 0xFF200000.',
-      explainCn: '讀取 SW 後以 & 0xF 取出低 4 位，左移 2 位後寫入 LEDR (0xFF200000)。',
-      suites: [
-        { name: 'Test 1: Low Nibble Only', pts: 2, cases: [{ sw: 0x005, exp: 0x014 }] },
-        { name: 'Test 2: Upper Switch Bits Ignored', pts: 3, cases: [{ sw: 0x3F3, exp: 0x00C }] },
-        { name: 'Test 3: Zero & All-Ones', pts: 4, cases: [{ sw: 0x3F0, exp: 0x000 }, { sw: 0x3FF, exp: 0x03C }] }
+      id: 'Q3',
+      num: 3,
+      type: 'draw-ctrl',
+      badge: 'Draw + Control Table · Single-Cycle',
+      topic: 'Adding jalr to Single-Cycle (Workbook P1.3)',
+      points: 8,
+      title: 'Single-Cycle Datapath & Main Decoder for jalr rd, imm(rs1)',
+      promptHtml: `<p>Modify the Single-Cycle schematic to support <code class="inline">jalr rd, imm(rs1)</code> (<code class="inline">op = 1100111</code>): <code class="inline">Reg[rd] &lt;= PC + 4</code> and <code class="inline">PC &lt;= {ALUResult[31:1], 1'b0}</code>.</p>
+        <ol>
+          <li><strong>Draw on the schematic (4 pts):</strong> Expand the PC Mux to 3:1, label all port numbers (<code class="inline">00/01/10</code>), wire <code class="inline">{ALUResult[31:1], 1'b0}</code> into port <code class="inline">10</code>, and label <code class="inline">PCSrc[1:0]</code>.</li>
+          <li><strong>Fill in the Main Decoder row below (4 pts, auto-graded):</strong> Enter exact binary values (<code class="inline">0</code>, <code class="inline">1</code>, <code class="inline">00</code>, <code class="inline">10</code>, etc.).</li>
+        </ol>`,
+      bgSvg: singleCycleBaseSvg(),
+      solSvg: singleCycleBaseSvg(`
+        <g stroke="#dc2626" fill="none" stroke-width="2.2">
+          <!-- Expand PC Mux to 3:1 -->
+          <polygon points="32,150 62,165 62,235 32,250" fill="#fef2f2" stroke="#dc2626" stroke-width="2.1"/>
+          <!-- Route ALUResult[31:1], 1'b0 to port 10 -->
+          <circle cx="592" cy="205" r="3.5" fill="#dc2626"/>
+          <polyline points="592,205 592,392 18,392 18,232 30,232" marker-end="url(#arr-red)"/>
+          <!-- Control line PCSrc[1:0] -->
+          <polyline points="330,42 47,42 47,148" stroke-dasharray="4,3" marker-end="url(#arr-red)"/>
+        </g>
+        <g font-size="9" font-weight="700" fill="#b91c1c">
+          <text x="47" y="176" text-anchor="middle">00</text>
+          <text x="47" y="203" text-anchor="middle">01</text>
+          <text x="47" y="230" text-anchor="middle">10</text>
+          <text x="82" y="144">PCSrc[1:0]</text>
+          <text x="310" y="386" text-anchor="middle">{ALUResult[31:1], 1'b0} → PC Mux port 10 (clears LSB bit 0!)</text>
+        </g>
+      `),
+      ctrlFields: [
+        { key: 'RegWrite', label: 'RegWrite', ans: ['1'], placeholder: '0 or 1' },
+        { key: 'ImmSrc', label: 'ImmSrc[1:0]', ans: ['00'], placeholder: '00/01/10/11' },
+        { key: 'ALUSrc', label: 'ALUSrc', ans: ['1'], placeholder: '0 or 1' },
+        { key: 'MemWrite', label: 'MemWrite', ans: ['0'], placeholder: '0 or 1' },
+        { key: 'ResultSrc', label: 'ResultSrc[1:0]', ans: ['10'], placeholder: '00/01/10' },
+        { key: 'Branch', label: 'Branch', ans: ['0'], placeholder: '0 or 1' },
+        { key: 'ALUOp', label: 'ALUOp[1:0]', ans: ['00'], placeholder: '00/01/10' },
+        { key: 'PCSrc', label: 'PCSrc[1:0]', ans: ['10'], placeholder: '00/01/10' }
       ],
-      runCase(factory, tc) {
-        const r = runC(factory, [], { 0xFF200040: tc.sw });
-        if (!r.ok) return { pass: false, input: `SW=${toHex(tc.sw,3)}`, expected: `LEDR=${toHex(tc.exp,3)}`, actual: 'ERROR', error: r.error };
-        const act = r.mmio[0xFF200000];
-        return { pass: act === tc.exp, input: `SW=${toHex(tc.sw,3)}`, expected: `LEDR=${toHex(tc.exp,3)}`, actual: `LEDR=${toHex(act,3)}` };
-      }
+      rubricChecklist: [
+        '1 pt: PC Mux visibly expanded to 3:1 with explicit binary port labels 00, 01, 10.',
+        '1 pt: Wire from ALUResult routed to port 10 with explicit bit slice {ALUResult[31:1], 1\'b0}.',
+        '2 pts: Control line PCSrc[1:0] labeled and connected back to Control Unit.'
+      ],
+      rubricOptions: [0, 1, 2, 3, 4],
+      explainEn: `<strong>Datapath &amp; Control:</strong> Reuse the main ALU to compute <code class="inline">Reg[rs1] + ImmExt_I</code> (<code class="inline">ImmSrc=00</code>, <code class="inline">ALUSrc=1</code>, <code class="inline">ALUOp=00</code>). Route <code class="inline">{ALUResult[31:1], 1'b0}</code> to the new port <code class="inline">10</code> of a 3:1 PC Mux (<code class="inline">PCSrc=10</code>), and save <code class="inline">PC+4</code> via <code class="inline">ResultSrc=10</code> with <code class="inline">RegWrite=1</code>, <code class="inline">MemWrite=0</code>, <code class="inline">Branch=0</code>.`,
+      explainCn: `<strong>解析：</strong><code class="inline">jalr</code> 直接复用主 ALU 计算 <code class="inline">rs1 + imm_I</code>（<code class="inline">ImmSrc=00, ALUSrc=1, ALUOp=00</code>）；将 PC 多工器扩为 3:1，把清零最低位后的 <code class="inline">{ALUResult[31:1], 1'b0}</code> 接到端口 <code class="inline">10</code>；同时用 <code class="inline">ResultSrc=10, RegWrite=1</code> 把 <code class="inline">PC+4</code> 写回 <code class="inline">rd</code>。`
     },
     {
-      num: 3, id: 'Q3', filename: 'poll_key_edge.c', fnName: 'poll_key_edge',
-      title: 'KEY Edgecapture Polling & Write-1-to-Clear (W1C)', topic: 'KEY W1C Protocol',
-      sig: 'int poll_key_edge(void)',
-      specHtml: `<p>Read the Nios V KEY Edgecapture register at <code class="inline">KEY_EDGE = 0xFF20005C</code>. If any button edge is set (<code class="inline">edge != 0</code>), clear those bits using <strong>Write-1-to-Clear (W1C)</strong> by writing <code class="inline">edge</code> back to <code class="inline">0xFF20005C</code>, and return <code class="inline">edge</code>.</p>`,
-      starter: `#define KEY_EDGE 0xFF20005C
-
-int poll_key_edge(void) {
-    // Read KEY_EDGE, W1C clear if non-zero, and return captured bits
-    return 0;
-}`,
-      solution: `#define KEY_EDGE 0xFF20005C
-
-int poll_key_edge(void) {
-    int edge = mmio_read(KEY_EDGE);
-    if (edge != 0) {
-        mmio_write(KEY_EDGE, edge);
-    }
-    return edge;
-}`,
-      explainEn: 'Edgecapture is W1C: writing 0 does nothing, so writing edge back clears the captured bits to 0 while returning the pressed mask.',
-      explainCn: 'Edgecapture 採寫 1 清零（W1C），讀出 edge 後把原值寫回 0xFF20005C 即可清零並回傳按鍵遮罩。',
-      suites: [
-        { name: 'Test 1: No Key Pressed (0x0)', pts: 2, cases: [{ edge: 0x0, expRet: 0x0, expAfter: 0x0 }] },
-        { name: 'Test 2: KEY0 Pressed (0x1) -> Cleared to 0', pts: 3, cases: [{ edge: 0x1, expRet: 0x1, expAfter: 0x0 }] },
-        { name: 'Test 3: KEY1 & KEY2 Pressed (0x6) -> Cleared to 0', pts: 4, cases: [{ edge: 0x6, expRet: 0x6, expAfter: 0x0 }] }
-      ],
-      runCase(factory, tc) {
-        const r = runC(factory, [], { 0xFF20005C: tc.edge });
-        if (!r.ok) return { pass: false, input: `KEY_EDGE=${toHex(tc.edge,1)}`, expected: `ret=${toHex(tc.expRet,1)}, after=0x0`, actual: 'ERROR', error: r.error };
-        const after = r.mmio[0xFF20005C];
-        const ok = r.ret === tc.expRet && after === tc.expAfter;
-        return { pass: ok, input: `KEY_EDGE=${toHex(tc.edge,1)}`, expected: `ret=${toHex(tc.expRet,1)}, EDGE_after=0x0`, actual: `ret=${toHex(r.ret,1)}, EDGE_after=${toHex(after,1)}`, error: (!ok && after !== 0) ? 'Edgecapture was NOT cleared! Remember W1C: write 1s (not 0) to clear.' : null };
-      }
-    },
-    {
-      num: 4, id: 'Q4', filename: 'draw_pixel.c', fnName: 'draw_pixel',
-      title: 'Lab 9 VGA Pixel Plotter & RGB565 Packing', topic: 'Lab 9 · VGA RGB565',
-      sig: 'int draw_pixel(int x, int y, int r5, int g6, int b5)',
-      specHtml: `<p>Pack 5-bit Red (<code class="inline">r5</code>), 6-bit Green (<code class="inline">g6</code>), and 5-bit Blue (<code class="inline">b5</code>) into a 16-bit <strong>RGB565</strong> color <code class="inline">((r5 &amp; 0x1F) &lt;&lt; 11) | ((g6 &amp; 0x3F) &lt;&lt; 5) | (b5 &amp; 0x1F)</code>, plot it with <code class="inline">vga_write(x, y, color)</code>, and return <code class="inline">color</code>.</p>`,
-      starter: `int draw_pixel(int x, int y, int r5, int g6, int b5) {
-    // Pack RGB565, call vga_write(x, y, color), and return color
-    return 0;
-}`,
-      solution: `int draw_pixel(int x, int y, int r5, int g6, int b5) {
-    int color = ((r5 & 0x1F) << 11) | ((g6 & 0x3F) << 5) | (b5 & 0x1F);
-    vga_write(x, y, color);
-    return color;
-}`,
-      explainEn: 'RGB565 places Red in [15:11], Green in [10:5], and Blue in [4:0].',
-      explainCn: 'RGB565 依序將 5 位紅、6 位綠、5 位藍左移拼接後寫入 VGA 緩衝區。',
-      suites: [
-        { name: 'Test 1: Pure Red (31, 0, 0 -> 0xF800)', pts: 2, cases: [{ x:10, y:5, r:31, g:0, b:0, exp:0xF800 }] },
-        { name: 'Test 2: Pure Green & Pure Blue', pts: 3, cases: [{ x:20, y:10, r:0, g:63, b:0, exp:0x07E0 }, { x:30, y:15, r:0, g:0, b:31, exp:0x001F }] },
-        { name: 'Test 3: Mixed White & Custom Color', pts: 4, cases: [{ x:0, y:0, r:31, g:63, b:31, exp:0xFFFF }, { x:5, y:5, r:16, g:32, b:8, exp:0x8408 }] }
-      ],
-      runCase(factory, tc) {
-        const r = runC(factory, [tc.x, tc.y, tc.r, tc.g, tc.b], null);
-        if (!r.ok) return { pass: false, input: `(${tc.x},${tc.y}) RGB=(${tc.r},${tc.g},${tc.b})`, expected: toHex(tc.exp,4), actual: 'ERROR', error: r.error };
-        const pix = r.vga.get(`${tc.x},${tc.y}`);
-        const ok = (r.ret & 0xFFFF) === tc.exp && pix === tc.exp;
-        return { pass: ok, input: `(${tc.x},${tc.y}) RGB=(${tc.r},${tc.g},${tc.b})`, expected: `color=${toHex(tc.exp,4)} at (${tc.x},${tc.y})`, actual: `ret=${toHex(r.ret&0xFFFF,4)}, vga=${pix!==undefined?toHex(pix,4):'unset'}` };
-      }
-    },
-    {
-      num: 5, id: 'Q5', filename: 'draw_hline.c', fnName: 'draw_hline',
-      title: 'Lab 9 VGA Horizontal Line Drawer', topic: 'VGA Graphics Loop',
-      sig: 'void draw_hline(int x0, int x1, int y, int color)',
-      specHtml: `<p>Draw a horizontal line from <code class="inline">x0</code> to <code class="inline">x1</code> (inclusive) at row <code class="inline">y</code> using <code class="inline">vga_write(x, y, color)</code>. Assume <code class="inline">x0 &lt;= x1</code>.</p>`,
-      starter: `void draw_hline(int x0, int x1, int y, int color) {
-    // Draw horizontal line from x0 to x1 inclusive
-}`,
-      solution: `void draw_hline(int x0, int x1, int y, int color) {
-    for (int x = x0; x <= x1; x++) {
-        vga_write(x, y, color);
-    }
-}`,
-      explainEn: 'Loop x from x0 through x1 inclusive and call vga_write(x, y, color) for each pixel.',
-      explainCn: '以 for 迴圈讓 x 從 x0 遞增至 x1（含端點），逐點呼叫 vga_write(x, y, color)。',
-      suites: [
-        { name: 'Test 1: Single Pixel Line (x0 == x1)', pts: 2, cases: [{ x0:5, x1:5, y:3, c:0xF800 }] },
-        { name: 'Test 2: 5-Pixel Line', pts: 3, cases: [{ x0:2, x1:6, y:4, c:0x07E0 }] },
-        { name: 'Test 3: 10-Pixel Line', pts: 4, cases: [{ x0:10, x1:19, y:8, c:0x001F }] }
-      ],
-      runCase(factory, tc) {
-        const r = runC(factory, [tc.x0, tc.x1, tc.y, tc.c], null);
-        if (!r.ok) return { pass: false, input: `x=[${tc.x0}..${tc.x1}], y=${tc.y}`, expected: `${tc.x1-tc.x0+1} pixels`, actual: 'ERROR', error: r.error };
-        const expectedCount = tc.x1 - tc.x0 + 1;
-        let allMatch = r.vga.size === expectedCount;
-        for (let x = tc.x0; x <= tc.x1; x++) if (r.vga.get(`${x},${tc.y}`) !== tc.c) allMatch = false;
-        return { pass: allMatch, input: `x=[${tc.x0}..${tc.x1}], y=${tc.y}, color=${toHex(tc.c,4)}`, expected: `${expectedCount} pixels set to ${toHex(tc.c,4)}`, actual: `${r.vga.size} pixels written` };
-      }
-    },
-    {
-      num: 6, id: 'Q6', filename: 'pack_hex2.c', fnName: 'pack_hex2',
-      title: 'Nios V Active-High 2-Digit HEX3_HEX0 Driver', topic: 'HEX Packing (0xFF200020)',
-      sig: 'void pack_hex2(int val)',
-      specHtml: `<p>Display an 8-bit unsigned value <code class="inline">val</code> (0x00–0xFF) as two hex digits on <code class="inline">HEX1</code> (upper nibble) and <code class="inline">HEX0</code> (lower nibble) by writing <code class="inline">(HEX_LUT[hi] &lt;&lt; 8) | HEX_LUT[lo]</code> to <code class="inline">HEX_BASE = 0xFF200020</code>.</p>
+      id: 'Q4',
+      num: 4,
+      type: 'draw',
+      badge: 'Draw · Multicycle + FSM (Real Test 6 Q3)',
+      topic: 'Multicycle BEQI Instruction (Ch. 7B)',
+      points: 10,
+      title: 'Multicycle Datapath & FSM Modification for BEQI (Branch Equals Immediate)',
+      promptHtml: `<p>RISC-V International wants to add a new instruction, <strong><code class="inline">BEQI</code></strong> (branch equals immediate, <code class="inline">op = 1101011</code>):</p>
         <ul>
-          <li>A pre-defined active-high lookup table <code class="inline">HEX_LUT[16]</code> is already available in scope.</li>
-        </ul>`,
-      starter: `#define HEX_BASE 0xFF200020
+          <li>Like <code class="inline">BEQ</code>, it branches to <code class="inline">PC + Offset</code> if its two operands are equal.</li>
+          <li>Instead of comparing <code class="inline">rs1</code> and <code class="inline">rs2</code>, <code class="inline">BEQI</code> compares <code class="inline">Reg[rs1]</code> to <code class="inline">SignExt(immB)</code>, where <code class="inline">immB</code> is a <strong>5-bit signed immediate in bits <code class="inline">Instr[24:20]</code></strong> (the same position normally used for <code class="inline">rs2</code>).</li>
+          <li><strong>(a)</strong> Draw minimal but essential additions/changes to the <strong>Multicycle Datapath</strong> (top half).</li>
+          <li><strong>(b)</strong> Draw minimal but essential additions/changes to the <strong>FSM</strong> (bottom half). <em>Use a word (not binary pattern) for <code class="inline">ALUControl</code> or <code class="inline">ImmSrc</code>.</em></li>
+        </ul>
+        <table class="instr-format-table">
+          <thead><tr><th>31:25</th><th>24:20</th><th>19:15</th><th>14:12</th><th>11:7</th><th>6:0</th></tr></thead>
+          <tbody><tr><td>imm[12|10:5]</td><td><strong>immB (5-bit)</strong></td><td>rs1</td><td>funct3</td><td>imm[4:1|11]</td><td>1101011 (BEQI)</td></tr></tbody>
+        </table>`,
+      bgSvg: multicycleCombinedSvg(),
+      solSvg: multicycleCombinedSvg(`
+        <!-- Red-Pen Solution: Extend supports ImmSrc=ImmB (Instr[24:20] sign-ext) + FSM S11: BEQI -->
+        <g stroke="#dc2626" fill="none" stroke-width="2">
+          <!-- Highlight Extend unit upgrade -->
+          <rect x="286" y="178" width="92" height="42" rx="5" fill="#fef2f2" fill-opacity="0.85" stroke="#dc2626" stroke-width="2.1"/>
+          <text x="332" y="195" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c" stroke="none">Extend (+ImmB)</text>
+          <text x="332" y="207" text-anchor="middle" font-size="7.6" fill="#b91c1c" stroke="none">SignExt(Instr[24:20])</text>
+          <text x="332" y="217" text-anchor="middle" font-size="7.4" fill="#b91c1c" stroke="none">already feeds ALUSrcB 01!</text>
+          <!-- Highlight wire from Extend to ALUSrcB 01 -->
+          <polyline points="378,198 462,198 462,165 476,165" marker-end="url(#m-red)"/>
 
-void pack_hex2(int val) {
-    // Extract hi = (val >> 4) & 0xF, lo = val & 0xF
-    // Pack (HEX_LUT[hi] << 8) | HEX_LUT[lo] and write to HEX_BASE
-}`,
-      solution: `#define HEX_BASE 0xFF200020
-
-void pack_hex2(int val) {
-    int lo = val & 0xF;
-    int hi = (val >> 4) & 0xF;
-    int packed = (HEX_LUT[hi] << 8) | HEX_LUT[lo];
-    mmio_write(HEX_BASE, packed);
-}`,
-      explainEn: 'Nios V packs HEX0 in bits [7:0] and HEX1 in bits [15:8]: (HEX_LUT[(val>>4)&0xF] << 8) | HEX_LUT[val&0xF].',
-      explainCn: 'Nios V 的 HEX3_HEX0 暫存器將 HEX0 放於 [7:0]、HEX1 放於 [15:8]，查表移位拼接後寫入 0xFF200020。',
-      suites: [
-        { name: 'Test 1: 0x00 & 0x08', pts: 2, cases: [{ v: 0x00, exp: 0x3F3F }, { v: 0x08, exp: 0x3F7F }] },
-        { name: 'Test 2: 0x1A', pts: 3, cases: [{ v: 0x1A, exp: 0x0677 }] },
-        { name: 'Test 3: 0xFF & 0x42', pts: 4, cases: [{ v: 0xFF, exp: 0x7171 }, { v: 0x42, exp: 0x665B }] }
+          <!-- FSM transition S1 -> S11: BEQI -->
+          <line x1="342" y1="316" x2="462" y2="366" marker-end="url(#m-red)"/>
+          <!-- S11: BEQI state bubble -->
+          <ellipse cx="534" cy="398" rx="92" ry="44" fill="#fef2f2" stroke="#dc2626" stroke-width="2.2"/>
+          <!-- Return arrow S11 -> S0 -->
+          <polyline points="534,442 534,488 18,488 18,296 45,296" marker-end="url(#m-red)"/>
+        </g>
+        <g font-size="8.6" font-weight="700" fill="#b91c1c" text-anchor="middle">
+          <text x="415" y="338">op = 1101011 (BEQI)</text>
+          <text x="534" y="374" font-size="9.8">S11: BEQI</text>
+          <text x="534" y="388">ALUSrcA = 10 (A), ALUSrcB = 01 (ImmExt)</text>
+          <text x="534" y="401">ImmSrc = ImmB, ALUControl = subtract</text>
+          <text x="534" y="414">ResultSrc = 00 (ALUOut), Branch = 1</text>
+          <text x="534" y="427" font-size="7.8" fill="#7f1d1d">(PCWrite = Branch &amp; Zero → S0)</text>
+        </g>
+      `),
+      rubricChecklist: [
+        '3 pts (Datapath): Add ImmB mode to Extend unit (sign-extending Instr[24:20] 5→32 bits, reusing existing ImmExt→ALUSrcB 01 path) OR add a 5→32 sign-extender on Instr[24:20] wired to a new ALUSrcB port 11.',
+        '2 pts (FSM Transition): Branch from S1: Decode on op = 1101011 to new state S11: BEQI, and return unconditionally to S0: Fetch.',
+        '3 pts (FSM ALU & Imm): ALUSrcA = 10 (A), ALUSrcB = 01 (ImmExt) [or 11 if separate mux port], ImmSrc = ImmB (word), ALUControl = subtract (word).',
+        '2 pts (FSM Branch Update): ResultSrc = 00 (ALUOut holds OldPC+Offset computed in S1) and Branch = 1 (updates PC when Zero = 1).'
       ],
-      runCase(factory, tc) {
-        const r = runC(factory, [tc.v], null);
-        if (!r.ok) return { pass: false, input: `val=${toHex(tc.v,2)}`, expected: toHex(tc.exp,4), actual: 'ERROR', error: r.error };
-        const act = r.mmio[0xFF200020];
-        return { pass: act === tc.exp, input: `val=${toHex(tc.v,2)}`, expected: `HEX=${toHex(tc.exp,4)}`, actual: `HEX=${toHex(act,4)}` };
-      }
+      rubricOptions: [0, 3, 5, 7, 8, 10],
+      explainEn: `<strong>Why this is truly minimal:</strong> In <code class="inline">S1: Decode</code>, the Extend unit already uses B-type mode to compute <code class="inline">ALUOut &lt;= OldPC + Offset</code>. By <code class="inline">S11: BEQI</code>, the branch target is safely stored inside <code class="inline">ALUOut</code>, so the Extend unit is free to switch to <code class="inline">ImmSrc = ImmB</code> (sign-extending <code class="inline">Instr[24:20]</code> to 32 bits) and feed the ALU through the <em>existing</em> <code class="inline">ALUSrcB = 01</code> port! Then <code class="inline">ALUControl = subtract</code> compares <code class="inline">A - ImmExt</code>, while <code class="inline">ResultSrc = 00</code> and <code class="inline">Branch = 1</code> update <code class="inline">PC</code> if <code class="inline">Zero == 1</code>.<br><em>(Alternative valid datapath: a dedicated 5-to-32 sign-extender on <code class="inline">Instr[24:20]</code> wired to a new <code class="inline">ALUSrcB = 11</code> port.)</em>`,
+      explainCn: `<strong>极简设计关键：</strong>在 <code class="inline">S1: Decode</code> 时，<code class="inline">ALUOut</code> 已经算好并锁存了 <code class="inline">OldPC + Offset</code>；进入新状态 <code class="inline">S11: BEQI</code> 后，Extend 单元空闲出来，只需为其新增 <code class="inline">ImmSrc = ImmB</code> 模式（将 <code class="inline">Instr[24:20]</code> 5 位符号扩展到 32 位），直接复用原有 <code class="inline">ALUSrcB = 01</code> 通路，零新增多工器！FSM 输出：<code class="inline">ALUSrcA=10</code>、<code class="inline">ALUSrcB=01</code>、<code class="inline">ImmSrc=ImmB</code>、<code class="inline">ALUControl=subtract</code>、<code class="inline">ResultSrc=00</code>、<code class="inline">Branch=1</code>，随后无条件回到 <code class="inline">S0</code>。`
+    },
+    {
+      id: 'Q5',
+      num: 5,
+      type: 'draw',
+      badge: 'Draw · Multicycle FSM (Workbook P2.2)',
+      topic: 'Multicycle jalr & OldPC Trap (Ch. 7B)',
+      points: 8,
+      title: 'Multicycle FSM for jalr rd, imm(rs1) (5 Cycles, Zero New Hardware)',
+      promptHtml: `<p>Extend the Multicycle Main FSM below to execute <code class="inline">jalr rd, imm(rs1)</code> (<code class="inline">op = 1100111</code>) in <strong>5 clock cycles</strong> with <strong>zero new datapath hardware</strong>, reusing <code class="inline">S7: ALUWB</code>.</p>
+        <ul>
+          <li>Draw new states <code class="inline">S12: JALR_ADR</code> and <code class="inline">S13: JALR_LINK</code>, their transition arrows, and exact Moore outputs (<code class="inline">ALUSrcA</code>, <code class="inline">ALUSrcB</code>, <code class="inline">ALUOp</code>, <code class="inline">ResultSrc</code>, <code class="inline">PCUpdate</code>).</li>
+          <li><strong>Watch out for the OldPC trap:</strong> Once <code class="inline">S12</code> overwrites <code class="inline">PC</code> with the jump target, which register must <code class="inline">S13</code> use to compute the return address?</li>
+        </ul>`,
+      bgSvg: fsmOnlyBaseSvg(),
+      solSvg: fsmOnlyBaseSvg(`
+        <g stroke="#dc2626" fill="none" stroke-width="2">
+          <!-- S1 -> S12 -->
+          <line x1="362" y1="168" x2="412" y2="140" marker-end="url(#f-red)"/>
+          <!-- S12 box -->
+          <rect x="414" y="96" width="244" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <!-- S12 -> S13 -->
+          <line x1="536" y1="170" x2="536" y2="218" marker-end="url(#f-red)"/>
+          <!-- S13 box -->
+          <rect x="414" y="220" width="244" height="74" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+          <!-- S13 -> S7 -->
+          <line x1="658" y1="252" x2="706" y2="196" marker-end="url(#f-red)"/>
+        </g>
+        <g font-size="9.5" font-weight="700" fill="#b91c1c" text-anchor="middle">
+          <text x="386" y="138" font-size="8.5">op=1100111</text>
+          <text x="536" y="116" font-size="10.5">NEW S12: JALR_ADR (Cycle 3)</text>
+          <text x="536" y="133" font-weight="600">ALUSrcA=10 (A), ALUSrcB=01 (Imm), ALUOp=00</text>
+          <text x="536" y="150" font-weight="600">ResultSrc=10 (bypass!), PCUpdate=1</text>
+          <text x="536" y="164" font-size="8.5" fill="#7f1d1d">→ PC &lt;= A + ImmExt</text>
+
+          <text x="536" y="240" font-size="10.5">NEW S13: JALR_LINK (Cycle 4)</text>
+          <text x="536" y="257" font-weight="600">ALUSrcA=01 (OldPC!), ALUSrcB=10 (4)</text>
+          <text x="536" y="274" font-weight="600">ALUOp=00 → ALUOut &lt;= OldPC + 4</text>
+          <text x="536" y="288" font-size="8.5" fill="#7f1d1d">(Then S7: ALUWB writes rd &lt;= ALUOut → S0)</text>
+        </g>
+      `),
+      rubricChecklist: [
+        '2 pts: Transition from S1: Decode labeled op = 1100111 (jalr) into S12.',
+        '2 pts: S12 uses ALUSrcA=10 (A), ALUSrcB=01 (ImmExt), ALUOp=00, ResultSrc=10 (combinational bypass, NOT 00!), PCUpdate=1.',
+        '2 pts: S13 uses ALUSrcA=01 (OldPC, NOT PC!), ALUSrcB=10 (4), ALUOp=00 so ALUOut <= OldPC + 4.',
+        '2 pts: S13 transitions into existing S7: ALUWB (ResultSrc=00, RegWrite=1), then returns to S0 (5 cycles total).'
+      ],
+      rubricOptions: [0, 2, 4, 6, 8],
+      explainEn: `<strong>Two Classic Traps Avoided:</strong> (1) In <code class="inline">S12</code>, <code class="inline">ResultSrc=10</code> selects <code class="inline">ALUResult</code> directly (bypassing <code class="inline">ALUOut</code>) so <code class="inline">PC</code> updates in the same cycle. (2) In <code class="inline">S13</code>, <code class="inline">PC</code> already holds the jump target, so you MUST use <code class="inline">ALUSrcA=01</code> (<code class="inline">OldPC</code>) + <code class="inline">4</code> to compute the link address before entering <code class="inline">S7: ALUWB</code>.`,
+      explainCn: `<strong>两大高频陷阱：</strong>(1) <code class="inline">S12</code> 必须用 <code class="inline">ResultSrc=10</code> 直通 <code class="inline">ALUResult</code> 写入 <code class="inline">PC</code>；(2) <code class="inline">S13</code> 计算返回地址时，<code class="inline">PC</code> 已被覆写为跳转目标，因此必须选 <code class="inline">ALUSrcA=01 (OldPC)</code> 加 <code class="inline">4</code> 存入 <code class="inline">ALUOut</code>，最后复用 <code class="inline">S7: ALUWB</code> 写回 <code class="inline">rd</code>，共 5 周期。`
+    },
+    {
+      id: 'Q6',
+      num: 6,
+      type: 'draw-ctrl',
+      badge: 'Draw + Auto-Check · Pipeline (Workbook P3.2)',
+      topic: 'Forwarding Priority & x0 Trap (Ch. 7C)',
+      points: 8,
+      title: '5-Stage Pipeline Diagram: Double-Write Priority (M Beats W) & x0 Trap',
+      promptHtml: `<p>Draw the complete 5-stage pipeline execution diagram (<code class="inline">F, D, E, M, W</code>) and all forwarding arrows directly on the grid below for:</p>
+        <p><code class="inline">add x5, x1, x2</code> &nbsp;|&nbsp; <code class="inline">addi x0, x1, 99</code> &nbsp;|&nbsp; <code class="inline">sub x5, x3, x4</code> &nbsp;|&nbsp; <code class="inline">and x6, x5, x0</code></p>
+        <p>Then fill in the exact Hazard Unit outputs for <code class="inline">and x6, x5, x0</code> in <strong>Cycle 6</strong> (auto-graded, 4 pts) + self-grade your diagram (4 pts).</p>`,
+      bgSvg: pipelineGridBaseSvg(['add  x5, x1, x2', 'addi x0, x1, 99', 'sub  x5, x3, x4', 'and  x6, x5, x0'], 9),
+      solSvg: pipelineGridBaseSvg(['add  x5, x1, x2', 'addi x0, x1, 99', 'sub  x5, x3, x4', 'and  x6, x5, x0'], 9, `
+        ${pipeStageBox(0,0,'F',9)}${pipeStageBox(1,0,'D',9)}${pipeStageBox(2,0,'E',9)}${pipeStageBox(3,0,'M',9)}${pipeStageBox(4,0,'W',9)}
+        ${pipeStageBox(1,1,'F',9)}${pipeStageBox(2,1,'D',9)}${pipeStageBox(3,1,'E',9)}${pipeStageBox(4,1,'M',9)}${pipeStageBox(5,1,'W',9)}
+        ${pipeStageBox(2,2,'F',9)}${pipeStageBox(3,2,'D',9)}${pipeStageBox(4,2,'E',9)}${pipeStageBox(5,2,'M',9)}${pipeStageBox(6,2,'W',9)}
+        ${pipeStageBox(3,3,'F',9)}${pipeStageBox(4,3,'D',9)}${pipeStageBox(5,3,'E',9)}${pipeStageBox(6,3,'M',9)}${pipeStageBox(7,3,'W',9)}
+        <!-- M->E forwarding from sub (end of E in C5) to and (start of E in C6) -->
+        <path d="M 564,193 C 584,193 570,247 584,247" fill="none" stroke="#dc2626" stroke-width="2.4" marker-end="url(#p-red)"/>
+        <rect x="576" y="205" width="118" height="18" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+        <text x="635" y="218" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">FwdAE=10 (M→E)</text>
+        <!-- x0 blocked note -->
+        <rect x="652" y="136" width="166" height="20" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="735" y="150" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">BLOCKED: Rs2E=x0 → FwdBE=00</text>
+      `),
+      ctrlFields: [
+        { key: 'ForwardAE', label: 'ForwardAE (C6)', ans: ['10'], placeholder: '00 / 01 / 10' },
+        { key: 'ForwardBE', label: 'ForwardBE (C6)', ans: ['00'], placeholder: '00 / 01 / 10' },
+        { key: 'Stalls', label: 'Total Stall Cycles', ans: ['0'], placeholder: 'number' },
+        { key: 'Cycles', label: 'Total Execution Cycles', ans: ['8'], placeholder: 'number' }
+      ],
+      rubricChecklist: [
+        '2 pts: All 4 instructions properly staggered across C1–C8 with zero stalls.',
+        '1 pt: Forwarding arrow drawn from sub (end of E in C5 / M stage in C6) to and (E in C6) labeled 10 (M→E), NOT from add.',
+        '1 pt: No forwarding arrow from addi x0 (Rs2E == x0 guard keeps ForwardBE = 00).'
+      ],
+      rubricOptions: [0, 1, 2, 3, 4],
+      explainEn: `<strong>M Beats W &amp; x0 Guard:</strong> In Cycle 6, <code class="inline">and</code> is in E reading <code class="inline">x5</code> and <code class="inline">x0</code>. Both <code class="inline">sub</code> (in M) and <code class="inline">add</code> (already finished W in C5) wrote <code class="inline">x5</code> — <code class="inline">M→E</code> priority selects <code class="inline">ForwardAE = 10</code> from <code class="inline">sub</code>. Even though <code class="inline">addi</code> wrote <code class="inline">RdW = x0</code> in C6, the <code class="inline">Rs2E != 0</code> check blocks forwarding so <code class="inline">ForwardBE = 00</code> (reads hardwired 0).`,
+      explainCn: `<strong>双重陷阱解析：</strong>Cycle 6 时 <code class="inline">and</code> 在 E 阶段读 <code class="inline">x5</code> 与 <code class="inline">x0</code>。<code class="inline">sub</code> 正在 M 阶段，按「M 优先于 W」原则取 <code class="inline">ForwardAE = 10</code>；而 <code class="inline">addi x0</code> 虽在 W 阶段，但因 <code class="inline">Rs2E == x0</code> 触发零寄存器保护，禁止前递，<code class="inline">ForwardBE = 00</code>。无停顿共 8 周期。`
+    },
+    {
+      id: 'Q7',
+      num: 7,
+      type: 'draw-ctrl',
+      badge: 'Draw + Auto-Check · Pipeline (Workbook P3.6)',
+      topic: 'Composite Load-Use Stall + Taken Branch Flush (Ch. 7C–7D)',
+      points: 8,
+      title: 'Composite Hazard: lw Feeding Directly into a Taken beq',
+      promptHtml: `<p>Draw the 5-stage pipeline diagram for a <code class="inline">lw</code> immediately followed by a <strong>taken</strong> <code class="inline">beq</code> (assuming branch resolves in <strong>E</strong> and predict-not-taken):</p>
+        <p><code class="inline">lw x5, 0(x10)</code> → <code class="inline">beq x5, x2, Tgt</code> <em>(taken)</em> → <code class="inline">sub</code> <em>(specul. 1)</em> → <code class="inline">or</code> <em>(specul. 2)</em> → <code class="inline">Tgt: add x3, x8, x9</code></p>
+        <p>Mark <code class="inline">D*</code>, <code class="inline">F*</code>, the <code class="inline">W→E (01)</code> forwarding arrow, and <code class="inline">FLUSH</code> crosses on the grid, then fill in the Hazard Unit values below (4 pts auto-graded + 4 pts drawing).</p>`,
+      bgSvg: pipelineGridBaseSvg(['lw   x5, 0(x10)', 'beq  x5, x2, Tgt', 'sub  (specul. 1)', 'or   (specul. 2)', 'Tgt: add x3,...'], 10),
+      solSvg: pipelineGridBaseSvg(['lw   x5, 0(x10)', 'beq  x5, x2, Tgt', 'sub  (specul. 1)', 'or   (specul. 2)', 'Tgt: add x3,...'], 10, `
+        ${pipeStageBox(0,0,'F',10)}${pipeStageBox(1,0,'D',10)}${pipeStageBox(2,0,'E',10)}${pipeStageBox(3,0,'M',10)}${pipeStageBox(4,0,'W',10)}
+        ${pipeStageBox(1,1,'F',10)}${pipeStageBox(2,1,'D',10)}${pipeStageBox(3,1,'D*',10,'stall')}${pipeStageBox(4,1,'E',10)}${pipeStageBox(5,1,'M',10)}${pipeStageBox(6,1,'W',10)}
+        ${pipeStageBox(2,2,'F',10)}${pipeStageBox(3,2,'F*',10,'stall')}${pipeStageBox(4,2,'D',10)}${pipeStageBox(5,2,'FLUSH',10,'flush')}
+        ${pipeStageBox(4,3,'F',10)}${pipeStageBox(5,3,'FLUSH',10,'flush')}
+        ${pipeStageBox(5,4,'F',10)}${pipeStageBox(6,4,'D',10)}${pipeStageBox(7,4,'E',10)}${pipeStageBox(8,4,'M',10)}${pipeStageBox(9,4,'W',10)}
+        <!-- W->E (01) arrow from lw M(C4) to beq E(C5) -->
+        <path d="M 462,85 C 476,85 466,139 474,139" fill="none" stroke="#dc2626" stroke-width="2.3" marker-end="url(#p-red)"/>
+        <rect x="464" y="102" width="76" height="17" rx="3" fill="#fef2f2" stroke="#dc2626"/>
+        <text x="502" y="114" text-anchor="middle" font-size="8.8" font-weight="700" fill="#b91c1c">W→E (01)</text>
+        <!-- PCSrcE=1 flush callout -->
+        <rect x="614" y="200" width="128" height="20" rx="3" fill="#fee2e2" stroke="#dc2626"/>
+        <text x="678" y="214" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">PCSrcE=1 → Flush 2</text>
+      `),
+      ctrlFields: [
+        { key: 'StallC4', label: 'C4: StallF,StallD,FlushE', ans: ['1,1,1', '1, 1, 1', '111'], placeholder: 'e.g. 1,1,1' },
+        { key: 'FwdC5', label: 'C5: beq ForwardAE', ans: ['01'], placeholder: '00 / 01 / 10' },
+        { key: 'Penalty', label: 'Total Penalty Cycles', ans: ['3'], placeholder: 'stalls + flushes' },
+        { key: 'TotalCyc', label: 'Total Cycles (to Tgt W)', ans: ['10'], placeholder: 'number' }
+      ],
+      rubricChecklist: [
+        '1 pt: Freezes BOTH beq in D* and sub in F* during C4 (lwStall=1, FlushD=0).',
+        '1 pt: Draws W→E (01) forwarding arrow from lw (end of M in C4) to beq (E in C5).',
+        '1 pt: Boldly marks FLUSH on BOTH speculative instructions (sub and or) in C6.',
+        '1 pt: Starts Tgt: add at F in C6, completing W in C10 (10 cycles total).'
+      ],
+      rubricOptions: [0, 1, 2, 3, 4],
+      explainEn: `<strong>Step-by-step:</strong> (1) In C3, <code class="inline">lw</code> is in E and <code class="inline">beq</code> is in D needing <code class="inline">x5</code> → <code class="inline">lwStall=1</code> asserts <code class="inline">StallF=StallD=FlushE=1</code> (NOT <code class="inline">FlushD</code>!), freezing <code class="inline">beq</code> in <code class="inline">D*</code> and <code class="inline">sub</code> in <code class="inline">F*</code> during C4. (2) In C5, <code class="inline">beq</code> enters E, receives <code class="inline">x5</code> via <code class="inline">ForwardAE=01</code> (W→E), and resolves as Taken (<code class="inline">PCSrcE=1</code>). (3) In C6, <code class="inline">FlushD=FlushE=1</code> flushes <code class="inline">sub</code> and <code class="inline">or</code> while <code class="inline">Tgt: add</code> fetches in C6 and finishes W in C10 (1 stall + 2 flushes = 3 penalty cycles).`,
+      explainCn: `<strong>复合冒险拆解：</strong>C3 时 <code class="inline">lw</code> 在 E、<code class="inline">beq</code> 在 D 触发 <code class="inline">lwStall=1</code>（<code class="inline">StallF=StallD=FlushE=1</code>），C4 冻结 <code class="inline">D*</code> 和 <code class="inline">F*</code>；C5 <code class="inline">beq</code> 进 E 阶段通过 <code class="inline">W→E (01)</code> 拿到 <code class="inline">x5</code> 并判定跳转（<code class="inline">PCSrcE=1</code>）；C6 冲刷 <code class="inline">sub</code> 与 <code class="inline">or</code>，目标指令 <code class="inline">Tgt: add</code> 从 C6 开始取指，C10 完成写回（共 1 停顿 + 2 冲刷 = 3 惩罚周期，总计 10 周期）。`
+    },
+    {
+      id: 'Q8',
+      num: 8,
+      type: 'calc',
+      badge: 'Auto-Graded · Timing, CPI & Hazards',
+      topic: 'Critical Path, Speedup & Branch Predictor (Ch. 7A–7D)',
+      points: 8,
+      title: 'Critical Path Trap, Multicycle vs. Pipelined Speedup & Hazard Unit Wiring',
+      promptHtml: `<p>Solve all 4 high-frequency Test 6 calculation &amp; hardware verification sub-questions (2 pts each, auto-graded):</p>`,
+      calcItems: [
+        {
+          key: 'a',
+          pts: 2,
+          kind: 'number',
+          prompt: `<strong>(a) Single-Cycle Critical Path <code class="inline">max(...)</code> Trap:</strong> Given <code class="inline">t_pcq=40 ps</code>, <code class="inline">t_mem=200 ps</code>, <code class="inline">t_RFread=100 ps</code>, <code class="inline">t_dec=40 ps</code>, <code class="inline">t_ext=35 ps</code>, <code class="inline">t_mux=30 ps</code>, <code class="inline">t_ALU=120 ps</code>, <code class="inline">t_RFsetup=60 ps</code>, what is the minimum clock period <code class="inline">T_c,single</code> (in ps) for <code class="inline">lw</code>?`,
+          expected: 755,
+          tol: 0.5,
+          unit: 'ps'
+        },
+        {
+          key: 'b',
+          pts: 2,
+          kind: 'number',
+          prompt: `<strong>(b) Pipelined vs. Multicycle Speedup:</strong> Using SPECINT2000 benchmarks (<code class="inline">CPI_multi = 4.12</code>, <code class="inline">T_c,multi = 375 ps</code>; <code class="inline">CPI_pipe = 1.23</code>, <code class="inline">T_c,pipe = 350 ps</code>), compute the speedup of the Pipelined CPU over the Multicycle CPU (round to 2 decimal places):`,
+          expected: 3.59,
+          tol: 0.03,
+          unit: '×'
+        },
+        {
+          key: 'c',
+          pts: 2,
+          kind: 'select',
+          prompt: `<strong>(c) Hazard Unit Hardware Wiring:</strong> On the 5-stage pipelined schematic, where do <code class="inline">StallF</code> and <code class="inline">FlushE</code> connect?`,
+          options: [
+            { val: '', text: '-- Select exact wiring --' },
+            { val: 'A', text: 'StallF → PC active-low EN; FlushE → ID/EX synchronous CLR' },
+            { val: 'B', text: 'StallF → PC synchronous CLR; FlushE → IF/ID active-low EN' },
+            { val: 'C', text: 'StallF → IF/ID synchronous CLR; FlushE → EX/MEM synchronous CLR' },
+            { val: 'D', text: 'StallF → PC active-high EN; FlushE → ID/EX active-low EN' }
+          ],
+          expected: 'A'
+        },
+        {
+          key: 'd',
+          pts: 2,
+          kind: 'number',
+          prompt: `<strong>(d) 2-Bit Saturating Branch Predictor:</strong> Consider a loop branch with repeating pattern <code class="inline">T, T, T, T, N</code> (5 iterations per loop). Starting in Strongly Taken (<code class="inline">11</code>), how many mispredictions occur <em>per loop</em> in steady state?`,
+          expected: 1,
+          tol: 0,
+          unit: 'misprediction(s)/loop'
+        }
+      ],
+      explainEn: `<strong>(a) 755 ps:</strong> Don't blindly plug in <code class="inline">t_RFread</code>! Check <code class="inline">max(t_RFread, t_dec + t_ext + t_mux) = max(100, 40+35+30) = 105 ps</code>. Thus <code class="inline">T_c = 40 + 200 + 105 + 120 + 200 + 30 + 60 = 755 ps</code> (ends with <code class="inline">t_RFsetup = 60 ps</code>, not 50 ps!).<br>
+        <strong>(b) 3.59×:</strong> <code class="inline">(4.12 × 375) / (1.23 × 350) = 1545 / 430.5 ≈ 3.59×</code>.<br>
+        <strong>(c) Option A:</strong> <code class="inline">StallF</code> drives PC's active-low enable (<code class="inline">EN̄</code>); <code class="inline">StallD</code> drives IF/ID <code class="inline">EN̄</code>; <code class="inline">FlushD</code> drives IF/ID <code class="inline">CLR</code>; <code class="inline">FlushE</code> drives ID/EX <code class="inline">CLR</code>.<br>
+        <strong>(d) 1 misprediction/loop:</strong> On the exit <code class="inline">N</code>, the 2-bit counter moves <code class="inline">11 → 10</code> (Weakly Taken, 1 misprediction). On the next loop entry <code class="inline">T</code>, it still predicts Taken and immediately returns <code class="inline">10 → 11</code> (0 mispredictions on re-entry, vs. 2 for a 1-bit predictor!).`,
+      explainCn: `<strong>(a) 755 ps：</strong>切勿直接套 <code class="inline">t_RFread</code>！比较 <code class="inline">max(100, 40+35+30) = 105 ps</code>，且末尾接 <code class="inline">t_RFsetup = 60 ps</code>，总计 <code class="inline">40+200+105+120+200+30+60 = 755 ps</code>。<br>
+        <strong>(b) 3.59×：</strong><code class="inline">(4.12 × 375) / (1.23 × 350) = 1545 / 430.5 ≈ 3.59×</code>。<br>
+        <strong>(c) 选 A：</strong><code class="inline">StallF → PC 低有效 EN</code>，<code class="inline">FlushE → ID/EX 同步 CLR</code>。<br>
+        <strong>(d) 1 次/循环：</strong>2-bit 饱和计数器在退出循环 <code class="inline">N</code> 时由 <code class="inline">11</code> 降为 <code class="inline">10</code>（仍预测 Taken），下次重新进循环 <code class="inline">T</code> 不会误判，仅误判 1 次（1-bit 则误判 2 次）。`
     }
   ];
 
   /* =========================================================================
-     3. STATE, PERSISTENCE & PARALLELLEARN UI
+     3. STATE, PERSISTENCE & DRAWING ENGINE (CHEM 233 STYLE + SVG OVERLAY)
      ========================================================================= */
-  const MAX_TOTAL = PROBLEMS.length * 10;
-  const STORAGE_KEY = 'parallelLearn:cpen211:quiz6-partB:v1';
-  const PROBLEM_SIG = PROBLEMS.map(p => p.id).join('|');
-  const state = { view: 'overview', currentIdx: 0, submissions: {} };
-  PROBLEMS.forEach(p => { state.submissions[p.id] = { code: p.starter, score: null, results: null, showSolution: false }; });
+  const MAX_TOTAL = QUESTIONS.reduce((acc, q) => acc + q.points, 0);
+  const STORAGE_KEY = 'parallelLearn:cpen211:quiz6-partB:v2';
+  const SIG = QUESTIONS.map(q => q.id).join('|');
 
-  function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ sig: PROBLEM_SIG, view: state.view, currentIdx: state.currentIdx, submissions: state.submissions })); } catch(e) {} }
+  const state = {
+    view: 'overview',
+    currentIdx: 0,
+    answers: {}
+  };
+
+  QUESTIONS.forEach(q => {
+    state.answers[q.id] = {
+      drawingDataUrl: '',
+      notes: '',
+      shortAnswers: {},
+      ctrlValues: {},
+      calcValues: {},
+      autoScore: 0,
+      rubricScore: null,
+      score: null,
+      revealed: false,
+      saved: false
+    };
+  });
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: SIG,
+        view: state.view,
+        currentIdx: state.currentIdx,
+        answers: state.answers
+      }));
+    } catch (e) {}
+  }
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      if (!saved || saved.sig !== PROBLEM_SIG || !saved.submissions) return;
-      for (const p of PROBLEMS) {
-        const s = saved.submissions[p.id];
-        if (!s || typeof s.code !== 'string') continue;
-        state.submissions[p.id] = { code: s.code, score: typeof s.score === 'number' ? s.score : null, results: (typeof s.score === 'number' && s.results) ? s.results : null, showSolution: !!s.showSolution };
+      if (!saved || saved.sig !== SIG || !saved.answers) return;
+      for (const q of QUESTIONS) {
+        const a = saved.answers[q.id];
+        if (!a) continue;
+        state.answers[q.id] = Object.assign(state.answers[q.id], a);
       }
       if (saved.view === 'overview' || saved.view === 'focus') state.view = saved.view;
-      if (Number.isInteger(saved.currentIdx) && saved.currentIdx >= 0 && saved.currentIdx < PROBLEMS.length) state.currentIdx = saved.currentIdx;
-    } catch(e) {}
+      if (Number.isInteger(saved.currentIdx) && saved.currentIdx >= 0 && saved.currentIdx < QUESTIONS.length) {
+        state.currentIdx = saved.currentIdx;
+      }
+    } catch (e) {}
   }
   loadState();
 
   function showToast(msg) {
     const el = document.getElementById('toast-msg');
-    el.textContent = msg; el.classList.add('show');
+    el.textContent = msg;
+    el.classList.add('show');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
   function getTotalScore() {
-    return PROBLEMS.reduce((acc, p) => acc + (typeof state.submissions[p.id].score === 'number' ? state.submissions[p.id].score : 0), 0);
+    return QUESTIONS.reduce((acc, q) => {
+      const s = state.answers[q.id].score;
+      return acc + (typeof s === 'number' ? s : 0);
+    }, 0);
   }
 
-  function gradeProblem(prob) {
-    const sub = state.submissions[prob.id];
-    const comp = compileC(sub.code, prob.fnName);
-    if (!comp.ok) {
-      sub.score = 0;
-      sub.results = {
-        totalPts: 0, maxPts: 10, compiled: false, compileError: comp.error,
-        suites: prob.suites.map(s => ({ name: s.name, pts: s.pts, earned: 0, pass: false, cases: [], error: 'Skipped due to compilation error.' }))
+  function countWords(str) {
+    const t = String(str || '').trim();
+    return t ? t.split(/\s+/).length : 0;
+  }
+
+  /* Sketchpad state */
+  let sketchColor = '#dc2626';
+  let sketchTool = 'pen'; // 'pen' | 'line' | 'eraser'
+  let sketchWidth = 2.6;
+  let sketchHistory = [];
+  let activeCleanup = null;
+
+  function initSketchpad(qId) {
+    if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+    const canvas = document.getElementById('sketch-canvas');
+    const bgEl = document.getElementById('sketch-bg');
+    if (!canvas || !bgEl) return;
+
+    const svgEl = bgEl.querySelector('svg');
+    const vb = svgEl && svgEl.getAttribute('viewBox') ? svgEl.getAttribute('viewBox').split(/\s+/).map(Number) : [0, 0, 900, 420];
+    canvas.width = vb[2] || 900;
+    canvas.height = vb[3] || 420;
+
+    const ctx = canvas.getContext('2d');
+    sketchHistory = [];
+
+    const ans = state.answers[qId];
+    if (ans.drawingDataUrl) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       };
-      return;
+      img.src = ans.drawingDataUrl;
     }
-    let earnedTotal = 1;
-    const suiteResults = prob.suites.map(s => {
-      const caseResults = s.cases.map((tc, i) => ({ label: `Case ${i+1}`, ...prob.runCase(comp.factory, tc) }));
-      const allPass = caseResults.every(c => c.pass);
-      const earned = allPass ? s.pts : 0;
-      earnedTotal += earned;
-      return { name: s.name, pts: s.pts, earned, pass: allPass, cases: caseResults };
-    });
-    sub.score = earnedTotal;
-    sub.results = { totalPts: earnedTotal, maxPts: 10, compiled: true, compileError: null, suites: suiteResults };
+
+    let drawing = false;
+    let startPt = null;
+    let snapshotImg = null;
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function pushHistory() {
+      if (sketchHistory.length > 25) sketchHistory.shift();
+      sketchHistory.push(canvas.toDataURL('image/png'));
+    }
+
+    function onStart(e) {
+      e.preventDefault();
+      drawing = true;
+      pushHistory();
+      startPt = getPos(e);
+      if (sketchTool === 'line') {
+        snapshotImg = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(startPt.x, startPt.y);
+      }
+    }
+
+    function onMove(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      if (sketchTool === 'line') {
+        if (snapshotImg) ctx.putImageData(snapshotImg, 0, 0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.beginPath();
+        ctx.moveTo(startPt.x, startPt.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = sketchColor;
+        ctx.lineWidth = sketchWidth;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.globalCompositeOperation = sketchTool === 'eraser' ? 'destination-out' : 'source-over';
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = sketchTool === 'eraser' ? 'rgba(0,0,0,1)' : sketchColor;
+        ctx.lineWidth = sketchTool === 'eraser' ? 18 : sketchWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function onEnd() {
+      if (!drawing) return;
+      drawing = false;
+      snapshotImg = null;
+      ans.drawingDataUrl = canvas.toDataURL('image/png');
+      ans.saved = true;
+      saveState();
+    }
+
+    canvas.addEventListener('mousedown', onStart);
+    canvas.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+    canvas.addEventListener('touchstart', onStart, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onEnd);
+
+    activeCleanup = () => {
+      window.removeEventListener('mouseup', onEnd);
+      window.removeEventListener('touchend', onEnd);
+    };
   }
 
+  /* Grading helpers */
+  function gradeCtrlFields(q, ans) {
+    if (!q.ctrlFields) return 0;
+    let correct = 0;
+    for (const f of q.ctrlFields) {
+      const val = String(ans.ctrlValues[f.key] || '').trim().toUpperCase().replace(/\s+/g, '');
+      const ok = f.ans.some(a => a.toUpperCase().replace(/\s+/g, '') === val);
+      if (ok) correct++;
+    }
+    const maxAuto = q.points / 2;
+    return Math.round((correct / q.ctrlFields.length) * maxAuto * 10) / 10;
+  }
+
+  function gradeCalc(q, ans) {
+    let pts = 0;
+    const details = q.calcItems.map(item => {
+      const raw = String(ans.calcValues[item.key] || '').trim();
+      let pass = false;
+      if (item.kind === 'number') {
+        const num = parseFloat(raw);
+        if (!Number.isNaN(num) && Math.abs(num - item.expected) <= item.tol) pass = true;
+      } else {
+        pass = raw === item.expected;
+      }
+      if (pass) pts += item.pts;
+      return { key: item.key, pass, expected: item.expected };
+    });
+    return { pts, details };
+  }
+
+  function recomputeQuestionScore(q) {
+    const ans = state.answers[q.id];
+    if (q.type === 'calc') {
+      const res = gradeCalc(q, ans);
+      ans.autoScore = res.pts;
+      ans.score = res.pts;
+    } else if (q.type === 'draw-ctrl') {
+      ans.autoScore = gradeCtrlFields(q, ans);
+      ans.score = ans.rubricScore !== null ? Math.min(q.points, Math.round((ans.autoScore + ans.rubricScore) * 10) / 10) : ans.autoScore;
+    } else {
+      ans.score = ans.rubricScore;
+    }
+  }
+
+  /* =========================================================================
+     4. RENDERING (OVERVIEW, FOCUS, ZOOM MODAL)
+     ========================================================================= */
   function renderProgressBar(pct) {
     const cls = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
     return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div class="pl-progress-fill" style="width:${pct}%;"></div><div class="${cls}">${pct}%</div></div>`;
   }
-  function statusBadgeHtml(score) {
-    if (score === null) return `<span class="badge badge-secondary">Not started</span>`;
-    if (score === 10) return `<span class="badge badge-success">100% (10/10)</span>`;
-    if (score > 0) return `<span class="badge badge-warning">Partial (${score}/10)</span>`;
-    return `<span class="badge badge-danger">0% (0/10)</span>`;
+
+  function statusBadgeHtml(q) {
+    const ans = state.answers[q.id];
+    if (ans.score === null) {
+      return ans.saved ? `<span class="badge badge-purple">Draft saved</span>` : `<span class="badge badge-secondary">Not started</span>`;
+    }
+    if (ans.score >= q.points) return `<span class="badge badge-success">100% (${ans.score}/${q.points})</span>`;
+    if (ans.score > 0) return `<span class="badge badge-warning">Partial (${ans.score}/${q.points})</span>`;
+    return `<span class="badge badge-danger">0% (0/${q.points})</span>`;
   }
 
   function updateNavbar() {
-    const navAssess = document.getElementById('nav-assessments'), sep = document.getElementById('nav-sep'), cw = document.getElementById('nav-crumb-wrap'), cr = document.getElementById('nav-crumb');
-    if (state.view === 'overview') { navAssess.classList.add('active'); sep.style.display = 'none'; cw.style.display = 'none'; }
-    else { navAssess.classList.remove('active'); const p = PROBLEMS[state.currentIdx]; cr.textContent = `${p.id}: ${p.fnName}`; sep.style.display = ''; cw.style.display = ''; }
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-sep');
+    const cw = document.getElementById('nav-crumb-wrap');
+    const cr = document.getElementById('nav-crumb');
+    if (state.view === 'overview') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      cw.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const q = QUESTIONS[state.currentIdx];
+      cr.textContent = `${q.id}: ${q.topic}`;
+      sep.style.display = '';
+      cw.style.display = '';
+    }
   }
 
   function renderOverview() {
-    const total = getTotalScore(), pct = Math.round((total / MAX_TOTAL) * 100);
-    const rows = PROBLEMS.map((p, idx) => `<tr>
-      <td><strong>${p.id}</strong></td>
-      <td><button class="q-link-btn" data-open="${idx}" type="button">${esc(p.title)}</button><span class="q-sig-sub">${esc(p.sig)}</span></td>
-      <td><span class="badge badge-topic">${esc(p.topic)}</span></td>
-      <td>10 pts</td>
-      <td>${statusBadgeHtml(state.submissions[p.id].score)}</td>
+    const total = Math.round(getTotalScore() * 10) / 10;
+    const pct = Math.round((total / MAX_TOTAL) * 100);
+    const rows = QUESTIONS.map((q, idx) => `<tr>
+      <td><strong>${q.id}</strong></td>
+      <td>
+        <button class="q-link-btn" data-open="${idx}" type="button">${esc(q.title)}</button>
+        <span class="q-sig-sub">${esc(q.topic)}</span>
+      </td>
+      <td><span class="badge ${q.type === 'calc' ? 'badge-info' : (q.type === 'short-answer' ? 'badge-topic' : 'badge-purple')}">${esc(q.badge)}</span></td>
+      <td>${q.points} pts</td>
+      <td>${statusBadgeHtml(q)}</td>
       <td style="text-align:right;"><button class="btn btn-primary btn-sm" data-open="${idx}" type="button">Open</button></td>
     </tr>`).join('');
 
     return `<div class="overview-wrap">
       <div class="pl-card">
         <div class="pl-card-header bg-primary">
-          <h1>Quiz 6 Part B — Bare-Metal Embedded C &amp; MMIO Lab (Auto-Graded)</h1>
-          <span class="badge badge-light-outline">${PROBLEMS.length} Fixed Embedded C Problems</span>
+          <h1>Quiz 6 Part B — Microarchitecture, Logic Diagram Modification &amp; Pipeline Drawing</h1>
+          <span class="badge badge-light-outline">${QUESTIONS.length} Questions · ${MAX_TOTAL} Points</span>
         </div>
         <div class="overview-summary">
-          <div class="overview-score-meta"><span><strong>Total Score:</strong> ${total} / ${MAX_TOTAL} points</span>${renderProgressBar(pct)}</div>
-          <span style="font-size:0.84rem;color:var(--pl-muted);">Embedded C + Virtual MMIO/VGA Autograder • 1 pt Compile + 9 pts Test Suites per Question</span>
+          <div class="overview-score-meta">
+            <span><strong>Total Score:</strong> ${total} / ${MAX_TOTAL} pts</span>
+            ${renderProgressBar(pct)}
+          </div>
+          <span style="font-size:0.84rem;color:var(--pl-muted);">Aligned with CPEN 211 Test 6 (Ch. 7A Single-Cycle · Ch. 7B Multicycle FSM · Ch. 7C/7D 5-Stage Pipeline)</span>
         </div>
-        <div class="table-responsive"><table class="pl-table"><thead><tr><th style="width:7%;">ID</th><th style="width:44%;">Question &amp; Function Signature</th><th style="width:17%;">Topic</th><th style="width:9%;">Points</th><th style="width:14%;">Status</th><th style="width:9%;text-align:right;">Action</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="table-responsive">
+          <table class="pl-table">
+            <thead>
+              <tr>
+                <th style="width:6%;">ID</th>
+                <th style="width:41%;">Question &amp; Topic</th>
+                <th style="width:23%;">Format</th>
+                <th style="width:8%;">Points</th>
+                <th style="width:13%;">Status</th>
+                <th style="width:9%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
       </div>
+
       <div class="pl-card">
-        <div class="pl-card-header bg-secondary"><h2>CPEN 211 Reference: Nios V Virtual MMIO &amp; VGA Helpers</h2></div>
-        <div class="pl-card-body"><div class="ref-grid">
-          <div class="ref-box"><h3>MMIO Addresses</h3><pre class="static-code" style="margin:0;">0xFF200000 : LEDR  |  0xFF200020 : HEX3_HEX0
-0xFF200040 : SW    |  0xFF20005C : KEY Edge (W1C)</pre></div>
-          <div class="ref-box"><h3>Sandbox Helpers</h3><pre class="static-code" style="margin:0;">mmio_read(addr)        // read 32-bit MMIO reg
-mmio_write(addr, val)  // write 32-bit MMIO reg
-vga_write(x, y, rgb565)</pre></div>
-        </div></div>
+        <div class="pl-card-header bg-secondary">
+          <h2>Test 6 Paper-Drawing &amp; TA Grading Rules (Quick Audit)</h2>
+        </div>
+        <div class="pl-card-body">
+          <div class="rules-grid">
+            <div class="rule-box"><strong>1. Label Mux Ports &amp; Control Lines</strong>Always write explicit <code class="inline">0/1</code> or <code class="inline">00/01/10/11</code> on every new mux and connect its select line back to Control Unit.</div>
+            <div class="rule-box"><strong>2. Explicit Bit Slices</strong>Always label tapped buses: <code class="inline">[31:12]</code>, <code class="inline">[24:20]</code>, <code class="inline">[19:15]</code>, <code class="inline">[11:7]</code>, <code class="inline">{ALUResult[31:1], 1'b0}</code>.</div>
+            <div class="rule-box"><strong>3. Write Enables Never X</strong><code class="inline">RegWrite</code>, <code class="inline">MemWrite</code>, <code class="inline">Branch</code>, <code class="inline">Jump</code>, <code class="inline">PCUpdate</code> must be explicit <code class="inline">0</code> or <code class="inline">1</code>.</div>
+            <div class="rule-box"><strong>4. Pipeline Stalls &amp; Flushes</strong>Freeze BOTH <code class="inline">D*</code> &amp; <code class="inline">F*</code> on <code class="inline">lwStall=1</code>; bold <code class="inline">FLUSH</code> on both speculative rows on taken branch; <code class="inline">M→E (10)</code> beats <code class="inline">W→E (01)</code>; block <code class="inline">x0</code>.</div>
+          </div>
+        </div>
       </div>
     </div>`;
   }
 
-  function renderTestResults(res) {
-    if (!res) return '';
-    const pct = Math.round((res.totalPts / res.maxPts) * 100);
-    const bannerCls = pct === 100 ? 'full' : (pct > 0 ? 'partial' : 'zero');
-    const compRow = `<details class="test-item" ${!res.compiled ? 'open' : ''}>
-      <summary class="test-summary"><span class="test-summary-left"><span class="test-icon ${res.compiled?'pass':'fail'}">${res.compiled?'✓':'✗'}</span><span class="test-pts ${res.compiled?'pass':'fail'}">[${res.compiled?1:0}/1]</span><span>Compilation</span></span><span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span></summary>
-      <div class="test-detail">${res.compiled ? `<div class="test-diag ok">Compiled cleanly with zero syntax errors.</div>` : `<div class="test-diag err">${esc(res.compileError)}</div>`}</div>
-    </details>`;
-    const suiteRows = res.suites.map(s => `<details class="test-item" ${!s.pass && res.compiled ? 'open' : ''}>
-      <summary class="test-summary"><span class="test-summary-left"><span class="test-icon ${s.pass?'pass':'fail'}">${s.pass?'✓':'✗'}</span><span class="test-pts ${s.pass?'pass':'fail'}">[${s.earned}/${s.pts}]</span><span>${esc(s.name)}</span></span><span style="font-size:0.78rem;color:var(--pl-muted);">Click to expand</span></summary>
-      <div class="test-detail">${s.cases.length ? s.cases.map(c => `<div class="subcase-block"><div class="subcase-hdr"><span>${c.pass?'✓':'✗'} ${esc(c.label)}</span><span class="badge ${c.pass?'badge-success':'badge-danger'}">${c.pass?'PASS':'FAIL'}</span></div>${c.error?`<div class="test-diag err">${esc(c.error)}</div>`:''}<div class="io-grid"><div class="io-pane"><label>Input</label><pre class="io-pre">${esc(c.input)}</pre></div><div class="io-pane"><label>Expected Output</label><pre class="io-pre">${esc(c.expected)}</pre></div><div class="io-pane"><label>Actual Output</label><pre class="io-pre">${esc(c.actual)}</pre></div></div></div>`).join('') : `<div class="test-diag err">${esc(s.error||'Skipped.')}</div>`}</div>
-    </details>`).join('');
-    return `<div class="pl-card"><div class="pl-card-header ${pct===100?'bg-success':(pct>0?'bg-secondary':'bg-danger')}"><h2>Test Results</h2></div><div class="pl-card-body"><div class="score-banner ${bannerCls}">Score: ${res.totalPts}/${res.maxPts} (${pct}%)</div><div class="test-accordion">${compRow}${suiteRows}</div></div></div>`;
+  function renderSketchpadHtml(q, ans) {
+    const colors = [
+      { hex: '#dc2626', title: 'Red (Added wires / FSM)' },
+      { hex: '#0d6efd', title: 'Blue (Control signals)' },
+      { hex: '#1e293b', title: 'Dark Pencil' },
+      { hex: '#15803d', title: 'Green (Notes / Arrows)' },
+      { hex: '#7c3aed', title: 'Purple' }
+    ];
+    const dots = colors.map(c => `<button type="button" class="color-dot ${sketchColor === c.hex && sketchTool !== 'eraser' ? 'active' : ''}" data-color="${c.hex}" style="background:${c.hex};" title="${c.title}"></button>`).join('');
+
+    return `<div class="sketch-wrap">
+      <div class="sketch-toolbar">
+        <div class="sketch-tools-left">
+          <strong style="font-size:0.86rem;">✏️ Drawing Pad:</strong>
+          ${dots}
+          <button type="button" class="btn btn-outline-secondary btn-sm ${sketchTool === 'pen' ? 'btn-active-tool' : ''}" id="tool-pen">Freehand</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm ${sketchTool === 'line' ? 'btn-active-tool' : ''}" id="tool-line">Straight Wire</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm ${sketchTool === 'eraser' ? 'btn-active-tool' : ''}" id="tool-eraser">Eraser</button>
+        </div>
+        <div class="sketch-tools-right">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-undo">Undo</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="btn-clear">Clear Ink</button>
+        </div>
+      </div>
+      <div class="sketch-stage" id="sketch-stage">
+        <div class="sketch-bg" id="sketch-bg">${q.bgSvg}</div>
+        <canvas id="sketch-canvas" class="sketch-canvas"></canvas>
+      </div>
+      <div class="sketch-hint">
+        <span>Draw directly on top of the schematic · Eraser &amp; Clear Ink keep the circuit diagram intact</span>
+        <span>Supports mouse, trackpad &amp; touch/stylus</span>
+      </div>
+      <textarea id="sketch-notes" class="sketch-notes" placeholder="Optional written justification (mux port labels, bit slices, FSM word values for ALUControl / ImmSrc, cycle count)...">${esc(ans.notes)}</textarea>
+    </div>`;
+  }
+
+  function renderSubInputsHtml(q, ans) {
+    if (q.type === 'short-answer') {
+      return q.subPrompts.map(sp => {
+        const val = ans.shortAnswers[sp.key] || '';
+        const wc = countWords(val);
+        return `<div class="sa-group">
+          <div class="sa-label-row">
+            <span>${esc(sp.label)}</span>
+            <span class="word-pill ${wc > sp.maxWords ? 'over' : ''}" id="wc-${sp.key}">${wc} / ${sp.maxWords} words</span>
+          </div>
+          <textarea class="sa-textarea" data-sa="${sp.key}" placeholder="Write a concise, unambiguous response (≤ ${sp.maxWords} words)...">${esc(val)}</textarea>
+        </div>`;
+      }).join('');
+    }
+
+    if (q.type === 'draw-ctrl' && q.ctrlFields) {
+      const cells = q.ctrlFields.map(f => {
+        const val = ans.ctrlValues[f.key] || '';
+        let cls = '';
+        if (ans.revealed) {
+          const norm = val.trim().toUpperCase().replace(/\s+/g, '');
+          const ok = f.ans.some(a => a.toUpperCase().replace(/\s+/g, '') === norm);
+          cls = ok ? 'is-ok' : 'is-bad';
+        }
+        return `<div class="ctrl-item">
+          <label for="ctrl-${f.key}">${esc(f.label)}</label>
+          <input id="ctrl-${f.key}" class="ctrl-input ${cls}" data-ctrl="${f.key}" type="text" value="${esc(val)}" placeholder="${esc(f.placeholder)}">
+        </div>`;
+      }).join('');
+      return `<div class="subq-box">
+        <div class="subq-title">Auto-Graded Signal / Cycle Verification (${q.points / 2} pts)</div>
+        <div class="ctrl-grid">${cells}</div>
+      </div>`;
+    }
+
+    if (q.type === 'calc') {
+      const calcRes = ans.revealed ? gradeCalc(q, ans) : null;
+      return q.calcItems.map((item, idx) => {
+        const val = ans.calcValues[item.key] || '';
+        const statusCls = calcRes ? (calcRes.details[idx].pass ? 'is-ok' : 'is-bad') : '';
+        const inputHtml = item.kind === 'select'
+          ? `<select class="ctrl-select ${statusCls}" data-calc="${item.key}">${item.options.map(o => `<option value="${esc(o.val)}" ${val === o.val ? 'selected' : ''}>${esc(o.text)}</option>`).join('')}</select>`
+          : `<input class="ctrl-input ${statusCls}" data-calc="${item.key}" type="text" value="${esc(val)}" placeholder="Enter value"> <span style="font-size:0.85rem;color:var(--pl-muted);">${esc(item.unit || '')}</span>`;
+        const tag = calcRes
+          ? (calcRes.details[idx].pass ? `<span class="badge badge-success">✓ +${item.pts} pts</span>` : `<span class="badge badge-danger">✗ Expected: ${esc(item.expected)}</span>`)
+          : `<span class="badge badge-secondary">${item.pts} pts</span>`;
+        return `<div class="calc-row">
+          <p>${item.prompt}</p>
+          <div class="calc-input-wrap">${inputHtml} ${tag}</div>
+        </div>`;
+      }).join('');
+    }
+    return '';
+  }
+
+  function renderFeedbackHtml(q, ans) {
+    if (!ans.revealed) return '';
+    const isCalc = q.type === 'calc';
+    let hdrCls = 'rubric';
+    let hdrRight = 'Reference Solution & TA Rubric';
+    if (ans.score !== null) {
+      hdrCls = ans.score >= q.points ? 'pass' : (ans.score > 0 ? 'partial' : 'fail');
+      hdrRight = `Score: ${ans.score} / ${q.points} pts`;
+    }
+
+    const solSvgHtml = q.solSvg ? `
+      <div style="font-weight:700;font-size:0.88rem;color:#b91c1c;margin-bottom:0.3rem;">Reference Red-Pen Solution Diagram (click to zoom):</div>
+      <div class="sol-svg-wrap" id="sol-zoom-trigger" title="Click to zoom diagram">
+        <span class="sol-zoom-tag">🔍 Click to Zoom</span>
+        ${q.solSvg}
+      </div>` : '';
+
+    const ctrlAnsHtml = (q.type === 'draw-ctrl' && q.ctrlFields)
+      ? `<div style="margin-bottom:0.75rem;font-size:0.86rem;background:#f8fafc;border:1px solid #dee2e6;border-radius:5px;padding:0.55rem 0.8rem;">
+          <strong>Auto-Graded Signals (${ans.autoScore} / ${q.points / 2} pts):</strong>
+          ${q.ctrlFields.map(f => `<code class="inline" style="margin-right:6px;">${esc(f.label)} = ${esc(f.ans[0])}</code>`).join('')}
+         </div>` : '';
+
+    const rubricHtml = !isCalc ? `
+      <div class="rubric-box">
+        <div class="rubric-title">📋 TA Grading Checklist — Self-Grade Your ${q.type === 'short-answer' ? 'Response' : 'Drawing'} (${q.type === 'draw-ctrl' ? (q.points / 2) + ' drawing pts' : q.points + ' pts'})</div>
+        <ul class="rubric-checklist">${q.rubricChecklist.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+        <div class="rubric-btns">
+          <span style="font-size:0.82rem;font-weight:600;color:#664d03;">Assign score:</span>
+          ${q.rubricOptions.map(pts => `<button type="button" class="btn btn-sm ${ans.rubricScore === pts ? 'btn-success' : 'btn-outline-secondary'}" data-rubric="${pts}">${pts} / ${q.rubricOptions[q.rubricOptions.length - 1]} pts</button>`).join('')}
+        </div>
+      </div>` : '';
+
+    return `<div class="feedback-card">
+      <div class="feedback-header ${hdrCls}">
+        <span>Solution &amp; Grading Breakdown — ${q.id}</span>
+        <span>${hdrRight}</span>
+      </div>
+      <div class="feedback-body">
+        ${solSvgHtml}
+        ${ctrlAnsHtml}
+        <div class="explain-en"><span class="explain-label">English Explanation</span>${q.explainEn}</div>
+        <div class="explain-cn"><span class="explain-label">中文解析</span>${q.explainCn}</div>
+        ${rubricHtml}
+      </div>
+    </div>`;
   }
 
   function renderFocus() {
-    const p = PROBLEMS[state.currentIdx], sub = state.submissions[p.id];
-    const total = getTotalScore(), totalPct = Math.round((total / MAX_TOTAL) * 100);
-    const gutterText = Array.from({ length: Math.max(sub.code.split('\n').length, 12) }, (_, i) => i + 1).join('\n');
-    const refSolHtml = sub.showSolution ? `<div class="pl-card"><div class="pl-card-header bg-dark"><h2>Reference Solution — ${esc(p.filename)}</h2></div><div class="pl-card-body"><pre class="ref-sol-code">${esc(p.solution)}</pre><p style="margin:0;font-size:0.92rem;"><strong>Strategy:</strong> ${esc(p.explainEn)}</p><p class="explain-cn"><strong>中文解析：</strong>${esc(p.explainCn)}</p></div></div>` : '';
-    const jumpBtns = PROBLEMS.map((item, i) => {
-      const sc = state.submissions[item.id].score;
-      const cls = ['jump-btn', i===state.currentIdx?'current':'', sc===10?'full':(sc!==null&&sc>0?'partial':(sc===0?'zero':''))].filter(Boolean).join(' ');
-      return `<button class="${cls}" data-jump="${i}" type="button" title="${item.id}: ${esc(item.fnName)}">${item.num}</button>`;
+    const q = QUESTIONS[state.currentIdx];
+    const ans = state.answers[q.id];
+    const total = Math.round(getTotalScore() * 10) / 10;
+    const totalPct = Math.round((total / MAX_TOTAL) * 100);
+
+    const jumpBtns = QUESTIONS.map((item, i) => {
+      const a = state.answers[item.id];
+      const st = a.score === null
+        ? (a.saved ? 'saved' : '')
+        : (a.score >= item.points ? 'full' : (a.score > 0 ? 'partial' : 'zero'));
+      const cls = ['jump-btn', i === state.currentIdx ? 'current' : '', st].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="${item.id}: ${esc(item.title)}">${item.id}</button>`;
     }).join('');
+
+    const drawHtml = (q.type === 'draw' || q.type === 'draw-ctrl') ? renderSketchpadHtml(q, ans) : '';
+    const subHtml = renderSubInputsHtml(q, ans);
 
     return `<div class="pl-focus-grid">
       <div class="pl-main-col">
         <div class="pl-card">
-          <div class="pl-card-header bg-primary"><div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;"><h1>${p.id}. ${esc(p.title)}</h1><span class="badge badge-light-outline">${esc(p.topic)}</span></div><span class="badge badge-light-outline">10 points</span></div>
-          <div class="pl-card-body">
-            <div class="spec-block">${p.specHtml}</div>
-            <div class="editor-shell">
-              <div class="editor-toolbar"><span class="editor-filename"><span class="editor-dot"></span>${esc(p.filename)}</span><button class="btn btn-outline-light btn-sm" id="btn-restore" type="button">Restore original file</button></div>
-              <div class="editor-body"><div class="editor-gutter" id="editor-gutter" aria-hidden="true">${gutterText}</div><textarea class="editor-textarea" id="code-editor" spellcheck="false" autocomplete="off" aria-label="Embedded C Editor">${esc(sub.code)}</textarea></div>
-              <div class="editor-hint"><span>Tab inserts 4 spaces • C99 + Virtual MMIO / VGA sandbox</span><span>Signature: <code style="color:#7dd3fc;">${esc(p.sig)}</code></span></div>
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+              <h1>${q.id}. ${esc(q.title)}</h1>
+              <span class="badge badge-light-outline">${esc(q.badge)}</span>
             </div>
+            <span class="badge badge-light-outline">${q.points} points</span>
+          </div>
+          <div class="pl-card-body">
+            <div class="spec-block">${q.promptHtml}</div>
+            ${drawHtml}
+            ${subHtml}
           </div>
           <div class="pl-card-footer">
-            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;"><button class="btn btn-primary" id="btn-grade" type="button">Save &amp; Grade</button><button class="btn btn-outline-secondary" id="btn-toggle-sol" type="button">${sub.showSolution?'Hide Reference Solution':'Show Reference Solution'}</button></div>
-            <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Unlimited auto-graded attempts</span>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="btn-check" type="button">${q.type === 'calc' ? 'Save & Grade' : 'Save & Reveal Red-Pen Solution'}</button>
+              ${ans.revealed ? `<button class="btn btn-outline-secondary" id="btn-hide-sol" type="button">Hide Solution</button>` : ''}
+            </div>
+            <span style="font-size:0.8rem;color:var(--pl-muted);font-style:italic;">Auto-saved locally in browser</span>
           </div>
         </div>
-        ${renderTestResults(sub.results)}${refSolHtml}
+        ${renderFeedbackHtml(q, ans)}
       </div>
+
       <aside class="pl-side-col">
-        <div class="pl-card"><div class="pl-card-header bg-secondary"><h2>Quiz 6 Part B</h2></div><div class="side-overview-wrap"><button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button></div><table class="side-table"><tbody><tr><td>Total points:</td><td><strong>${total} / ${MAX_TOTAL}</strong></td></tr><tr><td>Score:</td><td>${renderProgressBar(totalPct)}</td></tr></tbody></table></div>
-        <div class="pl-card"><div class="pl-card-header bg-secondary"><h2>Question ${p.id}</h2></div><table class="side-table"><tbody><tr><td>Status:</td><td>${statusBadgeHtml(sub.score)}</td></tr><tr><td>Total points:</td><td><strong>${sub.score===null?'—':sub.score} / 10</strong></td></tr><tr><td colspan="2" style="text-align:right;font-size:0.8rem;color:var(--pl-muted);">Auto-graded Embedded C question</td></tr></tbody></table></div>
-        <div class="side-nav-btns"><button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.currentIdx===0?'disabled':''}>Previous question</button><button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.currentIdx===PROBLEMS.length-1?'disabled':''}>Next question</button></div>
-        <div class="jump-card"><div class="jump-title">Questions (${state.currentIdx+1} / ${PROBLEMS.length})</div><div class="jump-grid">${jumpBtns}</div></div>
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary"><h2>Quiz 6 Part B</h2></div>
+          <div class="side-overview-wrap"><button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button></div>
+          <table class="side-table">
+            <tbody>
+              <tr><td>Total points:</td><td><strong>${total} / ${MAX_TOTAL}</strong></td></tr>
+              <tr><td>Score:</td><td>${renderProgressBar(totalPct)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary"><h2>Question ${q.id}</h2></div>
+          <table class="side-table">
+            <tbody>
+              <tr><td>Status:</td><td>${statusBadgeHtml(q)}</td></tr>
+              <tr><td>Points:</td><td><strong>${ans.score === null ? '—' : ans.score} / ${q.points}</strong></td></tr>
+              <tr><td colspan="2" style="font-size:0.8rem;color:var(--pl-muted);">${esc(q.topic)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.currentIdx === 0 ? 'disabled' : ''}>← Previous</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.currentIdx === QUESTIONS.length - 1 ? 'disabled' : ''}>Next →</button>
+        </div>
+        <div class="jump-card">
+          <div class="jump-title">Questions (${state.currentIdx + 1} / ${QUESTIONS.length})</div>
+          <div class="jump-grid">${jumpBtns}</div>
+        </div>
       </aside>
     </div>`;
   }
 
-  function bindEditor() {
-    const ta = document.getElementById('code-editor'), gut = document.getElementById('editor-gutter');
-    if (!ta) return;
-    const p = PROBLEMS[state.currentIdx];
-    const sync = () => { gut.textContent = Array.from({ length: Math.max(ta.value.split('\n').length, 12) }, (_, i) => i + 1).join('\n'); gut.scrollTop = ta.scrollTop; };
-    ta.addEventListener('input', () => { state.submissions[p.id].code = ta.value; saveState(); sync(); });
-    ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
-    ta.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') { e.preventDefault(); const s = ta.selectionStart, end = ta.selectionEnd; ta.value = ta.value.slice(0,s) + '    ' + ta.value.slice(end); ta.selectionStart = ta.selectionEnd = s + 4; state.submissions[p.id].code = ta.value; saveState(); sync(); }
-    });
+  function render() {
+    updateNavbar();
+    const root = document.getElementById('app-root');
+    root.innerHTML = state.view === 'overview' ? renderOverview() : renderFocus();
+    saveState();
+    if (state.view === 'focus') {
+      const q = QUESTIONS[state.currentIdx];
+      if (q.type === 'draw' || q.type === 'draw-ctrl') initSketchpad(q.id);
+    }
   }
 
-  function render() { updateNavbar(); document.getElementById('app-root').innerHTML = state.view === 'overview' ? renderOverview() : renderFocus(); saveState(); if (state.view === 'focus') bindEditor(); }
-  document.getElementById('nav-assessments').addEventListener('click', () => { state.view = 'overview'; render(); });
-  document.getElementById('app-root').addEventListener('click', (e) => {
-    const ob = e.target.closest('[data-open]'); if (ob) { state.currentIdx = Number(ob.dataset.open); state.view = 'focus'; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-    if (e.target.closest('#btn-overview')) { state.view = 'overview'; render(); return; }
-    if (e.target.closest('#btn-prev') && state.currentIdx > 0) { state.currentIdx--; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-    if (e.target.closest('#btn-next') && state.currentIdx < PROBLEMS.length - 1) { state.currentIdx++; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-    const jb = e.target.closest('[data-jump]'); if (jb) { state.currentIdx = Number(jb.dataset.jump); render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
-    if (e.target.closest('#btn-restore')) { const p = PROBLEMS[state.currentIdx]; state.submissions[p.id].code = p.starter; render(); showToast(`Restored ${p.filename}.`); return; }
-    if (e.target.closest('#btn-toggle-sol')) { const p = PROBLEMS[state.currentIdx]; state.submissions[p.id].showSolution = !state.submissions[p.id].showSolution; render(); return; }
-    if (e.target.closest('#btn-grade')) { const p = PROBLEMS[state.currentIdx]; const ta = document.getElementById('code-editor'); if (ta) state.submissions[p.id].code = ta.value; gradeProblem(p); render(); const sc = state.submissions[p.id].score; showToast(sc===10?`✓ ${p.id}: 10/10 (100%) — All tests passed!`:`${p.id} graded: ${sc}/10.`); return; }
+  /* Zoom Modal Logic */
+  let zoomScale = 1;
+  function openZoom(title, svgHtml) {
+    zoomScale = 1;
+    document.getElementById('zoom-modal-title').textContent = title;
+    const inner = document.getElementById('zoom-stage-inner');
+    inner.innerHTML = svgHtml;
+    inner.style.transform = 'scale(1)';
+    document.getElementById('zoom-pct').textContent = '100%';
+    document.getElementById('zoom-modal').classList.add('open');
+  }
+  function setZoom(val) {
+    zoomScale = Math.max(0.6, Math.min(2.4, val));
+    document.getElementById('zoom-stage-inner').style.transform = `scale(${zoomScale})`;
+    document.getElementById('zoom-pct').textContent = `${Math.round(zoomScale * 100)}%`;
+  }
+  document.getElementById('zoom-in').addEventListener('click', () => setZoom(zoomScale + 0.2));
+  document.getElementById('zoom-out').addEventListener('click', () => setZoom(zoomScale - 0.2));
+  document.getElementById('zoom-reset').addEventListener('click', () => setZoom(1));
+  document.getElementById('zoom-close').addEventListener('click', () => document.getElementById('zoom-modal').classList.remove('open'));
+  document.getElementById('zoom-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'zoom-modal') document.getElementById('zoom-modal').classList.remove('open');
   });
+
+  /* Event Delegation */
+  document.getElementById('nav-assessments').addEventListener('click', () => { state.view = 'overview'; render(); });
+
+  const root = document.getElementById('app-root');
+
+  root.addEventListener('input', (e) => {
+    if (state.view !== 'focus') return;
+    const q = QUESTIONS[state.currentIdx];
+    const ans = state.answers[q.id];
+
+    if (e.target.id === 'sketch-notes') {
+      ans.notes = e.target.value;
+      ans.saved = true;
+      saveState();
+      return;
+    }
+    if (e.target.dataset.sa) {
+      const key = e.target.dataset.sa;
+      ans.shortAnswers[key] = e.target.value;
+      ans.saved = true;
+      const wc = countWords(e.target.value);
+      const pill = document.getElementById('wc-' + key);
+      const sp = q.subPrompts.find(x => x.key === key);
+      if (pill && sp) {
+        pill.textContent = `${wc} / ${sp.maxWords} words`;
+        pill.classList.toggle('over', wc > sp.maxWords);
+      }
+      saveState();
+      return;
+    }
+    if (e.target.dataset.ctrl) {
+      ans.ctrlValues[e.target.dataset.ctrl] = e.target.value;
+      ans.saved = true;
+      saveState();
+      return;
+    }
+    if (e.target.dataset.calc) {
+      ans.calcValues[e.target.dataset.calc] = e.target.value;
+      ans.saved = true;
+      saveState();
+    }
+  });
+
+  root.addEventListener('change', (e) => {
+    if (state.view !== 'focus') return;
+    const q = QUESTIONS[state.currentIdx];
+    const ans = state.answers[q.id];
+    if (e.target.dataset.calc) {
+      ans.calcValues[e.target.dataset.calc] = e.target.value;
+      ans.saved = true;
+      saveState();
+    }
+  });
+
+  root.addEventListener('click', (e) => {
+    const ob = e.target.closest('[data-open]');
+    if (ob) { state.currentIdx = Number(ob.dataset.open); state.view = 'focus'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+    if (e.target.closest('#btn-overview')) { state.view = 'overview'; render(); return; }
+    if (e.target.closest('#btn-prev') && state.currentIdx > 0) { state.currentIdx--; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (e.target.closest('#btn-next') && state.currentIdx < QUESTIONS.length - 1) { state.currentIdx++; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+    const jb = e.target.closest('[data-jump]');
+    if (jb) { state.currentIdx = Number(jb.dataset.jump); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+    /* Sketchpad toolbar buttons */
+    const colorBtn = e.target.closest('[data-color]');
+    if (colorBtn) {
+      sketchColor = colorBtn.dataset.color;
+      if (sketchTool === 'eraser') sketchTool = 'pen';
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.toggle('active', d.dataset.color === sketchColor));
+      const pBtn = document.getElementById('tool-pen');
+      const lBtn = document.getElementById('tool-line');
+      const eBtn = document.getElementById('tool-eraser');
+      if (pBtn) pBtn.classList.toggle('btn-active-tool', sketchTool === 'pen');
+      if (lBtn) lBtn.classList.toggle('btn-active-tool', sketchTool === 'line');
+      if (eBtn) eBtn.classList.remove('btn-active-tool');
+      return;
+    }
+    if (e.target.closest('#tool-pen')) {
+      sketchTool = 'pen';
+      document.getElementById('tool-pen').classList.add('btn-active-tool');
+      document.getElementById('tool-line').classList.remove('btn-active-tool');
+      document.getElementById('tool-eraser').classList.remove('btn-active-tool');
+      return;
+    }
+    if (e.target.closest('#tool-line')) {
+      sketchTool = 'line';
+      document.getElementById('tool-line').classList.add('btn-active-tool');
+      document.getElementById('tool-pen').classList.remove('btn-active-tool');
+      document.getElementById('tool-eraser').classList.remove('btn-active-tool');
+      return;
+    }
+    if (e.target.closest('#tool-eraser')) {
+      sketchTool = 'eraser';
+      document.getElementById('tool-eraser').classList.add('btn-active-tool');
+      document.getElementById('tool-pen').classList.remove('btn-active-tool');
+      document.getElementById('tool-line').classList.remove('btn-active-tool');
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      return;
+    }
+    if (e.target.closest('#btn-undo')) {
+      const canvas = document.getElementById('sketch-canvas');
+      if (!canvas || !sketchHistory.length) return;
+      const ctx = canvas.getContext('2d');
+      const prev = sketchHistory.pop();
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.answers[QUESTIONS[state.currentIdx].id].drawingDataUrl = canvas.toDataURL('image/png');
+        saveState();
+      };
+      img.src = prev;
+      return;
+    }
+    if (e.target.closest('#btn-clear')) {
+      const canvas = document.getElementById('sketch-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      sketchHistory.push(canvas.toDataURL('image/png'));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      state.answers[QUESTIONS[state.currentIdx].id].drawingDataUrl = '';
+      saveState();
+      showToast('Cleared ink strokes (schematic preserved).');
+      return;
+    }
+
+    /* Check / Reveal / Hide / Rubric / Zoom */
+    if (e.target.closest('#btn-check')) {
+      const q = QUESTIONS[state.currentIdx];
+      const ans = state.answers[q.id];
+      ans.revealed = true;
+      ans.saved = true;
+      recomputeQuestionScore(q);
+      render();
+      if (q.type === 'calc') {
+        showToast(`${q.id} graded: ${ans.score} / ${q.points} pts`);
+      } else {
+        showToast(`${q.id} solution revealed — self-grade using the TA checklist below.`);
+      }
+      return;
+    }
+    if (e.target.closest('#btn-hide-sol')) {
+      state.answers[QUESTIONS[state.currentIdx].id].revealed = false;
+      render();
+      return;
+    }
+    const rb = e.target.closest('[data-rubric]');
+    if (rb) {
+      const q = QUESTIONS[state.currentIdx];
+      const ans = state.answers[q.id];
+      ans.rubricScore = Number(rb.dataset.rubric);
+      recomputeQuestionScore(q);
+      render();
+      showToast(`${q.id} score saved: ${ans.score} / ${q.points} pts`);
+      return;
+    }
+    if (e.target.closest('#sol-zoom-trigger')) {
+      const q = QUESTIONS[state.currentIdx];
+      if (q.solSvg) openZoom(`${q.id} Reference Red-Pen Solution — ${q.title}`, q.solSvg);
+    }
+  });
+
   render();
 })();
 </script>
