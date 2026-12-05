@@ -1097,9 +1097,7 @@ j/jal/jalr/ret/mv/li/neg/not/nop</pre></div>
   function renderFocus() {
     const p = PROBLEMS[state.currentIdx], sub = state.submissions[p.id];
     const total = getTotalScore(), totalPct = Math.round((total / MAX_TOTAL) * 100);
-    const gutterText = Array.from({ length: Math.max(sub.code.split('
-').length, 12) }, (_, i) => i + 1).join('
-');
+    const gutterText = Array.from({ length: Math.max(sub.code.split('\n').length, 12) }, (_, i) => i + 1).join('\n');
     const refSolHtml = sub.showSolution ? `<div class="pl-card"><div class="pl-card-header bg-dark"><h2>Reference Solution — ${esc(p.filename)}</h2></div><div class="pl-card-body"><pre class="ref-sol-code">${esc(p.solution)}</pre><p style="margin:0;font-size:0.92rem;"><strong>Strategy:</strong> ${esc(p.explainEn)}</p><p class="explain-cn"><strong>中文解析：</strong>${esc(p.explainCn)}</p></div></div>` : '';
     const jumpBtns = PROBLEMS.map((item, i) => {
       const sc = state.submissions[item.id].score;
@@ -1139,9 +1137,7 @@ j/jal/jalr/ret/mv/li/neg/not/nop</pre></div>
     const ta = document.getElementById('code-editor'), gut = document.getElementById('editor-gutter');
     if (!ta) return;
     const p = PROBLEMS[state.currentIdx];
-    const sync = () => { gut.textContent = Array.from({ length: Math.max(ta.value.split('
-').length, 12) }, (_, i) => i + 1).join('
-'); gut.scrollTop = ta.scrollTop; };
+    const sync = () => { gut.textContent = Array.from({ length: Math.max(ta.value.split('\n').length, 12) }, (_, i) => i + 1).join('\n'); gut.scrollTop = ta.scrollTop; };
     ta.addEventListener('input', () => { state.submissions[p.id].code = ta.value; saveState(); sync(); });
     ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', (e) => {
