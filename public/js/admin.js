@@ -613,7 +613,7 @@ function ensureAttemptsModal() {
   el.id = 'examAttemptsModal';
   el.tabIndex = -1;
   el.innerHTML = `
-    <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="attempts-modal-title">Student Attempts</h5>
@@ -654,23 +654,75 @@ async function openAttemptsModal(contentId) {
               <tr><th>Student</th><th>Status</th><th>Attempt #</th><th>Score</th><th>Started</th><th>Submitted</th><th class="text-end">Action</th></tr>
             </thead>
             <tbody>
-              ${attempts.map(a => `
+              ${attempts.map(a => {
+                let ansEntries = [];
+                try {
+                  const parsed = JSON.parse(a.answer_json || '{}');
+                  ansEntries = Object.entries(parsed);
+                } catch {}
+                const detailHtml = ansEntries.length
+                  ? `<div class="table-responsive"><table class="table table-sm table-bordered mb-0 bg-white">
+                      <thead class="table-light"><tr><th style="width:70px;">Q</th><th style="width:90px;">Score</th><th style="width:90px;">Attempts</th><th>Submitted Answer / Code</th></tr></thead>
+                      <tbody>
+                        ${ansEntries.map(([qid, qd]) => {
+                          const qScore = typeof qd?.score === 'number' ? qd.score : 0;
+                          const qAtt = qd?.attempts ?? 0;
+                          let ansText = '';
+                          if (qd?.code !== undefined) {
+                            const passCnt = (qd.lastReport?.results || []).filter(r => r.pass).length;
+                            const totCnt = (qd.lastReport?.results || []).length;
+                            const statusStr = qd.lastReport?.compileError
+                              ? `Compile Error: ${qd.lastReport.compileError}`
+                              : (totCnt ? `Tests: ${passCnt}/${totCnt} passed` : 'Not graded');
+                            ansText = `<div class="small fw-semibold mb-1">${escapeHtml(statusStr)}</div><pre class="mb-0 p-2 bg-light border rounded small" style="max-height:140px;overflow:auto;">${escapeHtml(qd.code || '')}</pre>`;
+                          } else if (qd?.inputs && typeof qd.inputs === 'object') {
+                            ansText = Object.entries(qd.inputs).map(([bk, bv]) => {
+                              const ok = qd.results ? qd.results[bk] : null;
+                              const badge = ok === true ? 'text-success' : (ok === false ? 'text-danger' : 'text-muted');
+                              return `<div><span class="fw-semibold">${escapeHtml(bk)}:</span> <code class="${badge}">${escapeHtml(bv)}</code></div>`;
+                            }).join('') || '<span class="text-muted">No input</span>';
+                          } else {
+                            ansText = '<span class="text-muted">—</span>';
+                          }
+                          return `<tr>
+                            <td class="fw-semibold text-uppercase">${escapeHtml(qid)}</td>
+                            <td>${qScore}</td>
+                            <td>${qAtt}</td>
+                            <td>${ansText}</td>
+                          </tr>`;
+                        }).join('')}
+                      </tbody>
+                    </table></div>`
+                  : '<div class="text-muted small">No answer details recorded yet.</div>';
+
+                return `
                 <tr>
                   <td><div class="fw-medium">${escapeHtml(a.username)}</div><div class="small text-muted">${escapeHtml(a.email)}</div></td>
                   <td><span class="badge ${a.status === 'submitted' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(a.status)}</span></td>
                   <td>${a.attempt_number}</td>
-                  <td>${a.status === 'submitted' ? `${a.score} / ${a.max_score}` : '—'}</td>
+                  <td><strong>${a.status === 'submitted' ? `${a.score} / ${a.max_score}` : '—'}</strong></td>
                   <td class="small text-muted">${a.started_at_ms ? new Date(a.started_at_ms).toLocaleString() : '—'}</td>
                   <td class="small text-muted">${a.submitted_at_ms ? new Date(a.submitted_at_ms).toLocaleString() : '—'}</td>
-                  <td class="text-end">
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm me-1" data-toggle-detail-uid="${a.user_id}">Details</button>
                     <button type="button" class="btn btn-outline-danger btn-sm" data-reset-uid="${a.user_id}">Reset</button>
                   </td>
                 </tr>
-              `).join('')}
+                <tr id="attempt-detail-${a.user_id}" class="d-none bg-light">
+                  <td colspan="7" class="p-3">${detailHtml}</td>
+                </tr>
+                `;
+              }).join('')}
             </tbody>
           </table>
         </div>
       `;
+      bodyEl.querySelectorAll('[data-toggle-detail-uid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = document.getElementById('attempt-detail-' + btn.dataset.toggleDetailUid);
+          if (row) row.classList.toggle('d-none');
+        });
+      });
       bodyEl.querySelectorAll('[data-reset-uid]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const uid = Number(btn.dataset.resetUid);

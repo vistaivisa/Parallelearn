@@ -782,17 +782,30 @@
     return sessionInfo.policy.answersReleased !== false;
   }
 
+  function getQuestionMeta(q) {
+    const st = state.qs[q.id];
+    const maxAtt = q.kind === 'code' ? (q.maxAttempts || 40) : (q.maxAttempts || 2);
+    const attemptsLeft = Math.max(0, maxAtt - st.attempts);
+    const nextAvail = (state.finished || attemptsLeft === 0 || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points;
+    return { st, maxAtt, attemptsLeft, nextAvail };
+  }
+
   function renderNavbar() {
     const rem = getRemainingMs();
     const timerCls = state.finished ? 'timer-pill done' : (state.started && rem < 600000 ? 'timer-pill low' : 'timer-pill');
     const timerTxt = !state.started ? fmtClock(DURATION_MS) : (state.finished ? 'Submitted' : fmtClock(rem));
+    let navMeta = '';
+    if (state.started && state.view === 'question' && QUESTIONS[state.focusIdx]) {
+      const { attemptsLeft, nextAvail } = getQuestionMeta(QUESTIONS[state.focusIdx]);
+      navMeta = `<span class="badge badge-info" style="font-weight:600;">Attempts left: ${attemptsLeft} · Next available: ${nextAvail} pts</span>`;
+    }
     return `
       <nav class="pl-navbar">
         <div class="pl-nav-left">
           <a class="pl-brand" href="/courses/CPSC259/Mock%20Final.html">ParallelTest</a>
           <span class="pl-course">CPSC 259</span>
           ${state.started ? `<span class="pl-nav-link" onclick="CPSC259Exam.goOverview()">Overview</span>` : ''}
-          ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>` : ''}
+          ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>${navMeta}` : ''}
         </div>
         <div class="pl-nav-right">
           <span class="badge badge-secondary">${esc(sessionInfo.user.username)}</span>
@@ -911,8 +924,7 @@
   function renderQuestion() {
     const idx = state.focusIdx;
     const q = QUESTIONS[idx];
-    const st = state.qs[q.id];
-    const maxAtt = q.kind === 'code' ? (q.maxAttempts || 40) : (q.maxAttempts || 2);
+    const { st, maxAtt, attemptsLeft, nextAvail } = getQuestionMeta(q);
     const done = state.finished || st.attempts >= maxAtt || st.score >= q.points;
     const ansReady = canShowAnswers();
 
@@ -986,7 +998,10 @@
           </div>
           <div class="pl-card-body">${bodyHtml}</div>
           <div class="pl-card-footer">
-            <div style="display:flex;gap:8px;">${actionsHtml}</div>
+            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;">
+              ${actionsHtml}
+              <span style="font-size:13px;color:var(--pl-muted);">Attempts left: <strong>${attemptsLeft}</strong> &nbsp;|&nbsp; Next available: <strong>${nextAvail} pts</strong></span>
+            </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-outline" onclick="CPSC259Exam.goQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''}>&larr; Prev</button>
               <button class="btn btn-outline" onclick="CPSC259Exam.goQuestion(${idx + 1})" ${idx === QUESTIONS.length - 1 ? 'disabled' : ''}>Next &rarr;</button>

@@ -10,7 +10,7 @@ export async function onRequestGet({ request, env }) {
 
   const { results } = await env.DB.prepare(`
     SELECT ea.id, ea.content_id, ea.user_id, ea.attempt_number, ea.status,
-           ea.started_at_ms, ea.submitted_at_ms, ea.score, ea.max_score, ea.updated_at,
+           ea.started_at_ms, ea.submitted_at_ms, ea.score, ea.max_score, ea.answer_json, ea.updated_at,
            u.username, u.email, u.role
     FROM exam_attempts ea
     JOIN users u ON u.id = ea.user_id
