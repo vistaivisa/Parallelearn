@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ELEC 221 — 200題 T/F/? 考試風格大雜燴 | Parallelearn</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --ubc-navy: #002145;
+      --ubc-blue: #0055b7;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #dee2e6;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, var(--ubc-navy), #0b3b75);
+      color: #fff;
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 14px rgba(0, 33, 69, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .hero-title { font-size: 1.4rem; font-weight: 700; margin: 0 0 0.25rem 0; }
+    .hero-sub { font-size: 0.92rem; opacity: 0.9; margin: 0; }
+    .stats-row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      text-align: center;
+      min-width: 82px;
+    }
+    .stat-val { font-size: 1.15rem; font-weight: 700; display: block; }
+    .stat-lbl { font-size: 0.72rem; opacity: 0.85; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+    .tab-row, .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 0.42rem 0.82rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn.active {
+      background: var(--ubc-navy);
+      color: #fff;
+      border-color: var(--ubc-navy);
+    }
+    .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.8rem; }
+    .btn-sm.active {
+      background: var(--ubc-blue);
+      color: #fff;
+      border-color: var(--ubc-blue);
+    }
+    .btn-danger { color: var(--red); border-color: #fca5a5; }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 1rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-textbook { background: #dbeafe; color: #1e40af; }
+    .badge-gauntlet { background: #fef3c7; color: #92400e; }
+    .badge-ch { background: #f1f5f9; color: var(--ubc-navy); border: 1px solid #cbd5e1; }
+
+    .q-prompt {
+      font-size: 1.08rem;
+      font-weight: 500;
+      margin-bottom: 0.65rem;
+      color: #0f172a;
+    }
+    .q-zh {
+      font-size: 0.96rem;
+      color: #475569;
+      background: #f8fafc;
+      border-left: 3px solid var(--ubc-blue);
+      padding: 0.55rem 0.85rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 1rem;
+    }
+    .rationale-input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 600px) {
+      .choice-grid { grid-template-columns: 1fr; }
+    }
+    .choice-btn {
+      padding: 0.85rem 0.75rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .choice-btn span.sub { font-size: 0.76rem; font-weight: 500; color: var(--muted); }
+    .choice-btn:hover { border-color: var(--ubc-blue); background: #eff6ff; }
+    .choice-btn.selected-correct {
+      border-color: var(--green);
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .choice-btn.selected-wrong {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .choice-btn.reveal-correct {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green);
+    }
+
+    .feedback-box {
+      border-radius: 8px;
+      padding: 0.95rem 1.1rem;
+      margin-top: 0.85rem;
+      border: 1px solid;
+      display: none;
+    }
+    .feedback-box.show { display: block; }
+    .feedback-box.correct { background: #f0fdf4; border-color: #86efac; }
+    .feedback-box.wrong { background: #fef2f2; border-color: #fca5a5; }
+    .feedback-title { font-weight: 700; font-size: 0.98rem; margin-bottom: 0.45rem; }
+    .feedback-en { font-size: 0.93rem; margin-bottom: 0.45rem; }
+    .feedback-zh { font-size: 0.92rem; color: #334155; border-top: 1px dashed #cbd5e1; padding-top: 0.45rem; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .sidebar-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      position: sticky;
+      top: 70px;
+    }
+    .sidebar-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 0.6rem 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .q-tile {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.28rem 0;
+      text-align: center;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .q-tile.current { outline: 2px solid var(--ubc-blue); outline-offset: 1px; font-weight: 800; }
+    .q-tile.ok { background: var(--green-bg); border-color: #86efac; color: var(--green); }
+    .q-tile.bad { background: var(--red-bg); border-color: #fca5a5; color: var(--red); }
+
+    code {
+      background: #f1f5f9;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero-card">
+    <div>
+      <h1 class="hero-title">ELEC 221 — 200題 T / F / ? 考試風格實戰訓練營</h1>
+      <p class="hero-sub">UBC ELEC 221 (Prof. Olivia Di Matteo) Part 1 概念辨析專項：課本分類題庫（65題）＋ 全真大雜燴（135題）</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat-pill"><span class="stat-val" id="stat-done">0 / 200</span><span class="stat-lbl">已作答</span></div>
+      <div class="stat-pill"><span class="stat-val" id="stat-acc">0%</span><span class="stat-lbl">正確率</span></div>
+      <div class="stat-pill"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">連對</span></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tab-row">
+      <button class="btn active" data-mode="all">📚 全部 200 題</button>
+      <button class="btn" data-mode="textbook">📖 課本與真題分類 (65題)</button>
+      <button class="btn" data-mode="gauntlet">🔥 考試風格大雜燴 (135題)</button>
+      <button class="btn" data-mode="mistakes">⚠️ 錯題複習本 (<span id="mistake-count">0</span>)</button>
+      <span style="flex:1"></span>
+      <button class="btn" id="btn-shuffle">🔀 隨機洗牌</button>
+      <button class="btn" id="btn-lang">🌐 中英雙語: 開</button>
+      <button class="btn btn-danger" id="btn-reset">↺ 重置紀錄</button>
+    </div>
+    <div class="filter-row" id="chapter-filters">
+      <span style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-right:4px;">章節篩選:</span>
+      <button class="btn btn-sm active" data-ch="ALL">全部章節</button>
+      <button class="btn btn-sm" data-ch="Ch.1">Ch.1</button>
+      <button class="btn btn-sm" data-ch="Ch.2">Ch.2</button>
+      <button class="btn btn-sm" data-ch="Ch.3">Ch.3</button>
+      <button class="btn btn-sm" data-ch="Ch.4">Ch.4</button>
+      <button class="btn btn-sm" data-ch="Ch.5">Ch.5</button>
+      <button class="btn btn-sm" data-ch="Ch.6">Ch.6</button>
+      <button class="btn btn-sm" data-ch="Ch.7">Ch.7</button>
+      <button class="btn btn-sm" data-ch="Ch.8">Ch.8</button>
+      <button class="btn btn-sm" data-ch="Ch.9">Ch.9</button>
+      <button class="btn btn-sm" data-ch="Ch.10">Ch.10</button>
+      <button class="btn btn-sm" data-ch="Ch.11">Ch.11</button>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="question-card" id="question-card">
+      <div class="q-meta">
+        <span class="badge" id="q-num">Q1</span>
+        <span class="badge" id="q-source">Textbook</span>
+        <span class="badge badge-ch" id="q-ch">Ch.1</span>
+        <span class="badge badge-ch" id="q-topic">System Properties</span>
+      </div>
+
+      <div class="q-prompt" id="q-prompt">Loading...</div>
+      <div class="q-zh" id="q-zh">載入中...</div>
+
+      <textarea class="rationale-input" id="user-rationale" placeholder="（選填）考試時必須寫出理由才給分！先用 1 句話寫下你的數學依據或反例，再點選下方 T / F / ? ..."></textarea>
+
+      <div class="choice-grid">
+        <button class="choice-btn" data-ans="T">T <span class="sub">True (恆真)</span></button>
+        <button class="choice-btn" data-ans="F">F <span class="sub">False (恆假 / 有反例)</span></button>
+        <button class="choice-btn" data-ans="?">? <span class="sub">Insufficient Info (條件不足)</span></button>
+      </div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="fb-title"></div>
+        <div class="feedback-en" id="fb-en"></div>
+        <div class="feedback-zh" id="fb-zh"></div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn" id="btn-prev">← 上一題</button>
+        <span style="font-size:0.86rem;color:var(--muted)" id="pos-indicator">1 / 200</span>
+        <button class="btn" id="btn-next">下一題 →</button>
+      </div>
+    </div>
+
+    <div class="sidebar-card">
+      <div class="sidebar-title">
+        <span>題號導航 (Navigator)</span>
+        <span style="font-size:0.78rem;color:var(--muted)" id="filtered-count">200 題</span>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/pl-navbar.js"></script>
+<script src="./tf200_data.js"></script>
+<script>
+(function () {
+  const STORAGE_KEY = 'pl_elec221_tf200_state_v1';
+  const ALL = window.ELEC221_TF_BANK || [];
+
+  let state = {
+    answers: {},    // { [id]: 'T' | 'F' | '?' }
+    rationales: {}, // { [id]: string }
+    streak: 0,
+    bilingual: true,
+    mode: 'all',
+    chapter: 'ALL',
+    shuffled: false,
+    order: ALL.map(q => q.id),
+    currentIdx: 0
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && saved.answers) {
+      state = { ...state, ...saved };
+      if (!Array.isArray(state.order) || state.order.length !== ALL.length) {
+        state.order = ALL.map(q => q.id);
+      }
+    }
+  } catch (_) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  const byId = Object.fromEntries(ALL.map(q => [q.id, q]));
+
+  function getFiltered() {
+    return state.order
+      .map(id => byId[id])
+      .filter(Boolean)
+      .filter(q => {
+        if (state.mode === 'textbook' && q.source !== 'textbook') return false;
+        if (state.mode === 'gauntlet' && q.source !== 'gauntlet') return false;
+        if (state.mode === 'mistakes') {
+          const ua = state.answers[q.id];
+          if (!ua || ua === q.ans) return false;
+        }
+        if (state.chapter !== 'ALL' && q.chapter !== state.chapter) return false;
+        return true;
+      });
+  }
+
+  function renderMath(el) {
+    if (window.renderMathInElement) {
+      window.renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+  }
+
+  function updateStats() {
+    const answeredIds = Object.keys(state.answers);
+    const totalDone = answeredIds.length;
+    const correctCount = answeredIds.filter(id => state.answers[id] === byId[id]?.ans).length;
+    const mistakes = totalDone - correctCount;
+    document.getElementById('stat-done').textContent = `${totalDone} / ${ALL.length}`;
+    document.getElementById('stat-acc').textContent = totalDone ? `${Math.round((correctCount / totalDone) * 100)}%` : '0%';
+    document.getElementById('stat-streak').textContent = state.streak;
+    document.getElementById('mistake-count').textContent = mistakes;
+  }
+
+  function render() {
+    updateStats();
+    const list = getFiltered();
+    document.getElementById('filtered-count').textContent = `${list.length} 題`;
+
+    const grid = document.getElementById('q-grid');
+    grid.innerHTML = '';
+
+    if (list.length === 0) {
+      document.getElementById('q-prompt').innerHTML = '目前篩選條件下沒有題目（若在錯題本模式，代表目前沒有錯題！）。';
+      document.getElementById('q-zh').style.display = 'none';
+      document.getElementById('feedback-box').classList.remove('show');
+      document.getElementById('pos-indicator').textContent = '0 / 0';
+      return;
+    }
+
+    if (state.currentIdx >= list.length) state.currentIdx = 0;
+    if (state.currentIdx < 0) state.currentIdx = list.length - 1;
+
+    const q = list[state.currentIdx];
+    const ua = state.answers[q.id];
+
+    list.forEach((item, idx) => {
+      const tile = document.createElement('div');
+      const a = state.answers[item.id];
+      tile.className = 'q-tile' + (idx === state.currentIdx ? ' current' : '') + (a ? (a === item.ans ? ' ok' : ' bad') : '');
+      tile.textContent = item.id;
+      tile.title = `#${item.id} (${item.chapter})`;
+      tile.onclick = () => { state.currentIdx = idx; saveState(); render(); };
+      grid.appendChild(tile);
+    });
+
+    document.getElementById('q-num').textContent = `#${q.id}`;
+    const srcBadge = document.getElementById('q-source');
+    srcBadge.textContent = q.source === 'textbook' ? '📖 課本 / 真題' : '🔥 大雜燴新題';
+    srcBadge.className = 'badge ' + (q.source === 'textbook' ? 'badge-textbook' : 'badge-gauntlet');
+    document.getElementById('q-ch').textContent = q.chapter;
+    document.getElementById('q-topic').textContent = q.topic;
+
+    const promptEl = document.getElementById('q-prompt');
+    promptEl.innerHTML = q.q;
+
+    const zhEl = document.getElementById('q-zh');
+    zhEl.style.display = state.bilingual ? 'block' : 'none';
+    zhEl.innerHTML = q.q_zh;
+
+    const rInput = document.getElementById('user-rationale');
+    rInput.value = state.rationales[q.id] || '';
+    rInput.oninput = () => { state.rationales[q.id] = rInput.value; saveState(); };
+
+    document.querySelectorAll('.choice-btn').forEach(btn => {
+      const val = btn.dataset.ans;
+      btn.classList.remove('selected-correct', 'selected-wrong', 'reveal-correct');
+      if (ua) {
+        if (val === ua && ua === q.ans) btn.classList.add('selected-correct');
+        else if (val === ua && ua !== q.ans) btn.classList.add('selected-wrong');
+        else if (val === q.ans) btn.classList.add('reveal-correct');
+      }
+      btn.onclick = () => {
+        const wasUnanswered = !state.answers[q.id];
+        state.answers[q.id] = val;
+        if (wasUnanswered) {
+          state.streak = (val === q.ans) ? state.streak + 1 : 0;
+        }
+        saveState();
+        render();
+      };
+    });
+
+    const fb = document.getElementById('feedback-box');
+    if (ua) {
+      const isOk = ua === q.ans;
+      fb.className = 'feedback-box show ' + (isOk ? 'correct' : 'wrong');
+      document.getElementById('fb-title').textContent = isOk
+        ? `✅ 正確！答案是 ${q.ans}`
+        : `❌ 錯誤！你選了 ${ua}，正確答案是 ${q.ans}`;
+      document.getElementById('fb-en').innerHTML = `<strong>Rationale:</strong> ${q.rationale}`;
+      const fbZh = document.getElementById('fb-zh');
+      fbZh.style.display = state.bilingual ? 'block' : 'none';
+      fbZh.innerHTML = `<strong>白話詳解：</strong> ${q.rationale_zh}`;
+    } else {
+      fb.className = 'feedback-box';
+    }
+
+    document.getElementById('pos-indicator').textContent = `${state.currentIdx + 1} / ${list.length}`;
+    renderMath(document.getElementById('question-card'));
+  }
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.mode = btn.dataset.mode;
+      state.currentIdx = 0;
+      saveState();
+      render();
+    };
+  });
+
+  document.querySelectorAll('[data-ch]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-ch]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.chapter = btn.dataset.ch;
+      state.currentIdx = 0;
+      saveState();
+      render();
+    };
+  });
+
+  document.getElementById('btn-prev').onclick = () => { state.currentIdx--; saveState(); render(); };
+  document.getElementById('btn-next').onclick = () => { state.currentIdx++; saveState(); render(); };
+
+  document.getElementById('btn-shuffle').onclick = () => {
+    const arr = [...state.order];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    state.order = arr;
+    state.currentIdx = 0;
+    saveState();
+    render();
+  };
+
+  document.getElementById('btn-lang').onclick = (e) => {
+    state.bilingual = !state.bilingual;
+    e.target.textContent = `🌐 中英雙語: ${state.bilingual ? '開' : '關'}`;
+    saveState();
+    render();
+  };
+
+  document.getElementById('btn-reset').onclick = () => {
+    if (confirm('確定要清除所有 200 題的作答紀錄與筆記嗎？')) {
+      state.answers = {};
+      state.rationales = {};
+      state.streak = 0;
+      state.order = ALL.map(q => q.id);
+      state.currentIdx = 0;
+      saveState();
+      render();
+    }
+  };
+
+  // Keyboard shortcuts: T / F / ? / Left / Right
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') { state.currentIdx++; saveState(); render(); }
+    else if (e.key === 'ArrowLeft') { state.currentIdx--; saveState(); render(); }
+    else if (e.key.toUpperCase() === 'T') document.querySelector('[data-ans="T"]')?.click();
+    else if (e.key.toUpperCase() === 'F') document.querySelector('[data-ans="F"]')?.click();
+    else if (e.key === '?') document.querySelector('[data-ans="?"]')?.click();
+  });
+
+  window.addEventListener('load', render);
+})();
+</script>
+</body>
+</html>
