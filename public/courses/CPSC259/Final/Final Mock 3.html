@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Mock 3 — CPSC 259 | Parallelearn</title>
+<link rel="stylesheet" href="/css/cpsc259-final.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="/js/cpsc259-final-engine.js"></script>
+<script>
+(function () {
+  const { renderGraphSVG, highlightC, runCodeTests } = window.CPSC259Helpers;
+
+  const Q10_V = [
+    { id: 'A', x: 110, y: 105 },
+    { id: 'B', x: 240, y: 45 },
+    { id: 'C', x: 240, y: 165 },
+    { id: 'D', x: 370, y: 105 }
+  ];
+  const Q10_E = [
+    { from: 'A', to: 'B' }, { from: 'A', to: 'C' },
+    { from: 'B', to: 'D' }, { from: 'C', to: 'D' }
+  ];
+
+  window.EXAM_CONFIG = {
+    id: 'final-mock-3',
+    title: 'CPSC 259 — Final Mock 3',
+    storageKey: 'pl_cpsc259_final_mock_3',
+    durationMinutes: 130,
+    questions: [
+      {
+        id: 'q1', title: 'sscanf & Pass-by-Address', topic: 'Lab 1: C99 Basics', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Trace the C99 snippet below:</p>
+          ${highlightC(`int a = -1, b = -1, c = -1, pos = 0;\nint r = sscanf("102 45 end", "%d %d%n %d", &a, &b, &pos, &c);`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Return value r:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b2', label: '2. Value of pos after sscanf:', mode: 'number', ans: '6', ph: 'integer' },
+          { key: 'b3', label: '3. Final value of c:', mode: 'number', ans: '-1', ph: 'integer' }
+        ],
+        explainEn: 'sscanf matches 102 and 45 (r=2), %n records 6 characters consumed ("102 45"), then "end" fails %d so c stays -1.',
+        explainCn: '成功匹配 102 与 45（返回 2），%n 记录已读 6 个字符，"end" 无法匹配 %d 故 c 保持 -1。'
+      },
+      {
+        id: 'q2', title: 'Loop Summation & Complexity', topic: 'Lab 2: Asymptotics', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Consider the nested loop:</p>
+          ${highlightC(`int cnt = 0;\nfor (int i = 0; i < n; i++)\n    for (int j = i; j < n; j++)\n        cnt++;`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Exact value of cnt when n = 10:', mode: 'number', ans: '55', ph: 'integer' },
+          { key: 'b2', label: '2. Tight worst-case time complexity:', mode: 'asymp', ans: 'n^2', ph: 'e.g. n^2' }
+        ],
+        explainEn: 'Inner loop runs n + (n-1) + ... + 1 = n(n+1)/2 times. For n=10: 55. Tight bound: Θ(n^2).',
+        explainCn: '内层共执行 n(n+1)/2 次，n=10 时为 55，渐近复杂度 Θ(n^2)。'
+      },
+      {
+        id: 'q3', title: 'Stack Trace & ADT Complexities', topic: 'Lab 3: Stacks', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Starting from an empty stack, perform: <code class="inline">push(A), push(B), pop(), push(C), push(D), pop()</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Remaining elements from BOTTOM to TOP (space-separated):', mode: 'text', ans: 'A C', ph: 'e.g. A C' },
+          { key: 'b2', label: '2. Amortized time per push() in a doubling dynamic array:', options: ['Θ(1)', 'Θ(log n)', 'Θ(n)'], ans: 'Θ(1)' }
+        ],
+        explainEn: '[A] -> [A,B] -> [A] -> [A,C] -> [A,C,D] -> [A,C]. Doubling dynamic array push is Θ(1) amortized.',
+        explainCn: '栈内最终自底向上为 A C。倍增动态数组尾插摊还复杂度为 Θ(1)。'
+      },
+      {
+        id: 'q4', title: 'Tree Reconstruction from Traversals', topic: 'Lab 4: Binary Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>A binary tree has <strong>Pre-order</strong> <code class="inline">10 5 2 8 15 20</code> and <strong>In-order</strong> <code class="inline">2 5 8 10 15 20</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Post-order traversal (space-separated):', mode: 'seq', ans: '2 8 5 20 15 10', ph: '6 ints' },
+          { key: 'b2', label: '2. Height of this tree (empty=0, single=1):', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b3', label: '3. Total number of leaf nodes:', mode: 'number', ans: '3', ph: 'integer' }
+        ],
+        explainEn: 'Root is 10; left subtree is (2, 5, 8) with root 5; right subtree is (15, 20) with root 15 and right child 20. Leaves: 2, 8, 20 (3 leaves). Height = 3.',
+        explainCn: '根为 10，左子树 5(2,8)，右子树 15(右子20)。后序 2 8 5 20 15 10；树高 3；叶节点 2,8,20 共 3 个。'
+      },
+      {
+        id: 'q5', title: 'Sequential AVL Insertions', topic: 'Lab 4: AVL Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Insert keys <code class="inline">10, 20, 30, 40, 50</code> in order into an initially empty <strong>AVL tree</strong>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Key at the root after all 5 insertions:', mode: 'number', ans: '20', ph: 'integer' },
+          { key: 'b2', label: '2. Height of the final AVL tree (empty=0, single=1):', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b3', label: '3. Total number of single rotations performed:', mode: 'number', ans: '2', ph: 'integer' }
+        ],
+        explainEn: '10,20,30 -> RR rotation at 10 (root becomes 20). Insert 40 (balanced). Insert 50 -> RR rotation at 30 (40 becomes right child of 20 with children 30,50). Total 2 rotations, height 3.',
+        explainCn: '插入 30 时 RR 单旋使 20 成根；插入 50 时在 30 处 RR 单旋。共 2 次单旋，最终根 20、树高 3。'
+      },
+      {
+        id: 'q6', title: 'Quicksort Lomuto Partition', topic: 'Lab 4: Sorting', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Trace <strong>Lomuto partition</strong> (pivot = last element <code class="inline">25</code>) on <code class="inline">[30, 10, 40, 20, 25]</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Final 0-based index of pivot 25 after partition:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b2', label: '2. Resulting 5-element array after partition (space-separated):', mode: 'seq', ans: '10 20 25 30 40', ph: '5 ints' },
+          { key: 'b3', label: '3. Average-case time complexity of Randomized Quicksort:', options: ['Θ(n log n)', 'Θ(n^2)', 'Θ(n)'], ans: 'Θ(n log n)' }
+        ],
+        explainEn: 'Elements <= 25 are 10 and 20, placed at indices 0,1. Pivot 25 swaps into index 2 -> [10, 20, 25, 30, 40].',
+        explainCn: '小于等于 25 的 10 和 20 移至前两位，基准 25 换至索引 2，得 [10, 20, 25, 30, 40]。'
+      },
+      {
+        id: 'q7', title: 'Max-Heap Properties & removeMax', topic: 'Lab 5: Heaps', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider a 0-indexed Max-Heap <code class="inline">[100, 80, 90, 40, 70, 50, 60]</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Resulting 6-element heap after one removeMax() (space-separated):', mode: 'seq', ans: '90 80 60 40 70 50', ph: '6 ints' },
+          { key: 'b2', label: '2. In a general 0-indexed Max-Heap of n = 15 distinct keys, smallest index where the MINIMUM key can reside:', mode: 'number', ans: '7', ph: 'integer' }
+        ],
+        explainEn: 'Move 60 to root, swap with larger child 90 -> [90,80,60,40,70,50]. Minimum must be a leaf: indices floor(15/2)..14 = 7..14.',
+        explainCn: '60 移至根后与 90 交换得 [90,80,60,40,70,50]。最小值必在叶节点，最小可能索引为 ⌊15/2⌋ = 7。'
+      },
+      {
+        id: 'q8', title: 'Hash Tables: Separate Chaining', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>A hash table with <code class="inline">M = 5</code> buckets uses Separate Chaining and <code class="inline">h(k) = k mod 5</code>. Insert <code class="inline">12, 7, 15, 22, 17, 2</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Length of the longest chain:', mode: 'number', ans: '5', ph: 'integer' },
+          { key: 'b2', label: '2. Number of empty buckets:', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b3', label: '3. Load factor α (as a decimal or fraction):', mode: 'text', ans: '1.2', ph: 'e.g. 1.2' }
+        ],
+        explainEn: '15 mod 5 = 0 (1 item). 12, 7, 22, 17, 2 all mod 5 = 2 (5 items). Buckets 1,3,4 are empty (3 empty). α = 6/5 = 1.2.',
+        explainCn: '15 落入 0 号桶；12,7,22,17,2 全落入 2 号桶（最长链 5）；空桶 3 个；装载因子 6/5 = 1.2。'
+      },
+      {
+        id: 'q9', title: 'Open Addressing & Tombstones', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Answer the questions on open-addressed hash tables:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Why must deletion in Linear Probing mark a slot DELETED (tombstone) rather than EMPTY?', options: ['Marking EMPTY can prematurely terminate searches for keys inserted later', 'Marking EMPTY causes infinite loops', 'Marking EMPTY increases load factor'], ans: 'Marking EMPTY can prematurely terminate searches for keys inserted later' },
+          { key: 'b2', label: '2. Can a DELETED (tombstone) slot be reused by a subsequent insert()?', options: ['Yes, after verifying the key is not already further along the probe chain', 'No, never', 'Only after rehashing'], ans: 'Yes, after verifying the key is not already further along the probe chain' }
+        ],
+        explainEn: 'Search stops at EMPTY, so clearing a slot to EMPTY breaks later probe chains. Insert can reuse the first tombstone once it confirms the key is not already present.',
+        explainCn: '查找遇到 EMPTY 会停止，故删除需放 Tombstone 墓碑标记；插入时需继续探测确认无重复键后可复用首个墓碑槽。'
+      },
+      {
+        id: 'q10', title: 'Graphs: DFS & Connected Components', topic: 'Final: Graphs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Consider the undirected graph below (visit neighbors in alphabetical order):</p>${renderGraphSVG(Q10_V, Q10_E, false)}`,
+        blanks: [
+          { key: 'b1', label: '1. DFS visit order starting from A:', mode: 'text', ans: 'A B D C', ph: 'space-separated letters' },
+          { key: 'b2', label: '2. Minimum possible number of connected components in any undirected graph with V = 6 vertices and E = 4 edges:', mode: 'number', ans: '2', ph: 'integer' }
+        ],
+        explainEn: 'DFS from A -> B -> D -> C. With V=6 and E=4, each edge merges at most 2 components, so 6 - 4 = 2 minimum components.',
+        explainCn: '按字母序 DFS 为 A B D C。6 顶点 4 条边最多合并 4 次，最少连通分量为 6 - 4 = 2。'
+      },
+      {
+        id: 'q11', title: 'DLL: ReverseDLL', topic: 'C99 Coding: Linked Lists', kind: 'code', points: 14, fnName: 'ReverseDLL',
+        prompt: `<p>Given <code class="inline">DLLNode { int data; DLLNode* prev; DLLNode* next; }</code> and <code class="inline">DoublyLinkedList { DLLNode* front; DLLNode* back; int length; }</code>, implement <code class="inline">void ReverseDLL(DoublyLinkedList* dll)</code> strictly in-place.</p>`,
+        starterCode: `void ReverseDLL(DoublyLinkedList* dll) {\n    // TODO\n}`,
+        refSolution: `void ReverseDLL(DoublyLinkedList* dll) {\n    if (dll == NULL || dll->front == NULL) return;\n    DLLNode* curr = dll->front;\n    while (curr != NULL) {\n        DLLNode* tmp = curr->next;\n        curr->next = curr->prev;\n        curr->prev = tmp;\n        curr = tmp;\n    }\n    DLLNode* oldFront = dll->front;\n    dll->front = dll->back;\n    dll->back = oldFront;\n}`,
+        explainEn: 'Swap prev and next on every node, then swap dll->front and dll->back.',
+        explainCn: '遍历每个节点交换其 prev 与 next，最后交换 dll->front 与 dll->back。',
+        grade(src) {
+          return runCodeTests(src, 'ReverseDLL', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty & single node', pts: 4, run(fn, sb) {
+              const { dll } = sb.makeDLL([]); fn(dll);
+              if (sb.readDLL(dll).vals.length !== 0) throw new Error('Empty failed');
+              const s = sb.makeDLL([42]); fn(s.dll);
+              if (sb.readDLL(s.dll).vals.join(',') !== '42') throw new Error('Single failed');
+            }},
+            { name: 'Multi-node in-place reversal', pts: 10, run(fn, sb) {
+              const { dll, ids } = sb.makeDLL([10, 20, 30, 40]);
+              fn(dll);
+              const r = sb.readDLL(dll);
+              if (r.vals.join(',') !== '40,30,20,10') throw new Error('Expected [40,30,20,10], got [' + r.vals + ']');
+              if (r.ids[0] !== ids[3] || r.ids[3] !== ids[0]) throw new Error('Must rewire original nodes in-place');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q12', title: 'Binary Tree: CountLeaves', topic: 'C99 Coding: Trees', kind: 'code', points: 15, fnName: 'CountLeaves',
+        prompt: `<p>Implement <code class="inline">int CountLeaves(TreeNode* root)</code> to return the number of leaf nodes in a binary tree.</p>`,
+        starterCode: `int CountLeaves(TreeNode* root) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int CountLeaves(TreeNode* root) {\n    if (root == NULL) return 0;\n    if (root->left == NULL && root->right == NULL) return 1;\n    return CountLeaves(root->left) + CountLeaves(root->right);\n}`,
+        explainEn: 'NULL -> 0; node with both children NULL -> 1; otherwise sum left and right leaf counts.',
+        explainCn: '空树返回 0；左右子均为空返回 1；否则递归累加左右子树叶节点数。',
+        grade(src) {
+          return runCodeTests(src, 'CountLeaves', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty & single root', pts: 5, run(fn, sb) {
+              if (fn(null) !== 0) throw new Error('Empty must be 0');
+              if (fn(sb.makeTree({ v: 7 })) !== 1) throw new Error('Single root must be 1');
+            }},
+            { name: 'General tree', pts: 10, run(fn, sb) {
+              const t = sb.makeTree({ v: 1, l: { v: 2, l: { v: 4 }, r: { v: 5 } }, r: { v: 3, r: { v: 6 } } });
+              if (fn(t) !== 3) throw new Error('Expected 3 leaves (4, 5, 6)');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q13', title: 'Merge Two Sorted Arrays', topic: 'C99 Coding: Sorting & DMA', kind: 'code', points: 15, fnName: 'MergeSorted',
+        prompt: `<p>Implement <code class="inline">int* MergeSorted(int* a, int na, int* b, int nb)</code> which allocates a new array of size <code class="inline">na + nb</code> via <code class="inline">malloc</code> and merges sorted arrays <code class="inline">a</code> and <code class="inline">b</code> in ascending order.</p>`,
+        starterCode: `int* MergeSorted(int* a, int na, int* b, int nb) {\n    // TODO\n    return NULL;\n}`,
+        refSolution: `int* MergeSorted(int* a, int na, int* b, int nb) {\n    int* out = (int*)malloc((na + nb) * sizeof(int));\n    int i = 0, j = 0, k = 0;\n    while (i < na && j < nb) {\n        if (a[i] <= b[j]) out[k++] = a[i++];\n        else out[k++] = b[j++];\n    }\n    while (i < na) out[k++] = a[i++];\n    while (j < nb) out[k++] = b[j++];\n    return out;\n}`,
+        explainEn: 'Allocate na+nb ints and run the classic O(na+nb) two-pointer merge.',
+        explainCn: '使用 malloc 分配 na+nb 空间，再用双指针 O(na+nb) 归并两有序数组。',
+        grade(src) {
+          return runCodeTests(src, 'MergeSorted', { allowMalloc: true, allowFree: false }, [
+            { name: 'Standard merge', pts: 10, run(fn, sb) {
+              const a = sb.makeIntArray([1, 4, 7]), b = sb.makeIntArray([2, 3, 7, 9]);
+              const res = fn(a, 3, b, 4);
+              if (!res || res.__raw.slice(0, 7).join(',') !== '1,2,3,4,7,7,9') throw new Error('Expected [1,2,3,4,7,7,9]');
+            }},
+            { name: 'One empty array', pts: 5, run(fn, sb) {
+              const a = sb.makeIntArray([]), b = sb.makeIntArray([5, 8]);
+              const res = fn(a, 0, b, 2);
+              if (!res || res.__raw.slice(0, 2).join(',') !== '5,8') throw new Error('Expected [5,8]');
+            }}
+          ]);
+        }
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

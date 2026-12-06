@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Mock 4 — CPSC 259 | Parallelearn</title>
+<link rel="stylesheet" href="/css/cpsc259-final.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="/js/cpsc259-final-engine.js"></script>
+<script>
+(function () {
+  const { renderTreeSVG, renderGraphSVG, highlightC, runCodeTests } = window.CPSC259Helpers;
+
+  const Q4_BST = [
+    { id: '50', x: 270, y: 35, left: '25', right: '75' },
+    { id: '25', x: 150, y: 95, left: '12', right: '38' },
+    { id: '75', x: 390, y: 95, left: '60', right: '90' },
+    { id: '12', x: 90,  y: 155 },
+    { id: '38', x: 210, y: 155 },
+    { id: '60', x: 330, y: 155 },
+    { id: '90', x: 450, y: 155 }
+  ];
+
+  const Q10_V = [
+    { id: 'A', x: 70,  y: 105 },
+    { id: 'B', x: 185, y: 45 },
+    { id: 'C', x: 185, y: 165 },
+    { id: 'D', x: 310, y: 45 },
+    { id: 'E', x: 310, y: 165 },
+    { id: 'F', x: 430, y: 105 }
+  ];
+  const Q10_E = [
+    { from: 'A', to: 'B', w: 3 }, { from: 'A', to: 'C', w: 1 },
+    { from: 'B', to: 'D', w: 2 }, { from: 'C', to: 'B', w: 1 },
+    { from: 'C', to: 'E', w: 5 }, { from: 'D', to: 'F', w: 4 },
+    { from: 'E', to: 'F', w: 2 }
+  ];
+
+  window.EXAM_CONFIG = {
+    id: 'final-mock-4',
+    title: 'CPSC 259 — Final Mock 4',
+    storageKey: 'pl_cpsc259_final_mock_4',
+    durationMinutes: 130,
+    questions: [
+      {
+        id: 'q1', title: 'Pointers & Dynamic Memory', topic: 'Lab 1: Pointers & DMA', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Trace the C99 code below:</p>
+          ${highlightC(`void g(int* p, int q) {\n    *p = *p * 2;\n    q = q + 10;\n}\nint main() {\n    int x = 7, y = 4;\n    g(&x, y);\n    int* ptr = (int*)calloc(4, sizeof(int));\n    ptr[2] = x + y;\n}`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Value of x after g(&x, y):', mode: 'number', ans: '14', ph: 'integer' },
+          { key: 'b2', label: '2. Value of y after g(&x, y):', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b3', label: '3. Value of ptr[0] + ptr[2]:', mode: 'number', ans: '18', ph: 'integer' }
+        ],
+        explainEn: 'x is passed by address -> 14; y is passed by value -> stays 4. calloc zero-initializes ptr[0]=0, ptr[2]=14+4=18.',
+        explainCn: 'x 按地址传递变为 14；y 按值传递仍为 4；calloc 将 ptr[0] 初始化为 0，ptr[2]=18。'
+      },
+      {
+        id: 'q2', title: 'Asymptotics & Master-Style Analysis', topic: 'Lab 2: Complexity', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Analyze the two snippets:</p>
+          ${highlightC(`// Snippet A\nfor (int i = n; i > 1; i /= 3) count++;`)}
+          <p>And recurrence <code class="inline">T(n) = T(n - 1) + n</code> with <code class="inline">T(1) = 1</code>:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Tight time complexity of Snippet A:', mode: 'asymp', ans: 'log(n)', ph: 'e.g. log(n)' },
+          { key: 'b2', label: '2. Tight closed-form complexity of T(n) = T(n - 1) + n:', mode: 'asymp', ans: 'n^2', ph: 'e.g. n^2' }
+        ],
+        explainEn: 'Dividing by 3 each step takes Θ(log3 n) = Θ(log n). T(n) = n + (n-1) + ... + 1 = Θ(n^2).',
+        explainCn: '每次除以 3 复杂度为 Θ(log n)；递推 T(n)=T(n-1)+n 展开为等差数列求和 Θ(n^2)。'
+      },
+      {
+        id: 'q3', title: 'SLL & Circular Queue', topic: 'Lab 3: Linear ADTs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>A circular queue has <code class="inline">capacity = 6, front = 4, size = 3</code>. We perform <code class="inline">dequeue(), enqueue(99), enqueue(88)</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. New front index:', mode: 'number', ans: '5', ph: 'integer' },
+          { key: 'b2', label: '2. Index where 88 is stored:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b3', label: '3. New size:', mode: 'number', ans: '4', ph: 'integer' }
+        ],
+        explainEn: 'Initially items at 4,5,0. dequeue() -> front=5, size=2 (items at 5,0). enqueue(99) at (5+2)%6=1, size=3. enqueue(88) at (5+3)%6=2, size=4.',
+        explainCn: '出队后 front=5, size=2；入队 99 到索引 1；入队 88 到索引 2，最终 size=4。'
+      },
+      {
+        id: 'q4', title: 'BST Properties & Level-Order', topic: 'Lab 4: BST', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider the BST below:</p>${renderTreeSVG(Q4_BST, [])}`,
+        blanks: [
+          { key: 'b1', label: '1. Is this tree a valid AVL tree?', options: ['Yes', 'No'], ans: 'Yes' },
+          { key: 'b2', label: '2. Level-order traversal (space-separated):', mode: 'seq', ans: '50 25 75 12 38 60 90', ph: '7 ints' },
+          { key: 'b3', label: '3. Maximum number of nodes in a binary tree of height h = 4 (empty=0, single=1):', mode: 'number', ans: '15', ph: 'integer' }
+        ],
+        explainEn: 'Perfectly balanced BST -> valid AVL. Level-order: 50 25 75 12 38 60 90. Max nodes at h=4 is 2^4 - 1 = 15.',
+        explainCn: '满二叉树满足 AVL 平衡；层序 50 25 75 12 38 60 90；树高 4 最大节点数 2^4 - 1 = 15。'
+      },
+      {
+        id: 'q5', title: 'AVL Double Rotation (RL)', topic: 'Lab 4: AVL Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Insert <code class="inline">10, 30, 20</code> into an empty AVL tree, then insert <code class="inline">25</code> and <code class="inline">22</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Rotation triggered when 20 is inserted:', options: ['LL', 'RR', 'LR', 'RL'], ans: 'RL' },
+          { key: 'b2', label: '2. Key at the root after inserting 20:', mode: 'number', ans: '20', ph: 'integer' },
+          { key: 'b3', label: '3. After inserting 25 and 22, which node becomes unbalanced (|BF| = 2)?', mode: 'number', ans: '30', ph: 'integer' }
+        ],
+        explainEn: '10,30,20 -> RL rotation, 20 becomes root (10 left, 30 right). Insert 25 (30->left=25), insert 22 (25->left=22): node 30 has left height 2, right height 0 -> BF(30)=+2.',
+        explainCn: '插入 20 触发 RL 双旋，20 成根；再插 25 和 22 后，节点 30 左高 2 右高 0（BF=+2）失衡。'
+      },
+      {
+        id: 'q6', title: 'Sorting Algorithm Selection', topic: 'Lab 4: Sorting', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Match each requirement to the best sorting algorithm:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Guaranteed Θ(n log n) worst-case AND Θ(1) extra space:', options: ['HeapSort', 'MergeSort', 'Quicksort'], ans: 'HeapSort' },
+          { key: 'b2', label: '2. Guaranteed Θ(n log n) worst-case AND Stable:', options: ['MergeSort', 'HeapSort', 'Selection Sort'], ans: 'MergeSort' },
+          { key: 'b3', label: '3. Number of swaps in Selection Sort on an array of n distinct elements (worst case):', options: ['Θ(n)', 'Θ(n log n)', 'Θ(n^2)'], ans: 'Θ(n)' }
+        ],
+        explainEn: 'HeapSort: Θ(n log n) worst + Θ(1) space. MergeSort: Θ(n log n) worst + stable. Selection Sort does at most n-1 = Θ(n) swaps.',
+        explainCn: '堆排序最坏 Θ(n log n) 且 O(1) 空间；归并排序最坏 Θ(n log n) 且稳定；选择排序交换次数为 Θ(n)。'
+      },
+      {
+        id: 'q7', title: 'HeapSort & Floyd BuildHeap', topic: 'Lab 5: Heaps', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Run Floyd\'s bottom-up <code class="inline">buildMaxHeap</code> on <code class="inline">[5, 12, 8, 20, 15, 25, 30]</code>:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Resulting 7-element Max-Heap (space-separated):', mode: 'seq', ans: '30 20 25 12 15 8 5', ph: '7 ints' },
+          { key: 'b2', label: '2. After swapping root 30 with last element 5 and sifting down on the remaining 6 elements (first step of HeapSort), array indices 0..5:', mode: 'seq', ans: '25 20 8 12 15 5', ph: '6 ints' }
+        ],
+        explainEn: 'buildMaxHeap: i=2 swap 8&30; i=1 swap 12&20; i=0 swap 5&30 then 5&25 -> [30,20,25,12,15,8,5]. HeapSort step 1: swap 30&5, sift 5 down -> swap 5&25, swap 5&8 -> [25,20,8,12,15,5].',
+        explainCn: '建堆得 [30,20,25,12,15,8,5]；堆排序第一步将 30 与 5 交换并下滤 5（换 25 再换 8），前 6 位为 [25,20,8,12,15,5]。'
+      },
+      {
+        id: 'q8', title: 'Hash Tables: Linear Probing & Clustering', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Table size <code class="inline">M = 8</code>, <code class="inline">h(k) = k mod 8</code>, <strong>Linear Probing</strong>. Insert <code class="inline">10, 18, 26, 11</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Slot index of 26:', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b2', label: '2. Slot index of 11:', mode: 'number', ans: '5', ph: 'integer' },
+          { key: 'b3', label: '3. Total collisions encountered across all 4 insertions:', mode: 'number', ans: '5', ph: 'integer' }
+        ],
+        explainEn: '10->2 (0 col). 18->2(col)->3 (1 col). 26->2(col)->3(col)->4 (2 col). 11->3(col)->4(col)->5 (2 col). Total collisions = 0+1+2+2 = 5.',
+        explainCn: '10→2(0次冲突)；18→3(1次)；26→4(2次)；11→5(2次)，总冲突 5 次。'
+      },
+      {
+        id: 'q9', title: 'Hash Function Quality', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Evaluate hash table properties:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Worst-case time for a single search in Separate Chaining (if all n keys hash to the same bucket):', options: ['Θ(n)', 'Θ(1)', 'Θ(log n)'], ans: 'Θ(n)' },
+          { key: 'b2', label: '2. Why is table size M usually chosen to be a prime number?', options: ['Reduces patterns/clustering when keys share common factors with M', 'Makes mod faster', 'Eliminates all collisions'], ans: 'Reduces patterns/clustering when keys share common factors with M' }
+        ],
+        explainEn: 'If all keys collide into one bucket, chaining degrades to a linked-list scan Θ(n). Prime M avoids common-factor clustering.',
+        explainCn: '所有键冲突到同一桶时，链地址法退化为 Θ(n) 链表扫描；素数表长可减少键值公因数导致的聚集。'
+      },
+      {
+        id: 'q10', title: 'Graphs: Weighted Shortest Path (Dijkstra)', topic: 'Final: Graphs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Run Dijkstra\'s algorithm from <code class="inline">A</code> on the graph below:</p>${renderGraphSVG(Q10_V, Q10_E, true)}`,
+        blanks: [
+          { key: 'b1', label: '1. Shortest distance from A to B:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b2', label: '2. Shortest distance from A to D:', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b3', label: '3. Shortest distance from A to F:', mode: 'number', ans: '8', ph: 'integer' }
+        ],
+        explainEn: 'A->C (1) -> B (1+1=2) -> D (2+2=4) -> F (4+4=8). Also A->C->E->F = 1+5+2 = 8.',
+        explainCn: 'A→C(1)→B(2)→D(4)→F(8)，与 A→C→E→F(8) 同为最短距离 8。'
+      },
+      {
+        id: 'q11', title: 'SLL: InsertSorted', topic: 'C99 Coding: Linked Lists', kind: 'code', points: 14, fnName: 'InsertSorted',
+        prompt: `<p>Given an ascending sorted SLL <code class="inline">head</code>, implement <code class="inline">Node* InsertSorted(Node* head, int val)</code> which allocates a new <code class="inline">Node</code> with <code class="inline">malloc(sizeof(Node))</code>, inserts it in sorted order, and returns the updated <code class="inline">head</code>.</p>`,
+        starterCode: `Node* InsertSorted(Node* head, int val) {\n    // TODO\n    return head;\n}`,
+        refSolution: `Node* InsertSorted(Node* head, int val) {\n    Node* nn = (Node*)malloc(sizeof(Node));\n    nn->data = val;\n    if (head == NULL || val <= head->data) {\n        nn->next = head;\n        return nn;\n    }\n    Node* curr = head;\n    while (curr->next != NULL && curr->next->data < val) {\n        curr = curr->next;\n    }\n    nn->next = curr->next;\n    curr->next = nn;\n    return head;\n}`,
+        explainEn: 'Handle empty/front insertion first; otherwise walk until curr->next->data >= val and splice.',
+        explainCn: '空表或小于等于表头时插在最前；否则找到首个大于等于 val 的前驱节点后插入。',
+        grade(src) {
+          return runCodeTests(src, 'InsertSorted', { allowMalloc: true, allowFree: false }, [
+            { name: 'Insert into empty & front', pts: 6, run(fn, sb) {
+              let h = fn(null, 10);
+              h = fn(h, 5);
+              if (sb.readSLL(h).vals.join(',') !== '5,10') throw new Error('Expected [5,10]');
+            }},
+            { name: 'Insert middle & tail', pts: 8, run(fn, sb) {
+              const { head } = sb.makeSLL([10, 30, 50]);
+              let h = fn(head, 25);
+              h = fn(h, 60);
+              if (sb.readSLL(h).vals.join(',') !== '10,25,30,50,60') throw new Error('Expected [10,25,30,50,60]');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q12', title: 'BST: InsertBST', topic: 'C99 Coding: BST', kind: 'code', points: 15, fnName: 'InsertBST',
+        prompt: `<p>Implement <code class="inline">TreeNode* InsertBST(TreeNode* root, int val)</code> to insert <code class="inline">val</code> into a BST (ignoring duplicates) using <code class="inline">malloc(sizeof(TreeNode))</code> and return the root.</p>`,
+        starterCode: `TreeNode* InsertBST(TreeNode* root, int val) {\n    // TODO\n    return root;\n}`,
+        refSolution: `TreeNode* InsertBST(TreeNode* root, int val) {\n    if (root == NULL) {\n        TreeNode* n = (TreeNode*)malloc(sizeof(TreeNode));\n        n->data = val; n->left = NULL; n->right = NULL;\n        return n;\n    }\n    if (val < root->data) root->left = InsertBST(root->left, val);\n    else if (val > root->data) root->right = InsertBST(root->right, val);\n    return root;\n}`,
+        explainEn: 'Recursively descend left or right; allocate and return new TreeNode at NULL.',
+        explainCn: '递归比较 val 与 root->data，遇 NULL 时 malloc 创建新 TreeNode 并返回。',
+        grade(src) {
+          return runCodeTests(src, 'InsertBST', { allowMalloc: true, allowFree: false }, [
+            { name: 'Build BST from empty', pts: 10, run(fn, sb) {
+              let r = null;
+              for (const v of [20, 10, 30, 5, 15]) r = fn(r, v);
+              if (sb.readTreeInorder(r).join(',') !== '5,10,15,20,30') throw new Error('In-order mismatch');
+            }},
+            { name: 'Ignore duplicate', pts: 5, run(fn, sb) {
+              const r = fn(sb.makeTree({ v: 10 }), 10);
+              if (sb.readTreeInorder(r).join(',') !== '10') throw new Error('Duplicate should be ignored');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q13', title: 'MaxHeap: HeapifyDown', topic: 'C99 Coding: Heaps', kind: 'code', points: 15, fnName: 'HeapifyDown',
+        prompt: `<p>Implement <code class="inline">void HeapifyDown(int* arr, int size, int index)</code> for a 0-indexed Max-Heap of <code class="inline">size</code> elements.</p>`,
+        starterCode: `void HeapifyDown(int* arr, int size, int index) {\n    // TODO\n}`,
+        refSolution: `void HeapifyDown(int* arr, int size, int index) {\n    while (1) {\n        int left = 2 * index + 1;\n        int right = 2 * index + 2;\n        int largest = index;\n        if (left < size && arr[left] > arr[largest]) largest = left;\n        if (right < size && arr[right] > arr[largest]) largest = right;\n        if (largest == index) break;\n        int tmp = arr[index];\n        arr[index] = arr[largest];\n        arr[largest] = tmp;\n        index = largest;\n    }\n}`,
+        explainEn: 'Repeatedly swap arr[index] with its larger child while a child is strictly greater.',
+        explainCn: '在左右子节点存在的前提下找出三者最大值索引，若非当前节点则交换并继续下滤。',
+        grade(src) {
+          return runCodeTests(src, 'HeapifyDown', { allowMalloc: false, allowFree: false }, [
+            { name: 'Swap with larger right child', pts: 8, run(fn, sb) {
+              const a = sb.makeIntArray([10, 50, 80, 20, 30, 60, 70]);
+              fn(a, 7, 0);
+              if (a.__raw.join(',') !== '80,50,70,20,30,60,10') throw new Error('Got ' + a.__raw);
+            }},
+            { name: 'Single left child boundary', pts: 7, run(fn, sb) {
+              const a = sb.makeIntArray([10, 40, 30, 35]);
+              fn(a, 4, 0);
+              if (a.__raw.join(',') !== '40,35,30,10') throw new Error('Got ' + a.__raw);
+            }}
+          ]);
+        }
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

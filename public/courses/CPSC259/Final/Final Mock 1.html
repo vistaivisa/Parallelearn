@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Mock 1 — CPSC 259 | Parallelearn</title>
+<link rel="stylesheet" href="/css/cpsc259-final.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="/js/cpsc259-final-engine.js"></script>
+<script>
+(function () {
+  const { renderTreeSVG, renderGraphSVG, highlightC, runCodeTests } = window.CPSC259Helpers;
+
+  const Q4_TREE = [
+    { id: '40', x: 270, y: 35, left: '20', right: '60' },
+    { id: '20', x: 150, y: 95, left: '10', right: '30' },
+    { id: '60', x: 390, y: 95, left: '50', right: '70' },
+    { id: '10', x: 90,  y: 155 },
+    { id: '30', x: 210, y: 155, left: '25' },
+    { id: '50', x: 330, y: 155 },
+    { id: '70', x: 450, y: 155 },
+    { id: '25', x: 180, y: 215 }
+  ];
+
+  const Q10_V = [
+    { id: 'A', x: 80,  y: 105 },
+    { id: 'B', x: 200, y: 45 },
+    { id: 'C', x: 200, y: 165 },
+    { id: 'D', x: 320, y: 105 },
+    { id: 'E', x: 430, y: 105 }
+  ];
+  const Q10_E = [
+    { from: 'A', to: 'B' }, { from: 'A', to: 'C' },
+    { from: 'B', to: 'D' }, { from: 'C', to: 'D' },
+    { from: 'D', to: 'E' }
+  ];
+
+  window.EXAM_CONFIG = {
+    id: 'final-mock-1',
+    title: 'CPSC 259 — Final Mock 1',
+    storageKey: 'pl_cpsc259_final_mock_1',
+    durationMinutes: 130,
+    questions: [
+      {
+        id: 'q1', title: 'Pointers & Struct Alignment', topic: 'Lab 1-2: C Memory', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Assume a 64-bit system (<code class="inline">char=1, short=2, int=4, double=8</code>):</p>
+          ${highlightC(`typedef struct {\n    char tag;\n    double val;\n    short code;\n} Item;\n\nint a[5] = {4, 8, 12, 16, 20};\nint* p = a + 1;\nint* q = &a[4];`)}`,
+        blanks: [
+          { key: 'b1', label: '1. sizeof(Item) in bytes (including padding):', mode: 'number', ans: '24', ph: 'integer' },
+          { key: 'b2', label: '2. Value of *p + *(q - 1):', mode: 'number', ans: '24', ph: 'integer' },
+          { key: 'b3', label: '3. Value of pointer difference (q - p):', mode: 'number', ans: '3', ph: 'integer' }
+        ],
+        explainEn: 'Item: tag(0) + 7 pad + val(8..15) + code(16..17) + 6 tail pad = 24 bytes. *p = a[1] = 8, *(q-1) = a[3] = 16 -> 24. q - p = 4 - 1 = 3.',
+        explainCn: 'Item 对齐到 8 字节：tag(1)+7填充+val(8)+code(2)+6尾填充 = 24 字节。*p=8, *(q-1)=16 和为 24；指针差 q-p = 3。'
+      },
+      {
+        id: 'q2', title: 'Asymptotics & Dynamic Array', topic: 'Lab 2-3: Complexity', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Analyze the loop and dynamic array resizing below:</p>
+          ${highlightC(`int sum = 0;\nfor (int i = 1; i <= n; i *= 2)\n    for (int j = 0; j < n; j++)\n        sum++;`)}
+          <p>Also consider a dynamic array starting at capacity <code class="inline">C0 = 4</code> that <strong>doubles</strong> when full, after <strong>17</strong> insertions:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Tight worst-case time complexity of the nested loop:', mode: 'asymp', ans: 'n*log(n)', ph: 'e.g. n*log(n)' },
+          { key: 'b2', label: '2. Final array capacity after 17 insertions:', mode: 'number', ans: '32', ph: 'integer' },
+          { key: 'b3', label: '3. Total element copies performed during all resizes:', mode: 'number', ans: '28', ph: 'integer' }
+        ],
+        explainEn: 'Outer loop runs Θ(log n) times, inner runs n times -> Θ(n log n). Resizes: 4->8 (4 copies), 8->16 (8 copies), 16->32 (16 copies). Total copies = 4+8+16 = 28.',
+        explainCn: '外层循环 Θ(log n) 次，内层 n 次，总复杂度 Θ(n log n)。扩容 4→8→16→32，总复制次数 4+8+16 = 28。'
+      },
+      {
+        id: 'q3', title: 'Circular Queue & Linked List', topic: 'Lab 3: Linear ADTs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>A 0-indexed circular array queue has <code class="inline">capacity = 8, front = 5, size = 4</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Index where the next enqueue() will write:', mode: 'number', ans: '1', ph: 'integer' },
+          { key: 'b2', label: '2. After 2 dequeue()s and 1 enqueue(), new front index:', mode: 'number', ans: '7', ph: 'integer' },
+          { key: 'b3', label: '3. Worst-case time to delete the LAST node of a singly linked list (with head pointer only):', options: ['Θ(1)', 'Θ(log n)', 'Θ(n)'], ans: 'Θ(n)' }
+        ],
+        explainEn: 'Next write = (5 + 4) % 8 = 1. Two dequeues advance front: (5 + 2) % 8 = 7. SLL tail deletion needs predecessor -> Θ(n).',
+        explainCn: '下一次入队索引 (5+4)%8 = 1；两次出队后 front = (5+2)%8 = 7；单链表无尾前驱指针，删尾需 Θ(n)。'
+      },
+      {
+        id: 'q4', title: 'Binary Tree & Traversals', topic: 'Lab 4: Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Using CPSC 259 conventions (empty tree height = <code class="inline">0</code>, root depth = <code class="inline">0</code>):</p>${renderTreeSVG(Q4_TREE, ['25'])}`,
+        blanks: [
+          { key: 'b1', label: '1. Height of this tree:', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b2', label: '2. Depth of node 25:', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b3', label: '3. Pre-order traversal (space-separated):', mode: 'seq', ans: '40 20 10 30 25 60 50 70', ph: 'space-separated' },
+          { key: 'b4', label: '4. Post-order traversal (space-separated):', mode: 'seq', ans: '10 25 30 20 50 70 60 40', ph: 'space-separated' }
+        ],
+        explainEn: 'Longest root-to-leaf path 40->20->30->25 has 4 nodes (height=4) and 3 edges (depth(25)=3).',
+        explainCn: '根到 25 路径有 4 个节点（树高 4）、3 条边（深度 3）。前序根左右，后序左右根。'
+      },
+      {
+        id: 'q5', title: 'Complete Trees & AVL Rotations', topic: 'Lab 4: BST & AVL', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p><strong>Part A:</strong> A complete binary tree has <code class="inline">N = 2000</code> nodes.<br><strong>Part B:</strong> Insert keys <code class="inline">30, 10, 20</code> in that order into an initially empty AVL tree.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Height of the 2000-node complete binary tree:', mode: 'number', ans: '11', ph: 'integer' },
+          { key: 'b2', label: '2. Number of nodes on the lowest level:', mode: 'number', ans: '977', ph: 'integer' },
+          { key: 'b3', label: '3. Which rotation fixes the imbalance after inserting 20?', options: ['LL (single right)', 'RR (single left)', 'LR (left-right double)', 'RL (right-left double)'], ans: 'LR (left-right double)' },
+          { key: 'b4', label: '4. Key at the root of the AVL tree after rebalancing:', mode: 'number', ans: '20', ph: 'integer' }
+        ],
+        explainEn: '2^10 - 1 = 1023 < 2000 <= 2^11 - 1 = 2047 -> height 11, bottom level = 2000 - 1023 = 977. Inserting 30, 10, 20 triggers LR rotation with 20 becoming root.',
+        explainCn: '1023 < 2000 <= 2047，故高度 11，最底层 2000-1023 = 977。依次插入 30, 10, 20 触发 LR 双旋，新根为 20。'
+      },
+      {
+        id: 'q6', title: 'Sorting Algorithms & Stability', topic: 'Lab 4: Sorting', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Compare standard sorting algorithms:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Merge Sort worst-case time complexity:', options: ['Θ(n log n)', 'Θ(n^2)', 'Θ(n)'], ans: 'Θ(n log n)' },
+          { key: 'b2', label: '2. Is standard Merge Sort stable?', options: ['Yes', 'No'], ans: 'Yes' },
+          { key: 'b3', label: '3. Quicksort (last-element pivot) worst-case time complexity:', options: ['Θ(n log n)', 'Θ(n^2)', 'Θ(n)'], ans: 'Θ(n^2)' },
+          { key: 'b4', label: '4. Insertion Sort time when every element is at most 2 positions from its sorted spot:', options: ['Θ(n)', 'Θ(n log n)', 'Θ(n^2)'], ans: 'Θ(n)' }
+        ],
+        explainEn: 'Merge Sort is Θ(n log n) worst-case and stable. Lomuto/last-pivot Quicksort degrades to Θ(n^2) on sorted input. Bounded-displacement Insertion Sort is Θ(n).',
+        explainCn: '归并排序最坏 Θ(n log n) 且稳定；尾基准快排最坏 Θ(n^2)；近乎有序数组上插入排序为 Θ(n)。'
+      },
+      {
+        id: 'q7', title: 'Binary Heaps & Floyd buildHeap', topic: 'Lab 5: Priority Queues', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Answer both parts for a 0-indexed <strong>Max-Heap</strong>:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Parent index of index 19:', mode: 'number', ans: '9', ph: 'integer' },
+          { key: 'b2', label: '2. Left child index of index 6:', mode: 'number', ans: '13', ph: 'integer' },
+          { key: 'b3', label: '3. Result of Floyd bottom-up buildMaxHeap on [10, 20, 15, 30, 40, 50, 25] (space-separated):', mode: 'seq', ans: '50 40 25 30 20 15 10', ph: '7 ints' }
+        ],
+        explainEn: 'parent(19)=floor(18/2)=9; left(6)=13. Floyd: i=2 swap 15&50; i=1 swap 20&40; i=0 swap 10&50 then 10&25 -> [50,40,25,30,20,15,10].',
+        explainCn: '父节点 ⌊(19-1)/2⌋=9，左子 2×6+1=13。Floyd 建堆依次下滤 2,1,0 得 [50, 40, 25, 30, 20, 15, 10]。'
+      },
+      {
+        id: 'q8', title: 'Hash Tables: Linear Probing', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider a hash table of size <code class="inline">M = 11</code> with <code class="inline">h(k) = k mod 11</code> and <strong>Linear Probing</strong>. Insert keys <code class="inline">22, 33, 14, 25, 36</code> in order into an empty table.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Final slot index (0..10) of key 36:', mode: 'number', ans: '5', ph: 'integer' },
+          { key: 'b2', label: '2. Total table slots probed when inserting 36:', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b3', label: '3. Load factor α after all 5 insertions (as a fraction a/b):', mode: 'text', ans: '5/11', ph: 'e.g. 5/11' }
+        ],
+        explainEn: '22->0, 33->0(col)->1, 14->3, 25->3(col)->4, 36->3(col)->4(col)->5 (3 probes). Load factor α = 5/11.',
+        explainCn: '22→0, 33→1, 14→3, 25→4, 36 依次探测 3,4,5 最终落入 5 号槽（共 3 次探测）。装载因子 α = 5/11。'
+      },
+      {
+        id: 'q9', title: 'Double Hashing & Chaining', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>A hash table of size <code class="inline">M = 7</code> uses <strong>Double Hashing</strong> with <code class="inline">h1(k) = k mod 7</code> and <code class="inline">h2(k) = 5 - (k mod 5)</code>. Insert <code class="inline">12</code> then <code class="inline">19</code>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Slot index of key 12:', mode: 'number', ans: '5', ph: 'integer' },
+          { key: 'b2', label: '2. Slot index of key 19:', mode: 'number', ans: '6', ph: 'integer' },
+          { key: 'b3', label: '3. Expected search time in Separate Chaining (load factor α = n/M):', options: ['Θ(1 + α)', 'Θ(log n)', 'Θ(n^2)'], ans: 'Θ(1 + α)' }
+        ],
+        explainEn: '12%7=5. 19%7=5 (collision); h2(19)=5-(19%5)=1; (5+1)%7=6. Separate chaining expected search is Θ(1 + α).',
+        explainCn: '12 落入槽 5；19 初探槽 5 冲突，步长 h2(19)=5-4=1，(5+1)%7=6。链地址法期望查找为 Θ(1 + α)。'
+      },
+      {
+        id: 'q10', title: 'Graphs: BFS & Topological Sort', topic: 'Final: Graphs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Consider the DAG below (break ties in alphabetical order):</p>${renderGraphSVG(Q10_V, Q10_E, true)}`,
+        blanks: [
+          { key: 'b1', label: '1. BFS visit order starting from A:', mode: 'text', ans: 'A B C D E', ph: 'space-separated letters' },
+          { key: 'b2', label: '2. Number of edges in any spanning tree of a connected 9-vertex graph:', mode: 'number', ans: '8', ph: 'integer' }
+        ],
+        explainEn: 'BFS from A visits A, then neighbors B, C, then D, then E. Any tree on V=9 vertices has V-1 = 8 edges.',
+        explainCn: '从 A 出发按字母序 BFS 为 A B C D E。9 个顶点的生成树必有 9-1 = 8 条边。'
+      },
+      {
+        id: 'q11', title: 'SLL: CountGreater', topic: 'C99 Coding: Linked Lists', kind: 'code', points: 14, fnName: 'CountGreater',
+        prompt: `<p>Given <code class="inline">typedef struct Node { int data; struct Node* next; } Node;</code>, implement <code class="inline">int CountGreater(Node* head, int thresh)</code> to return the number of nodes whose <code class="inline">data</code> is strictly greater than <code class="inline">thresh</code>.</p>`,
+        starterCode: `int CountGreater(Node* head, int thresh) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int CountGreater(Node* head, int thresh) {\n    int cnt = 0;\n    while (head != NULL) {\n        if (head->data > thresh) cnt++;\n        head = head->next;\n    }\n    return cnt;\n}`,
+        explainEn: 'Traverse the list once in O(n) time, incrementing cnt whenever head->data > thresh.',
+        explainCn: 'O(n) 遍历单链表，遇到 head->data > thresh 即累加计数。',
+        grade(src) {
+          return runCodeTests(src, 'CountGreater', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty list', pts: 4, run(fn) { if (fn(null, 5) !== 0) throw new Error('Expected 0'); } },
+            { name: 'Mixed values', pts: 5, run(fn, sb) { const { head } = sb.makeSLL([3, 10, 5, 12, 8]); if (fn(head, 5) !== 3) throw new Error('Expected 3'); } },
+            { name: 'Negative & boundary', pts: 5, run(fn, sb) { const { head } = sb.makeSLL([-5, 0, -1, 4]); if (fn(head, -1) !== 2) throw new Error('Expected 2'); } }
+          ]);
+        }
+      },
+      {
+        id: 'q12', title: 'BST: CountInRange', topic: 'C99 Coding: BST', kind: 'code', points: 15, fnName: 'CountInRange',
+        prompt: `<p>Given <code class="inline">typedef struct TreeNode { int data; struct TreeNode* left; struct TreeNode* right; } TreeNode;</code>, implement <code class="inline">int CountInRange(TreeNode* root, int low, int high)</code> returning the number of nodes in the BST with <code class="inline">low <= data <= high</code>.</p>`,
+        starterCode: `int CountInRange(TreeNode* root, int low, int high) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int CountInRange(TreeNode* root, int low, int high) {\n    if (root == NULL) return 0;\n    if (root->data < low) return CountInRange(root->right, low, high);\n    if (root->data > high) return CountInRange(root->left, low, high);\n    return 1 + CountInRange(root->left, low, high) + CountInRange(root->right, low, high);\n}`,
+        explainEn: 'Use BST ordering to prune subtrees outside [low, high] and recursively sum matching nodes.',
+        explainCn: '利用 BST 有序性剪枝：若当前值 < low 只需查右子树，> high 只需查左子树，否则计入当前节点并递归两侧。',
+        grade(src) {
+          return runCodeTests(src, 'CountInRange', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty tree', pts: 3, run(fn) { if (fn(null, 1, 10) !== 0) throw new Error('Expected 0'); } },
+            { name: 'Standard BST', pts: 6, run(fn, sb) {
+              const t = sb.makeTree({ v: 10, l: { v: 5, l: { v: 3 }, r: { v: 7 } }, r: { v: 15, r: { v: 18 } } });
+              if (fn(t, 7, 15) !== 3) throw new Error('Expected 3 (7, 10, 15)');
+            }},
+            { name: 'All out of range', pts: 6, run(fn, sb) {
+              const t = sb.makeTree({ v: 10, l: { v: 5 }, r: { v: 15 } });
+              if (fn(t, 20, 30) !== 0) throw new Error('Expected 0');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q13', title: 'MaxHeap: InsertMaxHeap', topic: 'C99 Coding: Heaps', kind: 'code', points: 15, fnName: 'InsertMaxHeap',
+        prompt: `<p>Given a 0-indexed <code class="inline">typedef struct { int* arr; int size; int capacity; } MaxHeap;</code>, implement <code class="inline">int InsertMaxHeap(MaxHeap* h, int val)</code>. If full (<code class="inline">size >= capacity</code>), return <code class="inline">0</code>; otherwise insert <code class="inline">val</code>, sift up to restore the Max-Heap property, increment <code class="inline">size</code>, and return <code class="inline">1</code>.</p>`,
+        starterCode: `int InsertMaxHeap(MaxHeap* h, int val) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int InsertMaxHeap(MaxHeap* h, int val) {\n    if (h == NULL || h->size >= h->capacity) return 0;\n    int i = h->size;\n    h->arr[i] = val;\n    h->size++;\n    while (i > 0) {\n        int p = (i - 1) / 2;\n        if (h->arr[p] >= h->arr[i]) break;\n        int tmp = h->arr[p];\n        h->arr[p] = h->arr[i];\n        h->arr[i] = tmp;\n        i = p;\n    }\n    return 1;\n}`,
+        explainEn: 'Place val at h->arr[h->size], increment size, then sift up while parent (i-1)/2 is smaller.',
+        explainCn: '先判满；将新元素放到末尾后 size++，再不断与父节点 (i-1)/2 比较上滤。',
+        grade(src) {
+          return runCodeTests(src, 'InsertMaxHeap', { allowMalloc: false, allowFree: false }, [
+            { name: 'Full heap returns 0', pts: 4, run(fn, sb) {
+              const { h } = sb.makeHeap([50, 30, 20], 3);
+              if (fn(h, 99) !== 0 || h.size !== 3) throw new Error('Should return 0 and keep size=3');
+            }},
+            { name: 'Sift up to root', pts: 6, run(fn, sb) {
+              const { h, raw } = sb.makeHeap([50, 30, 20], 6);
+              if (fn(h, 80) !== 1 || h.size !== 4) throw new Error('Return 1 and size=4 expected');
+              if (raw[0] !== 80 || raw[1] !== 50 || raw[3] !== 30) throw new Error('Unexpected heap array: ' + raw.slice(0, 4));
+            }},
+            { name: 'No swap needed', pts: 5, run(fn, sb) {
+              const { h, raw } = sb.makeHeap([50, 30, 20], 5);
+              if (fn(h, 10) !== 1 || raw[3] !== 10) throw new Error('Expected 10 at index 3');
+            }}
+          ]);
+        }
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

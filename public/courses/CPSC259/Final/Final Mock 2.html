@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Mock 2 — CPSC 259 | Parallelearn</title>
+<link rel="stylesheet" href="/css/cpsc259-final.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="/js/cpsc259-final-engine.js"></script>
+<script>
+(function () {
+  const { renderTreeSVG, renderGraphSVG, highlightC, runCodeTests } = window.CPSC259Helpers;
+
+  const Q4_AVL = [
+    { id: '30', x: 270, y: 35, left: '15', right: '45' },
+    { id: '15', x: 150, y: 95, left: '10', right: '22' },
+    { id: '45', x: 390, y: 95 },
+    { id: '10', x: 90,  y: 155 },
+    { id: '22', x: 210, y: 155, left: '18' },
+    { id: '18', x: 175, y: 215 }
+  ];
+
+  const Q10_V = [
+    { id: 'S', x: 80,  y: 105 },
+    { id: 'A', x: 210, y: 45 },
+    { id: 'B', x: 210, y: 165 },
+    { id: 'C', x: 340, y: 45 },
+    { id: 'T', x: 450, y: 105 }
+  ];
+  const Q10_E = [
+    { from: 'S', to: 'A', w: 4 }, { from: 'S', to: 'B', w: 2 },
+    { from: 'B', to: 'A', w: 1 }, { from: 'A', to: 'C', w: 5 },
+    { from: 'B', to: 'T', w: 8 }, { from: 'C', to: 'T', w: 1 }
+  ];
+
+  window.EXAM_CONFIG = {
+    id: 'final-mock-2',
+    title: 'CPSC 259 — Final Mock 2',
+    storageKey: 'pl_cpsc259_final_mock_2',
+    durationMinutes: 130,
+    questions: [
+      {
+        id: 'q1', title: 'C Strings & 2D Dynamic Memory', topic: 'Lab 1-2: Strings & DMA', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Evaluate the C99 code below (64-bit platform: <code class="inline">sizeof(int)==4, sizeof(int*)==8</code>):</p>
+          ${highlightC(`char s[12] = "CPSC";\nstrncat(s, "259_Final", 3);\nint** mat = (int**)malloc(4 * sizeof(int*));\nfor (int i = 0; i < 4; i++) mat[i] = (int*)calloc(7, sizeof(int));`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Resulting string s:', mode: 'text', ans: 'CPSC259', ph: 'string without quotes' },
+          { key: 'b2', label: '2. Total bytes allocated for the row-pointer array mat:', mode: 'number', ans: '32', ph: 'integer' },
+          { key: 'b3', label: '3. Total free() calls required to free mat completely:', mode: 'number', ans: '5', ph: 'integer' }
+        ],
+        explainEn: 'strncat appends 3 chars ("259") -> "CPSC259". mat has 4 pointers * 8 bytes = 32 bytes. Need 4 row frees + 1 outer free = 5 calls.',
+        explainCn: 'strncat 拼接前 3 个字符得 "CPSC259"。行指针数组占 4×8=32 字节；释放需 4 次行释放 + 1 次外层释放 = 5 次。'
+      },
+      {
+        id: 'q2', title: 'Recurrences & Loop Complexity', topic: 'Lab 2: Asymptotics', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Determine tight asymptotic bounds:</p>
+          ${highlightC(`int rec(int n) {\n    if (n <= 1) return 1;\n    return rec(n / 2) + rec(n / 2) + n;\n}`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Tight time complexity of rec(n):', mode: 'asymp', ans: 'n*log(n)', ph: 'e.g. n*log(n)' },
+          { key: 'b2', label: '2. Tight time complexity of T(n) = T(n/2) + O(1):', mode: 'asymp', ans: 'log(n)', ph: 'e.g. log(n)' },
+          { key: 'b3', label: '3. True or False: 5n^2 + 100n ∈ O(n^3):', options: ['True', 'False'], ans: 'True' }
+        ],
+        explainEn: 'T(n) = 2T(n/2) + n -> Θ(n log n). Binary-search recurrence T(n) = T(n/2) + 1 -> Θ(log n). O(n^3) is an upper bound, so 5n^2+100n ∈ O(n^3) is True.',
+        explainCn: 'T(n)=2T(n/2)+n 为 Θ(n log n)；二分递推为 Θ(log n)；大 O 是上界，故 5n^2+100n ∈ O(n^3) 为 True。'
+      },
+      {
+        id: 'q3', title: 'Stack RPN & Doubly Linked List', topic: 'Lab 3: Stacks & DLL', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Evaluate the postfix (RPN) expression using a stack: <code class="inline">8 2 / 3 + 4 * 5 -</code></p>`,
+        blanks: [
+          { key: 'b1', label: '1. Final integer result of the RPN expression:', mode: 'number', ans: '23', ph: 'integer' },
+          { key: 'b2', label: '2. Maximum number of items on the stack at any point:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b3', label: '3. Worst-case time to remove the back node of a DLL with front & back pointers:', options: ['Θ(1)', 'Θ(log n)', 'Θ(n)'], ans: 'Θ(1)' }
+        ],
+        explainEn: '(8/2)=4, 4+3=7, 7*4=28, 28-5=23. Stack depth never exceeds 2. DLL with back pointer deletes tail in Θ(1) via back->prev.',
+        explainCn: '(8/2+3)*4-5 = 23；栈深最多 2；带尾指针的双向链表可通过 back->prev 在 Θ(1) 删除尾节点。'
+      },
+      {
+        id: 'q4', title: 'AVL Tree Balance & Rotations', topic: 'Lab 4: AVL Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider the valid BST below (before checking AVL balance):</p>${renderTreeSVG(Q4_AVL, ['30'])}`,
+        blanks: [
+          { key: 'b1', label: '1. Height of the left subtree of 30 (rooted at 15):', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b2', label: '2. Balance factor of root 30 (height(left) - height(right)):', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b3', label: '3. Which rotation at 30 restores AVL balance?', options: ['Single Right (LL)', 'Single Left (RR)', 'Left-Right (LR)', 'Right-Left (RL)'], ans: 'Left-Right (LR)' },
+          { key: 'b4', label: '4. In-order traversal of any BST produces keys in:', options: ['Sorted ascending order', 'Level order', 'Reverse sorted order'], ans: 'Sorted ascending order' }
+        ],
+        explainEn: 'Subtree(15) has height 3 and Subtree(45) has height 1 -> BF(30) = +2 (left-heavy). For child 15, height(10) = 1 and height(22->18) = 2 -> BF(15) = -1 (right-heavy). Opposite signs (+2, -1) require a Left-Right (LR) double rotation.',
+        explainCn: '节点 30 的平衡因子为 3 - 1 = +2（左重），其左子节点 15 的平衡因子为 1 - 2 = -1（右重），异号需执行 Left-Right (LR) 双旋。'
+      },
+      {
+        id: 'q5', title: 'BST Deletion & Tree Counting', topic: 'Lab 4: BST', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Insert <code class="inline">50, 30, 70, 20, 40, 60, 80</code> in order into an empty BST, then delete <code class="inline">50</code> using the <strong>in-order successor</strong>.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. New root key after deleting 50:', mode: 'number', ans: '60', ph: 'integer' },
+          { key: 'b2', label: '2. Level-order traversal of the resulting 6-node BST (space-separated):', mode: 'seq', ans: '60 30 70 20 40 80', ph: '6 ints' },
+          { key: 'b3', label: '3. Worst-case height of an n-node unbalanced BST:', options: ['Θ(n)', 'Θ(log n)', 'Θ(1)'], ans: 'Θ(n)' }
+        ],
+        explainEn: 'In-order successor of 50 is 60 (minimum of right subtree). Replacing 50 with 60 leaves level-order: 60 30 70 20 40 80.',
+        explainCn: '50 的中序后继为右子树最小值 60，替换后层序遍历为 60 30 70 20 40 80。最坏不平衡 BST 高度为 Θ(n)。'
+      },
+      {
+        id: 'q6', title: 'Sorting Partition & HeapSort', topic: 'Lab 4-5: Sorting', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Answer the sorting questions below:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Total comparisons/swaps complexity of HeapSort in the worst case:', options: ['Θ(n log n)', 'Θ(n^2)', 'Θ(n)'], ans: 'Θ(n log n)' },
+          { key: 'b2', label: '2. Extra auxiliary space used by in-place HeapSort:', options: ['Θ(1)', 'Θ(log n)', 'Θ(n)'], ans: 'Θ(1)' },
+          { key: 'b3', label: '3. Minimum number of comparisons needed by any comparison-based sort in the worst case:', options: ['Ω(n log n)', 'Ω(n)', 'Ω(log n)'], ans: 'Ω(n log n)' }
+        ],
+        explainEn: 'HeapSort is Θ(n log n) worst-case and Θ(1) extra space. Comparison-based sorting has an Ω(n log n) lower bound.',
+        explainCn: '堆排序最坏时间 Θ(n log n)、原地空间 Θ(1)；任何基于比较的排序下界均为 Ω(n log n)。'
+      },
+      {
+        id: 'q7', title: '1-Indexed Min-Heap Operations', topic: 'Lab 5: Heaps', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider a <strong>1-indexed Min-Heap</strong> <code class="inline">[_, 5, 12, 9, 20, 18, 15, 11]</code> (indices 1..7).</p>`,
+        blanks: [
+          { key: 'b1', label: '1. In a 1-indexed heap, parent of index 7:', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b2', label: '2. Execute removeMin(): resulting 6 elements at indices 1..6 (space-separated):', mode: 'seq', ans: '9 12 11 20 18 15', ph: '6 ints' },
+          { key: 'b3', label: '3. Next, insert key 4 into that 6-element heap: resulting 7 elements at indices 1..7:', mode: 'seq', ans: '4 12 9 20 18 15 11', ph: '7 ints' }
+        ],
+        explainEn: 'removeMin: move 11 to idx 1, swap with smaller child 9 (idx 3) -> [9,12,11,20,18,15]. Insert 4 at idx 7, sift up past 11 (idx 3) and 9 (idx 1) -> [4,12,9,20,18,15,11].',
+        explainCn: 'removeMin 将 11 放根部与 9 交换得 [9,12,11,20,18,15]；插入 4 到索引 7 后上滤至根得 [4,12,9,20,18,15,11]。'
+      },
+      {
+        id: 'q8', title: 'Hash Tables: Quadratic Probing', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>A hash table of size <code class="inline">M = 10</code> uses <strong>Quadratic Probing</strong> <code class="inline">(h(k) + i^2) mod 10</code> for <code class="inline">i = 0, 1, 2, ...</code> with <code class="inline">h(k) = k mod 10</code>. Insert <code class="inline">13, 23, 33, 43</code> in order.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Slot index of key 23:', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b2', label: '2. Slot index of key 33:', mode: 'number', ans: '7', ph: 'integer' },
+          { key: 'b3', label: '3. Slot index of key 43:', mode: 'number', ans: '2', ph: 'integer' }
+        ],
+        explainEn: '13->3. 23: (3+0)=3(col), (3+1)=4. 33: 3,4(col), (3+4)=7. 43: 3,4,7(col), (3+9)%10=2.',
+        explainCn: '13→3；23→(3+1)=4；33→(3+4)=7；43→(3+9)%10=2。'
+      },
+      {
+        id: 'q9', title: 'Hash Table Rehashing & Collisions', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Answer the hash table design questions below:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Which probing method completely eliminates primary clustering?', options: ['Linear probing', 'Double hashing', 'Neither'], ans: 'Double hashing' },
+          { key: 'b2', label: '2. If M = 7 (prime) and quadratic probing is used, how many distinct slots are guaranteed reachable when α < 0.5?', options: ['At least ⌈M/2⌉ = 4', 'Only 1', 'All M = 7'], ans: 'At least ⌈M/2⌉ = 4' },
+          { key: 'b3', label: '3. When rehashing to a new table of size M2 ≈ 2*M1, each existing key must be:', options: ['Re-inserted using the new hash function mod M2', 'Copied to the exact same index', 'Sorted first'], ans: 'Re-inserted using the new hash function mod M2' }
+        ],
+        explainEn: 'Double hashing avoids primary and secondary clustering. For prime M and α < 0.5, quadratic probing always finds an empty slot within ⌈M/2⌉ probes. Rehashing recomputes h_new(k).',
+        explainCn: '双散列可消除一次和二次聚集；素数表长且装载因子 < 0.5 时二次探测必能找到空槽；扩容重散列需按新表长重新计算哈希索引。'
+      },
+      {
+        id: 'q10', title: 'Graphs: Dijkstra Shortest Paths', topic: 'Final: Graphs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Run <strong>Dijkstra\'s algorithm</strong> starting from vertex <code class="inline">S</code> on the weighted directed graph below:</p>${renderGraphSVG(Q10_V, Q10_E, true)}`,
+        blanks: [
+          { key: 'b1', label: '1. Shortest path distance from S to A:', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b2', label: '2. Shortest path distance from S to T:', mode: 'number', ans: '9', ph: 'integer' },
+          { key: 'b3', label: '3. Order in which vertices are finalized (popped from min-PQ, space-separated):', mode: 'text', ans: 'S B A C T', ph: 'space-separated' }
+        ],
+        explainEn: 'Start S(0). Pop S -> A=4, B=2. Pop B(2) -> A=min(4,2+1)=3, T=10. Pop A(3) -> C=3+5=8. Pop C(8) -> T=min(10,8+1)=9. Pop T(9).',
+        explainCn: 'S(0)→B(2)→松弛A为3、T为10→A(3)→松弛C为8→C(8)→松弛T为9→T(9)。'
+      },
+      {
+        id: 'q11', title: 'SLL: RemoveAllOccurrences', topic: 'C99 Coding: Linked Lists', kind: 'code', points: 14, fnName: 'RemoveValue',
+        prompt: `<p>Implement <code class="inline">Node* RemoveValue(Node* head, int target)</code> which removes and <code class="inline">free()</code>s all nodes in a singly linked list whose <code class="inline">data == target</code>, and returns the updated <code class="inline">head</code>.</p>`,
+        starterCode: `Node* RemoveValue(Node* head, int target) {\n    // TODO\n    return head;\n}`,
+        refSolution: `Node* RemoveValue(Node* head, int target) {\n    while (head != NULL && head->data == target) {\n        Node* tmp = head;\n        head = head->next;\n        free(tmp);\n    }\n    Node* curr = head;\n    while (curr != NULL && curr->next != NULL) {\n        if (curr->next->data == target) {\n            Node* tmp = curr->next;\n            curr->next = tmp->next;\n            free(tmp);\n        } else {\n            curr = curr->next;\n        }\n    }\n    return head;\n}`,
+        explainEn: 'Strip matching head nodes first, then advance curr and bypass/free any matching curr->next.',
+        explainCn: '先循环移除表头匹配节点，再遍历链表移除并 free 所有匹配的 curr->next。',
+        grade(src) {
+          return runCodeTests(src, 'RemoveValue', { allowMalloc: false, allowFree: true }, [
+            { name: 'Remove head & middle', pts: 7, run(fn, sb) {
+              const { head } = sb.makeSLL([5, 5, 2, 5, 8, 5]);
+              const nh = fn(head, 5);
+              const r = sb.readSLL(nh);
+              if (r.vals.join(',') !== '2,8') throw new Error('Expected [2,8], got [' + r.vals + ']');
+              if (sb.getStats().freeCount !== 4) throw new Error('Expected 4 free() calls');
+            }},
+            { name: 'Remove all nodes', pts: 7, run(fn, sb) {
+              const { head } = sb.makeSLL([7, 7]);
+              const nh = fn(head, 7);
+              if (nh !== null || sb.getStats().freeCount !== 2) throw new Error('Expected NULL and 2 frees');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q12', title: 'Binary Tree: TreeHeight', topic: 'C99 Coding: Trees', kind: 'code', points: 15, fnName: 'TreeHeight',
+        prompt: `<p>Using UBC CPSC 259 conventions (empty tree = <code class="inline">0</code>, single node = <code class="inline">1</code>), implement <code class="inline">int TreeHeight(TreeNode* root)</code>.</p>`,
+        starterCode: `int TreeHeight(TreeNode* root) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int TreeHeight(TreeNode* root) {\n    if (root == NULL) return 0;\n    int lh = TreeHeight(root->left);\n    int rh = TreeHeight(root->right);\n    return 1 + (lh > rh ? lh : rh);\n}`,
+        explainEn: 'Base case NULL returns 0; recursive case returns 1 + max(lh, rh).',
+        explainCn: '空树返回 0；非空树返回 1 + max(左子树高, 右子树高)。',
+        grade(src) {
+          return runCodeTests(src, 'TreeHeight', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty & single node', pts: 5, run(fn, sb) {
+              if (fn(null) !== 0) throw new Error('Empty must be 0');
+              if (fn(sb.makeTree({ v: 1 })) !== 1) throw new Error('Single node must be 1');
+            }},
+            { name: 'Skewed & balanced trees', pts: 10, run(fn, sb) {
+              const t = sb.makeTree({ v: 1, l: { v: 2, r: { v: 3, l: { v: 4 } } }, r: { v: 5 } });
+              if (fn(t) !== 4) throw new Error('Expected height 4');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q13', title: 'Circular Queue: Enqueue', topic: 'C99 Coding: Queues', kind: 'code', points: 15, fnName: 'Enqueue',
+        prompt: `<p>Given <code class="inline">typedef struct { int* data; int front; int size; int capacity; } ArrayQueue;</code>, implement <code class="inline">int Enqueue(ArrayQueue* q, int val)</code>. Return <code class="inline">0</code> if full, or <code class="inline">1</code> after inserting <code class="inline">val</code> at the back.</p>`,
+        starterCode: `int Enqueue(ArrayQueue* q, int val) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int Enqueue(ArrayQueue* q, int val) {\n    if (q == NULL || q->size >= q->capacity) return 0;\n    int backIdx = (q->front + q->size) % q->capacity;\n    q->data[backIdx] = val;\n    q->size++;\n    return 1;\n}`,
+        explainEn: 'Write at (q->front + q->size) % q->capacity and increment q->size.',
+        explainCn: '写入索引为 (q->front + q->size) % q->capacity，随后 size++。',
+        grade(src) {
+          return runCodeTests(src, 'Enqueue', { allowMalloc: false, allowFree: false }, [
+            { name: 'Wrap-around enqueue', pts: 10, run(fn, sb) {
+              const { q } = sb.makeQueue([10, 20, 30], 5, 3);
+              if (fn(q, 40) !== 1 || q.size !== 4 || q.data[1] !== 40) throw new Error('Expected 40 at wrapped index 1');
+            }},
+            { name: 'Full queue returns 0', pts: 5, run(fn, sb) {
+              const { q } = sb.makeQueue([1, 2, 3], 3, 1);
+              if (fn(q, 9) !== 0 || q.size !== 3) throw new Error('Expected 0 when full');
+            }}
+          ]);
+        }
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

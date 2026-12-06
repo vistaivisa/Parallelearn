@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Mock 5 — CPSC 259 | Parallelearn</title>
+<link rel="stylesheet" href="/css/cpsc259-final.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="/js/cpsc259-final-engine.js"></script>
+<script>
+(function () {
+  const { renderGraphSVG, highlightC, runCodeTests } = window.CPSC259Helpers;
+
+  const Q10_V = [
+    { id: 'A', x: 100, y: 105 },
+    { id: 'B', x: 240, y: 45 },
+    { id: 'C', x: 240, y: 165 },
+    { id: 'D', x: 380, y: 105 }
+  ];
+  const Q10_E = [
+    { from: 'A', to: 'B', w: 3 }, { from: 'A', to: 'C', w: 1 },
+    { from: 'B', to: 'C', w: 2 }, { from: 'B', to: 'D', w: 4 },
+    { from: 'C', to: 'D', w: 5 }
+  ];
+
+  window.EXAM_CONFIG = {
+    id: 'final-mock-5',
+    title: 'CPSC 259 — Final Mock 5',
+    storageKey: 'pl_cpsc259_final_mock_5',
+    durationMinutes: 130,
+    questions: [
+      {
+        id: 'q1', title: 'C Strings & Pointer Indexing', topic: 'Lab 1-2: C Strings', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Evaluate the C99 declarations below:</p>
+          ${highlightC(`char s[] = "UBC\\0CPSC";\nint arr[4] = {10, 20, 30, 40};\nint* p = arr + 3;`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Value of strlen(s):', mode: 'number', ans: '3', ph: 'integer' },
+          { key: 'b2', label: '2. Value of sizeof(s) in bytes:', mode: 'number', ans: '9', ph: 'integer' },
+          { key: 'b3', label: '3. Value of p[-2]:', mode: 'number', ans: '20', ph: 'integer' }
+        ],
+        explainEn: 'strlen stops at the first \\0 (index 3). sizeof(s) counts all 9 bytes ("UBC", \\0, "CPSC", \\0). p points to arr[3], so p[-2] = arr[1] = 20.',
+        explainCn: 'strlen 遇第一个 \\0 停止为 3；sizeof 含所有 9 字节；p 指向 arr[3]，p[-2] 即 arr[1] = 20。'
+      },
+      {
+        id: 'q2', title: 'Dynamic Array & Sqrt Loop', topic: 'Lab 2-3: Complexity', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>A dynamic array starts at capacity <code class="inline">C0 = 2</code> and doubles whenever full. We perform <strong>9</strong> consecutive insertions. Also analyze:</p>
+          ${highlightC(`for (int i = 1; i * i <= n; i++) sum += i;`)}`,
+        blanks: [
+          { key: 'b1', label: '1. Final capacity after 9 insertions:', mode: 'number', ans: '16', ph: 'integer' },
+          { key: 'b2', label: '2. Total element copies during all resizes:', mode: 'number', ans: '14', ph: 'integer' },
+          { key: 'b3', label: '3. Tight time complexity of the loop:', mode: 'asymp', ans: 'n^0.5', ph: 'e.g. n^0.5' }
+        ],
+        explainEn: 'Resizes: 2->4 (2), 4->8 (4), 8->16 (8) -> final cap 16, total copies 2+4+8=14. Loop stops at i <= sqrt(n) -> Θ(n^0.5).',
+        explainCn: '扩容 2→4→8→16，总复制 2+4+8 = 14；循环执行到 √n，复杂度 Θ(n^0.5)。'
+      },
+      {
+        id: 'q3', title: 'Circular Queue & Linked Lists', topic: 'Lab 3: Linear ADTs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>A circular array queue has <code class="inline">capacity = 5, front = 3, size = 5</code>. We execute <strong>3</strong> consecutive <code class="inline">dequeue()</code> operations.</p>`,
+        blanks: [
+          { key: 'b1', label: '1. New front index:', mode: 'number', ans: '1', ph: 'integer' },
+          { key: 'b2', label: '2. Remaining size:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b3', label: '3. Worst-case time to insert at the FRONT of a singly linked list:', options: ['Θ(1)', 'Θ(log n)', 'Θ(n)'], ans: 'Θ(1)' }
+        ],
+        explainEn: 'front = (3 + 3) % 5 = 1, size = 5 - 3 = 2. SLL front insertion updates head in Θ(1).',
+        explainCn: 'front = (3+3)%5 = 1，size = 2；单链表头插为 Θ(1)。'
+      },
+      {
+        id: 'q4', title: 'Full k-ary Tree Node Bounds', topic: 'Lab 4: Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Consider a <strong>full 3-ary tree</strong> (every node has either 0 or 3 children) of height <code class="inline">h = 4</code> (CPSC 259 convention: empty=0, single=1).</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Maximum number of nodes:', mode: 'number', ans: '40', ph: 'integer' },
+          { key: 'b2', label: '2. Minimum number of nodes:', mode: 'number', ans: '10', ph: 'integer' },
+          { key: 'b3', label: '3. Difference (Max - Min):', mode: 'number', ans: '30', ph: 'integer' }
+        ],
+        explainEn: 'Max(3,4) = (3^4 - 1)/(3 - 1) = 80/2 = 40. Min(3,4) = 1 + 3*(4 - 1) = 10. Difference = 30.',
+        explainCn: '最大节点 (3^4-1)/2 = 40，最小节点 1 + 3×(4-1) = 10，差值为 30。'
+      },
+      {
+        id: 'q5', title: 'AVL Minimum Nodes & Complexity', topic: 'Lab 4: AVL Trees', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Using UBC CPSC 259 height conventions (empty tree height = <code class="inline">0</code>, single-node height = <code class="inline">1</code>):</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Minimum number of nodes in an AVL tree of height h = 5:', mode: 'number', ans: '12', ph: 'integer' },
+          { key: 'b2', label: '2. Worst-case search time in an n-node AVL tree:', options: ['Θ(log n)', 'Θ(n)', 'Θ(1)'], ans: 'Θ(log n)' }
+        ],
+        explainEn: 'N(0)=0, N(1)=1, N(2)=2, N(3)=4, N(4)=7, N(5)=1 + N(4) + N(3) = 12. AVL height is always Θ(log n).',
+        explainCn: 'AVL 最小节点递推 N(h) = 1 + N(h-1) + N(h-2)：0, 1, 2, 4, 7, 12。查找最坏 Θ(log n)。'
+      },
+      {
+        id: 'q6', title: 'Sorting Trade-offs', topic: 'Lab 4: Sorting', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Compare Merge Sort, Insertion Sort, and Quicksort:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Auxiliary space used by standard array Merge Sort:', options: ['Θ(n)', 'Θ(log n)', 'Θ(1)'], ans: 'Θ(n)' },
+          { key: 'b2', label: '2. Worst-case time complexity of Insertion Sort:', options: ['Θ(n^2)', 'Θ(n log n)', 'Θ(n)'], ans: 'Θ(n^2)' },
+          { key: 'b3', label: '3. Is standard in-place Quicksort stable?', options: ['Yes', 'No'], ans: 'No' }
+        ],
+        explainEn: 'Merge Sort uses Θ(n) scratch space. Insertion Sort is Θ(n^2) on reverse-sorted input. Standard Quicksort is not stable.',
+        explainCn: '归并排序需 Θ(n) 辅助空间；插入排序最坏 Θ(n^2)；标准原地快排不稳定。'
+      },
+      {
+        id: 'q7', title: 'Min-Heap removeMin & Complexity', topic: 'Lab 5: Heaps', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Starting from the 0-indexed <strong>Min-Heap</strong> <code class="inline">[2, 7, 5, 14, 9, 8, 12]</code>, execute a single <code class="inline">removeMin()</code>:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Resulting 6-element Min-Heap (space-separated):', mode: 'seq', ans: '5 7 8 14 9 12', ph: '6 ints' },
+          { key: 'b2', label: '2. Number of swaps performed by heapifyDown:', mode: 'number', ans: '2', ph: 'integer' },
+          { key: 'b3', label: '3. Tight worst-case time complexity of bottom-up buildMinHeap:', options: ['Θ(n)', 'Θ(n log n)', 'Θ(log n)'], ans: 'Θ(n)' }
+        ],
+        explainEn: 'Move 12 to root -> swap with smaller child 5 (idx 2) -> swap with 8 (idx 5) -> [5,7,8,14,9,12] (2 swaps). Bottom-up buildHeap is Θ(n).',
+        explainCn: '将 12 移至根，先与较小子 5 交换，再与 8 交换（共 2 次），得 [5,7,8,14,9,12]；自底向上建堆为 Θ(n)。'
+      },
+      {
+        id: 'q8', title: 'Hash Tables: Double Hashing Trace', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Table size <code class="inline">M = 11</code>, <code class="inline">h1(k) = k mod 11</code>, <code class="inline">h2(k) = 7 - (k mod 7)</code>. Insert <code class="inline">15, 26, 37</code> in order:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Slot index of 15:', mode: 'number', ans: '4', ph: 'integer' },
+          { key: 'b2', label: '2. Slot index of 26:', mode: 'number', ans: '6', ph: 'integer' },
+          { key: 'b3', label: '3. Slot index of 37:', mode: 'number', ans: '9', ph: 'integer' }
+        ],
+        explainEn: '15%11=4. 26%11=4 (col), h2(26)=7-5=2 -> (4+2)%11=6. 37%11=4 (col), h2(37)=7-2=5 -> (4+5)%11=9.',
+        explainCn: '15→4；26 步长 h2=2 落入 6；37 步长 h2=5 落入 9。'
+      },
+      {
+        id: 'q9', title: 'Hash Table Load Factor Bounds', topic: 'Final: Hashing', kind: 'blanks', points: 6, maxAttempts: 2,
+        prompt: `<p>Compare load factor <code class="inline">α = n / M</code> across collision-resolution schemes:</p>`,
+        blanks: [
+          { key: 'b1', label: '1. Can a Linear Probing hash table ever have load factor α > 1?', options: ['Yes', 'No'], ans: 'No' },
+          { key: 'b2', label: '2. Can a Separate Chaining hash table have load factor α > 1?', options: ['Yes', 'No'], ans: 'Yes' }
+        ],
+        explainEn: 'Open addressing stores keys directly in the M-slot array, so n <= M (α <= 1). Separate chaining can store arbitrarily many keys per bucket.',
+        explainCn: '开放寻址最多存 M 个键（α ≤ 1）；链地址法每桶可挂链表，α 可大于 1。'
+      },
+      {
+        id: 'q10', title: 'Graphs: Representation & MST', topic: 'Final: Graphs', kind: 'blanks', points: 5, maxAttempts: 2,
+        prompt: `<p>Answer both parts for graphs with <code class="inline">V</code> vertices and <code class="inline">E</code> edges:</p>${renderGraphSVG(Q10_V, Q10_E, false)}`,
+        blanks: [
+          { key: 'b1', label: '1. Space complexity of an Adjacency Matrix:', options: ['Θ(V^2)', 'Θ(V + E)', 'Θ(E)'], ans: 'Θ(V^2)' },
+          { key: 'b2', label: '2. Space complexity of an Adjacency List:', options: ['Θ(V + E)', 'Θ(V^2)', 'Θ(V * E)'], ans: 'Θ(V + E)' },
+          { key: 'b3', label: '3. Total weight of the Minimum Spanning Tree (MST) of the graph above:', mode: 'number', ans: '7', ph: 'integer' }
+        ],
+        explainEn: 'Adjacency matrix takes Θ(V^2); adjacency list takes Θ(V+E). MST picks A-C(1), B-C(2), B-D(4) -> total weight 7.',
+        explainCn: '邻接矩阵空间 Θ(V^2)，邻接表 Θ(V+E)。最小生成树选边 A-C(1)、B-C(2)、B-D(4)，总权值 7。'
+      },
+      {
+        id: 'q11', title: 'C String: RemoveChar In-Place', topic: 'C99 Coding: Strings', kind: 'code', points: 14, fnName: 'RemoveChar',
+        prompt: `<p>Implement <code class="inline">int RemoveChar(char* s, char target)</code> which removes every occurrence of <code class="inline">target</code> from <code class="inline">s</code> strictly in-place in <code class="inline">O(n)</code> time and returns the new string length.</p>`,
+        starterCode: `int RemoveChar(char* s, char target) {\n    // TODO\n    return 0;\n}`,
+        refSolution: `int RemoveChar(char* s, char target) {\n    int w = 0;\n    for (int r = 0; s[r] != '\\0'; r++) {\n        if (s[r] != target) {\n            s[w++] = s[r];\n        }\n    }\n    s[w] = '\\0';\n    return w;\n}`,
+        explainEn: 'Use a read/write two-pointer scan in O(n), null-terminate at w, and return w.',
+        explainCn: '使用读写双指针 O(n) 原地过滤字符，末尾补 \\0 并返回新长度 w。',
+        grade(src) {
+          return runCodeTests(src, 'RemoveChar', { allowMalloc: false, allowFree: false }, [
+            { name: 'Remove multiple occurrences', pts: 8, run(fn, sb) {
+              const s = sb.makeCStr('abracadabra');
+              const len = fn(s, 97); // 'a'
+              if (len !== 6 || sb.readCStr(s) !== 'brcdbr') throw new Error('Expected "brcdbr" (len 6), got "' + sb.readCStr(s) + '"');
+            }},
+            { name: 'Remove all characters', pts: 6, run(fn, sb) {
+              const s = sb.makeCStr('xxxx');
+              const len = fn(s, 120); // 'x'
+              if (len !== 0 || sb.readCStr(s) !== '') throw new Error('Expected empty string');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q12', title: 'BST: FindMinBST', topic: 'C99 Coding: BST', kind: 'code', points: 15, fnName: 'FindMinBST',
+        prompt: `<p>Implement <code class="inline">int FindMinBST(TreeNode* root)</code> to return the minimum key in a BST (or <code class="inline">INT_MIN</code> if <code class="inline">root == NULL</code>).</p>`,
+        starterCode: `int FindMinBST(TreeNode* root) {\n    // TODO\n    return INT_MIN;\n}`,
+        refSolution: `int FindMinBST(TreeNode* root) {\n    if (root == NULL) return INT_MIN;\n    while (root->left != NULL) {\n        root = root->left;\n    }\n    return root->data;\n}`,
+        explainEn: 'Follow left pointers until root->left == NULL; return root->data.',
+        explainCn: '沿 left 指针一直向左走到底即为 BST 最小值；空树返回 INT_MIN。',
+        grade(src) {
+          return runCodeTests(src, 'FindMinBST', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty tree returns INT_MIN', pts: 4, run(fn) { if (fn(null) !== -2147483648) throw new Error('Expected INT_MIN'); } },
+            { name: 'Leftmost node', pts: 11, run(fn, sb) {
+              const t = sb.makeTree({ v: 25, l: { v: 12, l: { v: 4, r: { v: 9 } }, r: { v: 18 } }, r: { v: 40 } });
+              if (fn(t) !== 4) throw new Error('Expected 4');
+            }}
+          ]);
+        }
+      },
+      {
+        id: 'q13', title: 'MaxHeap: ExtractMax', topic: 'C99 Coding: Heaps', kind: 'code', points: 15, fnName: 'ExtractMax',
+        prompt: `<p>Given a 0-indexed <code class="inline">MaxHeap* h</code>, implement <code class="inline">int ExtractMax(MaxHeap* h)</code>. If empty (<code class="inline">h->size <= 0</code>), return <code class="inline">INT_MIN</code>; otherwise remove and return the maximum element, decrement <code class="inline">size</code>, and restore the Max-Heap property.</p>`,
+        starterCode: `int ExtractMax(MaxHeap* h) {\n    // TODO\n    return INT_MIN;\n}`,
+        refSolution: `int ExtractMax(MaxHeap* h) {\n    if (h == NULL || h->size <= 0) return INT_MIN;\n    int maxVal = h->arr[0];\n    h->size--;\n    if (h->size > 0) {\n        h->arr[0] = h->arr[h->size];\n        int i = 0;\n        while (1) {\n            int l = 2 * i + 1, r = 2 * i + 2, best = i;\n            if (l < h->size && h->arr[l] > h->arr[best]) best = l;\n            if (r < h->size && h->arr[r] > h->arr[best]) best = r;\n            if (best == i) break;\n            int tmp = h->arr[i]; h->arr[i] = h->arr[best]; h->arr[best] = tmp;\n            i = best;\n        }\n    }\n    return maxVal;\n}`,
+        explainEn: 'Save arr[0], decrement size, move arr[size] to root, and sift down.',
+        explainCn: '保存堆顶最大值，size-- 后将末尾元素移至根部并执行下滤恢复最大堆性质。',
+        grade(src) {
+          return runCodeTests(src, 'ExtractMax', { allowMalloc: false, allowFree: false }, [
+            { name: 'Empty heap returns INT_MIN', pts: 4, run(fn, sb) {
+              const { h } = sb.makeHeap([], 4);
+              if (fn(h) !== -2147483648) throw new Error('Expected INT_MIN');
+            }},
+            { name: 'Extract & sift down', pts: 11, run(fn, sb) {
+              const { h, raw } = sb.makeHeap([90, 75, 80, 30, 50, 60, 20], 7);
+              const mx = fn(h);
+              if (mx !== 90 || h.size !== 6 || raw.slice(0, 6).join(',') !== '80,75,60,30,50,20') {
+                throw new Error('Got max=' + mx + ', arr=' + raw.slice(0, 6));
+              }
+            }}
+          ]);
+        }
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

@@ -358,6 +358,10 @@ function renderGroupedContents() {
       const rows = items.map(({ c, meta }) => {
         const isPublished = c.status === 'published';
         const isChecked = selectedIds.has(c.id);
+        const examMode = meta.exam_mode === 'single_attempt' ? 'single_attempt' : 'practice';
+        const answersReleased = typeof meta.answers_released === 'boolean'
+          ? meta.answers_released
+          : examMode !== 'single_attempt';
         return `
           <tr>
             <td style="width:36px;">
@@ -367,6 +371,10 @@ function renderGroupedContents() {
             <td>
               <div class="fw-medium">${escapeHtml(c.title)}</div>
               ${renderScheduleBadge(c, meta)}
+              <div class="mt-1 d-flex flex-wrap gap-1">
+                <span class="badge ${examMode === 'single_attempt' ? 'bg-danger' : 'bg-light text-dark border'}">${examMode === 'single_attempt' ? 'Single Attempt (1次)' : 'Unlimited Practice'}</span>
+                <span class="badge ${answersReleased ? 'bg-success' : 'bg-warning text-dark'}">${answersReleased ? 'Answers Released' : 'Answers Held'}</span>
+              </div>
             </td>
             <td class="small text-muted">${escapeHtml(c.author_name || '')}</td>
             <td>
@@ -382,10 +390,18 @@ function renderGroupedContents() {
                   <option value="shared"  ${c.visibility === 'shared' ? 'selected' : ''}>Whitelist</option>
                   <option value="private" ${c.visibility === 'private' ? 'selected' : ''}>Private</option>
                 </select>
+                <select class="form-select form-select-sm w-auto" data-exam-mode-cid="${c.id}" title="Exam Attempt Mode">
+                  <option value="practice"       ${examMode === 'practice' ? 'selected' : ''}>Unlimited Practice</option>
+                  <option value="single_attempt" ${examMode === 'single_attempt' ? 'selected' : ''}>Single Attempt (Exam)</option>
+                </select>
               </div>
             </td>
             <td class="text-end text-nowrap">
               <button class="btn btn-outline-primary btn-sm" data-sched-cid="${c.id}">Schedule</button>
+              <button class="btn btn-sm ms-1 ${answersReleased ? 'btn-outline-secondary' : 'btn-outline-success'}" data-toggle-ans-cid="${c.id}" title="Toggle whether students can see solutions after submission">
+                ${answersReleased ? 'Hold Answers' : 'Release Answers'}
+              </button>
+              <button class="btn btn-outline-dark btn-sm ms-1" data-attempts-cid="${c.id}">Attempts</button>
               ${isPublished
                 ? `<button class="btn btn-outline-warning btn-sm ms-1" data-retract-cid="${c.id}">Retract</button>`
                 : ''
@@ -552,6 +568,29 @@ contentGroupsEl.addEventListener('change', async e => {
     return;
   }
 
+  const examModeCid = e.target.dataset.examModeCid;
+  if (examModeCid) {
+    const item = contentsMap.get(Number(examModeCid));
+    if (!item) return;
+    const meta = parseMeta(item.body_json);
+    meta.exam_mode = e.target.value;
+    if (meta.exam_mode === 'single_attempt' && typeof meta.answers_released !== 'boolean') {
+      meta.answers_released = false;
+    } else if (meta.exam_mode === 'practice' && typeof meta.answers_released !== 'boolean') {
+      meta.answers_released = true;
+    }
+    try {
+      await apiFetch(`/api/contents/${examModeCid}`, {
+        method: 'PUT',
+        body: { body_json: JSON.stringify(meta) },
+      });
+      await loadContents();
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
   const cid = e.target.dataset.cid;
   const field = e.target.dataset.field;
   if (!cid || !field) return;
@@ -566,7 +605,123 @@ contentGroupsEl.addEventListener('change', async e => {
   }
 });
 
+let attemptsModal = null;
+function ensureAttemptsModal() {
+  if (attemptsModal) return attemptsModal;
+  const el = document.createElement('div');
+  el.className = 'modal fade';
+  el.id = 'examAttemptsModal';
+  el.tabIndex = -1;
+  el.innerHTML = `
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="attempts-modal-title">Student Attempts</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="attempts-modal-body">Loading...</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-danger btn-sm me-auto" id="btn-reset-all-attempts">Reset All Students</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+  attemptsModal = new bootstrap.Modal(el);
+  return attemptsModal;
+}
+
+async function openAttemptsModal(contentId) {
+  const modal = ensureAttemptsModal();
+  const item = contentsMap.get(contentId);
+  document.getElementById('attempts-modal-title').textContent = `Student Attempts — ${item?.title || '#' + contentId}`;
+  const bodyEl = document.getElementById('attempts-modal-body');
+  bodyEl.innerHTML = '<div class="text-muted py-3 text-center">Loading attempts...</div>';
+  modal.show();
+
+  const refresh = async () => {
+    try {
+      const { attempts } = await apiFetch(`/api/admin/exams?contentId=${contentId}`);
+      if (!attempts.length) {
+        bodyEl.innerHTML = '<div class="alert alert-light border text-center text-muted mb-0">No student attempts recorded yet.</div>';
+        return;
+      }
+      bodyEl.innerHTML = `
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Status</th><th>Attempt #</th><th>Score</th><th>Started</th><th>Submitted</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              ${attempts.map(a => `
+                <tr>
+                  <td><div class="fw-medium">${escapeHtml(a.username)}</div><div class="small text-muted">${escapeHtml(a.email)}</div></td>
+                  <td><span class="badge ${a.status === 'submitted' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(a.status)}</span></td>
+                  <td>${a.attempt_number}</td>
+                  <td>${a.status === 'submitted' ? `${a.score} / ${a.max_score}` : '—'}</td>
+                  <td class="small text-muted">${a.started_at_ms ? new Date(a.started_at_ms).toLocaleString() : '—'}</td>
+                  <td class="small text-muted">${a.submitted_at_ms ? new Date(a.submitted_at_ms).toLocaleString() : '—'}</td>
+                  <td class="text-end">
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-reset-uid="${a.user_id}">Reset</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      bodyEl.querySelectorAll('[data-reset-uid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = Number(btn.dataset.resetUid);
+          if (!confirm('Reset this student\'s attempt so they can retake the exam?')) return;
+          await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_user', contentId, userId: uid } });
+          await refresh();
+        });
+      });
+    } catch (err) {
+      bodyEl.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(err.message)}</div>`;
+    }
+  };
+
+  const resetAllBtn = document.getElementById('btn-reset-all-attempts');
+  resetAllBtn.onclick = async () => {
+    if (!confirm('Reset ALL students\' attempts for this assessment?')) return;
+    await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_all', contentId } });
+    await refresh();
+  };
+
+  await refresh();
+}
+
 contentGroupsEl.addEventListener('click', async e => {
+  const toggleAnsCid = e.target.dataset.toggleAnsCid;
+  if (toggleAnsCid) {
+    const item = contentsMap.get(Number(toggleAnsCid));
+    if (!item) return;
+    const meta = parseMeta(item.body_json);
+    const cur = typeof meta.answers_released === 'boolean'
+      ? meta.answers_released
+      : meta.exam_mode !== 'single_attempt';
+    meta.answers_released = !cur;
+    try {
+      await apiFetch(`/api/contents/${toggleAnsCid}`, {
+        method: 'PUT',
+        body: { body_json: JSON.stringify(meta) },
+      });
+      await loadContents();
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
+  const attemptsCid = e.target.dataset.attemptsCid;
+  if (attemptsCid) {
+    await openAttemptsModal(Number(attemptsCid));
+    return;
+  }
+
   const schedCid = e.target.dataset.schedCid;
   if (schedCid) {
     openScheduleModal([Number(schedCid)]);
