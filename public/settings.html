@@ -4,82 +4,266 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Account Settings | ParallelLearn</title>
+<title>Settings | ParallelLearn</title>
 <style>
 :root {
   --bs-primary: #0d6efd;
+  --bs-primary-hover: #0b5ed7;
+  --bs-success: #198754;
+  --bs-danger: #dc3545;
+  --bs-warning: #ffc107;
   --bs-dark: #212529;
   --bs-body-color: #212529;
+  --bs-muted: #6c757d;
   --bs-border-color: #dee2e6;
+  --bs-border-color-translucent: rgba(0, 0, 0, 0.175);
   --bs-border-radius: 0.375rem;
+  --bs-secondary-bg: #e9ecef;
+  --bs-link-color: #0a58ca;
+  --bs-link-hover-color: #084298;
+  color-scheme: light;
 }
+
 *, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--bs-body-color);
-  background: #f8f9fa;
+  overflow-y: scroll;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
   line-height: 1.5;
+  color: var(--bs-body-color);
+  background-color: #fff;
 }
 .app-container { flex-grow: 1; }
-.navbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  padding: .5rem 0; background-color: var(--bs-dark);
-}
-.navbar-inner {
-  width: 100%; padding: 0 1rem;
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
-}
-.navbar-left { display: flex; align-items: center; gap: .6rem; }
-.navbar-brand {
-  padding: .3125rem 0; margin-right: .5rem; font-size: 1.25rem;
-  color: #fff; text-decoration: none; font-weight: 600;
-}
-.navbar-nav { display: flex; list-style: none; margin: 0; padding: 0; gap: .25rem; }
-.nav-link { display: block; padding: .45rem .55rem; color: rgba(255,255,255,.65); text-decoration: none; font-size: .92rem; }
-.nav-link:hover, .nav-link.active { color: #fff; }
-.nav-user-bar { display: flex; align-items: center; gap: .6rem; color: #fff; font-size: .875rem; }
-.badge { display: inline-block; padding: .2em .55em; font-size: .75rem; font-weight: 600; border-radius: .3rem; color: #fff; }
-.badge-role-admin { background: #dc3545; }
-.badge-role-beta  { background: #6f42c1; }
-.badge-role-user  { background: #0d6efd; }
-.btn-nav {
-  padding: .25rem .6rem; font-size: .82rem; border-radius: var(--bs-border-radius);
-  text-decoration: none; cursor: pointer; border: 1px solid rgba(255,255,255,.4);
-  background: transparent; color: #fff;
-}
-.btn-nav:hover { background: rgba(255,255,255,.15); color: #fff; }
-.btn-nav-admin { border-color: #ffc107; color: #ffc107; }
-.btn-nav-admin:hover { background: #ffc107; color: #000; }
 .d-none { display: none !important; }
 
-.container { max-width: 820px; width: 100%; margin: 2rem auto; padding: 0 1rem; }
+/* ===== Top navbar (PrairieLearn Bootstrap 5.3 style) ===== */
+.navbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding: .5rem 0;
+  background-color: var(--bs-dark);
+}
+.navbar-inner {
+  width: 100%;
+  padding: 0 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem;
+}
+.navbar-left { display: flex; align-items: center; }
+.navbar-brand {
+  position: relative;
+  padding: .3125rem 0;
+  margin-right: 1rem;
+  font-size: 1.25rem;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.navbar-brand:hover, .navbar-brand:focus { color: #fff; }
+.navbar-brand-label, .navbar-brand-hover-label { display: inline-block; transition: all .3s ease-out; }
+.navbar-brand-hover-label {
+  opacity: 0; position: absolute; left: 0; bottom: 0;
+  font-size: .8rem; transform: translate(0, -3px);
+}
+.navbar-brand:is(:hover, :focus) .navbar-brand-label { transform: translate(0, -7px); }
+.navbar-brand:is(:hover, :focus) .navbar-brand-hover-label { opacity: 1; transform: translate(0, 0); }
+
+.navbar-nav { display: flex; flex-direction: row; margin: 0; padding: 0; list-style: none; }
+.nav-link { display: block; padding: .5rem; color: rgba(255, 255, 255, .55); text-decoration: none; }
+.nav-link:hover { color: rgba(255, 255, 255, .8); }
+.nav-link.active { color: #fff; }
+
+.nav-user-bar { display: flex; align-items: center; gap: .6rem; color: #fff; font-size: .875rem; flex-wrap: wrap; }
+.badge {
+  display: inline-block;
+  padding: .22em .55em;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  border-radius: .3rem;
+  color: #fff;
+}
+.badge-role-admin { background-color: #dc3545; }
+.badge-role-beta  { background-color: #6f42c1; }
+.badge-role-user  { background-color: #0d6efd; }
+.badge-course { background-color: #e7f1ff; color: #084298; border: 1px solid #b6d4fe; }
+.badge-muted  { background-color: #e9ecef; color: #495057; }
+
+.btn-nav {
+  padding: .25rem .6rem;
+  font-size: .82rem;
+  border-radius: var(--bs-border-radius);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .4);
+  background: transparent;
+  color: #fff;
+}
+.btn-nav:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+.btn-nav-admin { border-color: #ffc107; color: #ffc107; }
+.btn-nav-admin:hover { background: #ffc107; color: #000; }
+
+/* ===== Main container ===== */
+.container { width: 100%; padding: .75rem 1rem; margin: 0 auto; max-width: 960px; }
+.page-wrap { padding-top: 1.75rem; padding-bottom: 2.5rem; }
+.page-title { font-size: 1.75rem; font-weight: 500; margin: 0 0 1.25rem 0; color: var(--bs-body-color); }
+
+/* ===== PrairieLearn Card & Two-Column Table ===== */
 .card {
-  background: #fff; border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius); margin-bottom: 1.25rem; overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 1.5rem;
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: var(--bs-border-radius);
+  overflow: hidden;
 }
 .card-header {
-  padding: .65rem 1rem; background: var(--bs-primary); color: #fff;
-  font-weight: 600; font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .55rem 1rem;
+  color: #fff;
+  background-color: var(--bs-primary);
+  border-bottom: 1px solid var(--bs-border-color-translucent);
 }
-.card-body { padding: 1.15rem 1.25rem; }
-.info-table { width: 100%; border-collapse: collapse; font-size: .94rem; }
-.info-table td { padding: .55rem .25rem; border-bottom: 1px solid #f1f3f5; }
-.info-table tr:last-child td { border-bottom: none; }
-.info-table td:first-child { width: 160px; color: #6c757d; font-weight: 500; }
-.alert-info {
-  background: #e7f1ff; border: 1px solid #b6d4fe; color: #084298;
-  border-radius: var(--bs-border-radius); padding: .8rem 1rem; font-size: .92rem;
+.card-header h2 { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.5; }
+.card-header .header-meta { font-size: .82rem; opacity: .9; }
+.card-body { padding: 1rem 1.15rem; }
+
+.table-responsive { overflow-x: auto; }
+.table { width: 100%; margin: 0; border-collapse: collapse; font-size: .93rem; }
+.table th, .table td {
+  padding: .55rem 1rem;
+  border-bottom: 1px solid var(--bs-border-color);
+  vertical-align: middle;
+  text-align: left;
 }
-.btn-primary {
-  display: inline-block; padding: .42rem .9rem; background: var(--bs-primary); color: #fff;
-  border-radius: var(--bs-border-radius); text-decoration: none; font-size: .9rem; font-weight: 500;
+.table tbody tr:last-child th,
+.table tbody tr:last-child td { border-bottom: 0; }
+.table.two-col th {
+  width: 210px;
+  font-weight: 600;
+  color: #495057;
+  background-color: #f8f9fa;
+  white-space: nowrap;
 }
-.btn-primary:hover { background: #0b5ed7; }
-.footer { padding: 1rem 0; background: #fff; border-top: 1px solid var(--bs-border-color); text-align: center; font-size: .85rem; color: #6c757d; }
+.table-hover tbody tr:hover { background-color: rgba(0, 0, 0, .03); }
+.table-sm th, .table-sm td { padding: .42rem .75rem; font-size: .86rem; }
+.table thead th {
+  background-color: #f8f9fa;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--bs-muted);
+}
+
+/* ===== Buttons & Controls ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .38rem .78rem;
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: var(--bs-border-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color .14s, border-color .14s, color .14s;
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-sm { padding: .24rem .55rem; font-size: .8rem; }
+.btn-primary { background: var(--bs-primary); color: #fff; border-color: var(--bs-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--bs-primary-hover); }
+.btn-success { background: var(--bs-success); color: #fff; border-color: var(--bs-success); }
+.btn-success:hover:not(:disabled) { background: #157347; }
+.btn-outline-secondary { background: #fff; color: #495057; border-color: #ced4da; }
+.btn-outline-secondary:hover:not(:disabled) { background: #e9ecef; }
+.btn-outline-danger { background: #fff; color: var(--bs-danger); border-color: #f5c2c7; }
+.btn-outline-danger:hover:not(:disabled) { background: #f8d7da; }
+.btn-warning { background: var(--bs-warning); color: #000; border-color: var(--bs-warning); }
+.btn-warning:hover:not(:disabled) { background: #ffca2c; }
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .85rem;
+}
+.option-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .87rem;
+  color: #495057;
+  margin-top: .7rem;
+}
+.option-row input { accent-color: var(--bs-primary); }
+
+/* ===== Alerts ===== */
+.alert {
+  padding: .68rem .95rem;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--bs-border-radius);
+  font-size: .9rem;
+}
+.alert-success { color: #0f5132; background: #d1e7dd; border-color: #badbcc; }
+.alert-danger  { color: #842029; background: #f8d7da; border-color: #f5c2c7; }
+.alert-info    { color: #055160; background: #cff4fc; border-color: #b6effb; }
+.alert-warning { color: #664d03; background: #fff3cd; border-color: #ffecb5; }
+
+code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: .84em;
+  background: #f1f3f5;
+  padding: .12em .38em;
+  border-radius: 4px;
+  color: #212529;
+}
+
+details.sync-details {
+  margin-top: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: #fff;
+}
+details.sync-details summary {
+  padding: .55rem .85rem;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 600;
+  color: #084298;
+  background: #f8f9fa;
+  user-select: none;
+}
+
+/* ===== Footer ===== */
+.footer { padding: 1rem 0; background-color: #f8f9fa; border-top: 1px solid var(--bs-border-color); }
+.footer-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem;
+  width: 100%; max-width: 960px; padding: 0 1rem; margin: 0 auto;
+}
+.page-footer-text { color: #17468b; font-weight: 500; text-decoration: none; }
+.page-footer-text:hover { text-decoration: underline; }
+.footer-meta { font-size: .85rem; color: var(--bs-muted); }
+
+@media (max-width: 640px) {
+  .table.two-col th { width: 120px; white-space: normal; }
+}
 </style>
 </head>
 <body>
@@ -87,12 +271,16 @@ body {
   <nav class="navbar" aria-label="Global navigation">
     <div class="navbar-inner">
       <div class="navbar-left">
-        <a class="navbar-brand" href="/dashboard.html">ParallelLearn</a>
+        <a class="navbar-brand" href="/dashboard.html" aria-label="Homepage">
+          <span class="navbar-brand-label">ParallelLearn</span>
+          <span class="navbar-brand-hover-label">Go home ›</span>
+        </a>
         <ul class="navbar-nav">
           <li><a class="nav-link" href="/dashboard.html">Home</a></li>
-          <li><a class="nav-link active" href="/settings.html" aria-current="page">Account Settings</a></li>
+          <li><a class="nav-link active" href="/settings.html" aria-current="page">Settings</a></li>
         </ul>
       </div>
+
       <div class="nav-user-bar">
         <a id="nav-admin-link" href="/admin.html" class="btn-nav btn-nav-admin d-none">Admin Console</a>
         <span id="nav-username"></span>
@@ -102,60 +290,141 @@ body {
     </div>
   </nav>
 
-  <main class="container">
-    <div class="card">
-      <div class="card-header">Account Settings (帳戶設置)</div>
-      <div class="card-body">
-        <table class="info-table">
-          <tbody>
-            <tr><td>Username</td><td id="acc-username">Loading...</td></tr>
-            <tr><td>Email</td><td id="acc-email">—</td></tr>
-            <tr><td>Role</td><td id="acc-role">—</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <main id="content" class="container">
+    <div class="page-wrap">
+      <h1 class="page-title">Settings</h1>
 
-    <div class="card">
-      <div class="card-header" style="background:#6c757d;">Profile &amp; Security Preferences</div>
-      <div class="card-body">
-        <div class="alert-info">
-          帳戶設置功能（修改密碼、郵箱綁定、學習偏好與本地作答記錄管理）已預留接口，後續將在此頁面上線。
+      <div id="status-banner" class="alert d-none" role="status" aria-live="polite"></div>
+
+      <!-- 1. User Profile (PrairieLearn Style) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>User profile</h2>
         </div>
-        <div style="margin-top:1rem;">
-          <a class="btn-primary" href="/dashboard.html">← Back to Dashboard</a>
+        <div class="table-responsive">
+          <table class="table two-col">
+            <tbody>
+              <tr><th>UID</th><td id="prof-uid">Loading...</td></tr>
+              <tr><th>Name</th><td id="prof-name">Loading...</td></tr>
+              <tr><th>Institution</th><td>University of British Columbia (UBC)</td></tr>
+              <tr><th>Role</th><td id="prof-role">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Cloud Progress Sync (Cross-Device) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Cloud answer sync (Cross-Device)</h2>
+          <span class="header-meta" id="cloud-header-meta">Checking cloud...</span>
+        </div>
+        <div class="card-body">
+          <p style="margin-top:0;font-size:.92rem;color:#495057;">
+            Upload your local browser progress (<code>localStorage</code>) to your ParallelLearn cloud account, or download your previously uploaded progress onto another device. Existing course pages are completely unaffected.
+          </p>
+
+          <div class="table-responsive" style="border:1px solid var(--bs-border-color);border-radius:var(--bs-border-radius);">
+            <table class="table two-col">
+              <tbody>
+                <tr><th>This device (local)</th><td id="local-summary">Scanning...</td></tr>
+                <tr><th>Cloud backup</th><td id="cloud-summary">Loading...</td></tr>
+                <tr><th>Last uploaded</th><td id="cloud-updated">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <label class="option-row">
+            <input type="checkbox" id="chk-include-drawings" checked>
+            <span>Include sketchpad drawings when uploading (uncheck for faster text-only sync; local drawings stay untouched)</span>
+          </label>
+
+          <div class="action-bar">
+            <button type="button" id="btn-upload-cloud" class="btn btn-primary">⬆ Upload Local Progress to Cloud</button>
+            <button type="button" id="btn-download-merge" class="btn btn-success">⬇ Download &amp; Merge to This Device</button>
+            <button type="button" id="btn-download-replace" class="btn btn-outline-secondary">⬇ Download &amp; Replace Local</button>
+            <button type="button" id="btn-undo-restore" class="btn btn-warning d-none">↩ Undo Last Download</button>
+            <button type="button" id="btn-clear-cloud" class="btn btn-outline-danger" style="margin-left:auto;">Clear Cloud Backup</button>
+          </div>
+
+          <details class="sync-details" id="cloud-details">
+            <summary id="cloud-details-summary">View synced cloud modules (0)</summary>
+            <div class="table-responsive">
+              <table class="table table-sm table-hover">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th>Storage Key</th>
+                    <th>Size</th>
+                    <th>Updated (UTC)</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cloud-table-body">
+                  <tr><td colspan="5" style="color:var(--bs-muted);text-align:center;">No cloud records yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- 3. Offline JSON Backup -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Offline backup (JSON file)</h2>
+        </div>
+        <div class="card-body">
+          <p style="margin-top:0;font-size:.92rem;color:#495057;">
+            Export all local progress on this device as a portable <code>.json</code> file, or import a backup file directly without using the cloud.
+          </p>
+          <div class="action-bar">
+            <button type="button" id="btn-export-json" class="btn btn-outline-secondary">📥 Export Local Records (.json)</button>
+            <label class="btn btn-outline-secondary" style="margin:0;">
+              📤 Import Records (.json)
+              <input type="file" id="file-import-json" accept="application/json,.json" class="d-none">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Browser Configuration (PrairieLearn Style) -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Browser configuration &amp; local records</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive" style="border:1px solid var(--bs-border-color);border-radius:var(--bs-border-radius);">
+            <table class="table table-sm table-hover">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Saved Modules</th>
+                  <th>Local Size</th>
+                </tr>
+              </thead>
+              <tbody id="local-course-tbody">
+                <tr><td colspan="3" style="color:var(--bs-muted);text-align:center;">Scanning local storage...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="action-bar">
+            <a href="/dashboard.html" class="btn btn-outline-secondary">← Back to Courses</a>
+            <button type="button" id="btn-refresh-all" class="btn btn-outline-secondary">↻ Refresh</button>
+          </div>
         </div>
       </div>
     </div>
   </main>
 </div>
 
-<footer class="footer">ParallelLearn · Account Settings</footer>
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="/dashboard.html" class="page-footer-text">ParallelLearn</a>
+    <span class="footer-meta">Settings · Cross-Device Sync</span>
+  </div>
+</footer>
 
-<script type="module">
-import { apiFetch, renderRoleBadge } from '/js/api.js';
-
-async function init() {
-  try {
-    const { user } = await apiFetch('/api/auth/me');
-    document.getElementById('nav-username').textContent = user.username;
-    renderRoleBadge(document.getElementById('nav-role-badge'), user.role);
-    if (user.role === 'admin') document.getElementById('nav-admin-link').classList.remove('d-none');
-
-    document.getElementById('acc-username').textContent = user.username || '—';
-    document.getElementById('acc-email').textContent = user.email || '—';
-    document.getElementById('acc-role').textContent = (user.role || 'user').toUpperCase();
-  } catch (err) {
-    document.getElementById('acc-username').textContent = 'Not signed in';
-  }
-}
-
-document.getElementById('btn-logout').addEventListener('click', async () => {
-  await apiFetch('/api/auth/logout', { method: 'POST' });
-  location.href = '/index.html';
-});
-
-init();
-</script>
+<script type="module" src="/js/settings.js"></script>
 </body>
 </html>
