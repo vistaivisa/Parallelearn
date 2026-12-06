@@ -795,7 +795,7 @@
           ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>` : ''}
         </div>
         <div class="pl-nav-right">
-          <span class="badge badge-secondary">${esc(sessionInfo.user.username)}</span>
+          <span class="badge badge-secondary">ParallelTest</span>
           <span id="nav-timer" class="${timerCls}" title="Timed assessment cannot be paused">${timerTxt}</span>
         </div>
       </nav>
