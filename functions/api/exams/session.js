@@ -39,6 +39,7 @@ export async function onRequestGet({ request, env, data }) {
     user: { id: user.id, username: user.username, full_name: user.full_name || '', email: user.email, role: user.role },
     contentId: content.id,
     policy,
+    retractAt: meta.retract_at || null,
     attempt: row ? {
       status: row.status,
       attemptNumber: row.attempt_number,

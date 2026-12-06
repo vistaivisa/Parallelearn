@@ -489,6 +489,7 @@
     online: false,
     user: { id: 0, username: 'Student', full_name: '', email: '', role: 'user' },
     policy: { examMode: 'practice', answersReleased: true, allowPause: false },
+    retractAt: null,
     attempt: null,
     serverOffsetMs: 0,
   };
@@ -542,6 +543,7 @@
         sessionInfo.online = true;
         sessionInfo.user = data.user || sessionInfo.user;
         sessionInfo.policy = data.policy || sessionInfo.policy;
+        sessionInfo.retractAt = data.retractAt || null;
         sessionInfo.attempt = data.attempt || null;
         if (data.serverNowMs) sessionInfo.serverOffsetMs = data.serverNowMs - Date.now();
 
@@ -869,6 +871,7 @@
               <input type="checkbox" id="honor-check" onchange="document.getElementById('btn-start-exam').disabled = !this.checked;" />
               <span>I confirm that I am <strong>${esc(uname)}</strong>, I will abide by Academic Integrity rules, and I understand the timer cannot be paused once started.</span>
             </label>
+            ${sessionInfo.retractAt ? `<div style="margin-top:10px;font-size:12.5px;color:var(--pl-muted);text-align:right;">Closes at ${esc(new Date(sessionInfo.retractAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }))}</div>` : ''}
           </div>
           <div class="pl-card-footer" style="justify-content:center;">
             <button id="btn-start-exam" class="btn btn-primary" disabled onclick="CPSC259Exam.startExam()">Start Exam</button>
