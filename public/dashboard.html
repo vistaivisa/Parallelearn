@@ -208,21 +208,13 @@ td a { overflow-wrap: anywhere; }
   <nav class="navbar" aria-label="Global navigation">
     <div class="navbar-inner">
       <div class="navbar-left">
-        <a class="navbar-brand" href="/dashboard.html" aria-label="Homepage">
+        <a class="navbar-brand" href="/dashboard.html" aria-label="ParallelLearn: Go home">
           <span class="navbar-brand-label">ParallelLearn</span>
           <span class="navbar-brand-hover-label">Go home ›</span>
         </a>
         <ul class="navbar-nav">
           <li><a class="nav-link active" href="/dashboard.html" aria-current="page">Home</a></li>
         </ul>
-      </div>
-
-      <div class="nav-user-bar">
-        <a id="nav-admin-link" href="/admin.html" class="btn-nav btn-nav-admin d-none">Admin Console</a>
-        <span id="nav-username"></span>
-        <span id="nav-role-badge" class="badge"></span>
-        <a href="/settings.html" class="btn-nav" title="Account Settings">⚙ Account Settings</a>
-        <button id="btn-logout" type="button" class="btn-nav">Logout</button>
       </div>
     </div>
   </nav>
@@ -232,7 +224,7 @@ td a { overflow-wrap: anywhere; }
       <h1 class="visually-hidden">ParallelLearn Homepage</h1>
 
       <div id="beta-banner" class="alert alert-info d-none">
-        <strong>Beta 视角已开启：</strong>您当前可访问全平台所有已发布与测试中（testing）的课程题库。
+        <strong>Beta Mode Enabled:</strong> You currently have access to all published and testing assessments across the platform.
       </div>
 
       <div class="search-wrap">
@@ -252,5 +244,6 @@ td a { overflow-wrap: anywhere; }
 </footer>
 
 <script type="module" src="/js/dashboard.js"></script>
+<script defer src="/js/pl-navbar.js"></script>
 </body>
 </html>

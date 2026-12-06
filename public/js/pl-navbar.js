@@ -8,131 +8,189 @@
   const DASHBOARD_URL = '/dashboard.html';
   const ADMIN_URL = '/admin.html';
   const LOGIN_URL = '/index.html';
+  const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_)/i;
 
   function injectStyles() {
     if (document.getElementById('pl-global-navbar-style')) return;
     const style = document.createElement('style');
     style.id = 'pl-global-navbar-style';
     style.textContent = `
+      /* PrairieLearn-style Brand Hover ("Go home ›") */
+      .pl-brand-hover-wrap {
+        position: relative !important;
+        display: inline-block !important;
+        padding: 0.3125rem 0 !important;
+        margin-right: 0.9rem !important;
+        font-size: 1.2rem !important;
+        font-weight: 500 !important;
+        color: #fff !important;
+        text-decoration: none !important;
+        white-space: nowrap !important;
+        background: transparent !important;
+        border: 0 !important;
+        cursor: pointer !important;
+        line-height: 1.35 !important;
+      }
+      .pl-brand-hover-wrap:hover, .pl-brand-hover-wrap:focus { color: #fff !important; }
+      .pl-brand-label, .pl-brand-gohome {
+        display: inline-block;
+        transition: all 0.28s ease-out;
+      }
+      .pl-brand-gohome {
+        opacity: 0;
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.88);
+        transform: translate(0, -3px);
+        pointer-events: none;
+      }
+      .pl-brand-hover-wrap:is(:hover, :focus) .pl-brand-label {
+        transform: translate(0, -7px);
+      }
+      .pl-brand-hover-wrap:is(:hover, :focus) .pl-brand-gohome {
+        opacity: 1;
+        transform: translate(0, 1px);
+      }
+
+      /* Fallback full dark navbar when a page has no <nav> */
       .pl-global-nav {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem 1rem;
-        padding: 0.55rem 1rem;
+        padding: 0.45rem 1rem;
         min-height: 54px;
         background-color: #212529;
         color: #fff;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         font-size: 0.94rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
       }
       .pl-global-nav-left {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
+        gap: 0.75rem;
         flex-wrap: wrap;
-      }
-      .pl-global-brand {
-        color: #fff !important;
-        font-size: 1.18rem;
-        font-weight: 600;
-        text-decoration: none !important;
-        letter-spacing: -0.01em;
       }
       .pl-global-link {
-        color: rgba(255, 255, 255, 0.78) !important;
+        color: rgba(255, 255, 255, 0.72) !important;
         text-decoration: none !important;
-        font-size: 0.9rem;
+        font-size: 0.92rem;
       }
       .pl-global-link:hover { color: #fff !important; }
-      .pl-global-userbar {
+
+      /* PrairieLearn-style Right Username Dropdown */
+      .pl-user-dropdown {
+        position: relative;
+        margin-left: auto;
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-left: auto;
-        color: #fff;
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        font-size: 0.85rem;
-        line-height: 1.2;
+        z-index: 1200;
       }
-      .pl-gb-user {
-        color: rgba(255, 255, 255, 0.92);
-        font-weight: 500;
-        max-width: 180px;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .pl-user-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 0.55rem;
+        background: transparent;
+        border: 0;
+        border-radius: 0.375rem;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 0.93rem;
+        font-weight: 400;
+        cursor: pointer;
         white-space: nowrap;
+        transition: color 0.15s ease;
       }
-      .pl-gb-badge {
+      .pl-user-toggle:hover, .pl-user-toggle[aria-expanded="true"] {
+        color: #fff;
+      }
+      .pl-user-caret {
         display: inline-block;
-        padding: 0.2em 0.52em;
-        font-size: 0.72rem;
+        width: 0;
+        height: 0;
+        margin-left: 0.15rem;
+        vertical-align: middle;
+        border-top: 0.32em solid currentColor;
+        border-right: 0.3em solid transparent;
+        border-left: 0.3em solid transparent;
+      }
+      .pl-user-badge {
+        display: inline-block;
+        padding: 0.15em 0.45em;
+        font-size: 0.68rem;
         font-weight: 700;
         line-height: 1.1;
-        border-radius: 0.3rem;
+        border-radius: 0.25rem;
         color: #fff;
         letter-spacing: 0.02em;
       }
-      .pl-gb-badge-admin { background-color: #dc3545; }
-      .pl-gb-badge-beta  { background-color: #6f42c1; }
-      .pl-gb-badge-user  { background-color: #0d6efd; }
-      .pl-gb-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.3rem;
-        padding: 0.26rem 0.62rem;
-        font-size: 0.8rem;
-        font-weight: 500;
-        line-height: 1.3;
+      .pl-user-badge-admin { background-color: #dc3545; }
+      .pl-user-badge-beta  { background-color: #6f42c1; }
+      .pl-user-badge-user  { background-color: #0d6efd; }
+
+      .pl-user-menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        min-width: 180px;
+        padding: 0.45rem 0;
+        background: #fff;
+        color: #212529;
+        border: 1px solid rgba(0, 0, 0, 0.175);
         border-radius: 0.375rem;
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        display: none;
+        flex-direction: column;
+        z-index: 1300;
+      }
+      .pl-user-menu.open { display: flex; }
+      .pl-user-menu-item {
+        display: block;
+        width: 100%;
+        padding: 0.38rem 1rem;
+        background: transparent;
+        border: 0;
+        text-align: left;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 400;
+        color: #212529 !important;
         text-decoration: none !important;
         cursor: pointer;
-        border: 1px solid rgba(255, 255, 255, 0.38);
-        background: transparent;
-        color: #fff !important;
-        transition: background-color 0.14s, color 0.14s, border-color 0.14s;
         white-space: nowrap;
       }
-      .pl-gb-btn:hover {
-        background: rgba(255, 255, 255, 0.16);
-        color: #fff !important;
+      .pl-user-menu-item:hover {
+        background-color: #f8f9fa;
+        color: #16181b !important;
       }
-      .pl-gb-btn-admin {
-        border-color: #ffc107;
-        color: #ffc107 !important;
-      }
-      .pl-gb-btn-admin:hover {
-        background: #ffc107;
-        color: #000 !important;
+      .pl-user-menu-divider {
+        height: 0;
+        margin: 0.35rem 0;
+        border-top: 1px solid #dee2e6;
       }
       .pl-gb-hidden { display: none !important; }
-      @media (max-width: 640px) {
-        .pl-global-userbar {
-          margin-left: 0;
-          width: 100%;
-          padding-top: 0.35rem;
-          border-top: 1px solid rgba(255, 255, 255, 0.12);
-        }
-      }
     `;
     document.head.appendChild(style);
   }
 
-  function createUserBar() {
-    const bar = document.createElement('div');
-    bar.className = 'pl-global-userbar';
-    bar.id = 'pl-global-userbar';
-    bar.innerHTML = `
-      <a id="pl-gb-admin" href="${ADMIN_URL}" class="pl-gb-btn pl-gb-btn-admin pl-gb-hidden">Admin Console</a>
-      <span id="pl-gb-username" class="pl-gb-user pl-gb-hidden"></span>
-      <span id="pl-gb-role" class="pl-gb-badge pl-gb-hidden"></span>
-      <a id="pl-gb-settings" href="${SETTINGS_URL}" class="pl-gb-btn" title="Account Settings">⚙ Account Settings</a>
-      <button id="pl-gb-logout" type="button" class="pl-gb-btn">Logout</button>
+  function upgradeBrandElement(nav) {
+    const brand = nav.querySelector('.navbar-brand, .pl-brand');
+    if (!brand || brand.querySelector('.navbar-brand-hover-label, .pl-brand-gohome')) return;
+
+    const a = document.createElement('a');
+    a.className = 'pl-brand-hover-wrap';
+    a.href = DASHBOARD_URL;
+    a.setAttribute('aria-label', 'ParallelLearn: Go home');
+    a.innerHTML = `
+      <span class="pl-brand-label">ParallelLearn</span>
+      <span class="pl-brand-gohome">Go home &#8250;</span>
     `;
-    return bar;
+    brand.replaceWith(a);
   }
 
   function normalizeDashboardLinks(nav) {
@@ -150,52 +208,103 @@
     });
   }
 
+  function createUserDropdown() {
+    const wrap = document.createElement('div');
+    wrap.className = 'pl-user-dropdown';
+    wrap.id = 'pl-global-userbar';
+    wrap.innerHTML = `
+      <button type="button" class="pl-user-toggle" id="pl-user-toggle" aria-haspopup="true" aria-expanded="false">
+        <span id="pl-gb-username">Account</span>
+        <span id="pl-gb-role" class="pl-user-badge pl-gb-hidden"></span>
+        <span class="pl-user-caret" aria-hidden="true"></span>
+      </button>
+      <div class="pl-user-menu" id="pl-user-menu" role="menu">
+        <a id="pl-gb-admin" href="${ADMIN_URL}" class="pl-user-menu-item pl-gb-hidden" role="menuitem">Admin Console</a>
+        <a id="pl-gb-settings" href="${SETTINGS_URL}" class="pl-user-menu-item" role="menuitem">Settings</a>
+        <div class="pl-user-menu-divider"></div>
+        <button id="pl-gb-logout" type="button" class="pl-user-menu-item" role="menuitem">Log out</button>
+      </div>
+    `;
+    return wrap;
+  }
+
   function mountNavbar() {
-    if (document.getElementById('pl-global-userbar') || document.querySelector('.nav-user-bar')) {
-      return;
-    }
+    if (document.getElementById('pl-global-userbar')) return;
 
     injectStyles();
-    const userBar = createUserBar();
+    const dropdown = createUserDropdown();
 
-    // Find primary nav (ignore skip-nav)
     const navs = Array.from(document.querySelectorAll('nav'));
     const primaryNav = navs.find((n) => !n.classList.contains('skip-nav'));
 
     if (primaryNav) {
+      upgradeBrandElement(primaryNav);
       normalizeDashboardLinks(primaryNav);
+
       const inner = primaryNav.querySelector('.pl-navbar-inner, .navbar-inner');
       if (inner) {
-        // Ensure flex layout pushes userBar to right
         inner.style.display = 'flex';
         inner.style.flexWrap = 'wrap';
         inner.style.alignItems = 'center';
-        inner.appendChild(userBar);
+        inner.appendChild(dropdown);
       } else {
         primaryNav.style.display = 'flex';
         primaryNav.style.flexWrap = 'wrap';
         primaryNav.style.alignItems = 'center';
         primaryNav.style.gap = '0.5rem 1rem';
-        primaryNav.appendChild(userBar);
+        primaryNav.appendChild(dropdown);
       }
     } else {
-      // No existing navbar: prepend official Parallelearn global navbar
       const nav = document.createElement('nav');
       nav.className = 'pl-global-nav';
       nav.setAttribute('aria-label', 'Global navigation');
       const left = document.createElement('div');
       left.className = 'pl-global-nav-left';
       left.innerHTML = `
-        <a class="pl-global-brand" href="${DASHBOARD_URL}">ParallelLearn</a>
+        <a class="pl-brand-hover-wrap" href="${DASHBOARD_URL}" aria-label="ParallelLearn: Go home">
+          <span class="pl-brand-label">ParallelLearn</span>
+          <span class="pl-brand-gohome">Go home &#8250;</span>
+        </a>
         <a class="pl-global-link" href="${DASHBOARD_URL}">Home</a>
       `;
       nav.appendChild(left);
-      nav.appendChild(userBar);
+      nav.appendChild(dropdown);
       document.body.insertBefore(nav, document.body.firstChild);
     }
 
+    bindDropdownEvents();
     bindAuthAndLogout();
+    installAutoCloudSync();
   }
+
+  function bindDropdownEvents() {
+    const toggle = document.getElementById('pl-user-toggle');
+    const menu = document.getElementById('pl-user-menu');
+    if (!toggle || !menu) return;
+
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.classList.contains('open')) return;
+      if (!e.target.closest('#pl-global-userbar')) {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('open')) {
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  let isSignedIn = false;
 
   async function bindAuthAndLogout() {
     const logoutBtn = document.getElementById('pl-gb-logout');
@@ -217,27 +326,76 @@
       const user = data && data.user;
       if (!user) return;
 
+      isSignedIn = true;
+
       const nameEl = document.getElementById('pl-gb-username');
       const roleEl = document.getElementById('pl-gb-role');
       const adminEl = document.getElementById('pl-gb-admin');
 
       if (nameEl && user.username) {
         nameEl.textContent = user.username;
-        nameEl.classList.remove('pl-gb-hidden');
       }
-      if (roleEl && user.role) {
+      if (roleEl && user.role && user.role !== 'user') {
         const roleMap = {
-          admin: ['ADMIN', 'pl-gb-badge-admin'],
-          beta: ['BETA', 'pl-gb-badge-beta'],
-          user: ['USER', 'pl-gb-badge-user']
+          admin: ['ADMIN', 'pl-user-badge-admin'],
+          beta: ['BETA', 'pl-user-badge-beta'],
         };
-        const [label, cls] = roleMap[user.role] || ['USER', 'pl-gb-badge-user'];
-        roleEl.textContent = label;
-        roleEl.className = 'pl-gb-badge ' + cls;
+        const [label, cls] = roleMap[user.role] || [];
+        if (label) {
+          roleEl.textContent = label;
+          roleEl.className = 'pl-user-badge ' + cls;
+        }
       }
       if (adminEl && user.role === 'admin') {
         adminEl.classList.remove('pl-gb-hidden');
       }
+    } catch (_) {}
+  }
+
+  /**
+   * Lightweight single-key debounced auto-sync:
+   * Only uploads the ONE storage_key that just changed (~2-5 KB for text/MCQ quizzes)
+   * after 1.5s of idle time, using server-side smart non-blank merge.
+   */
+  function installAutoCloudSync() {
+    if (location.protocol === 'file:' || window.__PL_AUTO_SYNC_HOOKED__) return;
+    window.__PL_AUTO_SYNC_HOOKED__ = true;
+
+    const pendingKeys = new Set();
+    let syncTimer = null;
+
+    async function flushPending() {
+      if (!isSignedIn || !pendingKeys.size) return;
+      const items = {};
+      for (const k of pendingKeys) {
+        const v = localStorage.getItem(k);
+        if (v !== null) items[k] = v;
+      }
+      pendingKeys.clear();
+      if (!Object.keys(items).length) return;
+
+      try {
+        await fetch('/api/user/progress', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items, replaceAll: false }),
+        });
+      } catch (_) {
+        // Silent fail when offline; localStorage still holds everything safely
+      }
+    }
+
+    try {
+      const origSetItem = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        origSetItem.call(this, key, value);
+        if (this === window.localStorage && typeof key === 'string' && ALLOWED_KEY_RE.test(key)) {
+          pendingKeys.add(key);
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(flushPending, 1500);
+        }
+      };
     } catch (_) {}
   }
 

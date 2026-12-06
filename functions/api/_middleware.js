@@ -19,12 +19,12 @@ export async function onRequest(context) {
 
   const token = getCookie(request, 'pl_token');
   if (!token) {
-    return Response.json({ error: '未登录，请先登录' }, { status: 401 });
+    return Response.json({ error: 'Not signed in. Please sign in first.' }, { status: 401 });
   }
 
   const payload = await verifyJWT(token, env.JWT_SECRET);
   if (!payload?.uid) {
-    return Response.json({ error: '登录凭证无效或已过期' }, { status: 401 });
+    return Response.json({ error: 'Session invalid or expired.' }, { status: 401 });
   }
 
   // 实时回查 D1，保证封禁与角色变更零延迟生效
@@ -33,11 +33,11 @@ export async function onRequest(context) {
   ).bind(payload.uid).first();
 
   if (!user) {
-    return Response.json({ error: '用户不存在' }, { status: 401 });
+    return Response.json({ error: 'User not found.' }, { status: 401 });
   }
   if (user.is_banned === 1) {
     return Response.json(
-      { error: '账号已被封禁，请联系管理员' },
+      { error: 'Your account has been banned. Please contact an administrator.' },
       {
         status: 403,
         headers: { 'Set-Cookie': 'pl_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' }
@@ -47,7 +47,7 @@ export async function onRequest(context) {
 
   // 管理员路由守卫
   if (url.pathname.startsWith('/api/admin/') && user.role !== 'admin') {
-    return Response.json({ error: '权限不足：仅限管理员访问' }, { status: 403 });
+    return Response.json({ error: 'Forbidden: Administrators only.' }, { status: 403 });
   }
 
   context.data.user = user;

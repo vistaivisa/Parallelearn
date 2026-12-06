@@ -157,6 +157,81 @@ function saveUndoSnapshot() {
   } catch {}
 }
 
+function hasNonEmptyValues(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  return Object.values(obj).some((v) => v !== null && v !== undefined && String(v).trim() !== '');
+}
+
+function isArrayQuestionAnswered(q) {
+  if (!q || typeof q !== 'object') return false;
+  if (q.status && q.status !== 'unanswered') return true;
+  if (q.firstAttempt === 'pass' || q.firstAttempt === 'fail') return true;
+  if (typeof q.score === 'number' && q.score > 0) return true;
+  if (q.draft && String(q.draft).trim() !== '') return true;
+  if (q.submittedAnswer !== null && q.submittedAnswer !== undefined && String(q.submittedAnswer).trim() !== '') return true;
+  if (q.drawingDataUrl && String(q.drawingDataUrl).length > 30) return true;
+  if (q.notes && String(q.notes).trim() !== '') return true;
+  return false;
+}
+
+function isMapEntryAnswered(e) {
+  if (!e || typeof e !== 'object') return false;
+  if (typeof e.score === 'number') return true;
+  if (e.results) return true;
+  if (e.saved || e.revealed) return true;
+  if (e.drawingDataUrl && String(e.drawingDataUrl).length > 30) return true;
+  if (e.notes && String(e.notes).trim() !== '') return true;
+  if (hasNonEmptyValues(e.mcqValues) || hasNonEmptyValues(e.ctrlValues) || hasNonEmptyValues(e.calcValues) || hasNonEmptyValues(e.shortAnswers)) return true;
+  if (e.status && e.status !== 'unanswered') return true;
+  if (e.selected !== undefined && e.selected !== null && e.selected !== '') return true;
+  if (e.answer !== undefined && e.answer !== null && e.answer !== '') return true;
+  return false;
+}
+
+function smartMergeLocal(existingRaw, incomingRaw) {
+  if (!existingRaw) return incomingRaw;
+  if (!incomingRaw) return existingRaw;
+  let ext, inc;
+  try {
+    ext = JSON.parse(existingRaw);
+    inc = JSON.parse(incomingRaw);
+  } catch {
+    return incomingRaw;
+  }
+  if (!ext || typeof ext !== 'object' || !inc || typeof inc !== 'object') return incomingRaw;
+  const merged = { ...inc };
+  if (Array.isArray(ext.questions) && Array.isArray(inc.questions) && ext.questions.length === inc.questions.length) {
+    merged.questions = inc.questions.map((incQ, i) => {
+      const extQ = ext.questions[i];
+      const incAns = isArrayQuestionAnswered(incQ);
+      const extAns = isArrayQuestionAnswered(extQ);
+      if (!incAns && extAns) return extQ;
+      if (incAns && extAns && extQ && extQ.firstAttempt === 'fail' && incQ && incQ.firstAttempt !== 'fail') {
+        return { ...incQ, firstAttempt: 'fail' };
+      }
+      return incQ;
+    });
+    return JSON.stringify(merged);
+  }
+  for (const field of ['answers', 'submissions']) {
+    if (ext[field] && typeof ext[field] === 'object' && !Array.isArray(ext[field]) &&
+        inc[field] && typeof inc[field] === 'object' && !Array.isArray(inc[field])) {
+      const outMap = { ...ext[field] };
+      for (const [qid, incEntry] of Object.entries(inc[field])) {
+        const extEntry = ext[field][qid];
+        if (!isMapEntryAnswered(incEntry) && isMapEntryAnswered(extEntry)) {
+          outMap[qid] = extEntry;
+        } else {
+          outMap[qid] = incEntry;
+        }
+      }
+      merged[field] = outMap;
+      return JSON.stringify(merged);
+    }
+  }
+  return JSON.stringify(merged);
+}
+
 function applyImportedItems(incomingItems, replaceAll = false) {
   saveUndoSnapshot();
 
@@ -172,7 +247,9 @@ function applyImportedItems(incomingItems, replaceAll = false) {
   let applied = 0;
   for (const [key, val] of Object.entries(incomingItems || {})) {
     if (!ALLOWED_KEY_RE.test(key)) continue;
-    localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+    const rawIncoming = typeof val === 'string' ? val : JSON.stringify(val);
+    const finalVal = replaceAll ? rawIncoming : smartMergeLocal(localStorage.getItem(key), rawIncoming);
+    localStorage.setItem(key, finalVal);
     applied++;
   }
   renderLocalSummary();
@@ -321,18 +398,25 @@ async function init() {
 
   try {
     const { user } = await apiFetch('/api/auth/me');
-    document.getElementById('nav-username').textContent = user.username;
-    renderRoleBadge(document.getElementById('nav-role-badge'), user.role);
-    if (user.role === 'admin') {
-      document.getElementById('nav-admin-link').classList.remove('d-none');
+    const navUser = document.getElementById('nav-username');
+    const navBadge = document.getElementById('nav-role-badge');
+    const navAdmin = document.getElementById('nav-admin-link');
+    if (navUser) navUser.textContent = user.username;
+    if (navBadge) renderRoleBadge(navBadge, user.role);
+    if (navAdmin && user.role === 'admin') {
+      navAdmin.classList.remove('d-none');
     }
 
     document.getElementById('prof-uid').textContent = user.email || '—';
     document.getElementById('prof-name').textContent = user.username || '—';
-    const roleSpan = document.createElement('span');
-    renderRoleBadge(roleSpan, user.role);
     const profRole = document.getElementById('prof-role');
-    profRole.replaceChildren(roleSpan);
+    if (user.role === 'admin' || user.role === 'beta') {
+      const roleSpan = document.createElement('span');
+      renderRoleBadge(roleSpan, user.role);
+      profRole.replaceChildren(roleSpan);
+    } else {
+      profRole.textContent = 'Student';
+    }
   } catch {
     document.getElementById('prof-uid').textContent = 'Not signed in';
     document.getElementById('prof-name').textContent = '—';
@@ -367,11 +451,14 @@ cloudTableBodyEl.addEventListener('click', async (e) => {
   }
 });
 
-document.getElementById('btn-logout').addEventListener('click', async () => {
-  try {
-    await apiFetch('/api/auth/logout', { method: 'POST' });
-  } catch {}
-  location.href = '/index.html';
-});
+const btnLogout = document.getElementById('btn-logout');
+if (btnLogout) {
+  btnLogout.addEventListener('click', async () => {
+    try {
+      await apiFetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
+    location.href = '/index.html';
+  });
+}
 
 init();

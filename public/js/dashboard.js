@@ -143,7 +143,7 @@ function render(filter = '') {
       if (item.visibility !== 'public') {
         const lock = document.createElement('span');
         lock.textContent = ' 🔒';
-        lock.title = item.visibility === 'shared' ? '白名单授权可见' : '私有内容';
+        lock.title = item.visibility === 'shared' ? 'Whitelist access only' : 'Private content';
         td.append(lock);
       }
       if (item.status === 'testing') {
@@ -170,7 +170,7 @@ function render(filter = '') {
   }
 
   if (!shown) {
-    showNote(term ? 'No matching courses or items.' : '暂无可访问的课程或题库。');
+    showNote(term ? 'No matching courses or items.' : 'No accessible courses or assessments yet.');
   }
 }
 
@@ -178,10 +178,12 @@ async function init() {
   try {
     const { user } = await apiFetch('/api/auth/me');
     currentRole = user.role;
-    document.getElementById('nav-username').textContent = user.username;
-    renderRoleBadge(document.getElementById('nav-role-badge'), user.role);
-
-    if (user.role === 'admin') document.getElementById('nav-admin-link').classList.remove('d-none');
+    const navUser = document.getElementById('nav-username');
+    const navBadge = document.getElementById('nav-role-badge');
+    const navAdmin = document.getElementById('nav-admin-link');
+    if (navUser) navUser.textContent = user.username;
+    if (navBadge) renderRoleBadge(navBadge, user.role);
+    if (navAdmin && user.role === 'admin') navAdmin.classList.remove('d-none');
     if (user.role === 'beta') document.getElementById('beta-banner').classList.remove('d-none');
 
     const { contents } = await apiFetch('/api/contents');
@@ -189,15 +191,18 @@ async function init() {
     render('');
     footEl.textContent = `Synced ${new Date().toLocaleString('en-US')}`;
   } catch (err) {
-    showNote(err.message || '加载失败，请刷新重试', 'danger');
+    showNote(err.message || 'Failed to load. Please refresh and try again.', 'danger');
   }
 }
 
 searchInput.addEventListener('input', () => render(searchInput.value));
 
-document.getElementById('btn-logout').addEventListener('click', async () => {
-  await apiFetch('/api/auth/logout', { method: 'POST' });
-  location.href = '/index.html';
-});
+const btnLogout = document.getElementById('btn-logout');
+if (btnLogout) {
+  btnLogout.addEventListener('click', async () => {
+    await apiFetch('/api/auth/logout', { method: 'POST' });
+    location.href = '/index.html';
+  });
+}
 
 init();

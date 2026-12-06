@@ -34,7 +34,7 @@ export async function onRequest(context) {
   ).bind(payload.uid).first();
 
   if (!user || user.is_banned === 1) {
-    return new Response('账号无权访问或已被封禁', { status: 403 });
+    return new Response('Access denied: Account unavailable or banned.', { status: 403 });
   }
 
   // 把用户信息传递给下游（如 manifest.json.js）
@@ -65,13 +65,13 @@ export async function onRequest(context) {
   });
 
   if (!content) {
-    return new Response(`该题目尚未发布或无权访问 [req=${reqNorm}]`, { status: 403 });
+    return new Response(`This assessment is not published or access is restricted. [req=${reqNorm}]`, { status: 403 });
   }
 
   // 5. 校验 RBAC 权限
   const allowed = await canReadContent(env.DB, user, content);
   if (!allowed) {
-    return new Response(`无权访问该内容 [status=${content.status}, visibility=${content.visibility}]`, { status: 403 });
+    return new Response(`Access denied to this content. [status=${content.status}, visibility=${content.visibility}]`, { status: 403 });
   }
 
   // 6. 校验自动收发卷时间窗口（仅限制普通用户）
@@ -80,10 +80,10 @@ export async function onRequest(context) {
       const meta = JSON.parse(content.body_json || '{}');
       const now = Date.now();
       if (meta.release_at && now < Date.parse(meta.release_at)) {
-        return new Response('该试卷尚未到发卷时间，请稍后再试', { status: 403 });
+        return new Response('This assessment is not open yet. Please check back at the scheduled release time.', { status: 403 });
       }
       if (meta.retract_at && now >= Date.parse(meta.retract_at)) {
-        return new Response('该试卷已到收卷时间，通道已关闭', { status: 403 });
+        return new Response('This assessment is now closed.', { status: 403 });
       }
     } catch {}
   }

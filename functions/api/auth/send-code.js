@@ -11,7 +11,7 @@ export async function onRequestPost({ request, env }) {
   const cleanEmail = (email || '').trim().toLowerCase();
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    return Response.json({ error: '请输入有效的邮箱地址' }, { status: 400 });
+    return Response.json({ error: 'Please enter a valid email address.' }, { status: 400 });
   }
 
   // 可选：如果你只想允许特定学校邮箱注册，取消下面 3 行注释
@@ -22,7 +22,7 @@ export async function onRequestPost({ request, env }) {
   if (purpose === 'register') {
     const exists = await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(cleanEmail).first();
     if (exists) {
-      return Response.json({ error: '该邮箱已被注册' }, { status: 409 });
+      return Response.json({ error: 'This email is already registered.' }, { status: 409 });
     }
   }
 
@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
   ).bind(cleanEmail, purpose, now + 540).first();
 
   if (recent) {
-    return Response.json({ error: '发送过于频繁，请 60 秒后再试' }, { status: 429 });
+    return Response.json({ error: 'Too many requests. Please wait 60 seconds before trying again.' }, { status: 429 });
   }
 
   const code = generate6DigitCode();
@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
 
   try {
     await sendVerificationEmail(env, cleanEmail, code);
-    return Response.json({ message: '验证码已发送，请查收邮箱' });
+    return Response.json({ message: 'Verification code sent. Please check your inbox.' });
   } catch (err) {
     return Response.json({ error: err.message }, { status: 502 });
   }

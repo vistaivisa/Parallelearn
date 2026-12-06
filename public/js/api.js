@@ -7,19 +7,20 @@ export async function apiFetch(url, options = {}) {
 
   const data = await res.json().catch(() => ({}));
 
-  // 401 未登录或被踢出、403 被封禁时自动跳回登录页
-  if (res.status === 401 || (res.status === 403 && data.error?.includes('封禁'))) {
+  // Redirect to login on 401 or 403 banned
+  if (res.status === 401 || (res.status === 403 && (data.error?.includes('封禁') || data.error?.toLowerCase().includes('banned')))) {
     if (location.pathname !== '/' && location.pathname !== '/index.html') {
-      alert(data.error || '登录已失效，请重新登录');
+      alert(data.error || 'Your session has expired. Please sign in again.');
       location.href = '/index.html';
     }
   }
 
-  if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
   return data;
 }
 
 export function renderRoleBadge(el, role) {
+  if (!el) return;
   const map = {
     admin: ['ADMIN', 'badge-role-admin'],
     beta: ['BETA', 'badge-role-beta'],
@@ -31,5 +32,5 @@ export function renderRoleBadge(el, role) {
 }
 
 export function escapeHtml(str = '') {
-  return str.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

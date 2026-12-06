@@ -5,7 +5,7 @@ export async function onRequestPost({ request, env }) {
   const cleanEmail = (email || '').trim().toLowerCase();
 
   if (!username || !cleanEmail || !password || password.length < 6 || !code) {
-    return Response.json({ error: '请填写完整信息与验证码，密码至少 6 位' }, { status: 400 });
+    return Response.json({ error: 'Please complete all fields and enter a 6-digit code. Password must be at least 6 characters.' }, { status: 400 });
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -16,7 +16,7 @@ export async function onRequestPost({ request, env }) {
   `).bind(cleanEmail, code.trim(), now).first();
 
   if (!record) {
-    return Response.json({ error: '验证码错误或已过期' }, { status: 400 });
+    return Response.json({ error: 'Verification code is invalid or expired.' }, { status: 400 });
   }
 
   const passwordHash = await hashPassword(password);
@@ -31,11 +31,11 @@ export async function onRequestPost({ request, env }) {
       ).bind(username.trim(), cleanEmail, passwordHash, role),
     ]);
 
-    return Response.json({ message: '注册成功', role }, { status: 201 });
+    return Response.json({ message: 'Account created successfully.', role }, { status: 201 });
   } catch (err) {
     if (err.message?.includes('UNIQUE')) {
-      return Response.json({ error: '用户名或邮箱已被占用' }, { status: 409 });
+      return Response.json({ error: 'Username or email is already in use.' }, { status: 409 });
     }
-    return Response.json({ error: '服务器错误' }, { status: 500 });
+    return Response.json({ error: 'Internal server error.' }, { status: 500 });
   }
 }

@@ -7,10 +7,10 @@ export async function onRequestPost({ request, env }) {
   ).bind(identifier, identifier.toLowerCase()).first();
 
   if (!user || !(await verifyPassword(password, user.password_hash))) {
-    return Response.json({ error: '账号或密码错误' }, { status: 401 });
+    return Response.json({ error: 'Invalid username/email or password.' }, { status: 401 });
   }
   if (user.is_banned === 1) {
-    return Response.json({ error: '该账号已被封禁' }, { status: 403 });
+    return Response.json({ error: 'This account has been banned.' }, { status: 403 });
   }
 
   const token = await signJWT({ uid: user.id }, env.JWT_SECRET);

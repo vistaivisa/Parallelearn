@@ -1,7 +1,10 @@
 import { apiFetch, escapeHtml } from './api.js';
 
 const contentsMap = new Map();
+const selectedIds = new Set();
+let allContents = [];
 let scheduleModal = null;
+let pendingBatchIds = [];
 
 function parseMeta(bodyJson) {
   try {
@@ -9,6 +12,23 @@ function parseMeta(bodyJson) {
   } catch {
     return {};
   }
+}
+
+function extractCourseAndFolder(c, meta) {
+  const rawPath = String(meta.path || '').replace(/^\/+/, '');
+  const segs = rawPath.split('/').filter(Boolean);
+  let course = meta.course || 'General';
+  let folder = 'Top-Level';
+
+  if (segs.length >= 2 && segs[0].toLowerCase() === 'courses') {
+    course = meta.course || segs[1];
+    if (segs.length >= 4) {
+      folder = segs.slice(2, -1).map(s => {
+        try { return decodeURIComponent(s); } catch { return s; }
+      }).join(' / ');
+    }
+  }
+  return { course, folder };
 }
 
 function toLocalInputValue(iso) {
@@ -23,7 +43,7 @@ function formatShortTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
 function renderScheduleBadge(c, meta) {
@@ -33,16 +53,24 @@ function renderScheduleBadge(c, meta) {
   const ret = meta.retract_at ? Date.parse(meta.retract_at) : null;
 
   if (rel && now < rel) {
-    const endHint = ret ? ` ~ ${formatShortTime(meta.retract_at)}` : '';
-    return `<div class="mt-1"><span class="badge bg-info text-dark">待发卷 · ${formatShortTime(meta.release_at)}${endHint}</span></div>`;
+    const endHint = ret ? ` – ${formatShortTime(meta.retract_at)}` : '';
+    return `<div class="mt-1"><span class="badge bg-info text-dark">Scheduled · ${formatShortTime(meta.release_at)}${endHint}</span></div>`;
   }
   if (ret && now >= ret) {
-    return `<div class="mt-1"><span class="badge bg-secondary">已自动收卷 · ${formatShortTime(meta.retract_at)}</span></div>`;
+    return `<div class="mt-1"><span class="badge bg-secondary">Auto-Closed · ${formatShortTime(meta.retract_at)}</span></div>`;
   }
   if (ret) {
-    return `<div class="mt-1"><span class="badge bg-success">进行中 · ${formatShortTime(meta.retract_at)} 自动收卷</span></div>`;
+    return `<div class="mt-1"><span class="badge bg-success">Open · Closes ${formatShortTime(meta.retract_at)}</span></div>`;
   }
-  return `<div class="mt-1"><span class="badge bg-success">进行中 · 手动收卷</span></div>`;
+  return `<div class="mt-1"><span class="badge bg-success">Open · Manual close</span></div>`;
+}
+
+function updateBatchBar() {
+  const n = selectedIds.size;
+  document.getElementById('batch-count').textContent = `${n} selected`;
+  document.getElementById('btn-batch-schedule').disabled = n === 0;
+  document.getElementById('btn-batch-retract').disabled = n === 0;
+  document.getElementById('btn-batch-clear').disabled = n === 0;
 }
 
 function ensureScheduleModal() {
@@ -52,45 +80,43 @@ function ensureScheduleModal() {
       <div class="modal-dialog">
         <form id="schedule-form" class="modal-content">
           <div class="modal-header">
-            <h6 class="modal-title">收发卷设置：<span id="sched-title" class="fw-normal text-muted"></span></h6>
+            <h6 class="modal-title">Release &amp; Close Schedule: <span id="sched-title" class="fw-normal text-muted"></span></h6>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
-            <input type="hidden" id="sched-cid" />
-
             <div class="mb-3">
-              <label class="form-label small fw-semibold">发卷时间</label>
+              <label class="form-label small fw-semibold">Release Time (Open)</label>
               <div class="d-flex gap-3 mb-2">
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="releaseMode" id="rel-now" value="now" checked>
-                  <label class="form-check-label small" for="rel-now">立即发卷</label>
+                  <label class="form-check-label small" for="rel-now">Release immediately</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="releaseMode" id="rel-sched" value="scheduled">
-                  <label class="form-check-label small" for="rel-sched">定时发卷</label>
+                  <label class="form-check-label small" for="rel-sched">Schedule release</label>
                 </div>
               </div>
               <input type="datetime-local" id="sched-release-at" class="form-control form-control-sm d-none" />
             </div>
 
             <div class="mb-2">
-              <label class="form-label small fw-semibold">收卷时间</label>
+              <label class="form-label small fw-semibold">Close Time (Retract)</label>
               <div class="d-flex gap-3 mb-2">
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="retractMode" id="ret-manual" value="manual" checked>
-                  <label class="form-check-label small" for="ret-manual">手动收卷</label>
+                  <label class="form-check-label small" for="ret-manual">Manual close</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="retractMode" id="ret-sched" value="scheduled">
-                  <label class="form-check-label small" for="ret-sched">定时收卷</label>
+                  <label class="form-check-label small" for="ret-sched">Schedule auto-close</label>
                 </div>
               </div>
               <input type="datetime-local" id="sched-retract-at" class="form-control form-control-sm d-none" />
             </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">取消</button>
-            <button type="submit" class="btn btn-primary btn-sm">保存并生效</button>
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" id="btn-sched-submit" class="btn btn-primary btn-sm">Save &amp; Publish</button>
           </div>
         </form>
       </div>
@@ -118,9 +144,7 @@ function ensureScheduleModal() {
 
   document.getElementById('schedule-form').addEventListener('submit', async e => {
     e.preventDefault();
-    const cid = Number(document.getElementById('sched-cid').value);
-    const item = contentsMap.get(cid);
-    if (!item) return;
+    if (!pendingBatchIds.length) return;
 
     const releaseAt = document.getElementById('rel-sched').checked
       ? new Date(relInput.value).toISOString()
@@ -130,44 +154,58 @@ function ensureScheduleModal() {
       : null;
 
     if (releaseAt && retractAt && Date.parse(retractAt) <= Date.parse(releaseAt)) {
-      alert('收卷时间必须晚于发卷时间');
+      alert('Close time must be later than release time.');
       return;
     }
 
-    const meta = parseMeta(item.body_json);
-    meta.release_at = releaseAt;
-    meta.retract_at = retractAt;
-
-    // 如果当前是私有，默认切为公开；如果已是白名单(shared)，保留白名单
-    const nextVisibility = item.visibility === 'private' ? 'public' : item.visibility;
+    const submitBtn = document.getElementById('btn-sched-submit');
+    submitBtn.disabled = true;
+    submitBtn.textContent = `Saving (${pendingBatchIds.length})...`;
 
     try {
-      await apiFetch(`/api/contents/${cid}`, {
-        method: 'PUT',
-        body: {
-          status: 'published',
-          visibility: nextVisibility,
-          body_json: JSON.stringify(meta),
-        },
-      });
+      const CHUNK = 8;
+      for (let i = 0; i < pendingBatchIds.length; i += CHUNK) {
+        const slice = pendingBatchIds.slice(i, i + CHUNK);
+        await Promise.all(slice.map(cid => {
+          const item = contentsMap.get(cid);
+          if (!item) return Promise.resolve();
+          const meta = parseMeta(item.body_json);
+          meta.release_at = releaseAt;
+          meta.retract_at = retractAt;
+          const nextVisibility = item.visibility === 'private' ? 'public' : item.visibility;
+          return apiFetch(`/api/contents/${cid}`, {
+            method: 'PUT',
+            body: {
+              status: 'published',
+              visibility: nextVisibility,
+              body_json: JSON.stringify(meta),
+            },
+          });
+        }));
+      }
       scheduleModal.hide();
+      selectedIds.clear();
       await loadContents();
     } catch (err) {
       alert(err.message);
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save & Publish';
     }
   });
 
   scheduleModal = new bootstrap.Modal(document.getElementById('scheduleModal'));
 }
 
-function openScheduleModal(cid) {
-  const item = contentsMap.get(Number(cid));
-  if (!item) return;
+function openScheduleModal(cids, label) {
+  const ids = cids.map(Number).filter(id => contentsMap.has(id));
+  if (!ids.length) return;
+  pendingBatchIds = ids;
   ensureScheduleModal();
 
-  const meta = parseMeta(item.body_json);
-  document.getElementById('sched-cid').value = item.id;
-  document.getElementById('sched-title').textContent = item.title;
+  const firstItem = contentsMap.get(ids[0]);
+  const meta = ids.length === 1 ? parseMeta(firstItem.body_json) : {};
+  document.getElementById('sched-title').textContent = label || (ids.length === 1 ? firstItem.title : `${ids.length} items`);
 
   const relInput = document.getElementById('sched-release-at');
   const retInput = document.getElementById('sched-retract-at');
@@ -199,17 +237,44 @@ function openScheduleModal(cid) {
   scheduleModal.show();
 }
 
+async function retractItems(cids) {
+  const ids = cids.map(Number).filter(id => contentsMap.has(id));
+  if (!ids.length) return;
+  if (ids.length > 1 && !confirm(`Retract ${ids.length} selected items (archive & set to private)?`)) return;
+
+  try {
+    const CHUNK = 8;
+    for (let i = 0; i < ids.length; i += CHUNK) {
+      const slice = ids.slice(i, i + CHUNK);
+      await Promise.all(slice.map(cid => {
+        const item = contentsMap.get(cid);
+        const meta = parseMeta(item?.body_json);
+        meta.release_at = null;
+        meta.retract_at = null;
+        return apiFetch(`/api/contents/${cid}`, {
+          method: 'PUT',
+          body: { status: 'archived', visibility: 'private', body_json: JSON.stringify(meta) },
+        });
+      }));
+    }
+    selectedIds.clear();
+    await loadContents();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
 async function init() {
   try {
     const { user } = await apiFetch('/api/auth/me');
     if (user.role !== 'admin') {
-      alert('仅限管理员访问');
+      alert('Access denied: Administrators only.');
       location.href = '/dashboard.html';
       return;
     }
     await Promise.all([loadUsers(), loadContents()]);
   } catch (err) {
-    alert('控制台加载失败：' + err.message);
+    alert('Failed to load Admin Console: ' + err.message);
   }
 }
 
@@ -224,65 +289,199 @@ async function loadUsers() {
           ${['user', 'beta', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
         </select>
       </td>
-      <td>${u.is_banned ? '<span class="badge bg-danger">已封禁</span>' : '<span class="badge bg-success">正常</span>'}</td>
+      <td>${u.is_banned ? '<span class="badge bg-danger">Banned</span>' : '<span class="badge bg-success">Active</span>'}</td>
       <td class="text-end">
         <button class="btn btn-sm ${u.is_banned ? 'btn-outline-success' : 'btn-outline-danger'}"
                 data-ban-uid="${u.id}" data-next-ban="${u.is_banned ? 0 : 1}">
-          ${u.is_banned ? '解封' : '封禁'}
+          ${u.is_banned ? 'Unban' : 'Ban'}
         </button>
       </td>
     </tr>
   `).join('');
 }
 
-async function loadContents() {
-  const { contents } = await apiFetch('/api/contents');
-  const tbody = document.getElementById('admin-content-list');
-  contentsMap.clear();
+function renderGroupedContents() {
+  const container = document.getElementById('admin-content-groups');
+  const courseFilter = document.getElementById('filter-course').value;
+  const search = document.getElementById('filter-search').value.trim().toLowerCase();
 
-  if (!contents.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">暂无题库内容</td></tr>';
+  const filtered = allContents.filter(c => {
+    const meta = parseMeta(c.body_json);
+    const { course, folder } = extractCourseAndFolder(c, meta);
+    if (courseFilter && course !== courseFilter) return false;
+    if (search) {
+      const hay = `${c.title} ${course} ${folder} ${meta.path || ''}`.toLowerCase();
+      if (!hay.includes(search)) return false;
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    container.innerHTML = '<div class="alert alert-light border text-center text-muted py-4">No matching content items.</div>';
+    updateBatchBar();
     return;
   }
 
-  tbody.innerHTML = contents.map(c => {
-    contentsMap.set(c.id, c);
+  // Group: Course -> Folder -> Items[]
+  const courseMap = new Map();
+  for (const c of filtered) {
     const meta = parseMeta(c.body_json);
-    const isPublished = c.status === 'published';
+    const { course, folder } = extractCourseAndFolder(c, meta);
+    if (!courseMap.has(course)) courseMap.set(course, new Map());
+    const fMap = courseMap.get(course);
+    if (!fMap.has(folder)) fMap.set(folder, []);
+    fMap.get(folder).push({ c, meta });
+  }
+
+  const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  const sortedCourses = Array.from(courseMap.keys()).sort((a, b) => collator.compare(a, b));
+
+  container.innerHTML = sortedCourses.map(course => {
+    const fMap = courseMap.get(course);
+    const courseIds = [];
+    for (const arr of fMap.values()) arr.forEach(x => courseIds.push(x.c.id));
+    const allCourseSel = courseIds.length > 0 && courseIds.every(id => selectedIds.has(id));
+
+    const sortedFolders = Array.from(fMap.keys()).sort((a, b) => {
+      if (a === 'Top-Level') return -1;
+      if (b === 'Top-Level') return 1;
+      return collator.compare(a, b);
+    });
+
+    const folderBlocks = sortedFolders.map(folder => {
+      const items = fMap.get(folder).sort((a, b) => collator.compare(a.c.title, b.c.title));
+      const folderIds = items.map(x => x.c.id);
+      const allFolderSel = folderIds.length > 0 && folderIds.every(id => selectedIds.has(id));
+      const folderIdsCsv = folderIds.join(',');
+
+      const rows = items.map(({ c, meta }) => {
+        const isPublished = c.status === 'published';
+        const isChecked = selectedIds.has(c.id);
+        return `
+          <tr>
+            <td style="width:36px;">
+              <input type="checkbox" class="form-check-input" data-select-cid="${c.id}" ${isChecked ? 'checked' : ''} />
+            </td>
+            <td class="text-muted small" style="width:52px;">${c.id}</td>
+            <td>
+              <div class="fw-medium">${escapeHtml(c.title)}</div>
+              ${renderScheduleBadge(c, meta)}
+            </td>
+            <td class="small text-muted">${escapeHtml(c.author_name || '')}</td>
+            <td>
+              <div class="d-flex gap-2 flex-wrap">
+                <select class="form-select form-select-sm w-auto" data-cid="${c.id}" data-field="status">
+                  <option value="draft"     ${c.status === 'draft' ? 'selected' : ''}>Draft (Admin)</option>
+                  <option value="testing"   ${c.status === 'testing' ? 'selected' : ''}>Testing (Beta+Admin)</option>
+                  <option value="published" ${c.status === 'published' ? 'selected' : ''}>Published</option>
+                  <option value="archived"  ${c.status === 'archived' ? 'selected' : ''}>Archived (Closed)</option>
+                </select>
+                <select class="form-select form-select-sm w-auto" data-cid="${c.id}" data-field="visibility">
+                  <option value="public"  ${c.visibility === 'public' ? 'selected' : ''}>Public</option>
+                  <option value="shared"  ${c.visibility === 'shared' ? 'selected' : ''}>Whitelist</option>
+                  <option value="private" ${c.visibility === 'private' ? 'selected' : ''}>Private</option>
+                </select>
+              </div>
+            </td>
+            <td class="text-end text-nowrap">
+              <button class="btn btn-outline-primary btn-sm" data-sched-cid="${c.id}">Schedule</button>
+              ${isPublished
+                ? `<button class="btn btn-outline-warning btn-sm ms-1" data-retract-cid="${c.id}">Retract</button>`
+                : ''
+              }
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <tr class="folder-header-row">
+          <td>
+            <input type="checkbox" class="form-check-input" data-select-group="${folderIdsCsv}" ${allFolderSel ? 'checked' : ''} title="Select entire folder" />
+          </td>
+          <td colspan="4">
+            ${escapeHtml(folder)} <span class="badge bg-secondary ms-1">${items.length}</span>
+          </td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" data-sched-group="${folderIdsCsv}" data-group-label="${escapeHtml(course + ' / ' + folder)}">Schedule Folder</button>
+            <button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 ms-1" data-retract-group="${folderIdsCsv}">Retract Folder</button>
+          </td>
+        </tr>
+        ${rows}
+      `;
+    }).join('');
+
+    const courseIdsCsv = courseIds.join(',');
     return `
-      <tr>
-        <td>${c.id}</td>
-        <td>
-          ${escapeHtml(c.title)}
-          ${renderScheduleBadge(c, meta)}
-        </td>
-        <td class="small text-muted">${escapeHtml(c.author_name)}</td>
-        <td>
-          <div class="d-flex gap-2">
-            <select class="form-select form-select-sm w-auto" data-cid="${c.id}" data-field="status">
-              <option value="draft"     ${c.status === 'draft' ? 'selected' : ''}>草稿 (仅管理员)</option>
-              <option value="testing"   ${c.status === 'testing' ? 'selected' : ''}>测试中 (Beta+管理)</option>
-              <option value="published" ${c.status === 'published' ? 'selected' : ''}>已发布</option>
-              <option value="archived"  ${c.status === 'archived' ? 'selected' : ''}>已收回 (下架)</option>
-            </select>
-            <select class="form-select form-select-sm w-auto" data-cid="${c.id}" data-field="visibility">
-              <option value="public"  ${c.visibility === 'public' ? 'selected' : ''}>公开</option>
-              <option value="shared"  ${c.visibility === 'shared' ? 'selected' : ''}>白名单</option>
-              <option value="private" ${c.visibility === 'private' ? 'selected' : ''}>私有</option>
-            </select>
+      <details class="course-details" open>
+        <summary class="course-summary">
+          <div class="d-flex align-items-center gap-2">
+            <input type="checkbox" class="form-check-input m-0" data-select-group="${courseIdsCsv}" ${allCourseSel ? 'checked' : ''} onclick="event.stopPropagation()" title="Select entire course" />
+            <span class="fw-semibold">${escapeHtml(course)}</span>
+            <span class="badge bg-light text-dark">${courseIds.length} items</span>
           </div>
-        </td>
-        <td class="text-end text-nowrap">
-          <button class="btn btn-outline-primary btn-sm" data-sched-cid="${c.id}">发卷 / 定时</button>
-          ${isPublished
-            ? `<button class="btn btn-outline-warning btn-sm ms-1" data-retract-cid="${c.id}">一键收回</button>`
-            : ''
-          }
-        </td>
-      </tr>
+          <div class="d-flex align-items-center gap-2" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-light btn-sm py-0 px-2" data-sched-group="${courseIdsCsv}" data-group-label="${escapeHtml(course)} (${courseIds.length} items)">Schedule Course</button>
+            <button type="button" class="btn btn-outline-light btn-sm py-0 px-2" data-retract-group="${courseIdsCsv}">Retract Course</button>
+          </div>
+        </summary>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width:36px;"></th>
+                <th style="width:52px;">ID</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Status / Visibility</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>${folderBlocks}</tbody>
+          </table>
+        </div>
+      </details>
     `;
   }).join('');
+
+  updateBatchBar();
 }
+
+async function loadContents() {
+  const { contents } = await apiFetch('/api/contents');
+  allContents = contents || [];
+  contentsMap.clear();
+  const courses = new Set();
+
+  for (const c of allContents) {
+    contentsMap.set(c.id, c);
+    const meta = parseMeta(c.body_json);
+    courses.add(extractCourseAndFolder(c, meta).course);
+  }
+
+  const filterSelect = document.getElementById('filter-course');
+  const prevVal = filterSelect.value;
+  filterSelect.innerHTML = '<option value="">All Courses</option>' +
+    Array.from(courses).sort().map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+  if (courses.has(prevVal)) filterSelect.value = prevVal;
+
+  renderGroupedContents();
+}
+
+/* Events */
+document.getElementById('filter-course').addEventListener('change', renderGroupedContents);
+document.getElementById('filter-search').addEventListener('input', renderGroupedContents);
+
+document.getElementById('btn-batch-schedule').addEventListener('click', () => {
+  openScheduleModal(Array.from(selectedIds), `${selectedIds.size} selected items`);
+});
+document.getElementById('btn-batch-retract').addEventListener('click', () => {
+  retractItems(Array.from(selectedIds));
+});
+document.getElementById('btn-batch-clear').addEventListener('click', () => {
+  selectedIds.clear();
+  renderGroupedContents();
+});
 
 document.getElementById('admin-user-list').addEventListener('change', async e => {
   const uid = Number(e.target.dataset.roleUid);
@@ -309,7 +508,26 @@ document.getElementById('admin-user-list').addEventListener('click', async e => 
   }
 });
 
-document.getElementById('admin-content-list').addEventListener('change', async e => {
+const contentGroupsEl = document.getElementById('admin-content-groups');
+
+contentGroupsEl.addEventListener('change', async e => {
+  if (e.target.dataset.selectCid) {
+    const id = Number(e.target.dataset.selectCid);
+    if (e.target.checked) selectedIds.add(id);
+    else selectedIds.delete(id);
+    updateBatchBar();
+    return;
+  }
+  if (e.target.dataset.selectGroup !== undefined) {
+    const ids = e.target.dataset.selectGroup.split(',').map(Number).filter(Boolean);
+    ids.forEach(id => {
+      if (e.target.checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+    });
+    renderGroupedContents();
+    return;
+  }
+
   const cid = e.target.dataset.cid;
   const field = e.target.dataset.field;
   if (!cid || !field) return;
@@ -324,29 +542,30 @@ document.getElementById('admin-content-list').addEventListener('change', async e
   }
 });
 
-document.getElementById('admin-content-list').addEventListener('click', async e => {
+contentGroupsEl.addEventListener('click', async e => {
   const schedCid = e.target.dataset.schedCid;
   if (schedCid) {
-    openScheduleModal(schedCid);
+    openScheduleModal([Number(schedCid)]);
+    return;
+  }
+
+  const schedGroup = e.target.dataset.schedGroup;
+  if (schedGroup) {
+    const ids = schedGroup.split(',').map(Number).filter(Boolean);
+    openScheduleModal(ids, e.target.dataset.groupLabel || `${ids.length} items`);
     return;
   }
 
   const retractCid = e.target.dataset.retractCid;
   if (retractCid) {
-    const item = contentsMap.get(Number(retractCid));
-    const meta = parseMeta(item?.body_json);
-    meta.release_at = null;
-    meta.retract_at = null;
+    await retractItems([Number(retractCid)]);
+    return;
+  }
 
-    try {
-      await apiFetch(`/api/contents/${retractCid}`, {
-        method: 'PUT',
-        body: { status: 'archived', visibility: 'private', body_json: JSON.stringify(meta) },
-      });
-      await loadContents();
-    } catch (err) {
-      alert(err.message);
-    }
+  const retractGroup = e.target.dataset.retractGroup;
+  if (retractGroup) {
+    const ids = retractGroup.split(',').map(Number).filter(Boolean);
+    await retractItems(ids);
   }
 });
 
