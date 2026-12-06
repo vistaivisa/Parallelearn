@@ -114,6 +114,13 @@ function ensureScheduleModal() {
               </div>
               <input type="datetime-local" id="sched-retract-at" class="form-control form-control-sm d-none" />
             </div>
+
+            <div class="form-check mt-3 pt-2 border-top">
+              <input class="form-check-input" type="checkbox" id="sched-notify-release">
+              <label class="form-check-label small fw-semibold" for="sched-notify-release">
+                Notify students on login (New assessment popup)
+              </label>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
@@ -159,6 +166,9 @@ function ensureScheduleModal() {
       return;
     }
 
+    const notifyChecked = Boolean(document.getElementById('sched-notify-release')?.checked);
+    const notifyId = notifyChecked ? Date.now().toString(36) : null;
+
     const submitBtn = document.getElementById('btn-sched-submit');
     submitBtn.disabled = true;
     submitBtn.textContent = `Saving (${pendingBatchIds.length})...`;
@@ -173,6 +183,8 @@ function ensureScheduleModal() {
           const meta = parseMeta(item.body_json);
           meta.release_at = releaseAt;
           meta.retract_at = retractAt;
+          meta.notify_release = notifyChecked;
+          if (notifyId) meta.notify_id = notifyId;
           const nextVisibility = item.visibility === 'private' ? 'public' : item.visibility;
           return apiFetch(`/api/contents/${cid}`, {
             method: 'PUT',
@@ -234,6 +246,9 @@ function openScheduleModal(cids, label) {
     retInput.classList.add('d-none');
     retInput.required = false;
   }
+
+  const notifyCb = document.getElementById('sched-notify-release');
+  if (notifyCb) notifyCb.checked = Boolean(meta.notify_release);
 
   scheduleModal.show();
 }

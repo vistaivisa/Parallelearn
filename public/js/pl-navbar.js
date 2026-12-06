@@ -356,6 +356,94 @@
 
       // Incremental auto-download on every login / page load / refresh
       autoPullIncremental();
+      checkReleaseNotifications(user);
+    } catch (_) {}
+  }
+
+  async function checkReleaseNotifications(user) {
+    try {
+      const pathLower = location.pathname.toLowerCase();
+      const isPortal = pathLower === '/dashboard.html'
+        || pathLower.endsWith('/mock final.html')
+        || pathLower.endsWith('/mock%20final.html')
+        || pathLower.endsWith('/mock lab quiz.html')
+        || pathLower.endsWith('/mock%20lab%20quiz.html')
+        || pathLower.endsWith('/practiceproblemset.html')
+        || pathLower.endsWith('/courseportal.html');
+      if (!isPortal) return;
+
+      const res = await fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) return;
+      const manifest = await res.json();
+      const now = Date.now();
+      const newItems = [];
+
+      for (const course of (manifest.courses || [])) {
+        for (const item of (course.items || [])) {
+          if (!item.notifyRelease || !item.notifyId) continue;
+          if (item.releaseAt && now < Date.parse(item.releaseAt)) continue;
+          if (item.retractAt && now >= Date.parse(item.retractAt)) continue;
+          const seenKey = `pl_notif_seen_${user.id}_${item.contentId || item.href}_${item.notifyId}`;
+          if (localStorage.getItem(seenKey) === '1') continue;
+          newItems.push({ ...item, courseLabel: item.course || course.label || course.id, seenKey });
+        }
+      }
+
+      if (!newItems.length) return;
+
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;';
+      const card = document.createElement('div');
+      card.style.cssText = 'background:#fff;border-radius:8px;max-width:480px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,0.22);overflow:hidden;font-family:system-ui,-apple-system,sans-serif;';
+
+      const header = document.createElement('div');
+      header.style.cssText = 'background:#0d6efd;color:#fff;padding:12px 18px;font-weight:600;font-size:16px;';
+      header.textContent = 'New Assessment Released';
+
+      const body = document.createElement('div');
+      body.style.cssText = 'padding:16px 18px;color:#212529;font-size:14.5px;';
+      const intro = document.createElement('p');
+      intro.style.margin = '0 0 10px 0';
+      intro.textContent = newItems.length === 1
+        ? `A new assessment has just been released: ${newItems[0].courseLabel} — ${newItems[0].title}`
+        : `${newItems.length} new assessments have just been released:`;
+      body.appendChild(intro);
+
+      const list = document.createElement('div');
+      list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;';
+      for (const it of newItems) {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;';
+        const lbl = document.createElement('span');
+        lbl.style.fontWeight = '600';
+        lbl.textContent = `${it.courseLabel} — ${it.title}`;
+        const a = document.createElement('a');
+        a.href = '/courses/' + it.href;
+        a.textContent = 'Open';
+        a.style.cssText = 'color:#0d6efd;font-weight:600;text-decoration:none;white-space:nowrap;';
+        a.addEventListener('click', () => {
+          for (const x of newItems) localStorage.setItem(x.seenKey, '1');
+        });
+        row.append(lbl, a);
+        list.appendChild(row);
+      }
+      body.appendChild(list);
+
+      const footer = document.createElement('div');
+      footer.style.cssText = 'padding:12px 18px;background:#f8f9fa;border-top:1px solid #dee2e6;display:flex;justify-content:flex-end;';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Got it';
+      btn.style.cssText = 'background:#0d6efd;color:#fff;border:none;border-radius:5px;padding:7px 16px;font-size:14px;font-weight:500;cursor:pointer;';
+      btn.addEventListener('click', () => {
+        for (const x of newItems) localStorage.setItem(x.seenKey, '1');
+        overlay.remove();
+      });
+      footer.appendChild(btn);
+
+      card.append(header, body, footer);
+      overlay.appendChild(card);
+      document.body.appendChild(overlay);
     } catch (_) {}
   }
 

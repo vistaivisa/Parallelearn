@@ -70,12 +70,16 @@ export async function onRequestGet({ env, data }) {
       ? (att.status === 'submitted' ? 'completed' : 'in_progress')
       : 'not_started';
     courseMap.get(courseId).items.push({
+      contentId: row.id,
+      course: meta.course || courseId,
       title: cleanTitle,
       href: encodeURI(relPath),
       locked: row.visibility !== 'public',
       releaseAt: meta.release_at || null,
       retractAt: meta.retract_at || null,
       canPreview: user.role !== 'user',
+      notifyRelease: Boolean(meta.notify_release),
+      notifyId: meta.notify_id || null,
       attemptStatus,
       score: att && att.status === 'submitted' ? att.score : null,
       maxScore: att && att.status === 'submitted' ? att.max_score : null,
