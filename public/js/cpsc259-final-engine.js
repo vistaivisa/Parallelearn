@@ -804,49 +804,34 @@
 
   function renderPreExamGate() {
     const isSingle = sessionInfo.policy.examMode === 'single_attempt';
-    const ansHeld = !sessionInfo.policy.answersReleased;
     const uname = sessionInfo.user.username || 'Student';
-    const uemail = sessionInfo.user.email ? ` (${sessionInfo.user.email})` : '';
-    const partACount = QUESTIONS.filter(q => q.kind !== 'code').length;
-    const partBCount = QUESTIONS.filter(q => q.kind === 'code').length;
 
     return `
       <div class="overview-wrap">
         <div class="pl-card">
           <div class="pl-card-header dark">
-            <span>考试信息 / Exam Information — ${esc(cfg.title)}</span>
-            <span class="badge ${isSingle ? 'badge-danger' : 'badge-info'}">${isSingle ? 'Single Attempt Exam' : 'Timed Practice'}</span>
+            <span>Exam Information — ${esc(cfg.title)}</span>
           </div>
           <div class="pl-card-body">
             <div class="info-grid">
-              <div class="info-box"><div class="info-lbl">当前考生 / Student</div><div class="info-val">${esc(uname)}${esc(uemail)}</div></div>
-              <div class="info-box"><div class="info-lbl">考试时长 / Time Limit</div><div class="info-val">${DURATION_MIN} 分钟 (2 小时 10 分钟)</div></div>
-              <div class="info-box"><div class="info-lbl">题目数量 / Questions</div><div class="info-val">共 ${QUESTIONS.length} 题（Part A ${partACount} 题 + Part B C99编程 ${partBCount} 题）</div></div>
-              <div class="info-box"><div class="info-lbl">总分 / Total Points</div><div class="info-val">${TOTAL_MAX_PTS} pts</div></div>
+              <div class="info-box"><div class="info-lbl">Time Limit</div><div class="info-val">${DURATION_MIN} minutes</div></div>
+              <div class="info-box"><div class="info-lbl">Questions</div><div class="info-val">${QUESTIONS.length}</div></div>
+              <div class="info-box"><div class="info-lbl">Total Points</div><div class="info-val">${TOTAL_MAX_PTS} pts</div></div>
             </div>
 
             <div class="alert-box warn">
-              <strong>考试须知 / Important Rules：</strong>
-              <ul>
-                <li><strong>不可暂停：</strong>一旦点击「开始考试」，130 分钟倒计时将立即启动且<strong>无法暂停</strong>；刷新或关闭页面计时器仍会继续走时，超时将自动交卷。</li>
-                <li><strong>作答次数：</strong>${isSingle
-                  ? '本场考试为<strong>单次作答模式（Single Attempt）</strong>，交卷后不可再次作答，如需重考请联系课程教师/管理员重置。'
-                  : '当前为<strong>练习模式（Unlimited Practice）</strong>，交卷后可重新开始练习。'}</li>
-                <li><strong>答案公布：</strong>${ansHeld
-                  ? '交卷后答案与解析暂不立即显示，需等待教师/管理员统一放出答案（Release Answers）后方可查看。'
-                  : '交卷后可查看参考答案与中英双语解析。'}</li>
-                <li><strong>课程约定：</strong>遵循 UBC CPSC 259 标准（空树高度 = 0，单节点树高度 = 1，根节点深度 = 0，C99 语法）。</li>
-              </ul>
+              ${isSingle
+                ? '<strong>Notice:</strong> You have 1 attempt for this assessment.'
+                : '<strong>Notice:</strong> Unlimited practice attempts.'}
             </div>
 
             <label class="honor-row">
               <input type="checkbox" id="honor-check" onchange="document.getElementById('btn-start-exam').disabled = !this.checked;" />
-              <span>我确认我是 <strong>${esc(uname)}</strong>，我将独立完成本次考试、严格遵守学术规范（Academic Integrity），并已知晓开考后不可暂停。</span>
+              <span>I confirm that I am <strong>${esc(uname)}</strong>, I will abide by Academic Integrity rules, and I understand the timer cannot be paused once started.</span>
             </label>
           </div>
-          <div class="pl-card-footer">
-            <a class="btn btn-outline" href="/courses/CPSC259/Mock%20Final.html">返回列表 / Back</a>
-            <button id="btn-start-exam" class="btn btn-primary" disabled onclick="CPSC259Exam.startExam()">开始考试 / Start Exam</button>
+          <div class="pl-card-footer" style="justify-content:center;">
+            <button id="btn-start-exam" class="btn btn-primary" disabled onclick="CPSC259Exam.startExam()">Start Exam</button>
           </div>
         </div>
       </div>
@@ -882,10 +867,10 @@
       <div class="overview-wrap">
         ${state.finished ? `
           <div class="alert-box ${ansReady ? 'success' : 'info'}">
-            <strong>已交卷 / Exam Submitted</strong> — 得分：<strong>${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>。
+            <strong>Exam Submitted</strong> — Score: <strong>${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>.
             ${ansReady
-              ? '教师已开放答案，你可以点击下方任意题目查看参考答案与中英双语解析。'
-              : '教师暂未放出答案（Answers Held）。待教师统一放开后刷新页面即可查看解析。'}
+              ? 'Answers and explanations are now available below.'
+              : 'Answers and explanations are currently withheld until released by your instructor.'}
           </div>
         ` : ''}
         <div class="pl-card">
@@ -895,7 +880,7 @@
           </div>
           <div class="pl-card-body" style="padding:0;">
             <div style="padding:14px 18px;border-bottom:1px solid var(--pl-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <div><strong>考生：</strong>${esc(sessionInfo.user.username)} &nbsp;|&nbsp; <strong>总分：</strong>${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS}</div>
+              <div><strong>Student:</strong> ${esc(sessionInfo.user.username)} &nbsp;|&nbsp; <strong>Score:</strong> ${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS}</div>
               <div style="min-width:220px;flex:0 1 260px;">
                 <div class="pl-progress">
                   <div class="pl-progress-fill" style="width:${pct}%"></div>
@@ -909,10 +894,10 @@
             </table>
           </div>
           <div class="pl-card-footer">
-            <span style="color:var(--pl-muted);font-size:13px;">${isSingle ? 'Single Attempt Mode (Admin Reset Required)' : 'Unlimited Practice Mode'}</span>
+            <span style="color:var(--pl-muted);font-size:13px;">${isSingle ? 'Single Attempt' : 'Unlimited Practice'}</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${!state.finished ? `<button class="btn btn-danger" onclick="CPSC259Exam.finishExam()">交卷 / Submit Exam</button>` : ''}
-              ${state.finished && !isSingle ? `<button class="btn btn-outline" onclick="CPSC259Exam.resetPractice()">重新练习 / Practice Again</button>` : ''}
+              ${!state.finished ? `<button class="btn btn-danger" onclick="CPSC259Exam.finishExam()">Submit Exam</button>` : ''}
+              ${state.finished && !isSingle ? `<button class="btn btn-outline" onclick="CPSC259Exam.resetPractice()">Practice Again</button>` : ''}
             </div>
           </div>
         </div>
@@ -973,15 +958,14 @@
       }
     }
 
-    if (ansReady && (q.explainEn || q.explainCn)) {
+    if (ansReady && q.explainEn) {
       bodyHtml += `
         <div class="explain-box">
-          ${q.explainEn ? `<div><strong>Explanation (EN):</strong> ${q.explainEn}</div>` : ''}
-          ${q.explainCn ? `<div style="margin-top:6px;"><strong>中文解析：</strong> ${q.explainCn}</div>` : ''}
+          <div><strong>Explanation:</strong> ${q.explainEn}</div>
         </div>
       `;
     } else if (state.finished && !ansReady) {
-      bodyHtml += `<div class="alert-box info" style="margin-top:12px;">答案与解析暂由教师控制隐藏，待统一放出后可查看。</div>`;
+      bodyHtml += `<div class="alert-box info" style="margin-top:12px;">Answers and explanations are currently withheld until released by your instructor.</div>`;
     }
 
     const actionsHtml = q.kind === 'code'
@@ -1013,7 +997,7 @@
               <p><strong>Score:</strong> ${st.score.toFixed(1).replace(/\.0$/, '')} / ${q.points}</p>
               <p><strong>Attempts:</strong> ${st.attempts} / ${maxAtt}</p>
               <button class="btn btn-outline btn-block" onclick="CPSC259Exam.goOverview()">Back to Overview</button>
-              ${!state.finished ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="CPSC259Exam.finishExam()">交卷 / Submit Exam</button>` : ''}
+              ${!state.finished ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="CPSC259Exam.finishExam()">Submit Exam</button>` : ''}
             </div>
           </div>
           <div class="pl-card">
