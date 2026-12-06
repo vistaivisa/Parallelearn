@@ -7,17 +7,12 @@
  * - C99-subset transpiler & sandbox (Arrays, 2D DMA, Strings, SLL, DLL, TreeNode, Queue, Heap)
  * ============================================================================ */
 (function () {
-  const cfg = window.EXAM_CONFIG;
-  if (!cfg) {
-    document.body.innerHTML = '<div style="padding:2rem;font-family:sans-serif;color:#dc3545;">Missing EXAM_CONFIG.</div>';
-    return;
-  }
-
-  const QUESTIONS = cfg.questions || [];
-  const DURATION_MIN = cfg.durationMinutes || 130;
-  const DURATION_MS = DURATION_MIN * 60 * 1000;
-  const TOTAL_MAX_PTS = QUESTIONS.reduce((s, q) => s + (q.points || 0), 0);
-  const STORAGE_KEY = cfg.storageKey || ('pl_cpsc259_final_' + (cfg.id || 'mock'));
+  let cfg = null;
+  let QUESTIONS = [];
+  let DURATION_MIN = 130;
+  let DURATION_MS = 130 * 60 * 1000;
+  let TOTAL_MAX_PTS = 0;
+  let STORAGE_KEY = 'pl_cpsc259_final_mock';
 
   // -------------------------------------------------------------------------
   // SVG Helpers (Trees & Graphs)
@@ -516,7 +511,7 @@
     };
   }
 
-  let state = loadLocalState();
+  let state = null;
 
   function loadLocalState() {
     try {
@@ -1060,5 +1055,25 @@
   }
 
   window.CPSC259Exam.startExam = startExam;
-  initSession();
+
+  function bootExam() {
+    cfg = window.EXAM_CONFIG;
+    if (!cfg) {
+      document.body.innerHTML = '<div style="padding:2rem;font-family:sans-serif;color:#dc3545;">Missing EXAM_CONFIG.</div>';
+      return;
+    }
+    QUESTIONS = cfg.questions || [];
+    DURATION_MIN = cfg.durationMinutes || 130;
+    DURATION_MS = DURATION_MIN * 60 * 1000;
+    TOTAL_MAX_PTS = QUESTIONS.reduce((s, q) => s + (q.points || 0), 0);
+    STORAGE_KEY = cfg.storageKey || ('pl_cpsc259_final_' + (cfg.id || 'mock'));
+    state = loadLocalState();
+    initSession();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootExam);
+  } else {
+    bootExam();
+  }
 })();
