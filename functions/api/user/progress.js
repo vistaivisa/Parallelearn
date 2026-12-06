@@ -134,6 +134,7 @@ export async function onRequestGet({ request, env, data }) {
     const userId = data.user.id;
     const url = new URL(request.url);
     const metaOnly = url.searchParams.get('meta') === '1';
+    const since = (url.searchParams.get('since') || '').trim();
 
     if (metaOnly) {
       const { results } = await env.DB.prepare(
@@ -150,9 +151,25 @@ export async function onRequestGet({ request, env, data }) {
       });
     }
 
-    const { results } = await env.DB.prepare(
-      'SELECT storage_key, value_text, size_bytes, updated_at FROM user_progress_items WHERE user_id = ? ORDER BY updated_at DESC, storage_key ASC'
-    ).bind(userId).all();
+    const stmt = since
+      ? env.DB.prepare(
+          'SELECT storage_key, value_text, size_bytes, updated_at FROM user_progress_items WHERE user_id = ? AND updated_at > ? ORDER BY updated_at DESC, storage_key ASC'
+        ).bind(userId, since)
+      : env.DB.prepare(
+          'SELECT storage_key, value_text, size_bytes, updated_at FROM user_progress_items WHERE user_id = ? ORDER BY updated_at DESC, storage_key ASC'
+        ).bind(userId);
+
+    const { results } = await stmt.all();
+
+    if (!results.length) {
+      return Response.json({
+        count: 0,
+        totalBytes: 0,
+        lastUpdatedAt: since || null,
+        items: {},
+        meta: [],
+      });
+    }
 
     const items = {};
     const meta = [];
@@ -253,6 +270,10 @@ export async function onRequestPost({ request, env, data }) {
       await env.DB.batch(stmts);
     }
 
+    const maxRow = await env.DB.prepare(
+      'SELECT MAX(updated_at) AS ts FROM user_progress_items WHERE user_id = ?'
+    ).bind(userId).first();
+
     const totalBytes = valid.reduce((acc, x) => acc + x.sz, 0);
     return Response.json({
       ok: true,
@@ -261,6 +282,7 @@ export async function onRequestPost({ request, env, data }) {
       skipped,
       totalBytes,
       updatedAt: new Date().toISOString(),
+      serverUpdatedAt: maxRow?.ts || null,
     });
   } catch (err) {
     return Response.json({ error: `Failed to upload cloud progress: ${err.message}` }, { status: 500 });

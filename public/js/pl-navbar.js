@@ -9,6 +9,9 @@
   const ADMIN_URL = '/admin.html';
   const LOGIN_URL = '/index.html';
   const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_)/i;
+  const WATERMARK_KEY = '__pl_sync_watermark__';
+  const RELOAD_GUARD_KEY = '__pl_sync_reloaded_ts__';
+  let rawSetItem = Storage.prototype.setItem;
 
   function injectStyles() {
     if (document.getElementById('pl-global-navbar-style')) return;
@@ -311,6 +314,7 @@
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
         try {
+          localStorage.removeItem(WATERMARK_KEY);
           await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
         } catch (_) {}
         location.href = LOGIN_URL;
@@ -349,6 +353,127 @@
       if (adminEl && user.role === 'admin') {
         adminEl.classList.remove('pl-gb-hidden');
       }
+
+      // Incremental auto-download on every login / page load / refresh
+      autoPullIncremental();
+    } catch (_) {}
+  }
+
+  function hasNonEmptyValues(obj) {
+    if (!obj || typeof obj !== 'object') return false;
+    return Object.values(obj).some((v) => v !== null && v !== undefined && String(v).trim() !== '');
+  }
+
+  function isArrayQuestionAnswered(q) {
+    if (!q || typeof q !== 'object') return false;
+    if (q.status && q.status !== 'unanswered') return true;
+    if (q.firstAttempt === 'pass' || q.firstAttempt === 'fail') return true;
+    if (typeof q.score === 'number' && q.score > 0) return true;
+    if (q.draft && String(q.draft).trim() !== '') return true;
+    if (q.submittedAnswer !== null && q.submittedAnswer !== undefined && String(q.submittedAnswer).trim() !== '') return true;
+    if (q.drawingDataUrl && String(q.drawingDataUrl).length > 30) return true;
+    if (q.notes && String(q.notes).trim() !== '') return true;
+    return false;
+  }
+
+  function isMapEntryAnswered(e) {
+    if (!e || typeof e !== 'object') return false;
+    if (typeof e.score === 'number') return true;
+    if (e.results) return true;
+    if (e.saved || e.revealed) return true;
+    if (e.drawingDataUrl && String(e.drawingDataUrl).length > 30) return true;
+    if (e.notes && String(e.notes).trim() !== '') return true;
+    if (hasNonEmptyValues(e.mcqValues) || hasNonEmptyValues(e.ctrlValues) || hasNonEmptyValues(e.calcValues) || hasNonEmptyValues(e.shortAnswers)) return true;
+    if (e.status && e.status !== 'unanswered') return true;
+    if (e.selected !== undefined && e.selected !== null && e.selected !== '') return true;
+    if (e.answer !== undefined && e.answer !== null && e.answer !== '') return true;
+    return false;
+  }
+
+  function smartMergeLocal(existingRaw, incomingRaw) {
+    if (!existingRaw) return incomingRaw;
+    if (!incomingRaw) return existingRaw;
+    let ext, inc;
+    try {
+      ext = JSON.parse(existingRaw);
+      inc = JSON.parse(incomingRaw);
+    } catch (_) {
+      return incomingRaw;
+    }
+    if (!ext || typeof ext !== 'object' || !inc || typeof inc !== 'object') return incomingRaw;
+    const merged = { ...inc };
+    if (Array.isArray(ext.questions) && Array.isArray(inc.questions) && ext.questions.length === inc.questions.length) {
+      merged.questions = inc.questions.map((incQ, i) => {
+        const extQ = ext.questions[i];
+        const incAns = isArrayQuestionAnswered(incQ);
+        const extAns = isArrayQuestionAnswered(extQ);
+        if (!incAns && extAns) return extQ;
+        if (incAns && extAns && extQ && extQ.firstAttempt === 'fail' && incQ && incQ.firstAttempt !== 'fail') {
+          return { ...incQ, firstAttempt: 'fail' };
+        }
+        return incQ;
+      });
+      return JSON.stringify(merged);
+    }
+    for (const field of ['answers', 'submissions']) {
+      if (ext[field] && typeof ext[field] === 'object' && !Array.isArray(ext[field]) &&
+          inc[field] && typeof inc[field] === 'object' && !Array.isArray(inc[field])) {
+        const outMap = { ...ext[field] };
+        for (const [qid, incEntry] of Object.entries(inc[field])) {
+          const extEntry = ext[field][qid];
+          if (!isMapEntryAnswered(incEntry) && isMapEntryAnswered(extEntry)) {
+            outMap[qid] = extEntry;
+          } else {
+            outMap[qid] = incEntry;
+          }
+        }
+        merged[field] = outMap;
+        return JSON.stringify(merged);
+      }
+    }
+    return JSON.stringify(merged);
+  }
+
+  async function autoPullIncremental() {
+    if (location.protocol === 'file:') return;
+    try {
+      const since = localStorage.getItem(WATERMARK_KEY) || '';
+      const url = since
+        ? `/api/user/progress?since=${encodeURIComponent(since)}`
+        : '/api/user/progress';
+
+      const res = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) return;
+
+      let changedCount = 0;
+      if (data.count > 0 && data.items && typeof data.items === 'object') {
+        for (const [key, val] of Object.entries(data.items)) {
+          if (!ALLOWED_KEY_RE.test(key)) continue;
+          const prev = localStorage.getItem(key);
+          const incoming = typeof val === 'string' ? val : JSON.stringify(val);
+          const merged = smartMergeLocal(prev, incoming);
+          if (merged !== prev) {
+            rawSetItem.call(window.localStorage, key, merged);
+            changedCount++;
+          }
+        }
+      }
+
+      if (data.lastUpdatedAt) {
+        rawSetItem.call(window.localStorage, WATERMARK_KEY, data.lastUpdatedAt);
+      }
+
+      // If on an active assessment page and new cloud data arrived, reload once so UI reflects it
+      const p = location.pathname.toLowerCase();
+      const isAssessmentPage = p.startsWith('/courses/') && !p.endsWith('courseportal.html');
+      if (changedCount > 0 && isAssessmentPage && data.lastUpdatedAt) {
+        if (sessionStorage.getItem(RELOAD_GUARD_KEY) !== data.lastUpdatedAt) {
+          sessionStorage.setItem(RELOAD_GUARD_KEY, data.lastUpdatedAt);
+          location.reload();
+        }
+      }
     } catch (_) {}
   }
 
@@ -375,21 +500,27 @@
       if (!Object.keys(items).length) return;
 
       try {
-        await fetch('/api/user/progress', {
+        const res = await fetch('/api/user/progress', {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ items, replaceAll: false }),
         });
+        if (res.ok) {
+          const out = await res.json().catch(() => null);
+          if (out && out.serverUpdatedAt) {
+            rawSetItem.call(window.localStorage, WATERMARK_KEY, out.serverUpdatedAt);
+          }
+        }
       } catch (_) {
         // Silent fail when offline; localStorage still holds everything safely
       }
     }
 
     try {
-      const origSetItem = Storage.prototype.setItem;
+      rawSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
-        origSetItem.call(this, key, value);
+        rawSetItem.call(this, key, value);
         if (this === window.localStorage && typeof key === 'string' && ALLOWED_KEY_RE.test(key)) {
           pendingKeys.add(key);
           clearTimeout(syncTimer);
