@@ -1,4 +1,5 @@
 import { syncCoursesToDB } from '../_utils/sync-courses.js';
+import { ensureExamAttemptsTable } from '../_utils/exams.js';
 
 function isNotRetracted(bodyJson, now = Date.now()) {
   try {
@@ -12,8 +13,13 @@ function isNotRetracted(bodyJson, now = Date.now()) {
 
 export async function onRequestGet({ env, data }) {
   await syncCoursesToDB(env.DB);
+  await ensureExamAttemptsTable(env.DB);
 
   const { user } = data;
+  const { results: attemptRows } = await env.DB.prepare(
+    'SELECT content_id, status, score, max_score FROM exam_attempts WHERE user_id = ?'
+  ).bind(user.id).all();
+  const attemptMap = new Map((attemptRows || []).map(r => [r.content_id, r]));
   let stmt;
 
   if (user.role === 'admin') {
@@ -59,6 +65,10 @@ export async function onRequestGet({ env, data }) {
     }
 
     const cleanTitle = (row.title || '').split(' / ').pop();
+    const att = attemptMap.get(row.id);
+    const attemptStatus = att
+      ? (att.status === 'submitted' ? 'completed' : 'in_progress')
+      : 'not_started';
     courseMap.get(courseId).items.push({
       title: cleanTitle,
       href: encodeURI(relPath),
@@ -66,6 +76,9 @@ export async function onRequestGet({ env, data }) {
       releaseAt: meta.release_at || null,
       retractAt: meta.retract_at || null,
       canPreview: user.role !== 'user',
+      attemptStatus,
+      score: att && att.status === 'submitted' ? att.score : null,
+      maxScore: att && att.status === 'submitted' ? att.max_score : null,
     });
   }
 

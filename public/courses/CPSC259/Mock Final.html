@@ -365,6 +365,24 @@ td a { overflow-wrap: anywhere; }
           td.append(meta);
         }
 
+        const st = item.attemptStatus || 'not_started';
+        const stBadge = document.createElement('span');
+        stBadge.style.cssText = 'margin-left:.6rem;display:inline-block;padding:.15rem .5rem;font-size:.75rem;font-weight:600;border-radius:.25rem;vertical-align:middle;';
+        if (st === 'completed') {
+          stBadge.style.background = '#d1e7dd';
+          stBadge.style.color = '#0f5132';
+          stBadge.textContent = 'Completed';
+        } else if (st === 'in_progress') {
+          stBadge.style.background = '#fff3cd';
+          stBadge.style.color = '#664d03';
+          stBadge.textContent = 'In Progress';
+        } else {
+          stBadge.style.background = '#e9ecef';
+          stBadge.style.color = '#495057';
+          stBadge.textContent = 'Not Started';
+        }
+        td.append(stBadge);
+
         tr.append(td);
         tbody.append(tr);
       }
