@@ -185,9 +185,6 @@
       <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
       <a class="pl-nav-link" href="../courseportal.html">← Course Portal</a>
     </div>
-    <div class="pl-nav-right">
-      <div id="timer-pill" class="timer-pill">⏱ No Calculator</div>
-    </div>
   </nav>
 
   <main class="pl-container">
@@ -382,7 +379,7 @@
         view: "overview",
         currentIdx: 0,
         questions: QUESTIONS.map(q => ({
-          qid: q.id, draft: "", submittedAnswer: null, status: "unanswered", score: 0
+          qid: q.id, draft: "", submittedAnswer: null, status: "unanswered", firstAttempt: null, score: 0
         }))
       };
     }
@@ -392,7 +389,14 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed.questions && parsed.questions.length === QUESTIONS.length) return parsed;
+          if (parsed && parsed.questions && parsed.questions.length === QUESTIONS.length) {
+            parsed.questions.forEach(qs => {
+              if (qs.firstAttempt === undefined) {
+                qs.firstAttempt = (qs.status === "pass" || qs.status === "fail") ? qs.status : null;
+              }
+            });
+            return parsed;
+          }
         }
       } catch (e) {}
       return createInitialState();
@@ -430,6 +434,7 @@
       const v = q.variants[0];
       qs.submittedAnswer = qs.draft;
       const ok = qs.draft === v.answer;
+      if (qs.firstAttempt === null) qs.firstAttempt = ok ? "pass" : "fail";
       qs.score = ok ? q.points : 0;
       qs.status = ok ? "pass" : "fail";
       saveState();
@@ -442,6 +447,7 @@
         const v = q.variants[0];
         qs.submittedAnswer = qs.draft;
         const ok = qs.draft === v.answer;
+        if (qs.firstAttempt === null) qs.firstAttempt = ok ? "pass" : "fail";
         qs.score = ok ? q.points : 0;
         qs.status = ok ? "pass" : "fail";
       });
@@ -543,8 +549,9 @@
       document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;
 
       document.getElementById("q-jump-grid").innerHTML = QUESTIONS.map((_, i) => {
-        const st = state.questions[i].status;
-        let cls = st === "saved" ? "st-saved" : st === "pass" ? "st-pass" : st === "fail" ? "st-fail" : "";
+        const qsi = state.questions[i];
+        const st = qsi.status;
+        let cls = qsi.firstAttempt === "fail" ? "st-fail" : (st === "saved" ? "st-saved" : st === "pass" ? "st-pass" : st === "fail" ? "st-fail" : "");
         if (i === idx) cls += " current";
         return `<button class="q-jump-btn ${cls}" onclick="openQuestion(${i})">${i + 1}</button>`;
       }).join("");
