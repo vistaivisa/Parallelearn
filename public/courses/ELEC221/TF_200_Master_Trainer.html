@@ -299,14 +299,14 @@
 
   <div class="toolbar">
     <div class="tab-row">
-      <button class="btn active" data-mode="all">📚 全部 200 題</button>
-      <button class="btn" data-mode="textbook">📖 課本與真題分類 (65題)</button>
-      <button class="btn" data-mode="gauntlet">🔥 考試風格大雜燴 (135題)</button>
-      <button class="btn" data-mode="mistakes">⚠️ 錯題複習本 (<span id="mistake-count">0</span>)</button>
+      <button class="btn active" data-mode="all">全部 200 題</button>
+      <button class="btn" data-mode="textbook">課本與真題分類 (65題)</button>
+      <button class="btn" data-mode="gauntlet">考試風格大雜燴 (135題)</button>
+      <button class="btn" data-mode="mistakes">錯題複習本 (<span id="mistake-count">0</span>)</button>
       <span style="flex:1"></span>
-      <button class="btn" id="btn-shuffle">🔀 隨機洗牌</button>
-      <button class="btn" id="btn-lang">🌐 中英雙語: 開</button>
-      <button class="btn btn-danger" id="btn-reset">↺ 重置紀錄</button>
+      <button class="btn" id="btn-shuffle">隨機洗牌</button>
+      <button class="btn" id="btn-lang">中英雙語: 開</button>
+      <button class="btn btn-danger" id="btn-reset">重置紀錄</button>
     </div>
     <div class="filter-row" id="chapter-filters">
       <span style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-right:4px;">章節篩選:</span>
@@ -476,7 +476,7 @@
 
     document.getElementById('q-num').textContent = `#${q.id}`;
     const srcBadge = document.getElementById('q-source');
-    srcBadge.textContent = q.source === 'textbook' ? '📖 課本 / 真題' : '🔥 大雜燴新題';
+    srcBadge.textContent = q.source === 'textbook' ? '課本 / 真題' : '大雜燴新題';
     srcBadge.className = 'badge ' + (q.source === 'textbook' ? 'badge-textbook' : 'badge-gauntlet');
     document.getElementById('q-ch').textContent = q.chapter;
     document.getElementById('q-topic').textContent = q.topic;
@@ -516,8 +516,8 @@
       const isOk = ua === q.ans;
       fb.className = 'feedback-box show ' + (isOk ? 'correct' : 'wrong');
       document.getElementById('fb-title').textContent = isOk
-        ? `✅ 正確！答案是 ${q.ans}`
-        : `❌ 錯誤！你選了 ${ua}，正確答案是 ${q.ans}`;
+        ? `正確！答案是 ${q.ans}`
+        : `錯誤！你選了 ${ua}，正確答案是 ${q.ans}`;
       document.getElementById('fb-en').innerHTML = `<strong>Rationale:</strong> ${q.rationale}`;
       const fbZh = document.getElementById('fb-zh');
       fbZh.style.display = state.bilingual ? 'block' : 'none';
@@ -569,7 +569,7 @@
 
   document.getElementById('btn-lang').onclick = (e) => {
     state.bilingual = !state.bilingual;
-    e.target.textContent = `🌐 中英雙語: ${state.bilingual ? '開' : '關'}`;
+    e.target.textContent = `中英雙語: ${state.bilingual ? '開' : '關'}`;
     saveState();
     render();
   };
