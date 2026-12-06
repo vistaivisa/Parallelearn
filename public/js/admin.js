@@ -362,6 +362,12 @@ function renderGroupedContents() {
         const answersReleased = typeof meta.answers_released === 'boolean'
           ? meta.answers_released
           : examMode !== 'single_attempt';
+        const examBadge = examMode === 'single_attempt'
+          ? `<div class="mt-1 d-flex flex-wrap gap-1">
+               <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Exam · 1x</span>
+               <span class="badge ${answersReleased ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'}">${answersReleased ? 'Answers Open' : 'Answers Held'}</span>
+             </div>`
+          : (!answersReleased ? `<div class="mt-1"><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Answers Held</span></div>` : '');
         return `
           <tr>
             <td style="width:36px;">
@@ -371,10 +377,7 @@ function renderGroupedContents() {
             <td>
               <div class="fw-medium">${escapeHtml(c.title)}</div>
               ${renderScheduleBadge(c, meta)}
-              <div class="mt-1 d-flex flex-wrap gap-1">
-                <span class="badge ${examMode === 'single_attempt' ? 'bg-danger' : 'bg-light text-dark border'}">${examMode === 'single_attempt' ? 'Single Attempt (1次)' : 'Unlimited Practice'}</span>
-                <span class="badge ${answersReleased ? 'bg-success' : 'bg-warning text-dark'}">${answersReleased ? 'Answers Released' : 'Answers Held'}</span>
-              </div>
+              ${examBadge}
             </td>
             <td class="small text-muted">${escapeHtml(c.author_name || '')}</td>
             <td>
@@ -390,18 +393,11 @@ function renderGroupedContents() {
                   <option value="shared"  ${c.visibility === 'shared' ? 'selected' : ''}>Whitelist</option>
                   <option value="private" ${c.visibility === 'private' ? 'selected' : ''}>Private</option>
                 </select>
-                <select class="form-select form-select-sm w-auto" data-exam-mode-cid="${c.id}" title="Exam Attempt Mode">
-                  <option value="practice"       ${examMode === 'practice' ? 'selected' : ''}>Unlimited Practice</option>
-                  <option value="single_attempt" ${examMode === 'single_attempt' ? 'selected' : ''}>Single Attempt (Exam)</option>
-                </select>
               </div>
             </td>
             <td class="text-end text-nowrap">
               <button class="btn btn-outline-primary btn-sm" data-sched-cid="${c.id}">Schedule</button>
-              <button class="btn btn-sm ms-1 ${answersReleased ? 'btn-outline-secondary' : 'btn-outline-success'}" data-toggle-ans-cid="${c.id}" title="Toggle whether students can see solutions after submission">
-                ${answersReleased ? 'Hold Answers' : 'Release Answers'}
-              </button>
-              <button class="btn btn-outline-dark btn-sm ms-1" data-attempts-cid="${c.id}">Attempts</button>
+              <button class="btn btn-outline-secondary btn-sm ms-1" data-attempts-cid="${c.id}">Exam</button>
               ${isPublished
                 ? `<button class="btn btn-outline-warning btn-sm ms-1" data-retract-cid="${c.id}">Retract</button>`
                 : ''
@@ -635,19 +631,41 @@ function ensureAttemptsModal() {
 async function openAttemptsModal(contentId) {
   const modal = ensureAttemptsModal();
   const item = contentsMap.get(contentId);
-  document.getElementById('attempts-modal-title').textContent = `Student Attempts — ${item?.title || '#' + contentId}`;
+  document.getElementById('attempts-modal-title').textContent = `Exam Policy & Attempts — ${item?.title || '#' + contentId}`;
   const bodyEl = document.getElementById('attempts-modal-body');
-  bodyEl.innerHTML = '<div class="text-muted py-3 text-center">Loading attempts...</div>';
+  bodyEl.innerHTML = '<div class="text-muted py-3 text-center">Loading...</div>';
   modal.show();
 
   const refresh = async () => {
     try {
+      const curItem = contentsMap.get(contentId);
+      const curMeta = parseMeta(curItem?.body_json);
+      const curMode = curMeta.exam_mode === 'single_attempt' ? 'single_attempt' : 'practice';
+      const curAns = typeof curMeta.answers_released === 'boolean' ? curMeta.answers_released : curMode !== 'single_attempt';
+
+      const policyBar = `
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-2 mb-3 bg-light border rounded">
+          <div class="d-flex align-items-center gap-2">
+            <label class="small fw-semibold mb-0">Mode:</label>
+            <select id="modal-exam-mode" class="form-select form-select-sm w-auto">
+              <option value="practice" ${curMode === 'practice' ? 'selected' : ''}>Unlimited Practice</option>
+              <option value="single_attempt" ${curMode === 'single_attempt' ? 'selected' : ''}>Single Attempt (1x)</option>
+            </select>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="small fw-semibold">Solutions:</span>
+            <button type="button" id="modal-toggle-ans" class="btn btn-sm ${curAns ? 'btn-success' : 'btn-warning'}">
+              ${curAns ? 'Released (Click to Hold)' : 'Held (Click to Release)'}
+            </button>
+          </div>
+        </div>
+      `;
+
       const { attempts } = await apiFetch(`/api/admin/exams?contentId=${contentId}`);
       if (!attempts.length) {
-        bodyEl.innerHTML = '<div class="alert alert-light border text-center text-muted mb-0">No student attempts recorded yet.</div>';
-        return;
-      }
-      bodyEl.innerHTML = `
+        bodyEl.innerHTML = policyBar + '<div class="alert alert-light border text-center text-muted mb-0">No student attempts recorded yet.</div>';
+      } else {
+        bodyEl.innerHTML = policyBar + `
         <div class="table-responsive">
           <table class="table table-sm table-hover align-middle mb-0">
             <thead class="table-light">
@@ -717,6 +735,32 @@ async function openAttemptsModal(contentId) {
           </table>
         </div>
       `;
+      }
+
+      document.getElementById('modal-exam-mode')?.addEventListener('change', async (ev) => {
+        const curItem = contentsMap.get(contentId);
+        const meta = parseMeta(curItem?.body_json);
+        meta.exam_mode = ev.target.value;
+        if (meta.exam_mode === 'single_attempt' && typeof meta.answers_released !== 'boolean') {
+          meta.answers_released = false;
+        } else if (meta.exam_mode === 'practice' && typeof meta.answers_released !== 'boolean') {
+          meta.answers_released = true;
+        }
+        await apiFetch(`/api/contents/${contentId}`, { method: 'PUT', body: { body_json: JSON.stringify(meta) } });
+        await loadContents();
+        await refresh();
+      });
+
+      document.getElementById('modal-toggle-ans')?.addEventListener('click', async () => {
+        const curItem = contentsMap.get(contentId);
+        const meta = parseMeta(curItem?.body_json);
+        const cur = typeof meta.answers_released === 'boolean' ? meta.answers_released : meta.exam_mode !== 'single_attempt';
+        meta.answers_released = !cur;
+        await apiFetch(`/api/contents/${contentId}`, { method: 'PUT', body: { body_json: JSON.stringify(meta) } });
+        await loadContents();
+        await refresh();
+      });
+
       bodyEl.querySelectorAll('[data-toggle-detail-uid]').forEach(btn => {
         btn.addEventListener('click', () => {
           const row = document.getElementById('attempt-detail-' + btn.dataset.toggleDetailUid);
