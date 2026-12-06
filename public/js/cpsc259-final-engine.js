@@ -726,7 +726,9 @@
       if (ok) correct++;
     }
     st.results = results;
-    st.score = Math.round((correct / q.blanks.length) * q.points * 100) / 100;
+    const maxForAttempt = st.attempts === 1 ? q.points : q.points * 0.5;
+    const attemptScore = Math.round((correct / q.blanks.length) * maxForAttempt * 100) / 100;
+    st.score = Math.max(st.score || 0, attemptScore);
   }
 
   window.CPSC259Exam = {
@@ -772,6 +774,17 @@
       if (ta) st.code = ta.value;
       saveLocalState();
     },
+    toggleUserMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('nav-user-menu');
+      if (m) m.classList.toggle('open');
+    },
+    async logout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      } catch {}
+      location.href = '/index.html';
+    },
   };
 
   // -------------------------------------------------------------------------
@@ -786,7 +799,9 @@
     const st = state.qs[q.id];
     const maxAtt = q.kind === 'code' ? (q.maxAttempts || 40) : (q.maxAttempts || 2);
     const attemptsLeft = Math.max(0, maxAtt - st.attempts);
-    const nextAvail = (state.finished || attemptsLeft === 0 || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points;
+    const nextAvail = (state.finished || attemptsLeft === 0 || (q.kind !== 'code' && st.score >= q.points))
+      ? 0
+      : (q.kind !== 'code' && st.attempts === 1 ? Math.round(q.points * 0.5 * 100) / 100 : q.points);
     return { st, maxAtt, attemptsLeft, nextAvail };
   }
 
@@ -794,22 +809,29 @@
     const rem = getRemainingMs();
     const timerCls = state.finished ? 'timer-pill done' : (state.started && rem < 600000 ? 'timer-pill low' : 'timer-pill');
     const timerTxt = !state.started ? fmtClock(DURATION_MS) : (state.finished ? 'Submitted' : fmtClock(rem));
-    let navMeta = '';
-    if (state.started && state.view === 'question' && QUESTIONS[state.focusIdx]) {
-      const { attemptsLeft, nextAvail } = getQuestionMeta(QUESTIONS[state.focusIdx]);
-      navMeta = `<span class="badge badge-info" style="font-weight:600;">Attempts left: ${attemptsLeft} · Next available: ${nextAvail} pts</span>`;
-    }
+    const isAdmin = sessionInfo.user.role === 'admin';
     return `
       <nav class="pl-navbar">
         <div class="pl-nav-left">
           <a class="pl-brand" href="/courses/CPSC259/Mock%20Final.html">ParallelTest</a>
           <span class="pl-course">CPSC 259</span>
           ${state.started ? `<span class="pl-nav-link" onclick="CPSC259Exam.goOverview()">Overview</span>` : ''}
-          ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>${navMeta}` : ''}
+          ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>` : ''}
         </div>
         <div class="pl-nav-right">
-          <span class="badge badge-secondary">${esc(sessionInfo.user.username)}</span>
           <span id="nav-timer" class="${timerCls}" title="Timed assessment cannot be paused">${timerTxt}</span>
+          <div class="nav-user-wrap">
+            <button type="button" class="nav-user-btn" onclick="CPSC259Exam.toggleUserMenu(event)">
+              <span>${esc(sessionInfo.user.username)}</span>
+              <span class="nav-user-caret"></span>
+            </button>
+            <div id="nav-user-menu" class="nav-user-menu">
+              ${isAdmin ? `<a href="/admin.html" class="nav-user-item">Admin Console</a>` : ''}
+              <a href="/settings.html" class="nav-user-item">Settings</a>
+              <div class="nav-user-divider"></div>
+              <button type="button" class="nav-user-item" onclick="CPSC259Exam.logout()">Log out</button>
+            </div>
+          </div>
         </div>
       </nav>
     `;
@@ -858,19 +880,15 @@
     const ansReady = canShowAnswers();
 
     const rows = QUESTIONS.map((q, idx) => {
-      const st = state.qs[q.id];
-      const maxAtt = q.kind === 'code' ? (q.maxAttempts || 40) : (q.maxAttempts || 2);
+      const { st, maxAtt, attemptsLeft, nextAvail } = getQuestionMeta(q);
       const statusBadge = st.attempts === 0
         ? '<span class="badge badge-secondary">Not attempted</span>'
         : (st.score >= q.points
             ? '<span class="badge badge-success">Full credit</span>'
             : (st.score > 0 ? '<span class="badge badge-warning">Partial</span>' : '<span class="badge badge-danger">0 pts</span>'));
-      const attemptsLeft = Math.max(0, maxAtt - st.attempts);
-      const nextAvail = (state.finished || attemptsLeft === 0 || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points;
       return `
         <tr>
           <td><button class="q-link" onclick="CPSC259Exam.goQuestion(${idx})">Q${idx + 1}: ${esc(q.title)}</button></td>
-          <td><span class="badge badge-secondary">${esc(q.topic || '')}</span></td>
           <td>${attemptsLeft} left (${st.attempts}/${maxAtt})</td>
           <td>${nextAvail} pts</td>
           <td><strong>${st.score.toFixed(1).replace(/\.0$/, '')}</strong> / ${q.points}</td>
@@ -905,7 +923,7 @@
               </div>
             </div>
             <table class="pl-table">
-              <thead><tr><th>Question</th><th>Topic</th><th>Attempts Left</th><th>Next Available</th><th>Score</th><th>Status</th></tr></thead>
+              <thead><tr><th>Question</th><th>Attempts Left</th><th>Next Available</th><th>Score</th><th>Status</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
@@ -994,7 +1012,6 @@
         <div class="pl-card">
           <div class="pl-card-header primary">
             <span>Question ${idx + 1} of ${QUESTIONS.length} — ${esc(q.title)}</span>
-            <span class="badge badge-info">${esc(q.topic || '')}</span>
           </div>
           <div class="pl-card-body">${bodyHtml}</div>
           <div class="pl-card-footer">
@@ -1013,8 +1030,8 @@
             <div class="pl-card-header secondary">Question Status</div>
             <div class="pl-card-body">
               <p style="margin-top:0;"><strong>Score:</strong> ${st.score.toFixed(1).replace(/\.0$/, '')} / ${q.points} pts</p>
-              <p><strong>Attempts Left:</strong> ${Math.max(0, maxAtt - st.attempts)} / ${maxAtt}</p>
-              <p><strong>Next Available:</strong> ${(state.finished || st.attempts >= maxAtt || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points} pts</p>
+              <p><strong>Attempts Left:</strong> ${attemptsLeft} / ${maxAtt}</p>
+              <p><strong>Next Available:</strong> ${nextAvail} pts</p>
               <button class="btn btn-outline btn-block" onclick="CPSC259Exam.goOverview()">Back to Overview</button>
               ${!state.finished ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="CPSC259Exam.finishExam()">Submit Exam</button>` : ''}
             </div>
@@ -1073,6 +1090,11 @@
     state = loadLocalState();
     initSession();
   }
+
+  document.addEventListener('click', () => {
+    const m = document.getElementById('nav-user-menu');
+    if (m) m.classList.remove('open');
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bootExam);
