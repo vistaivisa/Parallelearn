@@ -23,6 +23,7 @@ async function loadAuthConfig() {
     if (!res.ok) return;
     const cfg = await res.json();
     if (cfg && cfg.allowRegistration === false) {
+      document.getElementById('auth-tablist')?.classList.add('d-none');
       document.getElementById('nav-register-item')?.classList.add('d-none');
       document.getElementById('tab-register')?.classList.add('d-none');
     }
