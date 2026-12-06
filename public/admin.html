@@ -28,6 +28,14 @@
       user-select: none;
     }
     .course-summary::-webkit-details-marker { display: none; }
+    .course-chevron {
+      display: inline-block;
+      transition: transform 0.16s ease;
+      font-size: 0.8rem;
+      width: 14px;
+      text-align: center;
+    }
+    .course-details[open] .course-chevron { transform: rotate(90deg); }
     .folder-header-row {
       background-color: #f1f5f9 !important;
       font-weight: 600;
@@ -81,7 +89,11 @@
             <select id="filter-course" class="form-select form-select-sm" style="width:auto;min-width:150px;">
               <option value="">All Courses</option>
             </select>
-            <input id="filter-search" type="search" class="form-control form-control-sm" style="max-width:260px;" placeholder="Search title, folder, or path..." />
+            <input id="filter-search" type="search" class="form-control form-control-sm" style="max-width:240px;" placeholder="Search title, folder, or path..." />
+            <div class="btn-group btn-group-sm" role="group">
+              <button id="btn-expand-all" type="button" class="btn btn-outline-secondary">Expand All</button>
+              <button id="btn-collapse-all" type="button" class="btn btn-outline-secondary">Collapse All</button>
+            </div>
             <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
               <span id="batch-count" class="small text-muted fw-semibold">0 selected</span>
               <button id="btn-batch-schedule" type="button" class="btn btn-primary btn-sm" disabled>Batch Schedule / Release</button>

@@ -283,7 +283,7 @@ async function handleUploadCloud() {
     showBanner(err.message || 'Upload failed.', 'danger');
   } finally {
     btn.disabled = false;
-    btn.textContent = '⬆ Upload Local Progress to Cloud';
+    btn.textContent = 'Upload Local Progress to Cloud';
   }
 }
 

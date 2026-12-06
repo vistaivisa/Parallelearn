@@ -2,6 +2,7 @@ import { apiFetch, escapeHtml } from './api.js';
 
 const contentsMap = new Map();
 const selectedIds = new Set();
+const expandedCourses = new Set();
 let allContents = [];
 let scheduleModal = null;
 let pendingBatchIds = [];
@@ -412,10 +413,12 @@ function renderGroupedContents() {
     }).join('');
 
     const courseIdsCsv = courseIds.join(',');
+    const isOpen = Boolean(courseFilter || search || expandedCourses.has(course));
     return `
-      <details class="course-details" open>
+      <details class="course-details" data-course="${escapeHtml(course)}" ${isOpen ? 'open' : ''}>
         <summary class="course-summary">
           <div class="d-flex align-items-center gap-2">
+            <span class="course-chevron" aria-hidden="true">&#9654;</span>
             <input type="checkbox" class="form-check-input m-0" data-select-group="${courseIdsCsv}" ${allCourseSel ? 'checked' : ''} onclick="event.stopPropagation()" title="Select entire course" />
             <span class="fw-semibold">${escapeHtml(course)}</span>
             <span class="badge bg-light text-dark">${courseIds.length} items</span>
@@ -471,6 +474,27 @@ async function loadContents() {
 /* Events */
 document.getElementById('filter-course').addEventListener('change', renderGroupedContents);
 document.getElementById('filter-search').addEventListener('input', renderGroupedContents);
+
+document.getElementById('btn-expand-all').addEventListener('click', () => {
+  document.querySelectorAll('#admin-content-groups details.course-details').forEach(el => {
+    el.open = true;
+    if (el.dataset.course) expandedCourses.add(el.dataset.course);
+  });
+});
+document.getElementById('btn-collapse-all').addEventListener('click', () => {
+  expandedCourses.clear();
+  document.querySelectorAll('#admin-content-groups details.course-details').forEach(el => {
+    el.open = false;
+  });
+});
+
+document.getElementById('admin-content-groups').addEventListener('toggle', e => {
+  const el = e.target;
+  if (el.tagName === 'DETAILS' && el.dataset.course) {
+    if (el.open) expandedCourses.add(el.dataset.course);
+    else expandedCourses.delete(el.dataset.course);
+  }
+}, true);
 
 document.getElementById('btn-batch-schedule').addEventListener('click', () => {
   openScheduleModal(Array.from(selectedIds), `${selectedIds.size} selected items`);
