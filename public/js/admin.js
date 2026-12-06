@@ -280,8 +280,28 @@ async function retractItems(cids) {
   }
 }
 
+function switchAdminPage(page) {
+  const target = page === 'contents' ? 'contents' : 'users';
+  document.getElementById('page-users')?.classList.toggle('d-none', target !== 'users');
+  document.getElementById('page-contents')?.classList.toggle('d-none', target !== 'contents');
+  document.querySelectorAll('[data-admin-page]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.adminPage === target);
+  });
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set('page', target);
+    history.replaceState(null, '', url.toString());
+  } catch {}
+}
+
+document.querySelectorAll('[data-admin-page]').forEach(btn => {
+  btn.addEventListener('click', () => switchAdminPage(btn.dataset.adminPage));
+});
+
 async function init() {
   try {
+    const initialPage = new URLSearchParams(location.search).get('page');
+    if (initialPage) switchAdminPage(initialPage);
     const { user } = await apiFetch('/api/auth/me');
     if (user.role !== 'admin') {
       alert('Access denied: Administrators only.');
@@ -295,11 +315,18 @@ async function init() {
 }
 
 async function loadUsers() {
-  const { users } = await apiFetch('/api/admin/users');
+  const { users, allowRegistration } = await apiFetch('/api/admin/users');
+  const regToggle = document.getElementById('toggle-allow-reg');
+  if (regToggle) regToggle.checked = allowRegistration !== false;
+
   document.getElementById('admin-user-list').innerHTML = users.map(u => `
     <tr>
       <td>${u.id}</td>
       <td>${escapeHtml(u.username)} <div class="small text-muted">${escapeHtml(u.email)}</div></td>
+      <td>
+        <input type="text" class="form-control form-control-sm" data-fullname-uid="${u.id}"
+               value="${escapeHtml(u.full_name || '')}" placeholder="Enter real name..." />
+      </td>
       <td>
         <select class="form-select form-select-sm w-auto" data-role-uid="${u.id}">
           ${['user', 'beta', 'admin'].map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}
@@ -315,6 +342,37 @@ async function loadUsers() {
     </tr>
   `).join('');
 }
+
+document.getElementById('toggle-allow-reg')?.addEventListener('change', async e => {
+  try {
+    await apiFetch('/api/admin/settings', {
+      method: 'PUT',
+      body: { allowRegistration: e.target.checked },
+    });
+  } catch (err) {
+    alert(err.message);
+    e.target.checked = !e.target.checked;
+  }
+});
+
+let addUserModal = null;
+document.getElementById('btn-open-add-user')?.addEventListener('click', () => {
+  if (!addUserModal) addUserModal = new bootstrap.Modal(document.getElementById('addUserModal'));
+  document.getElementById('add-user-form')?.reset();
+  addUserModal.show();
+});
+
+document.getElementById('add-user-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(e.target));
+  try {
+    await apiFetch('/api/admin/users', { method: 'POST', body });
+    addUserModal?.hide();
+    await loadUsers();
+  } catch (err) {
+    alert(err.message);
+  }
+});
 
 function renderGroupedContents() {
   const container = document.getElementById('admin-content-groups');
@@ -535,6 +593,20 @@ document.getElementById('btn-batch-clear').addEventListener('click', () => {
 });
 
 document.getElementById('admin-user-list').addEventListener('change', async e => {
+  const fullNameUid = Number(e.target.dataset.fullnameUid);
+  if (fullNameUid) {
+    try {
+      await apiFetch('/api/admin/users', {
+        method: 'PATCH',
+        body: { user_id: fullNameUid, full_name: e.target.value },
+      });
+    } catch (err) {
+      alert(err.message);
+      await loadUsers();
+    }
+    return;
+  }
+
   const uid = Number(e.target.dataset.roleUid);
   if (!uid) return;
   try {

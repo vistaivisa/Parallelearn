@@ -487,7 +487,7 @@
   // -------------------------------------------------------------------------
   let sessionInfo = {
     online: false,
-    user: { id: 0, username: 'Student', email: '', role: 'user' },
+    user: { id: 0, username: 'Student', full_name: '', email: '', role: 'user' },
     policy: { examMode: 'practice', answersReleased: true, allowPause: false },
     attempt: null,
     serverOffsetMs: 0,
@@ -805,6 +805,11 @@
     return { st, maxAtt, attemptsLeft, nextAvail };
   }
 
+  function getDisplayName() {
+    const fn = (sessionInfo.user.full_name || '').trim();
+    return fn || sessionInfo.user.username || 'Student';
+  }
+
   function renderNavbar() {
     const rem = getRemainingMs();
     const timerCls = state.finished ? 'timer-pill done' : (state.started && rem < 600000 ? 'timer-pill low' : 'timer-pill');
@@ -822,7 +827,7 @@
           <span id="nav-timer" class="${timerCls}" title="Timed assessment cannot be paused">${timerTxt}</span>
           <div class="nav-user-wrap">
             <button type="button" class="nav-user-btn" onclick="CPSC259Exam.toggleUserMenu(event)">
-              <span>${esc(sessionInfo.user.username)}</span>
+              <span>${esc(getDisplayName())}</span>
               <span class="nav-user-caret"></span>
             </button>
             <div id="nav-user-menu" class="nav-user-menu">
@@ -839,7 +844,7 @@
 
   function renderPreExamGate() {
     const isSingle = sessionInfo.policy.examMode === 'single_attempt';
-    const uname = sessionInfo.user.username || 'Student';
+    const uname = getDisplayName();
 
     return `
       <div class="overview-wrap">
@@ -914,7 +919,7 @@
           </div>
           <div class="pl-card-body" style="padding:0;">
             <div style="padding:14px 18px;border-bottom:1px solid var(--pl-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <div><strong>Student:</strong> ${esc(sessionInfo.user.username)} &nbsp;|&nbsp; <strong>Score:</strong> ${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS}</div>
+              <div><strong>Student:</strong> ${esc(getDisplayName())} &nbsp;|&nbsp; <strong>Score:</strong> ${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS}</div>
               <div style="min-width:220px;flex:0 1 260px;">
                 <div class="pl-progress">
                   <div class="pl-progress-fill" style="width:${pct}%"></div>

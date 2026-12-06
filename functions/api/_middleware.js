@@ -1,6 +1,14 @@
 import { verifyJWT } from '../_utils/crypto.js';
+import { ensureUserAndSettingsSchema } from '../_utils/settings.js';
 
-const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/register', '/api/auth/logout', '/api/auth/send-code'];
+const PUBLIC_PATHS = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/logout',
+  '/api/auth/send-code',
+  '/api/auth/config',
+  '/api/auth/reset-password',
+];
 
 function getCookie(request, name) {
   const cookieHeader = request.headers.get('Cookie') || '';
@@ -28,8 +36,9 @@ export async function onRequest(context) {
   }
 
   // 实时回查 D1，保证封禁与角色变更零延迟生效
+  await ensureUserAndSettingsSchema(env.DB);
   const user = await env.DB.prepare(
-    'SELECT id, username, email, role, is_banned FROM users WHERE id = ?'
+    'SELECT id, username, full_name, email, role, is_banned FROM users WHERE id = ?'
   ).bind(payload.uid).first();
 
   if (!user) {

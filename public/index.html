@@ -14,16 +14,19 @@
         <h5 class="mb-0 fw-semibold">ParallelLearn</h5>
       </div>
       <div class="card-body p-4">
-        <ul class="nav nav-pills nav-fill mb-3" role="tablist">
-          <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-login">Sign In</button></li>
-          <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-register">Register</button></li>
+        <ul class="nav nav-pills nav-fill mb-3" id="auth-tablist" role="tablist">
+          <li class="nav-item"><button class="nav-link active" id="btn-tab-login" data-bs-toggle="pill" data-bs-target="#tab-login">Sign In</button></li>
+          <li class="nav-item" id="nav-register-item"><button class="nav-link" id="btn-tab-register" data-bs-toggle="pill" data-bs-target="#tab-register">Register</button></li>
         </ul>
         <div id="auth-alert" class="alert alert-danger d-none py-2 small"></div>
-        <div class="tab-content">
+        <div class="tab-content" id="auth-tab-content">
           <form id="tab-login" class="tab-pane fade show active">
             <div class="mb-3"><label class="form-label small">Username or Email</label><input class="form-control" name="identifier" required /></div>
             <div class="mb-3"><label class="form-label small">Password</label><input type="password" class="form-control" name="password" required /></div>
             <button class="btn btn-primary w-100" type="submit">Sign In</button>
+            <div class="text-end mt-2">
+              <button type="button" id="btn-show-forgot" class="btn btn-link btn-sm p-0 text-decoration-none">Forgot password?</button>
+            </div>
           </form>
 
           <form id="tab-register" class="tab-pane fade">
@@ -44,6 +47,29 @@
             <button class="btn btn-primary w-100" type="submit">Verify &amp; Create Account</button>
           </form>
         </div>
+
+        <form id="forgot-panel" class="d-none">
+          <h6 class="fw-semibold mb-3">Reset Password</h6>
+          <div class="mb-3">
+            <label class="form-label small">Registered Email</label>
+            <div class="input-group">
+              <input type="email" id="reset-email" class="form-control" name="email" required />
+              <button class="btn btn-outline-primary" type="button" id="btn-send-reset-code">Send Code</button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Verification Code (6 digits)</label>
+            <input type="text" class="form-control" name="code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit code" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">New Password (at least 6 characters)</label>
+            <input type="password" class="form-control" name="newPassword" minlength="6" required />
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Reset Password</button>
+          <div class="text-center mt-2">
+            <button type="button" id="btn-back-login" class="btn btn-link btn-sm p-0 text-decoration-none">Back to Sign In</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

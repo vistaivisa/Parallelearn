@@ -362,14 +362,13 @@
 
   async function checkReleaseNotifications(user) {
     try {
-      const pathLower = location.pathname.toLowerCase();
-      const isPortal = pathLower === '/dashboard.html'
-        || pathLower.endsWith('/mock final.html')
-        || pathLower.endsWith('/mock%20final.html')
-        || pathLower.endsWith('/mock lab quiz.html')
-        || pathLower.endsWith('/mock%20lab%20quiz.html')
-        || pathLower.endsWith('/practiceproblemset.html')
-        || pathLower.endsWith('/courseportal.html');
+      let pathLower = '/';
+      try { pathLower = decodeURIComponent(location.pathname).toLowerCase().replace(/\/+$/, '').replace(/\.html$/i, '') || '/'; } catch {}
+      const isPortal = pathLower === '/dashboard'
+        || pathLower.endsWith('/mock final')
+        || pathLower.endsWith('/mock lab quiz')
+        || pathLower.endsWith('/practiceproblemset')
+        || pathLower.endsWith('/courseportal');
       if (!isPortal) return;
 
       const res = await fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' });

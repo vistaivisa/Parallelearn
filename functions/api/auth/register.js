@@ -1,6 +1,10 @@
 import { hashPassword } from '../../_utils/crypto.js';
+import { getAllowRegistration } from '../../_utils/settings.js';
 
 export async function onRequestPost({ request, env }) {
+  if (!(await getAllowRegistration(env.DB))) {
+    return Response.json({ error: 'Registration is currently disabled by administrator.' }, { status: 403 });
+  }
   const { username, email, password, code } = await request.json();
   const cleanEmail = (email || '').trim().toLowerCase();
 

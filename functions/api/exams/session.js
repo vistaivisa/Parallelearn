@@ -15,7 +15,7 @@ export async function onRequestGet({ request, env, data }) {
   const content = await findCourseContentByPath(env.DB, rawPath);
   if (!content) {
     return Response.json({
-      user: { id: user.id, username: user.username, email: user.email, role: user.role },
+      user: { id: user.id, username: user.username, full_name: user.full_name || '', email: user.email, role: user.role },
       contentId: null,
       policy: { examMode: 'practice', answersReleased: true, allowPause: false },
       attempt: null,
@@ -36,7 +36,7 @@ export async function onRequestGet({ request, env, data }) {
   ).bind(content.id, user.id).first();
 
   return Response.json({
-    user: { id: user.id, username: user.username, email: user.email, role: user.role },
+    user: { id: user.id, username: user.username, full_name: user.full_name || '', email: user.email, role: user.role },
     contentId: content.id,
     policy,
     attempt: row ? {

@@ -2,9 +2,10 @@ import { verifyPassword, signJWT } from '../../_utils/crypto.js';
 
 export async function onRequestPost({ request, env }) {
   const { identifier, password } = await request.json(); // 支持用户名或邮箱登录
+  const ident = (identifier || '').trim();
   const user = await env.DB.prepare(
-    'SELECT id, username, email, password_hash, role, is_banned FROM users WHERE username = ? OR email = ?'
-  ).bind(identifier, identifier.toLowerCase()).first();
+    'SELECT id, username, email, password_hash, role, is_banned FROM users WHERE LOWER(username) = LOWER(?) OR LOWER(email) = LOWER(?)'
+  ).bind(ident, ident).first();
 
   if (!user || !(await verifyPassword(password, user.password_hash))) {
     return Response.json({ error: 'Invalid username/email or password.' }, { status: 401 });

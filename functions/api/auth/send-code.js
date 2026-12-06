@@ -24,6 +24,11 @@ export async function onRequestPost({ request, env }) {
     if (exists) {
       return Response.json({ error: 'This email is already registered.' }, { status: 409 });
     }
+  } else if (purpose === 'reset') {
+    const exists = await env.DB.prepare('SELECT 1 FROM users WHERE LOWER(email) = ?').bind(cleanEmail).first();
+    if (!exists) {
+      return Response.json({ error: 'No account found with that email address.' }, { status: 404 });
+    }
   }
 
   const now = Math.floor(Date.now() / 1000);
