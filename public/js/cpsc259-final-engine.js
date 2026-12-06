@@ -789,13 +789,13 @@
     return `
       <nav class="pl-navbar">
         <div class="pl-nav-left">
-          <a class="pl-brand" href="/courses/CPSC259/Mock%20Final.html">ParallelLearn</a>
+          <a class="pl-brand" href="/courses/CPSC259/Mock%20Final.html">ParallelTest</a>
           <span class="pl-course">CPSC 259</span>
           ${state.started ? `<span class="pl-nav-link" onclick="CPSC259Exam.goOverview()">Overview</span>` : ''}
           ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>` : ''}
         </div>
         <div class="pl-nav-right">
-          <span class="badge badge-secondary">ParallelTest</span>
+          <span class="badge badge-secondary">${esc(sessionInfo.user.username)}</span>
           <span id="nav-timer" class="${timerCls}" title="Timed assessment cannot be paused">${timerTxt}</span>
         </div>
       </nav>
@@ -852,11 +852,14 @@
         : (st.score >= q.points
             ? '<span class="badge badge-success">Full credit</span>'
             : (st.score > 0 ? '<span class="badge badge-warning">Partial</span>' : '<span class="badge badge-danger">0 pts</span>'));
+      const attemptsLeft = Math.max(0, maxAtt - st.attempts);
+      const nextAvail = (state.finished || attemptsLeft === 0 || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points;
       return `
         <tr>
           <td><button class="q-link" onclick="CPSC259Exam.goQuestion(${idx})">Q${idx + 1}: ${esc(q.title)}</button></td>
           <td><span class="badge badge-secondary">${esc(q.topic || '')}</span></td>
-          <td>${st.attempts} / ${maxAtt}</td>
+          <td>${attemptsLeft} left (${st.attempts}/${maxAtt})</td>
+          <td>${nextAvail} pts</td>
           <td><strong>${st.score.toFixed(1).replace(/\.0$/, '')}</strong> / ${q.points}</td>
           <td>${statusBadge}</td>
         </tr>
@@ -889,7 +892,7 @@
               </div>
             </div>
             <table class="pl-table">
-              <thead><tr><th>Question</th><th>Topic</th><th>Attempts</th><th>Score</th><th>Status</th></tr></thead>
+              <thead><tr><th>Question</th><th>Topic</th><th>Attempts Left</th><th>Next Available</th><th>Score</th><th>Status</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
@@ -994,8 +997,9 @@
           <div class="pl-card">
             <div class="pl-card-header secondary">Question Status</div>
             <div class="pl-card-body">
-              <p><strong>Score:</strong> ${st.score.toFixed(1).replace(/\.0$/, '')} / ${q.points}</p>
-              <p><strong>Attempts:</strong> ${st.attempts} / ${maxAtt}</p>
+              <p style="margin-top:0;"><strong>Score:</strong> ${st.score.toFixed(1).replace(/\.0$/, '')} / ${q.points} pts</p>
+              <p><strong>Attempts Left:</strong> ${Math.max(0, maxAtt - st.attempts)} / ${maxAtt}</p>
+              <p><strong>Next Available:</strong> ${(state.finished || st.attempts >= maxAtt || (q.kind !== 'code' && st.score >= q.points)) ? 0 : q.points} pts</p>
               <button class="btn btn-outline btn-block" onclick="CPSC259Exam.goOverview()">Back to Overview</button>
               ${!state.finished ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="CPSC259Exam.finishExam()">Submit Exam</button>` : ''}
             </div>
