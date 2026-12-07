@@ -17,9 +17,10 @@ body {
   padding: 0 16px;
 }
 
-/* Single top masthead at top: 0 (matches system.min.css natively) */
+/* Single top masthead at top: 0 (above sticky-nav stacking context) */
 .masthead {
   top: 0 !important;
+  z-index: 1050 !important;
 }
 
 .masthead .webwork-logo {
