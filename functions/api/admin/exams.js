@@ -11,17 +11,30 @@ export async function onRequestGet({ request, env }) {
 
   await expireOverdueAttempts(env.DB, { contentId });
 
-  const { results } = await env.DB.prepare(`
+  const { results: activeAttempts } = await env.DB.prepare(`
     SELECT ea.id, ea.content_id, ea.user_id, ea.attempt_number, ea.status,
            ea.started_at_ms, ea.submitted_at_ms, ea.score, ea.max_score, ea.answer_json, ea.updated_at,
-           u.username, u.email, u.role
+           u.username, u.full_name, u.email, u.role
     FROM exam_attempts ea
     JOIN users u ON u.id = ea.user_id
     WHERE ea.content_id = ?
     ORDER BY ea.updated_at DESC
   `).bind(contentId).all();
 
-  return Response.json({ attempts: results || [] });
+  const { results: historySubmissions } = await env.DB.prepare(`
+    SELECT s.id, s.content_id, s.user_id, s.score, s.max_score, s.status, s.answer_json, s.created_at,
+           u.username, u.full_name, u.email
+    FROM submissions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.content_id = ?
+    ORDER BY s.id DESC
+    LIMIT 100
+  `).bind(contentId).all();
+
+  return Response.json({
+    attempts: activeAttempts || [],
+    history: historySubmissions || [],
+  });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -44,12 +57,41 @@ export async function onRequestPost({ request, env }) {
   const sendPopup = body.sendPopup !== false;
   const sendEmail = body.sendEmail !== false;
 
+  if (action === 'delete_attempt') {
+    const attemptId = Number(body.attemptId || 0);
+    if (!attemptId) return Response.json({ error: 'Missing attemptId' }, { status: 400 });
+    await env.DB.prepare('DELETE FROM exam_attempts WHERE id = ? AND content_id = ?').bind(attemptId, contentId).run();
+    return Response.json({ ok: true, message: 'Active attempt deleted.' });
+  }
+
+  if (action === 'delete_submission') {
+    const submissionId = Number(body.submissionId || 0);
+    if (!submissionId) return Response.json({ error: 'Missing submissionId' }, { status: 400 });
+    await env.DB.prepare('DELETE FROM submissions WHERE id = ? AND content_id = ?').bind(submissionId, contentId).run();
+    return Response.json({ ok: true, message: 'Submission record deleted.' });
+  }
+
   if (action === 'reset_user') {
     if (!userId) return Response.json({ error: 'Missing userId' }, { status: 400 });
     const stu = await env.DB.prepare('SELECT email, username FROM users WHERE id = ?').bind(userId).first();
-    const stmts = [
-      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?').bind(contentId, userId),
-    ];
+    const curAtt = await env.DB.prepare(
+      'SELECT * FROM exam_attempts WHERE content_id = ? AND user_id = ?'
+    ).bind(contentId, userId).first();
+
+    const stmts = [];
+    // Preserve un-submitted or timed-out attempt into submissions history before resetting active lock
+    if (curAtt && (curAtt.status !== 'submitted' || (curAtt.answer_json && curAtt.answer_json !== '{}'))) {
+      if (curAtt.status !== 'submitted') {
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO submissions (content_id, user_id, answer_json, score, max_score, status) VALUES (?, ?, ?, ?, ?, ?)'
+          ).bind(contentId, userId, curAtt.answer_json || '{}', curAtt.score || 0, curAtt.max_score || 100, 'graded')
+        );
+      }
+    }
+    stmts.push(
+      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?').bind(contentId, userId)
+    );
     if (sendPopup) {
       stmts.push(
         env.DB.prepare(
@@ -77,12 +119,22 @@ export async function onRequestPost({ request, env }) {
 
   if (action === 'reset_all') {
     const { results: affected } = await env.DB.prepare(
-      'SELECT DISTINCT ea.user_id, u.email, u.username FROM exam_attempts ea JOIN users u ON u.id = ea.user_id WHERE ea.content_id = ?'
+      'SELECT DISTINCT ea.user_id, ea.status, ea.answer_json, ea.score, ea.max_score, u.email, u.username FROM exam_attempts ea JOIN users u ON u.id = ea.user_id WHERE ea.content_id = ?'
     ).bind(contentId).all();
 
-    const stmts = [
-      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ?').bind(contentId),
-    ];
+    const stmts = [];
+    for (const row of (affected || [])) {
+      if (row.status !== 'submitted') {
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO submissions (content_id, user_id, answer_json, score, max_score, status) VALUES (?, ?, ?, ?, ?, ?)'
+          ).bind(contentId, row.user_id, row.answer_json || '{}', row.score || 0, row.max_score || 100, 'graded')
+        );
+      }
+    }
+    stmts.push(
+      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ?').bind(contentId)
+    );
     if (sendPopup) {
       for (const row of (affected || [])) {
         stmts.push(

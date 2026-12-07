@@ -8,6 +8,10 @@ export async function ensureUserAndSettingsSchema(db) {
     if (!hasFullName) {
       await db.prepare("ALTER TABLE users ADD COLUMN full_name TEXT NOT NULL DEFAULT ''").run();
     }
+    const hasTags = (results || []).some((col) => col.name === 'tags');
+    if (!hasTags) {
+      await db.prepare("ALTER TABLE users ADD COLUMN tags TEXT NOT NULL DEFAULT ''").run();
+    }
   } catch {}
 
   await db.prepare(`

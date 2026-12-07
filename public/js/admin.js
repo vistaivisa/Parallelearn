@@ -350,9 +350,26 @@ async function loadUsers() {
   const regToggle = document.getElementById('toggle-allow-reg');
   if (regToggle) regToggle.checked = allowRegistration !== false;
 
-  const userSel = document.getElementById('notify-user-id');
-  if (userSel) {
-    userSel.innerHTML = cachedUsers.map(u => `<option value="${u.id}">${escapeHtml(u.full_name ? `${u.full_name} (${u.username})` : u.username)} — ${escapeHtml(u.email)}</option>`).join('');
+  const groupSel = document.getElementById('notify-group-tag');
+  if (groupSel) {
+    const tagSet = new Set();
+    for (const u of cachedUsers) {
+      String(u.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => tagSet.add(t));
+    }
+    const sortedTags = Array.from(tagSet).sort();
+    groupSel.innerHTML = sortedTags.length
+      ? sortedTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+      : '<option value="">(No tags yet — add tags in Users table)</option>';
+  }
+
+  const stuListEl = document.getElementById('notify-student-list');
+  if (stuListEl) {
+    stuListEl.innerHTML = cachedUsers.map(u => `
+      <label class="form-check small mb-1" style="cursor:pointer;">
+        <input class="form-check-input" type="checkbox" value="${u.id}" data-notify-uid="${u.id}" />
+        <span class="form-check-label">${escapeHtml(u.full_name ? `${u.full_name} (${u.username})` : u.username)} <span class="text-muted">${escapeHtml(u.tags ? `[${u.tags}]` : '')}</span></span>
+      </label>
+    `).join('');
   }
 
   document.getElementById('admin-user-list').innerHTML = users.map(u => `
@@ -362,6 +379,10 @@ async function loadUsers() {
       <td>
         <input type="text" class="form-control form-control-sm" data-fullname-uid="${u.id}"
                value="${escapeHtml(u.full_name || '')}" placeholder="Enter real name..." />
+      </td>
+      <td>
+        <input type="text" class="form-control form-control-sm" data-tags-uid="${u.id}"
+               value="${escapeHtml(u.tags || '')}" placeholder="e.g. 259-Sec101" />
       </td>
       <td>
         <select class="form-select form-select-sm w-auto" data-role-uid="${u.id}">
@@ -411,20 +432,43 @@ document.getElementById('add-user-form')?.addEventListener('submit', async e => 
 });
 
 let notifyModal = null;
+function syncNotifyTargetUI(val) {
+  document.getElementById('notify-group-wrap')?.classList.toggle('d-none', val !== 'group');
+  document.getElementById('notify-selected-wrap')?.classList.toggle('d-none', val !== 'selected');
+}
+
 document.getElementById('btn-open-notify')?.addEventListener('click', () => {
   if (!notifyModal) notifyModal = new bootstrap.Modal(document.getElementById('sendNotifyModal'));
   document.getElementById('send-notify-form')?.reset();
-  document.getElementById('notify-user-wrap')?.classList.add('d-none');
+  syncNotifyTargetUI('all');
   notifyModal.show();
 });
 
+document.getElementById('btn-notify-quick-all')?.addEventListener('click', () => {
+  const sel = document.getElementById('notify-target');
+  if (sel) { sel.value = 'all'; syncNotifyTargetUI('all'); }
+});
+
 document.getElementById('notify-target')?.addEventListener('change', e => {
-  document.getElementById('notify-user-wrap')?.classList.toggle('d-none', e.target.value !== 'user');
+  syncNotifyTargetUI(e.target.value);
 });
 
 document.getElementById('send-notify-form')?.addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
+  const target = fd.get('target') || 'all';
+  const groupTag = String(fd.get('groupTag') || '').trim();
+  const userIds = Array.from(document.querySelectorAll('[data-notify-uid]:checked')).map(el => Number(el.value));
+
+  if (target === 'group' && !groupTag) {
+    alert('Please select a tag/group.');
+    return;
+  }
+  if (target === 'selected' && !userIds.length) {
+    alert('Please check at least one student.');
+    return;
+  }
+
   const sendPopup = Boolean(document.getElementById('notify-ch-popup')?.checked);
   const sendEmail = Boolean(document.getElementById('notify-ch-email')?.checked);
   if (!sendPopup && !sendEmail) {
@@ -438,8 +482,9 @@ document.getElementById('send-notify-form')?.addEventListener('submit', async e 
     const res = await apiFetch('/api/admin/notify', {
       method: 'POST',
       body: {
-        target: fd.get('target'),
-        userId: Number(fd.get('userId') || 0),
+        target,
+        groupTag,
+        userIds,
         title: fd.get('title'),
         message: fd.get('message'),
         href: fd.get('href'),
@@ -448,7 +493,7 @@ document.getElementById('send-notify-form')?.addEventListener('submit', async e 
       },
     });
     notifyModal?.hide();
-    alert(`Sent! Popup: ${res.popupCount}, Email: ${res.emailCount}`);
+    alert(`Sent to ${res.recipients} recipient(s)! Popup: ${res.popupCount}, Email: ${res.emailCount}`);
   } catch (err) {
     alert(err.message);
   } finally {
@@ -690,6 +735,21 @@ document.getElementById('admin-user-list').addEventListener('change', async e =>
     return;
   }
 
+  const tagsUid = Number(e.target.dataset.tagsUid);
+  if (tagsUid) {
+    try {
+      await apiFetch('/api/admin/users', {
+        method: 'PATCH',
+        body: { user_id: tagsUid, tags: e.target.value },
+      });
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+      await loadUsers();
+    }
+    return;
+  }
+
   const uid = Number(e.target.dataset.roleUid);
   if (!uid) return;
   try {
@@ -838,73 +898,35 @@ async function openAttemptsModal(contentId) {
         </div>
       `;
 
-      const { attempts } = await apiFetch(`/api/admin/exams?contentId=${contentId}`);
-      if (!attempts.length) {
-        bodyEl.innerHTML = policyBar + '<div class="alert alert-light border text-center text-muted mb-0">No student attempts recorded yet.</div>';
-      } else {
-        bodyEl.innerHTML = policyBar + `
-        <div class="table-responsive">
+      const { attempts, history = [] } = await apiFetch(`/api/admin/exams?contentId=${contentId}`);
+      const examPath = curMeta.path ? encodeURI(curMeta.path) : '';
+
+      const activeHtml = !attempts.length
+        ? '<div class="alert alert-light border text-center text-muted mb-3">No active attempts recorded.</div>'
+        : `
+        <h6 class="fw-semibold mb-2">Active Attempts</h6>
+        <div class="table-responsive mb-4">
           <table class="table table-sm table-hover align-middle mb-0">
             <thead class="table-light">
               <tr><th>Student</th><th>Status</th><th>Attempt #</th><th>Score</th><th>Started</th><th>Submitted</th><th class="text-end">Action</th></tr>
             </thead>
             <tbody>
               ${attempts.map(a => {
-                let ansEntries = [];
-                try {
-                  const parsed = JSON.parse(a.answer_json || '{}');
-                  ansEntries = Object.entries(parsed);
-                } catch {}
-                const detailHtml = ansEntries.length
-                  ? `<div class="table-responsive"><table class="table table-sm table-bordered mb-0 bg-white">
-                      <thead class="table-light"><tr><th style="width:70px;">Q</th><th style="width:90px;">Score</th><th style="width:90px;">Attempts</th><th>Submitted Answer / Code</th></tr></thead>
-                      <tbody>
-                        ${ansEntries.map(([qid, qd]) => {
-                          const qScore = typeof qd?.score === 'number' ? qd.score : 0;
-                          const qAtt = qd?.attempts ?? 0;
-                          let ansText = '';
-                          if (qd?.code !== undefined) {
-                            const passCnt = (qd.lastReport?.results || []).filter(r => r.pass).length;
-                            const totCnt = (qd.lastReport?.results || []).length;
-                            const statusStr = qd.lastReport?.compileError
-                              ? `Compile Error: ${qd.lastReport.compileError}`
-                              : (totCnt ? `Tests: ${passCnt}/${totCnt} passed` : 'Not graded');
-                            ansText = `<div class="small fw-semibold mb-1">${escapeHtml(statusStr)}</div><pre class="mb-0 p-2 bg-light border rounded small" style="max-height:140px;overflow:auto;">${escapeHtml(qd.code || '')}</pre>`;
-                          } else if (qd?.inputs && typeof qd.inputs === 'object') {
-                            ansText = Object.entries(qd.inputs).map(([bk, bv]) => {
-                              const ok = qd.results ? qd.results[bk] : null;
-                              const badge = ok === true ? 'text-success' : (ok === false ? 'text-danger' : 'text-muted');
-                              return `<div><span class="fw-semibold">${escapeHtml(bk)}:</span> <code class="${badge}">${escapeHtml(bv)}</code></div>`;
-                            }).join('') || '<span class="text-muted">No input</span>';
-                          } else {
-                            ansText = '<span class="text-muted">—</span>';
-                          }
-                          return `<tr>
-                            <td class="fw-semibold text-uppercase">${escapeHtml(qid)}</td>
-                            <td>${qScore}</td>
-                            <td>${qAtt}</td>
-                            <td>${ansText}</td>
-                          </tr>`;
-                        }).join('')}
-                      </tbody>
-                    </table></div>`
-                  : '<div class="text-muted small">No answer details recorded yet.</div>';
-
+                const displayName = (a.full_name || '').trim() ? `${a.full_name} (${a.username})` : a.username;
+                const reviewUrl = examPath ? `${examPath}?reviewAttemptId=${a.id}` : '';
                 return `
                 <tr>
-                  <td><div class="fw-medium">${escapeHtml(a.username)}</div><div class="small text-muted">${escapeHtml(a.email)}</div></td>
+                  <td><div class="fw-medium">${escapeHtml(displayName)}</div><div class="small text-muted">${escapeHtml(a.email)}</div></td>
                   <td><span class="badge ${a.status === 'submitted' ? 'bg-success' : 'bg-warning text-dark'}">${escapeHtml(a.status)}</span></td>
                   <td>${a.attempt_number}</td>
-                  <td><strong>${a.status === 'submitted' ? `${a.score} / ${a.max_score}` : '—'}</strong></td>
+                  <td><strong>${a.score} / ${a.max_score}</strong></td>
                   <td class="small text-muted">${a.started_at_ms ? new Date(a.started_at_ms).toLocaleString() : '—'}</td>
                   <td class="small text-muted">${a.submitted_at_ms ? new Date(a.submitted_at_ms).toLocaleString() : '—'}</td>
                   <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-outline-primary btn-sm me-1" data-toggle-detail-uid="${a.user_id}">Details</button>
-                    <button type="button" class="btn btn-outline-danger btn-sm" data-reset-uid="${a.user_id}">Reset</button>
+                    ${reviewUrl ? `<a href="${reviewUrl}" target="_blank" class="btn btn-outline-primary btn-sm me-1">View Exam</a>` : ''}
+                    <button type="button" class="btn btn-outline-warning btn-sm me-1" data-reset-uid="${a.user_id}">Reset</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-del-attempt-id="${a.id}">Delete</button>
                   </td>
-                </tr>
-                <tr id="attempt-detail-${a.user_id}" class="d-none bg-light">
-                  <td colspan="7" class="p-3">${detailHtml}</td>
                 </tr>
                 `;
               }).join('')}
@@ -912,7 +934,38 @@ async function openAttemptsModal(contentId) {
           </table>
         </div>
       `;
-      }
+
+      const historyHtml = !history.length
+        ? ''
+        : `
+        <h6 class="fw-semibold mb-2">Submission History (Preserved After Reset)</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Score</th><th>Recorded At</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+              ${history.map(h => {
+                const displayName = (h.full_name || '').trim() ? `${h.full_name} (${h.username})` : h.username;
+                const reviewUrl = examPath ? `${examPath}?reviewSubmissionId=${h.id}` : '';
+                return `
+                <tr>
+                  <td><div class="fw-medium">${escapeHtml(displayName)}</div><div class="small text-muted">${escapeHtml(h.email)}</div></td>
+                  <td><strong>${h.score} / ${h.max_score}</strong></td>
+                  <td class="small text-muted">${h.created_at ? new Date(h.created_at + 'Z').toLocaleString() : '—'}</td>
+                  <td class="text-end text-nowrap">
+                    ${reviewUrl ? `<a href="${reviewUrl}" target="_blank" class="btn btn-outline-primary btn-sm me-1">View Exam</a>` : ''}
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-del-sub-id="${h.id}">Delete</button>
+                  </td>
+                </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      bodyEl.innerHTML = policyBar + activeHtml + historyHtml;
 
       document.getElementById('modal-exam-mode')?.addEventListener('change', async (ev) => {
         const curItem = contentsMap.get(contentId);
@@ -938,19 +991,29 @@ async function openAttemptsModal(contentId) {
         await refresh();
       });
 
-      bodyEl.querySelectorAll('[data-toggle-detail-uid]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const row = document.getElementById('attempt-detail-' + btn.dataset.toggleDetailUid);
-          if (row) row.classList.toggle('d-none');
-        });
-      });
       bodyEl.querySelectorAll('[data-reset-uid]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const uid = Number(btn.dataset.resetUid);
-          if (!confirm('Reset this student\'s attempt so they can retake the exam?')) return;
+          if (!confirm('Reset this student\'s attempt? Their previous submission will be preserved in Submission History.')) return;
           const sendPopup = Boolean(document.getElementById('reset-ch-popup')?.checked);
           const sendEmail = Boolean(document.getElementById('reset-ch-email')?.checked);
           await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_user', contentId, userId: uid, sendPopup, sendEmail } });
+          await refresh();
+        });
+      });
+      bodyEl.querySelectorAll('[data-del-attempt-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const attemptId = Number(btn.dataset.delAttemptId);
+          if (!confirm('Permanently delete this active attempt record?')) return;
+          await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'delete_attempt', contentId, attemptId } });
+          await refresh();
+        });
+      });
+      bodyEl.querySelectorAll('[data-del-sub-id]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const submissionId = Number(btn.dataset.delSubId);
+          if (!confirm('Permanently delete this historical submission record?')) return;
+          await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'delete_submission', contentId, submissionId } });
           await refresh();
         });
       });

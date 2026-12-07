@@ -32,6 +32,46 @@ export async function onRequestGet({ request, env, data }) {
   const meta = parseContentMeta(content.body_json);
   const policy = getExamPolicy(meta);
 
+  // Instructor review mode: allow admin to inspect any student's active attempt or historical submission in the exam UI
+  const reviewAttemptId = Number(url.searchParams.get('reviewAttemptId') || 0);
+  const reviewSubmissionId = Number(url.searchParams.get('reviewSubmissionId') || 0);
+  if (user.role === 'admin' && (reviewAttemptId || reviewSubmissionId)) {
+    let rev = null;
+    if (reviewAttemptId) {
+      rev = await env.DB.prepare(`
+        SELECT ea.score, ea.max_score, ea.answer_json, ea.started_at_ms, ea.submitted_at_ms, u.username, u.full_name
+        FROM exam_attempts ea JOIN users u ON u.id = ea.user_id
+        WHERE ea.id = ? AND ea.content_id = ?
+      `).bind(reviewAttemptId, content.id).first();
+    } else {
+      rev = await env.DB.prepare(`
+        SELECT s.score, s.max_score, s.answer_json, s.created_at, u.username, u.full_name
+        FROM submissions s JOIN users u ON u.id = s.user_id
+        WHERE s.id = ? AND s.content_id = ?
+      `).bind(reviewSubmissionId, content.id).first();
+    }
+    if (!rev) {
+      return Response.json({ error: 'Review record not found.' }, { status: 404 });
+    }
+    return Response.json({
+      user: { id: user.id, username: user.username, full_name: user.full_name || '', email: user.email, role: user.role },
+      contentId: content.id,
+      policy: { examMode: 'single_attempt', answersReleased: true, allowPause: false, reviewMode: true },
+      retractAt: meta.retract_at || null,
+      reviewAttempt: {
+        studentName: (rev.full_name || '').trim() || rev.username || 'Student',
+        score: rev.score,
+        maxScore: rev.max_score,
+        answerJson: rev.answer_json || '{}',
+        startedAtMs: rev.started_at_ms || null,
+        submittedAtMs: rev.submitted_at_ms || null,
+        createdAt: rev.created_at || null,
+      },
+      attempt: null,
+      serverNowMs: Date.now(),
+    });
+  }
+
   await expireOverdueAttempts(env.DB, { contentId: content.id, userId: user.id });
 
   const row = await env.DB.prepare(

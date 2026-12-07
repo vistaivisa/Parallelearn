@@ -98,7 +98,8 @@
               <tr>
                 <th style="width:56px;">ID</th>
                 <th>Username / Email</th>
-                <th style="min-width:190px;">Real Name</th>
+                <th style="min-width:170px;">Real Name</th>
+                <th style="min-width:170px;">Tags (comma-separated)</th>
                 <th>Role</th>
                 <th>Status</th>
                 <th class="text-end">Actions</th>
@@ -153,6 +154,10 @@
             <input type="text" class="form-control form-control-sm" name="full_name" placeholder="e.g. Zhang San" />
           </div>
           <div class="mb-2">
+            <label class="form-label small fw-semibold">Tags</label>
+            <input type="text" class="form-control form-control-sm" name="tags" placeholder="e.g. 259-Sec101, Honors" />
+          </div>
+          <div class="mb-2">
             <label class="form-label small fw-semibold">Email</label>
             <input type="email" class="form-control form-control-sm" name="email" required />
           </div>
@@ -188,15 +193,23 @@
         </div>
         <div class="modal-body">
           <div class="mb-2">
-            <label class="form-label small fw-semibold">Recipients</label>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label class="form-label small fw-semibold mb-0">Recipients</label>
+              <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" id="btn-notify-quick-all">Quick: All Students</button>
+            </div>
             <select class="form-select form-select-sm" name="target" id="notify-target">
-              <option value="all">All Active Users</option>
-              <option value="user">Specific User</option>
+              <option value="all">All Active Students</option>
+              <option value="group">By Tag / Group</option>
+              <option value="selected">Select Individual Students</option>
             </select>
           </div>
-          <div class="mb-2 d-none" id="notify-user-wrap">
-            <label class="form-label small fw-semibold">Select User</label>
-            <select class="form-select form-select-sm" name="userId" id="notify-user-id"></select>
+          <div class="mb-2 d-none" id="notify-group-wrap">
+            <label class="form-label small fw-semibold">Select Tag / Group</label>
+            <select class="form-select form-select-sm" name="groupTag" id="notify-group-tag"></select>
+          </div>
+          <div class="mb-2 d-none" id="notify-selected-wrap">
+            <label class="form-label small fw-semibold">Select Students</label>
+            <div id="notify-student-list" class="border rounded p-2 bg-light" style="max-height:150px;overflow:auto;"></div>
           </div>
           <div class="mb-2">
             <label class="form-label small fw-semibold">Delivery Channels</label>

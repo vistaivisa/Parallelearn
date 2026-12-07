@@ -11,8 +11,10 @@ export async function onRequestPost({ request, env }) {
   const title = (body.title || '').trim();
   const message = (body.message || '').trim();
   const href = (body.href || '').trim();
-  const target = body.target || 'all'; // 'all' | 'user' | 'content_audience'
+  const target = body.target || 'all'; // 'all' | 'group' | 'selected' | 'user' | 'content_audience'
   const userId = Number(body.userId || 0);
+  const userIds = Array.isArray(body.userIds) ? body.userIds.map(Number).filter(Boolean) : [];
+  const groupTag = (body.groupTag || '').trim().toLowerCase();
   const contentId = Number(body.contentId || 0);
   const sendPopup = body.sendPopup !== false;
   const sendEmail = Boolean(body.sendEmail);
@@ -25,7 +27,19 @@ export async function onRequestPost({ request, env }) {
   }
 
   let recipients = [];
-  if (target === 'user' && userId) {
+  if (target === 'selected' && userIds.length) {
+    const ph = userIds.map(() => '?').join(',');
+    const { results } = await env.DB.prepare(
+      `SELECT id, username, email FROM users WHERE id IN (${ph}) AND is_banned = 0`
+    ).bind(...userIds).all();
+    recipients = results || [];
+  } else if (target === 'group' && groupTag) {
+    const { results } = await env.DB.prepare('SELECT id, username, email, tags FROM users WHERE is_banned = 0').all();
+    recipients = (results || []).filter((u) => {
+      const tagList = String(u.tags || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+      return tagList.includes(groupTag);
+    });
+  } else if (target === 'user' && userId) {
     const u = await env.DB.prepare('SELECT id, username, email FROM users WHERE id = ? AND is_banned = 0').bind(userId).first();
     if (u) recipients = [u];
   } else if (target === 'content_audience' && contentId) {

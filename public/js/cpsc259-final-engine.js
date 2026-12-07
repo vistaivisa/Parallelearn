@@ -527,6 +527,7 @@
   }
 
   function saveLocalState() {
+    if (sessionInfo.reviewMode) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
@@ -534,7 +535,14 @@
 
   async function initSession() {
     try {
-      const res = await fetch('/api/exams/session?path=' + encodeURIComponent(location.pathname), {
+      const sp = new URLSearchParams(location.search);
+      const revAtt = sp.get('reviewAttemptId');
+      const revSub = sp.get('reviewSubmissionId');
+      let apiUrl = '/api/exams/session?path=' + encodeURIComponent(location.pathname);
+      if (revAtt) apiUrl += '&reviewAttemptId=' + encodeURIComponent(revAtt);
+      if (revSub) apiUrl += '&reviewSubmissionId=' + encodeURIComponent(revSub);
+
+      const res = await fetch(apiUrl, {
         credentials: 'same-origin',
         cache: 'no-store',
       });
@@ -547,7 +555,22 @@
         sessionInfo.attempt = data.attempt || null;
         if (data.serverNowMs) sessionInfo.serverOffsetMs = data.serverNowMs - Date.now();
 
-        if (sessionInfo.attempt) {
+        if (data.policy?.reviewMode && data.reviewAttempt) {
+          sessionInfo.reviewMode = true;
+          sessionInfo.reviewStudentName = data.reviewAttempt.studentName || 'Student';
+          let parsedQs = {};
+          try { parsedQs = JSON.parse(data.reviewAttempt.answerJson || '{}'); } catch {}
+          const base = defaultState();
+          state = {
+            ...base,
+            started: true,
+            finished: true,
+            startedAtMs: data.reviewAttempt.startedAtMs || null,
+            submittedAtMs: data.reviewAttempt.submittedAtMs || null,
+            view: 'overview',
+            qs: { ...base.qs, ...parsedQs },
+          };
+        } else if (sessionInfo.attempt) {
           if (sessionInfo.attempt.status === 'submitted') {
             state.started = true;
             state.finished = true;
@@ -828,6 +851,9 @@
   }
 
   function getDisplayName() {
+    if (sessionInfo.reviewMode && sessionInfo.reviewStudentName) {
+      return sessionInfo.reviewStudentName;
+    }
     const fn = (sessionInfo.user.full_name || '').trim();
     return fn || sessionInfo.user.username || 'Student';
   }
@@ -929,10 +955,12 @@
       <div class="overview-wrap">
         ${state.finished ? `
           <div class="alert-box ${ansReady ? 'success' : 'info'}">
-            <strong>Exam Submitted</strong> — Score: <strong>${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>.
-            ${ansReady
-              ? 'Answers and explanations are now available below.'
-              : 'Answers and explanations are currently withheld until released by your instructor.'}
+            <strong>${sessionInfo.reviewMode ? `Instructor Review Mode — ${esc(getDisplayName())}` : 'Exam Submitted'}</strong> — Score: <strong>${earned.toFixed(1).replace(/\.0$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>.
+            ${sessionInfo.reviewMode
+              ? 'Click any question below to inspect the student\'s full rendered exam responses and grading.'
+              : (ansReady
+                  ? 'Answers and explanations are now available below.'
+                  : 'Answers and explanations are currently withheld until released by your instructor.')}
           </div>
         ` : ''}
         <div class="pl-card">
