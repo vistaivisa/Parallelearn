@@ -320,6 +320,13 @@
             <div id="notify-student-list" class="border rounded p-2 bg-light" style="max-height:150px;overflow:auto;"></div>
           </div>
           <div class="mb-2">
+            <label class="form-label small fw-semibold">Message Type</label>
+            <select class="form-select form-select-sm" id="notify-type" name="messageType">
+              <option value="assessment" selected>Assignment / Grading Update (respects user settings)</option>
+              <option value="announcement">Announcement (always send, even if user opted out)</option>
+            </select>
+          </div>
+          <div class="mb-2">
             <label class="form-label small fw-semibold">Delivery Channels</label>
             <div class="d-flex gap-3">
               <div class="form-check">

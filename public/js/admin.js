@@ -603,6 +603,8 @@ document.getElementById('send-notify-form')?.addEventListener('submit', async e 
 
   const sendPopup = Boolean(document.getElementById('notify-ch-popup')?.checked);
   const sendEmail = Boolean(document.getElementById('notify-ch-email')?.checked);
+  const messageType = String(fd.get('messageType') || 'assessment');
+  const isAnnouncement = messageType === 'announcement';
   if (!sendPopup && !sendEmail) {
     alert('Please select at least one notification channel.');
     return;
@@ -617,6 +619,8 @@ document.getElementById('send-notify-form')?.addEventListener('submit', async e 
         target,
         groupTag,
         userIds,
+        messageType,
+        isAnnouncement,
         title: fd.get('title'),
         message: fd.get('message'),
         href: fd.get('href'),

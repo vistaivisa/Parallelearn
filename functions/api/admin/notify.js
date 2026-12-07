@@ -16,6 +16,7 @@ export async function onRequestPost({ request, env }) {
   const contentId = Number(body.contentId || 0);
   const sendPopup = body.sendPopup !== false;
   const sendEmail = Boolean(body.sendEmail);
+  const isAnnouncement = Boolean(body.isAnnouncement || body.messageType === 'announcement');
 
   if (!title || !message) {
     return Response.json({ error: 'Title and message are required.' }, { status: 400 });
@@ -79,16 +80,17 @@ export async function onRequestPost({ request, env }) {
       ? (/^https?:\/\//i.test(href) ? href : (href.startsWith('/') ? href : `/courses/${href.replace(/^\/+/, '')}`))
       : '/dashboard.html';
     const actionLabel = href ? 'You can review the assessment here' : 'You can view your courses here';
+    const emailTitle = isAnnouncement ? `[Announcement] ${title}` : title;
     const html = buildNotificationEmailHtml({
       origin,
-      title,
+      title: emailTitle,
       bodyText: message,
       actionUrl,
       actionLabel,
     });
     const results = await Promise.all(
-      recipients.map((u) => (u.email && u.email_notifications !== 0)
-        ? sendNotificationEmail(env, u.email, `[ParallelLearn] ${title}`, html)
+      recipients.map((u) => (u.email && (isAnnouncement || u.email_notifications !== 0))
+        ? sendNotificationEmail(env, u.email, `[ParallelLearn] ${emailTitle}`, html)
         : Promise.resolve(false))
     );
     emailCount = results.filter(Boolean).length;
