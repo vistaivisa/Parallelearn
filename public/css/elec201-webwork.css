@@ -86,6 +86,7 @@ body {
 .ww-progress-text {
   position: absolute;
   inset: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
