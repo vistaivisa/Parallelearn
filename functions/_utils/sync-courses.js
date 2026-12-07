@@ -19,16 +19,38 @@ export async function syncCoursesToDB(db) {
     const stmts = missing.map(f =>
       db.prepare(`
         INSERT INTO contents (author_id, title, description, body_json, visibility, status)
-        VALUES (?, ?, '', ?, 'private', 'draft')
+        SELECT ?, ?, '', ?, 'private', 'draft'
+        WHERE NOT EXISTS (
+          SELECT 1 FROM contents WHERE json_extract(body_json, '$.path') = ?
+        )
       `).bind(
         owner.id,
         f.title,
-        JSON.stringify({ course: f.course, path: f.path })
+        JSON.stringify({ course: f.course, path: f.path }),
+        f.path
       )
     );
 
     await db.batch(stmts);
   }
+
+  // Clean up any duplicate rows created by concurrent cold-start syncs
+  await db.prepare(`
+    DELETE FROM contents
+    WHERE json_extract(body_json, '$.path') IS NOT NULL
+      AND id NOT IN (
+        SELECT id FROM (
+          SELECT id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY json_extract(body_json, '$.path')
+                   ORDER BY CASE status WHEN 'published' THEN 0 WHEN 'testing' THEN 1 ELSE 2 END, id ASC
+                 ) AS rn
+          FROM contents
+          WHERE json_extract(body_json, '$.path') IS NOT NULL
+        )
+        WHERE rn = 1
+      )
+  `).run();
 
   hasSynced = true;
 }
