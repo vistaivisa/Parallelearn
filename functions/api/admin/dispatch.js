@@ -46,13 +46,15 @@ export async function onRequestPost({ request, env, data }) {
 
   const nextVisibility = audience === 'all' ? 'public' : 'shared';
   const notifyId = sendPopup ? Date.now().toString(36) : null;
-  const titles = [];
+  const items = [];
 
   for (const cid of contentIds) {
     const row = await env.DB.prepare('SELECT id, title, body_json FROM contents WHERE id = ?').bind(cid).first();
     if (!row) continue;
-    titles.push((row.title || '').split(' / ').pop());
+    const cleanTitle = (row.title || '').split(' / ').pop();
     const meta = parseContentMeta(row.body_json);
+    const course = (meta.course || '').trim();
+    items.push({ title: cleanTitle, course, label: course ? `[${course}] ${cleanTitle}` : cleanTitle });
     meta.release_at = releaseAt;
     meta.retract_at = retractAt;
     meta.exam_mode = examMode;
@@ -81,11 +83,19 @@ export async function onRequestPost({ request, env, data }) {
   }
 
   let emailCount = 0;
-  if (sendEmail && targetUsers.length && titles.length) {
-    const subj = titles.length === 1 ? `New Assessment Released: ${titles[0]}` : `${titles.length} New Assessments Released`;
-    const bodyTxt = titles.length === 1
-      ? `A new assessment (${titles[0]}) has been assigned to you on ParallelLearn.`
-      : `The following assessments have been assigned to you on ParallelLearn:\n${titles.map(t => '• ' + t).join('\n')}`;
+  if (sendEmail && targetUsers.length && items.length) {
+    const uniqueCourses = Array.from(new Set(items.map(i => i.course).filter(Boolean)));
+    const courseTag = uniqueCourses.length === 1 ? ` (${uniqueCourses[0]})` : '';
+    const subj = items.length === 1
+      ? `New Assessment Released: ${items[0].label}`
+      : `${items.length} New Assessments Released${courseTag}`;
+    const windowLines = [
+      releaseAt ? `Opens: ${releaseAt}` : '',
+      retractAt ? `Closes: ${retractAt}` : '',
+    ].filter(Boolean).join('\n');
+    const bodyTxt = items.length === 1
+      ? `${items[0].course ? `Course: ${items[0].course}\n` : ''}Assessment: ${items[0].title}${windowLines ? `\n${windowLines}` : ''}\n\nA new assessment has been assigned to you on ParallelLearn.`
+      : `The following assessments have been assigned to you on ParallelLearn:\n${items.map(i => '• ' + i.label).join('\n')}${windowLines ? `\n\n${windowLines}` : ''}`;
     const html = `
       <div style="font-family:sans-serif;max-width:520px;margin:auto;padding:20px;border:1px solid #dee2e6;border-radius:6px;">
         <h3 style="color:#212529;margin-top:0;">${escapeHtmlBasic(subj)}</h3>
@@ -100,7 +110,7 @@ export async function onRequestPost({ request, env, data }) {
 
   return Response.json({
     ok: true,
-    dispatchedCount: titles.length,
+    dispatchedCount: items.length,
     recipientCount: targetUsers.length,
     emailCount,
   });

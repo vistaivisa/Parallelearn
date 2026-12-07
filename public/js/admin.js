@@ -206,11 +206,22 @@ function ensureScheduleModal() {
         }));
       }
       if (emailChecked) {
-        const names = pendingBatchIds.map(id => (contentsMap.get(id)?.title || '').split(' / ').pop()).filter(Boolean);
-        const titleTxt = names.length === 1 ? `New Assessment Released: ${names[0]}` : `${names.length} New Assessments Released`;
-        const msgTxt = names.length === 1
-          ? `A new assessment (${names[0]}) has been published on ParallelLearn.`
-          : `The following assessments have been published:\n${names.map(n => '• ' + n).join('\n')}`;
+        const items = pendingBatchIds.map(id => {
+          const c = contentsMap.get(id);
+          if (!c) return null;
+          const t = (c.title || '').split(' / ').pop();
+          const m = parseMeta(c.body_json);
+          const course = (m.course && m.course !== 'General') ? m.course : '';
+          return { title: t, course, label: course ? `[${course}] ${t}` : t };
+        }).filter(Boolean);
+        const uniqueCourses = Array.from(new Set(items.map(i => i.course).filter(Boolean)));
+        const courseTag = uniqueCourses.length === 1 ? ` (${uniqueCourses[0]})` : '';
+        const titleTxt = items.length === 1
+          ? `New Assessment Released: ${items[0].label}`
+          : `${items.length} New Assessments Released${courseTag}`;
+        const msgTxt = items.length === 1
+          ? `${items[0].course ? `Course: ${items[0].course}\n` : ''}Assessment: ${items[0].title}\n\nA new assessment has been published on ParallelLearn.`
+          : `The following assessments have been published on ParallelLearn:\n${items.map(i => '• ' + i.label).join('\n')}`;
         await apiFetch('/api/admin/notify', {
           method: 'POST',
           body: {

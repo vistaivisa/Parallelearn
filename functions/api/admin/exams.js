@@ -51,7 +51,8 @@ export async function onRequestPost({ request, env }) {
 
   const contentRow = await env.DB.prepare('SELECT title, body_json FROM contents WHERE id = ?').bind(contentId).first();
   const meta = parseContentMeta(contentRow?.body_json);
-  const cleanTitle = (contentRow?.title || `Assessment #${contentId}`).split(' / ').pop();
+  const rawTitle = (contentRow?.title || `Assessment #${contentId}`).split(' / ').pop();
+  const cleanTitle = meta.course ? `[${meta.course}] ${rawTitle}` : rawTitle;
   const relHref = meta.path ? encodeURI(String(meta.path).replace(/^\/courses\//i, '')) : '';
 
   const sendPopup = body.sendPopup !== false;
