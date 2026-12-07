@@ -188,7 +188,7 @@
         sessionInfo.attempt = data.attempt || null;
         if (data.serverNowMs) sessionInfo.serverOffsetMs = data.serverNowMs - Date.now();
 
-        if (sessionInfo.attempt) {
+        if (!IS_PRACTICE && sessionInfo.attempt) {
           if (sessionInfo.attempt.status === 'submitted') {
             state.started = true;
             state.finished = true;
@@ -200,14 +200,28 @@
             state.startedAtMs = sessionInfo.attempt.startedAtMs;
           }
           saveLocalState();
-        } else if (sessionInfo.policy.examMode === 'single_attempt' && state.finished) {
+        } else if (!IS_PRACTICE && sessionInfo.policy.examMode === 'single_attempt' && state.finished) {
           state = defaultState();
           saveLocalState();
         }
       }
     } catch {}
+    if (!sessionInfo.online) {
+      try {
+        const me = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+        if (me.ok) {
+          const d = await me.json();
+          if (d && d.user) sessionInfo.user = d.user;
+          sessionInfo.online = true;
+        }
+      } catch {}
+    }
+    if (IS_PRACTICE) {
+      state.started = true;
+      state.finished = false;
+    }
     render();
-    startTicker();
+    if (!IS_PRACTICE) startTicker();
   }
 
   function startTicker() {
@@ -500,7 +514,7 @@
 
   function getDisplayName() {
     const fn = (sessionInfo.user.full_name || '').trim();
-    return fn || sessionInfo.user.username || 'Haodi Jiang';
+    return fn || sessionInfo.user.username || 'Student';
   }
 
   function getQuestionMeta(q) {
@@ -596,11 +610,28 @@
           <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="WeBWonK" src="${ASSET_PREFIX}vendor/webwork/webwork_logo.svg"></a>
         </div>
         <div class="institution-logo">
-          <span class="ww-pl-badge">Parallelearn</span>
+          <nav class="ww-pl-nav" aria-label="Parallelearn navigation">
+            <a href="${ASSET_PREFIX}dashboard.html">Dashboard</a>
+            <a href="${IS_PRACTICE ? '../' : ''}TopHat.html">Top Hat</a>
+            <a href="${IS_PRACTICE ? '../' : ''}Mock%20Final%201.html">Mock Final</a>
+          </nav>
         </div>
         <div class="login-status">
           ${IS_PRACTICE ? '' : `<span id="nav-timer" class="${timerCls}">${timerTxt}</span>`}
-          <span>Logged in as ${esc(getDisplayName())}.</span>
+          <span>Logged in as</span>
+          <div class="nav-user-wrap">
+            <button type="button" class="nav-user-btn" onclick="ELEC201Exam.toggleUserMenu(event)">
+              <span>${esc(getDisplayName())}</span>
+              <span class="nav-user-caret"></span>
+            </button>
+            <div id="nav-user-menu" class="nav-user-menu">
+              <a href="${ASSET_PREFIX}dashboard.html" class="nav-user-item">Dashboard</a>
+              ${sessionInfo.user.role === 'admin' ? `<a href="${ASSET_PREFIX}admin.html" class="nav-user-item">Admin Console</a>` : ''}
+              <a href="${ASSET_PREFIX}settings.html" class="nav-user-item">Settings</a>
+              <div class="nav-user-divider"></div>
+              <button type="button" class="nav-user-item" onclick="ELEC201Exam.logout()">Log out</button>
+            </div>
+          </div>
           ${IS_PRACTICE
             ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.resetPractice()">Reset</button>`
             : (!state.finished ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.finishExam()">Submit Exam</button>` : '')
@@ -950,13 +981,7 @@
     TOTAL_MAX_PTS = QUESTIONS.reduce((s, q) => s + (q.points || 0), 0);
     STORAGE_KEY = cfg.storageKey || 'pl_elec201_webwork_mock_1';
     state = loadLocalState();
-    if (IS_PRACTICE) {
-      state.started = true;
-      state.finished = false;
-      render();
-    } else {
-      initSession();
-    }
+    initSession();
   }
 
   document.addEventListener('click', () => {

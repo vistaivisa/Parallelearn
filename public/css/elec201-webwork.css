@@ -38,14 +38,23 @@ body {
   margin-right: 12px !important;
 }
 
-.ww-pl-badge {
+.ww-pl-nav {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.92);
-  font-size: 14px;
-  font-weight: 600;
-  margin-left: 14px;
+  gap: 14px;
+  margin-left: 16px;
+  font-size: 13.5px;
+}
+
+.ww-pl-nav a {
+  color: rgba(255, 255, 255, 0.88) !important;
+  text-decoration: none !important;
+  font-weight: 500;
+}
+
+.ww-pl-nav a:hover {
+  color: #ffffff !important;
+  text-decoration: underline !important;
 }
 
 .masthead .login-status {
@@ -54,6 +63,11 @@ body {
   gap: 10px;
   padding: 0 14px 0 0 !important;
   height: 70px;
+}
+
+.masthead .nav-user-menu {
+  z-index: 200;
+  text-align: left;
 }
 
 #site-navigation {
