@@ -583,7 +583,7 @@
     const incorrectCount = QUESTIONS.filter(q => state.qs[q.id]?.attempts > 0 && !isProblemCorrect(q, state.qs[q.id])).length;
     const okPct = Math.round((solvedCount / QUESTIONS.length) * 100);
     const badPct = Math.round((incorrectCount / QUESTIONS.length) * 100);
-    const barLabel = solvedCount === QUESTIONS.length ? '★Perfect★' : `${solvedCount}/${QUESTIONS.length}`;
+    const barLabel = solvedCount === QUESTIONS.length ? '★Perfect★' : '';
 
     return `
       <nav id="site-navigation" class="d-flex flex-column bg-light ${state.sidebarCollapsed ? 'toggle-width' : ''}" aria-label="main navigation">
