@@ -1,4 +1,4 @@
-import { ensureExamAttemptsTable, expireOverdueAttempts } from '../../_utils/exams.js';
+import { ensureExamAttemptsTable, ensureUserNotificationsTable, expireOverdueAttempts, parseContentMeta } from '../../_utils/exams.js';
 
 export async function onRequestGet({ request, env }) {
   await ensureExamAttemptsTable(env.DB);
@@ -25,6 +25,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   await ensureExamAttemptsTable(env.DB);
+  await ensureUserNotificationsTable(env.DB);
   const body = await request.json().catch(() => ({}));
   const action = body.action || '';
   const contentId = Number(body.contentId || 0);
@@ -34,17 +35,51 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ error: 'Missing contentId' }, { status: 400 });
   }
 
+  const contentRow = await env.DB.prepare('SELECT title, body_json FROM contents WHERE id = ?').bind(contentId).first();
+  const meta = parseContentMeta(contentRow?.body_json);
+  const cleanTitle = (contentRow?.title || `Assessment #${contentId}`).split(' / ').pop();
+  const relHref = meta.path ? encodeURI(String(meta.path).replace(/^\/courses\//i, '')) : '';
+
   if (action === 'reset_user') {
     if (!userId) return Response.json({ error: 'Missing userId' }, { status: 400 });
-    await env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?')
-      .bind(contentId, userId).run();
-    return Response.json({ ok: true, message: 'Student attempt reset.' });
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?').bind(contentId, userId),
+      env.DB.prepare(
+        'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
+      ).bind(
+        userId,
+        contentId,
+        'Exam Attempt Reset',
+        `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
+        relHref
+      ),
+    ]);
+    return Response.json({ ok: true, message: 'Student attempt reset and notification sent.' });
   }
 
   if (action === 'reset_all') {
-    await env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ?')
-      .bind(contentId).run();
-    return Response.json({ ok: true, message: 'All attempts reset for this assessment.' });
+    const { results: affected } = await env.DB.prepare(
+      'SELECT DISTINCT user_id FROM exam_attempts WHERE content_id = ?'
+    ).bind(contentId).all();
+
+    const stmts = [
+      env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ?').bind(contentId),
+    ];
+    for (const row of (affected || [])) {
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
+        ).bind(
+          row.user_id,
+          contentId,
+          'Exam Attempt Reset',
+          `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
+          relHref
+        )
+      );
+    }
+    await env.DB.batch(stmts);
+    return Response.json({ ok: true, message: 'All attempts reset and notifications sent.' });
   }
 
   return Response.json({ error: 'Invalid action' }, { status: 400 });

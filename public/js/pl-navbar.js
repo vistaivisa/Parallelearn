@@ -371,59 +371,99 @@
         || pathLower.endsWith('/courseportal');
       if (!isPortal) return;
 
-      const res = await fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' });
-      if (!res.ok) return;
-      const manifest = await res.json();
-      const now = Date.now();
-      const newItems = [];
+      const [res, notifRes] = await Promise.all([
+        fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' }),
+        fetch('/api/user/notifications', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null),
+      ]);
 
-      for (const course of (manifest.courses || [])) {
-        for (const item of (course.items || [])) {
-          if (!item.notifyRelease || !item.notifyId) continue;
-          if (item.releaseAt && now < Date.parse(item.releaseAt)) continue;
-          if (item.retractAt && now >= Date.parse(item.retractAt)) continue;
-          const seenKey = `pl_notif_seen_${user.id}_${item.contentId || item.href}_${item.notifyId}`;
-          if (localStorage.getItem(seenKey) === '1') continue;
-          newItems.push({ ...item, courseLabel: item.course || course.label || course.id, seenKey });
+      const newItems = [];
+      if (res && res.ok) {
+        const manifest = await res.json();
+        const now = Date.now();
+        for (const course of (manifest.courses || [])) {
+          for (const item of (course.items || [])) {
+            if (!item.notifyRelease || !item.notifyId) continue;
+            if (item.releaseAt && now < Date.parse(item.releaseAt)) continue;
+            if (item.retractAt && now >= Date.parse(item.retractAt)) continue;
+            const seenKey = `pl_notif_seen_${user.id}_${item.contentId || item.href}_${item.notifyId}`;
+            if (localStorage.getItem(seenKey) === '1') continue;
+            newItems.push({
+              title: `${item.course || course.label || course.id} — ${item.title}`,
+              subtitle: 'New assessment released',
+              href: '/courses/' + item.href,
+              seenKey,
+            });
+          }
+        }
+      }
+
+      const userNotifIds = [];
+      if (notifRes && notifRes.ok) {
+        const nd = await notifRes.json().catch(() => ({}));
+        for (const n of (nd.notifications || [])) {
+          userNotifIds.push(n.id);
+          newItems.push({
+            title: n.title || 'Notification',
+            subtitle: n.message || '',
+            href: n.href ? '/courses/' + n.href : '',
+            notifId: n.id,
+          });
         }
       }
 
       if (!newItems.length) return;
 
+      const markAllSeen = () => {
+        for (const x of newItems) {
+          if (x.seenKey) localStorage.setItem(x.seenKey, '1');
+        }
+        if (userNotifIds.length) {
+          fetch('/api/user/notifications', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ids: userNotifIds }),
+          }).catch(() => {});
+        }
+      };
+
       const overlay = document.createElement('div');
       overlay.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;';
       const card = document.createElement('div');
-      card.style.cssText = 'background:#fff;border-radius:8px;max-width:480px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,0.22);overflow:hidden;font-family:system-ui,-apple-system,sans-serif;';
+      card.style.cssText = 'background:#fff;border-radius:8px;max-width:500px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,0.22);overflow:hidden;font-family:system-ui,-apple-system,sans-serif;';
 
       const header = document.createElement('div');
       header.style.cssText = 'background:#0d6efd;color:#fff;padding:12px 18px;font-weight:600;font-size:16px;';
-      header.textContent = 'New Assessment Released';
+      header.textContent = 'Notifications';
 
       const body = document.createElement('div');
       body.style.cssText = 'padding:16px 18px;color:#212529;font-size:14.5px;';
-      const intro = document.createElement('p');
-      intro.style.margin = '0 0 10px 0';
-      intro.textContent = newItems.length === 1
-        ? `A new assessment has just been released: ${newItems[0].courseLabel} — ${newItems[0].title}`
-        : `${newItems.length} new assessments have just been released:`;
-      body.appendChild(intro);
 
       const list = document.createElement('div');
-      list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto;';
+      list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;';
       for (const it of newItems) {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;';
-        const lbl = document.createElement('span');
+        row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;';
+        const textWrap = document.createElement('div');
+        const lbl = document.createElement('div');
         lbl.style.fontWeight = '600';
-        lbl.textContent = `${it.courseLabel} — ${it.title}`;
-        const a = document.createElement('a');
-        a.href = '/courses/' + it.href;
-        a.textContent = 'Open';
-        a.style.cssText = 'color:#0d6efd;font-weight:600;text-decoration:none;white-space:nowrap;';
-        a.addEventListener('click', () => {
-          for (const x of newItems) localStorage.setItem(x.seenKey, '1');
-        });
-        row.append(lbl, a);
+        lbl.textContent = it.title;
+        textWrap.appendChild(lbl);
+        if (it.subtitle) {
+          const sub = document.createElement('div');
+          sub.style.cssText = 'font-size:13px;color:#475569;margin-top:2px;';
+          sub.textContent = it.subtitle;
+          textWrap.appendChild(sub);
+        }
+        row.appendChild(textWrap);
+        if (it.href) {
+          const a = document.createElement('a');
+          a.href = it.href;
+          a.textContent = 'Open';
+          a.style.cssText = 'color:#0d6efd;font-weight:600;text-decoration:none;white-space:nowrap;';
+          a.addEventListener('click', markAllSeen);
+          row.appendChild(a);
+        }
         list.appendChild(row);
       }
       body.appendChild(list);
@@ -435,7 +475,7 @@
       btn.textContent = 'Got it';
       btn.style.cssText = 'background:#0d6efd;color:#fff;border:none;border-radius:5px;padding:7px 16px;font-size:14px;font-weight:500;cursor:pointer;';
       btn.addEventListener('click', () => {
-        for (const x of newItems) localStorage.setItem(x.seenKey, '1');
+        markAllSeen();
         overlay.remove();
       });
       footer.appendChild(btn);

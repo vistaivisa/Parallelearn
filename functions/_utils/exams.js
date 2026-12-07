@@ -1,6 +1,26 @@
 import { canReadContent } from './rbac.js';
 
 let examTableReady = false;
+let notifTableReady = false;
+
+export async function ensureUserNotificationsTable(db) {
+  if (notifTableReady) return;
+  await db.prepare(`
+    CREATE TABLE IF NOT EXISTS user_notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      content_id INTEGER,
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      href TEXT DEFAULT '',
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `).run();
+  await db.prepare('CREATE INDEX IF NOT EXISTS idx_un_user_read ON user_notifications(user_id, is_read)').run();
+  notifTableReady = true;
+}
 
 export async function ensureExamAttemptsTable(db) {
   if (examTableReady) return;
