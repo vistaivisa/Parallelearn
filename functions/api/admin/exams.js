@@ -41,22 +41,30 @@ export async function onRequestPost({ request, env }) {
   const cleanTitle = (contentRow?.title || `Assessment #${contentId}`).split(' / ').pop();
   const relHref = meta.path ? encodeURI(String(meta.path).replace(/^\/courses\//i, '')) : '';
 
+  const sendPopup = body.sendPopup !== false;
+  const sendEmail = body.sendEmail !== false;
+
   if (action === 'reset_user') {
     if (!userId) return Response.json({ error: 'Missing userId' }, { status: 400 });
     const stu = await env.DB.prepare('SELECT email, username FROM users WHERE id = ?').bind(userId).first();
-    await env.DB.batch([
+    const stmts = [
       env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?').bind(contentId, userId),
-      env.DB.prepare(
-        'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
-      ).bind(
-        userId,
-        contentId,
-        'Exam Attempt Reset',
-        `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
-        relHref
-      ),
-    ]);
-    if (stu?.email) {
+    ];
+    if (sendPopup) {
+      stmts.push(
+        env.DB.prepare(
+          'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
+        ).bind(
+          userId,
+          contentId,
+          'Exam Attempt Reset',
+          `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
+          relHref
+        )
+      );
+    }
+    await env.DB.batch(stmts);
+    if (sendEmail && stu?.email) {
       await sendNotificationEmail(
         env,
         stu.email,
@@ -64,7 +72,7 @@ export async function onRequestPost({ request, env }) {
         `<p>Hi ${stu.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
       );
     }
-    return Response.json({ ok: true, message: 'Student attempt reset and notification sent.' });
+    return Response.json({ ok: true, message: 'Student attempt reset.' });
   }
 
   if (action === 'reset_all') {
@@ -75,31 +83,35 @@ export async function onRequestPost({ request, env }) {
     const stmts = [
       env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ?').bind(contentId),
     ];
-    for (const row of (affected || [])) {
-      stmts.push(
-        env.DB.prepare(
-          'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
-        ).bind(
-          row.user_id,
-          contentId,
-          'Exam Attempt Reset',
-          `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
-          relHref
-        )
-      );
-    }
-    await env.DB.batch(stmts);
-    for (const row of (affected || [])) {
-      if (row.email) {
-        await sendNotificationEmail(
-          env,
-          row.email,
-          `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
-          `<p>Hi ${row.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+    if (sendPopup) {
+      for (const row of (affected || [])) {
+        stmts.push(
+          env.DB.prepare(
+            'INSERT INTO user_notifications (user_id, content_id, title, message, href) VALUES (?, ?, ?, ?, ?)'
+          ).bind(
+            row.user_id,
+            contentId,
+            'Exam Attempt Reset',
+            `Your attempt for "${cleanTitle}" has been reset by your instructor. You can now retake it.`,
+            relHref
+          )
         );
       }
     }
-    return Response.json({ ok: true, message: 'All attempts reset and notifications sent.' });
+    await env.DB.batch(stmts);
+    if (sendEmail) {
+      await Promise.all(
+        (affected || []).map((row) => row.email
+          ? sendNotificationEmail(
+              env,
+              row.email,
+              `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
+              `<p>Hi ${row.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+            )
+          : Promise.resolve(false))
+      );
+    }
+    return Response.json({ ok: true, message: 'All attempts reset.' });
   }
 
   return Response.json({ error: 'Invalid action' }, { status: 400 });

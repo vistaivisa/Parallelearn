@@ -115,11 +115,19 @@ function ensureScheduleModal() {
               <input type="datetime-local" id="sched-retract-at" class="form-control form-control-sm d-none" />
             </div>
 
-            <div class="form-check mt-3 pt-2 border-top">
-              <input class="form-check-input" type="checkbox" id="sched-notify-release">
-              <label class="form-check-label small fw-semibold" for="sched-notify-release">
-                Notify students on login (New assessment popup)
-              </label>
+            <div class="mt-3 pt-2 border-top d-flex flex-column gap-1">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="sched-notify-release">
+                <label class="form-check-label small fw-semibold" for="sched-notify-release">
+                  Notify students via in-app popup
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="sched-notify-email">
+                <label class="form-check-label small fw-semibold" for="sched-notify-email">
+                  Send release email notification now
+                </label>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -167,6 +175,7 @@ function ensureScheduleModal() {
     }
 
     const notifyChecked = Boolean(document.getElementById('sched-notify-release')?.checked);
+    const emailChecked = Boolean(document.getElementById('sched-notify-email')?.checked);
     const notifyId = notifyChecked ? Date.now().toString(36) : null;
 
     const submitBtn = document.getElementById('btn-sched-submit');
@@ -195,6 +204,24 @@ function ensureScheduleModal() {
             },
           });
         }));
+      }
+      if (emailChecked) {
+        const names = pendingBatchIds.map(id => (contentsMap.get(id)?.title || '').split(' / ').pop()).filter(Boolean);
+        const titleTxt = names.length === 1 ? `New Assessment Released: ${names[0]}` : `${names.length} New Assessments Released`;
+        const msgTxt = names.length === 1
+          ? `A new assessment (${names[0]}) has been published on ParallelLearn.`
+          : `The following assessments have been published:\n${names.map(n => '• ' + n).join('\n')}`;
+        await apiFetch('/api/admin/notify', {
+          method: 'POST',
+          body: {
+            target: pendingBatchIds.length === 1 ? 'content_audience' : 'all',
+            contentId: pendingBatchIds.length === 1 ? pendingBatchIds[0] : 0,
+            title: titleTxt,
+            message: msgTxt,
+            sendPopup: false,
+            sendEmail: true,
+          },
+        }).catch(() => {});
       }
       scheduleModal.hide();
       selectedIds.clear();
@@ -249,6 +276,8 @@ function openScheduleModal(cids, label) {
 
   const notifyCb = document.getElementById('sched-notify-release');
   if (notifyCb) notifyCb.checked = Boolean(meta.notify_release);
+  const emailCb = document.getElementById('sched-notify-email');
+  if (emailCb) emailCb.checked = false;
 
   scheduleModal.show();
 }
@@ -314,10 +343,17 @@ async function init() {
   }
 }
 
+let cachedUsers = [];
 async function loadUsers() {
   const { users, allowRegistration } = await apiFetch('/api/admin/users');
+  cachedUsers = users || [];
   const regToggle = document.getElementById('toggle-allow-reg');
   if (regToggle) regToggle.checked = allowRegistration !== false;
+
+  const userSel = document.getElementById('notify-user-id');
+  if (userSel) {
+    userSel.innerHTML = cachedUsers.map(u => `<option value="${u.id}">${escapeHtml(u.full_name ? `${u.full_name} (${u.username})` : u.username)} — ${escapeHtml(u.email)}</option>`).join('');
+  }
 
   document.getElementById('admin-user-list').innerHTML = users.map(u => `
     <tr>
@@ -371,6 +407,53 @@ document.getElementById('add-user-form')?.addEventListener('submit', async e => 
     await loadUsers();
   } catch (err) {
     alert(err.message);
+  }
+});
+
+let notifyModal = null;
+document.getElementById('btn-open-notify')?.addEventListener('click', () => {
+  if (!notifyModal) notifyModal = new bootstrap.Modal(document.getElementById('sendNotifyModal'));
+  document.getElementById('send-notify-form')?.reset();
+  document.getElementById('notify-user-wrap')?.classList.add('d-none');
+  notifyModal.show();
+});
+
+document.getElementById('notify-target')?.addEventListener('change', e => {
+  document.getElementById('notify-user-wrap')?.classList.toggle('d-none', e.target.value !== 'user');
+});
+
+document.getElementById('send-notify-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const sendPopup = Boolean(document.getElementById('notify-ch-popup')?.checked);
+  const sendEmail = Boolean(document.getElementById('notify-ch-email')?.checked);
+  if (!sendPopup && !sendEmail) {
+    alert('Please select at least one notification channel.');
+    return;
+  }
+  const btn = document.getElementById('btn-send-notify-submit');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  try {
+    const res = await apiFetch('/api/admin/notify', {
+      method: 'POST',
+      body: {
+        target: fd.get('target'),
+        userId: Number(fd.get('userId') || 0),
+        title: fd.get('title'),
+        message: fd.get('message'),
+        href: fd.get('href'),
+        sendPopup,
+        sendEmail,
+      },
+    });
+    notifyModal?.hide();
+    alert(`Sent! Popup: ${res.popupCount}, Email: ${res.emailCount}`);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send';
   }
 });
 
@@ -739,10 +822,17 @@ async function openAttemptsModal(contentId) {
               <option value="single_attempt" ${curMode === 'single_attempt' ? 'selected' : ''}>Single Attempt (1x)</option>
             </select>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <span class="small fw-semibold">Solutions:</span>
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="form-check form-check-inline mb-0 small">
+              <input class="form-check-input" type="checkbox" id="reset-ch-popup" checked />
+              <label class="form-check-label" for="reset-ch-popup">Popup on Reset</label>
+            </div>
+            <div class="form-check form-check-inline mb-0 small">
+              <input class="form-check-input" type="checkbox" id="reset-ch-email" checked />
+              <label class="form-check-label" for="reset-ch-email">Email on Reset</label>
+            </div>
             <button type="button" id="modal-toggle-ans" class="btn btn-sm ${curAns ? 'btn-success' : 'btn-warning'}">
-              ${curAns ? 'Released (Click to Hold)' : 'Held (Click to Release)'}
+              ${curAns ? 'Answers: Open' : 'Answers: Held'}
             </button>
           </div>
         </div>
@@ -858,7 +948,9 @@ async function openAttemptsModal(contentId) {
         btn.addEventListener('click', async () => {
           const uid = Number(btn.dataset.resetUid);
           if (!confirm('Reset this student\'s attempt so they can retake the exam?')) return;
-          await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_user', contentId, userId: uid } });
+          const sendPopup = Boolean(document.getElementById('reset-ch-popup')?.checked);
+          const sendEmail = Boolean(document.getElementById('reset-ch-email')?.checked);
+          await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_user', contentId, userId: uid, sendPopup, sendEmail } });
           await refresh();
         });
       });
@@ -870,7 +962,9 @@ async function openAttemptsModal(contentId) {
   const resetAllBtn = document.getElementById('btn-reset-all-attempts');
   resetAllBtn.onclick = async () => {
     if (!confirm('Reset ALL students\' attempts for this assessment?')) return;
-    await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_all', contentId } });
+    const sendPopup = Boolean(document.getElementById('reset-ch-popup')?.checked);
+    const sendEmail = Boolean(document.getElementById('reset-ch-email')?.checked);
+    await apiFetch('/api/admin/exams', { method: 'POST', body: { action: 'reset_all', contentId, sendPopup, sendEmail } });
     await refresh();
   };
 
