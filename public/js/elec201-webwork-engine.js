@@ -619,7 +619,7 @@
                 const partial = isProblemPartial(q, st);
                 let mark = '';
                 if (ok) mark = '<span class="ww-mark-ok">✓</span>';
-                else if (partial) mark = '<span class="ww-mark-partial">½</span>';
+                else if (partial) mark = '<span class="ww-mark-partial">⍻</span>';
                 else if (st.attempts > 0) mark = '<span class="ww-mark-bad">✗</span>';
                 return `
                   <li class="nav-item">
