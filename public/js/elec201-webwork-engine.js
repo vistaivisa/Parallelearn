@@ -14,6 +14,9 @@
   let DURATION_MS = 150 * 60 * 1000;
   let TOTAL_MAX_PTS = 0;
   let STORAGE_KEY = 'pl_elec201_webwork_mock_1';
+  let IS_PRACTICE = false;
+  let ASSET_PREFIX = '../../';
+  let SET_CODE = 'FINAL_EXAM';
 
   const sessionInfo = {
     online: false,
@@ -61,6 +64,23 @@
     return Number(num.toPrecision(sig)).toString();
   }
 
+  function gradeBlank(blank, rawInput) {
+    if (blank.options && blank.options.length) {
+      const val = String(rawInput ?? '').trim();
+      if (!val) {
+        return { entered: '', preview: '—', correct: false, msg: 'No option selected.' };
+      }
+      const isOk = val === String(blank.ans).trim();
+      return {
+        entered: val,
+        preview: val,
+        correct: isOk,
+        msg: isOk ? '' : 'Incorrect selection.'
+      };
+    }
+    return gradeNumericBlank(blank, rawInput);
+  }
+
   function gradeNumericBlank(blank, rawInput) {
     const parsed = parseStrictNumeric(rawInput);
     if (!parsed.ok) {
@@ -101,7 +121,8 @@
         inputs: {},
         results: null,
         summaryRows: null,
-        isPreview: false
+        isPreview: false,
+        showSol: false
       };
     }
     return {
@@ -261,7 +282,7 @@
     const summaryRows = [];
     let correctCount = 0;
     for (const b of q.blanks) {
-      const res = gradeNumericBlank(b, st.inputs[b.key]);
+      const res = gradeBlank(b, st.inputs[b.key]);
       results[b.key] = res.correct;
       if (res.correct) correctCount++;
       summaryRows.push({
@@ -417,6 +438,16 @@
       collectInputs(qId);
       st.isPreview = true;
       st.summaryRows = q.blanks.map(b => {
+        if (b.options && b.options.length) {
+          const v = String(st.inputs[b.key] ?? '').trim();
+          return {
+            label: b.shortLabel || b.label,
+            entered: v || '—',
+            preview: v || '—',
+            correct: null,
+            msg: v ? 'Preview only (no attempt used).' : 'No option selected.'
+          };
+        }
         const parsed = parseStrictNumeric(st.inputs[b.key]);
         return {
           label: b.shortLabel || b.label,
@@ -426,6 +457,13 @@
           msg: parsed.ok ? 'Preview only (no attempt used).' : parsed.msg
         };
       });
+      saveLocalState();
+      render();
+    },
+    toggleSolution(qId) {
+      const st = state.qs[qId];
+      if (!st) return;
+      st.showSol = !st.showSol;
       saveLocalState();
       render();
     },
@@ -555,15 +593,21 @@
               <span class="visually-hidden">toggle sidebar</span>
             </span>
           </button>
-          <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="WeBWonK" src="../../vendor/webwork/webwork_logo.svg"></a>
+          <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="WeBWonK" src="${ASSET_PREFIX}vendor/webwork/webwork_logo.svg"></a>
         </div>
         <div class="institution-logo">
-          <span class="ww-pl-badge">Parallelearn · ELEC 201 Final</span>
+          <span class="ww-pl-badge">${esc(cfg.badgeTitle || 'Parallelearn · ELEC 201 Final')}</span>
         </div>
         <div class="login-status">
-          <span id="nav-timer" class="${timerCls}" title="2.5-hour exam timer cannot be paused">${timerTxt}</span>
+          ${IS_PRACTICE
+            ? `<span class="timer-pill done" title="Untimed practice mode">Untimed Practice</span>`
+            : `<span id="nav-timer" class="${timerCls}" title="2.5-hour exam timer cannot be paused">${timerTxt}</span>`
+          }
           <span>Logged in as ${esc(getDisplayName())}.</span>
-          ${!state.finished ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.finishExam()">Submit Exam</button>` : ''}
+          ${IS_PRACTICE
+            ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.resetPractice()">Reset</button>`
+            : (!state.finished ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.finishExam()">Submit Exam</button>` : '')
+          }
         </div>
       </div>
     `;
@@ -586,11 +630,12 @@
       <nav id="site-navigation" class="d-flex flex-column bg-light ${state.sidebarCollapsed ? 'toggle-width' : ''}" aria-label="main navigation">
         <div id="site-links">
           <ul class="nav flex-column">
-            <li class="list-group-item nav-item"><a class="nav-link" href="../../dashboard.html">Parallelearn Home</a></li>
+            <li class="list-group-item nav-item"><a class="nav-link" href="${ASSET_PREFIX}dashboard.html">Parallelearn Home</a></li>
+            ${cfg.portalHref ? `<li class="list-group-item nav-item"><a class="nav-link" href="${esc(cfg.portalHref)}">Topic Portal</a></li>` : ''}
             <li class="list-group-item nav-item"><a class="nav-link" href="#" onclick="ELEC201Exam.goOverview();return false;">Assignments</a></li>
             <li class="list-group-item nav-item">
               <ul class="nav flex-column">
-                <li class="list-group-item nav-item"><a class="nav-link ${state.view === 'overview' ? 'active' : ''}" href="#" onclick="ELEC201Exam.goOverview();return false;">FINAL_EXAM</a></li>
+                <li class="list-group-item nav-item"><a class="nav-link ${state.view === 'overview' ? 'active' : ''}" href="#" onclick="ELEC201Exam.goOverview();return false;">${esc(SET_CODE)}</a></li>
                 ${state.view === 'question' ? `
                 <li class="list-group-item nav-item">
                   <ul class="nav flex-column">
@@ -599,7 +644,7 @@
                 </li>` : ''}
               </ul>
             </li>
-            <li class="list-group-item nav-item"><a class="nav-link" href="../../settings.html">Account Settings</a></li>
+            <li class="list-group-item nav-item"><a class="nav-link" href="${ASSET_PREFIX}settings.html">Account Settings</a></li>
             <li class="list-group-item nav-item"><a class="nav-link" href="#" onclick="ELEC201Exam.goOverview();return false;">Grades</a></li>
           </ul>
         </div>
@@ -645,7 +690,7 @@
             <ol class="breadcrumb">
               <li class="breadcrumb-item"><a href="#" onclick="ELEC201Exam.goOverview();return false;">WeBWorK</a></li>
               <li class="breadcrumb-item"><a href="#" onclick="ELEC201Exam.goOverview();return false;">2026W1 V ELEC V 201 101 2026W1</a></li>
-              <li class="breadcrumb-item"><a href="#" onclick="ELEC201Exam.goOverview();return false;">FINAL_EXAM</a></li>
+              <li class="breadcrumb-item"><a href="#" onclick="ELEC201Exam.goOverview();return false;">${esc(SET_CODE)}</a></li>
               <li class="breadcrumb-item active">${esc(label)}</li>
             </ol>
           </nav>
@@ -773,7 +818,7 @@
     const q = QUESTIONS[idx];
     const { st } = getQuestionMeta(q);
     const done = state.finished;
-    const ansReady = canShowAnswers();
+    const ansReady = IS_PRACTICE ? Boolean(st.showSol) : canShowAnswers();
 
     let problemBody = '';
     if (q.kind === 'placeholder') {
@@ -793,18 +838,24 @@
         const fbBtn = st.results
           ? `<button type="button" class="ww-feedback-btn btn btn-sm ${st.results[b.key] ? 'btn-success' : 'btn-danger'} ms-2"><i class="${st.results[b.key] ? 'correct' : 'incorrect'}"></i></button>`
           : '';
+        const inputHtml = (b.options && b.options.length)
+          ? `<select class="form-select form-select-sm d-inline-block w-auto ${cls}" data-bkey="${b.key}" ${done ? 'disabled' : ''}>
+               <option value="">-- Select --</option>
+               ${b.options.map(op => `<option value="${esc(op)}" ${val === op ? 'selected' : ''}>${esc(op)}</option>`).join('')}
+             </select>`
+          : `<div class="mv-container input-group d-inline-flex flex-nowrap w-auto">
+               <input type="text" class="codeshard ${cls}" data-bkey="${b.key}" value="${esc(val)}" size="10" aria-label="answer ${bi + 1}" spellcheck="false" autocomplete="off" ${done ? 'disabled' : ''} />
+               <button type="button" class="btn btn-sm btn-secondary codeshard-btn" aria-label="Numerical input" tabindex="-1"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="3" height="3"/><rect x="4.5" y="0" width="3" height="3"/><rect x="9" y="0" width="3" height="3"/><rect x="0" y="4.5" width="3" height="3"/><rect x="4.5" y="4.5" width="3" height="3"/><rect x="9" y="4.5" width="3" height="3"/><rect x="0" y="9" width="3" height="3"/><rect x="4.5" y="9" width="3" height="3"/><rect x="9" y="9" width="3" height="3"/></svg></button>
+             </div>`;
         return `
           <div class="ww-answer-line">
             <span>${b.label}</span>
             <div class="text-nowrap d-inline">
-              <div class="mv-container input-group d-inline-flex flex-nowrap w-auto">
-                <input type="text" class="codeshard ${cls}" data-bkey="${b.key}" value="${esc(val)}" size="10" aria-label="answer ${bi + 1}" spellcheck="false" autocomplete="off" ${done ? 'disabled' : ''} />
-                <button type="button" class="btn btn-sm btn-secondary codeshard-btn" aria-label="Numerical input" tabindex="-1"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="3" height="3"/><rect x="4.5" y="0" width="3" height="3"/><rect x="9" y="0" width="3" height="3"/><rect x="0" y="4.5" width="3" height="3"/><rect x="4.5" y="4.5" width="3" height="3"/><rect x="9" y="4.5" width="3" height="3"/><rect x="0" y="9" width="3" height="3"/><rect x="4.5" y="9" width="3" height="3"/><rect x="9" y="9" width="3" height="3"/></svg></button>
-              </div>
+              ${inputHtml}
               ${fbBtn}
             </div>
             <span>${esc(b.unit || '')}</span>
-            ${ansReady && (!st.results || !st.results[b.key]) ? `<span class="ms-2 text-success fw-semibold">Correct Answer: <code>${esc(b.ans)} ${esc(b.unit || '')}</code></span>` : ''}
+            ${ansReady ? `<span class="ms-2 text-success fw-semibold">Answer: <code>${esc(b.ans)} ${esc(b.unit || '')}</code></span>` : ''}
           </div>
         `;
       }).join('');
@@ -835,6 +886,7 @@
             <div class="submit-buttons-container col-12 my-2">
               <button type="button" class="btn btn-primary mb-1" onclick="ELEC201Exam.previewAnswers('${q.id}')" ${done ? 'disabled' : ''}>Preview My Answers</button>
               <button type="button" class="btn btn-primary mb-1" onclick="ELEC201Exam.submitAnswers('${q.id}')" ${done ? 'disabled' : ''}>Submit Answers</button>
+              ${IS_PRACTICE ? `<button type="button" class="btn ${st.showSol ? 'btn-secondary' : 'btn-outline-secondary'} mb-1" onclick="ELEC201Exam.toggleSolution('${q.id}')">${st.showSol ? 'Hide Answer / Solution' : 'Show Answer / Solution'}</button>` : ''}
             </div>
             <div id="score_summary" class="scoreSummary">
               <p>You have attempted this problem ${st.attempts} time${st.attempts === 1 ? '' : 's'}.<br>Your overall recorded score is ${Math.round((st.score / q.points) * 100)}% (${st.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pts).<br>You have unlimited attempts remaining.</p>
@@ -860,7 +912,7 @@
           <div class="row">
             <div class="col-12">
               <h1 id="page-title" class="page-title">
-                <span dir="ltr">FINAL_EXAM</span>: Problem ${idx + 1}<span class="problem-sub-header d-block">(${q.points} points)</span>
+                <span dir="ltr">${esc(SET_CODE)}</span>: Problem ${idx + 1}<span class="problem-sub-header d-block">(${q.points} points)</span>
               </h1>
             </div>
           </div>
@@ -894,12 +946,21 @@
       return;
     }
     QUESTIONS = cfg.questions || [];
+    IS_PRACTICE = cfg.mode === 'practice';
+    ASSET_PREFIX = cfg.assetPrefix || '../../';
+    SET_CODE = cfg.setCode || (IS_PRACTICE ? 'TOPHAT' : 'FINAL_EXAM');
     DURATION_MIN = cfg.durationMinutes || 150;
     DURATION_MS = DURATION_MIN * 60 * 1000;
     TOTAL_MAX_PTS = QUESTIONS.reduce((s, q) => s + (q.points || 0), 0);
     STORAGE_KEY = cfg.storageKey || 'pl_elec201_webwork_mock_1';
     state = loadLocalState();
-    initSession();
+    if (IS_PRACTICE) {
+      state.started = true;
+      state.finished = false;
+      render();
+    } else {
+      initSession();
+    }
   }
 
   document.addEventListener('click', () => {

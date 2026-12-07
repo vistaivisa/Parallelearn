@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELEC 201 Top Hat Practice Portal | Parallelearn</title>
+<style>
+:root {
+  --bs-primary: #003876;
+  --bs-dark: #212529;
+  --bs-body-color: #212529;
+  --bs-border-color: #dee2e6;
+  --bs-border-radius: 0.375rem;
+  --bs-secondary-bg: #e9ecef;
+  --bs-link-color: #0a58ca;
+  --bs-link-hover-color: #084298;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--bs-body-color);
+  background: #f8f9fa;
+}
+.app-container { flex-grow: 1; }
+.container { width: 100%; max-width: 980px; padding: 1.5rem .75rem 3rem; margin: 0 auto; }
+.search-wrap { margin-bottom: 1.25rem; }
+.form-control {
+  display: block; width: 100%; padding: .5rem .75rem; font: inherit;
+  border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius);
+  background: #fff;
+}
+.form-control:focus { outline: none; border-color: #86b7fe; box-shadow: 0 0 0 .25rem rgba(13,110,253,.2); }
+.card {
+  background: #fff; border: 1px solid rgba(0,0,0,.15); border-radius: var(--bs-border-radius);
+  margin-bottom: 1.5rem; overflow: hidden;
+}
+.card-header {
+  display: flex; align-items: center; padding: .65rem 1rem;
+  color: #fff; background-color: var(--bs-primary);
+}
+.card-header h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.card-header .item-count { margin-left: auto; font-size: .875rem; opacity: .9; }
+.table { width: 100%; margin: 0; border-collapse: collapse; }
+.table td {
+  padding: .75rem 1rem; border-top: 1px solid var(--bs-border-color);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem;
+}
+.table tr:first-child td { border-top: none; }
+.table tr:hover td { background: rgba(0,56,118,.04); }
+.topic-link { color: var(--bs-link-color); font-weight: 600; text-decoration: none; }
+.topic-link:hover { text-decoration: underline; color: var(--bs-link-hover-color); }
+.topic-meta { font-size: .85rem; color: #6c757d; }
+.badge-pill {
+  display: inline-block; padding: .2rem .55rem; font-size: .75rem; font-weight: 600;
+  border-radius: 999px; background: #e9ecef; color: #495057;
+}
+.badge-pill.ok { background: #d1e7dd; color: #0f5132; }
+.badge-pill.prog { background: #fff3cd; color: #664d03; }
+.footer {
+  padding: 1rem .75rem; border-top: 1px solid var(--bs-border-color);
+  background: #fff; text-align: center; font-size: .85rem; color: #6c757d;
+}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1rem;">
+      <div>
+        <h1 style="margin:0;font-size:1.6rem;">ELEC 201 · Top Hat 分专题练习库 (WeBWonK 版)</h1>
+        <p style="margin:.25rem 0 0;color:#6c757d;font-size:.92rem;">不计时 · 无限次提交 · 每题可随时点击 <strong>Show Answer / Solution</strong> 查看答案与中英文解析</p>
+      </div>
+      <a href="../../dashboard.html" style="font-size:.9rem;color:#0a58ca;text-decoration:none;">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="search-wrap">
+      <input type="search" id="q" class="form-control" placeholder="Search Top Hat topics (e.g. MNA, Diode, BJT, Op-Amp)..." autocomplete="off">
+    </div>
+
+    <div id="list"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  Parallelearn × WeBWonK · UBC ELEC 201 Circuit Analysis I
+</footer>
+
+<script>
+(function () {
+  const TOPICS = [
+    {
+      title: 'Topic 1 — Charge, Current, Voltage, Power & Tellegen’s Theorem',
+      href: 'TopHat/Topic%201%20-%20Charge,%20Current,%20Voltage,%20Power%20%26%20Tellegen.html',
+      storageKey: 'pl_elec201_tophat_t1',
+      desc: 'Vocab.1–3, W1.Q1–Q2: q(t) curve slope, absorbed power sign convention, Tellegen sum = 0',
+      part: 'Part I · Circuits'
+    },
+    {
+      title: 'Topic 2 — KCL, KVL, Wye-Delta & Superposition',
+      href: 'TopHat/Topic%202%20-%20KCL,%20KVL,%20Wye-Delta%20%26%20Superposition.html',
+      storageKey: 'pl_elec201_tophat_t2',
+      desc: 'L10.1–L10.3, L12.1–12.2, L15.1–15.3: Gaussian surface KCL, Δ-Y Req, source superposition',
+      part: 'Part I · Circuits'
+    },
+    {
+      title: 'Topic 3 — Branches, MNA, Thevenin/Norton & Max Power',
+      href: 'TopHat/Topic%203%20-%20MNA,%20Thevenin,%20Norton%20%26%20Max%20Power.html',
+      storageKey: 'pl_elec201_tophat_t3',
+      desc: 'BRN.1–2, L19.1–19.2, L21x.1–2: branch types, Voc/Isc Norton/Thevenin, max power transfer',
+      part: 'Part I · Circuits'
+    },
+    {
+      title: 'Topic 4 — Capacitors, Inductors in DC-SS, p-Operator & RC/RL',
+      href: 'TopHat/Topic%204%20-%20Capacitors,%20Inductors%20DC-SS%20%26%20RC-RL.html',
+      storageKey: 'pl_elec201_tophat_t4',
+      desc: 'L14.1–14.4, L23.1–23.2: DC steady-state wires/opens, stored energy 1/2 LI^2 & 1/2 CV^2, RC/RL',
+      part: 'Part I · Circuits'
+    },
+    {
+      title: 'Topic 5 — Signals, Gains, Decibels & Operational Amplifiers',
+      href: 'TopHat/Topic%205%20-%20Signals,%20Gains,%20dB%20%26%20Op-Amps.html',
+      storageKey: 'pl_elec201_tophat_t5',
+      desc: 'dB power gain (3 dB doubling, 17 dBW → W), ideal Op-Amp inverting/non-inverting/difference',
+      part: 'Part II · Electronics'
+    },
+    {
+      title: 'Topic 6 — Ideal Diode, Shockley Real Diode, Rectifier & Zener',
+      href: 'TopHat/Topic%206%20-%20Ideal,%20Real,%20Rectifier%20%26%20Zener%20Diodes.html',
+      storageKey: 'pl_elec201_tophat_t6',
+      desc: 'D1–D2, Bridge 1–2, Thermal Voltage VT = kT/q, ZEN.1–3 shunt regulator current & power',
+      part: 'Part II · Electronics'
+    },
+    {
+      title: 'Topic 7 — BJT Load Line, Biasing & MOSFET',
+      href: 'TopHat/Topic%207%20-%20BJT%20%26%20MOSFET.html',
+      storageKey: 'pl_elec201_tophat_t7',
+      desc: 'BJT1–BJT2 optimal Q-point with/without RE, CE gain, N-MOSFET saturation & current mirror',
+      part: 'Part II · Electronics'
+    }
+  ];
+
+  function getProgress(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const st = JSON.parse(raw);
+      const qs = Object.values(st.qs || {});
+      if (!qs.length) return null;
+      const attempted = qs.filter(x => x.attempts > 0).length;
+      const full = qs.filter(x => x.results && Object.values(x.results).length && Object.values(x.results).every(Boolean)).length;
+      if (full === qs.length) return { cls: 'ok', text: `Completed (${full}/${qs.length})` };
+      if (attempted > 0) return { cls: 'prog', text: `In Progress (${full}/${qs.length})` };
+      return null;
+    } catch { return null; }
+  }
+
+  function render(filter) {
+    const term = (filter || '').trim().toLowerCase();
+    const list = document.getElementById('list');
+    list.replaceChildren();
+
+    const filtered = TOPICS.filter(t =>
+      !term || t.title.toLowerCase().includes(term) || t.desc.toLowerCase().includes(term) || t.part.toLowerCase().includes(term)
+    );
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-header">
+        <h2>ELEC 201 — Top Hat Topic Sets (7 Topics)</h2>
+        <span class="item-count">${filtered.length} ${filtered.length === 1 ? 'set' : 'sets'}</span>
+      </div>
+      <table class="table"><tbody>
+        ${filtered.map(t => {
+          const p = getProgress(t.storageKey);
+          const badge = p
+            ? `<span class="badge-pill ${p.cls}">${p.text}</span>`
+            : `<span class="badge-pill">Not Started</span>`;
+          return `
+            <tr><td>
+              <div>
+                <a class="topic-link" href="${t.href}">${t.title}</a>
+                <div class="topic-meta">${t.part} · ${t.desc}</div>
+              </div>
+              ${badge}
+            </td></tr>
+          `;
+        }).join('')}
+      </tbody></table>
+    `;
+    list.append(card);
+
+    const examCard = document.createElement('div');
+    examCard.className = 'card';
+    examCard.innerHTML = `
+      <div class="card-header" style="background:#212529;">
+        <h2>ELEC 201 — Timed Final Mock Exam</h2>
+        <span class="item-count">150 min</span>
+      </div>
+      <table class="table"><tbody>
+        <tr><td>
+          <div>
+            <a class="topic-link" href="Mock%20Final%201.html">Mock Final 1 (WeBWonK Timed Exam)</a>
+            <div class="topic-meta">2.5-hour countdown · 8 problems (Circuits Q1–Q4 + Electronics Q5–Q8)</div>
+          </div>
+          <span class="badge-pill">Exam Mode</span>
+        </td></tr>
+      </tbody></table>
+    `;
+    list.append(examCard);
+  }
+
+  document.getElementById('q').addEventListener('input', e => render(e.target.value));
+  render('');
+})();
+</script>
+<script defer src="../../js/pl-navbar.js"></script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeBWonK : ELEC 201 : Top Hat Topic 2 | Parallelearn</title>
+<link rel="stylesheet" href="../../../vendor/webwork/bootstrap.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/fontawesome.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/system.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/problem.min.css">
+<link rel="stylesheet" href="../../../css/elec201-webwork.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="../../../js/elec201-webwork-engine.js"></script>
+<script>
+(function () {
+  window.EXAM_CONFIG = {
+    id: 'elec201-tophat-t2',
+    mode: 'practice',
+    assetPrefix: '../../../',
+    setCode: 'TOPHAT_T2',
+    badgeTitle: 'Parallelearn · Top Hat Topic 2',
+    portalHref: '../TopHat.html',
+    title: 'Topic 2 — KCL, KVL, Wye-Delta & Superposition',
+    storageKey: 'pl_elec201_tophat_t2',
+    questions: [
+      {
+        id: 't2_q1',
+        part: 'circuits',
+        title: 'L10.1–10.3: Generalized KCL (Gaussian Surface)',
+        points: 10,
+        prompt: `<p><strong>[Top Hat L10.3]</strong> A closed Gaussian surface encloses a sub-circuit with 4 wires crossing the boundary: currents of <strong>3 A</strong> and <strong>5 A</strong> enter the surface, a current of <strong>2 A</strong> leaves the surface, and an unknown current <em>I<sub>x</sub></em> leaves the surface. Find <em>I<sub>x</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_x =', unit: 'A', ans: 6, sigFigs: 6 }
+        ],
+        explainEn: 'By Generalized KCL, total current entering a Gaussian surface equals total current leaving: 3 + 5 = 2 + I_x => I_x = 6 A.',
+        explainCn: '广义 KCL（高斯面）：流入总电流等于流出总电流，3 + 5 = 2 + I_x，解得 I_x = 6 A。'
+      },
+      {
+        id: 't2_q2',
+        part: 'circuits',
+        title: 'L12.1–12.2: Equivalent Resistance & Source Power',
+        points: 10,
+        prompt: `<p><strong>[Top Hat L12.1–12.2]</strong> Three identical <strong>12 &Omega;</strong> resistors are connected in a Delta (&Delta;) loop. A <strong>10 V</strong> ideal voltage source is connected across two of the three terminals. Find (a) the equivalent resistance <em>R<sub>eq</sub></em> seen by the source, and (b) the power <em>P</em> delivered by the 10 V source.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) R_eq =', unit: 'Ω', ans: 8, sigFigs: 6 },
+          { key: 'b', label: '(b) P =', unit: 'W', ans: 12.5, sigFigs: 6 }
+        ],
+        explainEn: 'Across two terminals of the Δ, one 12 Ω resistor is in parallel with two 12 Ω resistors in series (24 Ω): R_eq = 12 || 24 = (12×24)/36 = 8 Ω. Power delivered = V² / R_eq = 100 / 8 = 12.5 W.',
+        explainCn: '从 Δ 任意两端看进去，是 12 Ω 与 (12+12) Ω 并联：R_eq = 12 || 24 = 8 Ω；电源输出功率 P = 10² / 8 = 12.5 W。'
+      },
+      {
+        id: 't2_q3',
+        part: 'circuits',
+        title: 'L15.1–15.3: Linearity & Superposition',
+        points: 10,
+        prompt: `<p><strong>[Top Hat L15.1–15.3]</strong> A <strong>12 V</strong> voltage source in series with a <strong>2 k&Omega;</strong> resistor feeds a node <em>V<sub>o</sub></em>. Connected to node <em>V<sub>o</sub></em> (referenced to GND) are a <strong>4 k&Omega;</strong> load resistor and an upward <strong>3 mA</strong> independent current source. Using Superposition, find:</p>
+        <p>(a) Contribution to <em>V<sub>o</sub></em> from the 12 V source alone (3 mA open);<br>
+        (b) Contribution to <em>V<sub>o</sub></em> from the 3 mA source alone (12 V shorted);<br>
+        (c) Total voltage <em>V<sub>o</sub></em> with both sources operating.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_o1 =', unit: 'V', ans: 8, sigFigs: 6 },
+          { key: 'b', label: '(b) V_o2 =', unit: 'V', ans: 4, sigFigs: 6 },
+          { key: 'c', label: '(c) V_o =', unit: 'V', ans: 12, sigFigs: 6 }
+        ],
+        explainEn: 'With 3 mA open: voltage divider gives V_o1 = 12 × 4/(2+4) = 8 V. With 12 V shorted: 2 kΩ || 4 kΩ = 4/3 kΩ, so V_o2 = 3 mA × (4/3 kΩ) = 4 V. Total V_o = 8 + 4 = 12 V.',
+        explainCn: '叠加定理：(1) 仅电压源作用：分压得 12×4/(2+4) = 8 V；(2) 仅电流源作用：2k||4k = 4/3 kΩ，V_o2 = 3mA × (4/3)kΩ = 4 V；(3) 总电压 = 8 + 4 = 12 V。'
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

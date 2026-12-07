@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeBWonK : ELEC 201 : Top Hat Topic 6 | Parallelearn</title>
+<link rel="stylesheet" href="../../../vendor/webwork/bootstrap.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/fontawesome.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/system.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/problem.min.css">
+<link rel="stylesheet" href="../../../css/elec201-webwork.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="../../../js/elec201-webwork-engine.js"></script>
+<script>
+(function () {
+  window.EXAM_CONFIG = {
+    id: 'elec201-tophat-t6',
+    mode: 'practice',
+    assetPrefix: '../../../',
+    setCode: 'TOPHAT_T6',
+    badgeTitle: 'Parallelearn · Top Hat Topic 6',
+    portalHref: '../TopHat.html',
+    title: 'Topic 6 — Ideal Diode, Shockley Real Diode, Rectifier & Zener',
+    storageKey: 'pl_elec201_tophat_t6',
+    questions: [
+      {
+        id: 't6_q1',
+        part: 'electronics',
+        title: 'Lec 131: Thermal Voltage & Shockley Diode Power',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Real Diode]</strong> Compute the thermal voltage <em>V<sub>T</sub> = kT/q</em> at room temperature <strong>25 &deg;C</strong> (use <em>T = 298.15</em> K and <em>k/q = 8.617333&times;10<sup>−5</sup></em> V/K). For a diode with <em>n = 1</em> and <em>I<sub>0</sub> = 3</em> nA carrying <em>I<sub>D</sub> = 2</em> A, find (a) <em>V<sub>T</sub></em> in mV, (b) diode voltage <em>V<sub>D</sub></em> in V, and (c) diode power <em>P<sub>D</sub></em> in W.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_T =', unit: 'mV', ans: 25.69258, sigFigs: 6 },
+          { key: 'b', label: '(b) V_D =', unit: 'V', ans: 0.5220205, sigFigs: 6 },
+          { key: 'c', label: '(c) P_D =', unit: 'W', ans: 1.044041, sigFigs: 6 }
+        ],
+        explainEn: 'V_T = 8.617333e-5 × 298.15 = 0.02569258 V = 25.69258 mV. V_D = V_T ln(I_D / I_0) = 0.02569258 × ln(2 / 3e-9) ≈ 0.5220205 V. Power P_D = V_D × I_D ≈ 1.044041 W.',
+        explainCn: '热电压 V_T = kT/q ≈ 25.69258 mV；由肖克莱方程 V_D = V_T ln(I_D/I_0) ≈ 0.5220205 V；耗散功率 P_D = V_D·I_D ≈ 1.044041 W。'
+      },
+      {
+        id: 't6_q2',
+        part: 'electronics',
+        title: 'ZEN.1–3: Zener Shunt Regulator Current & Power',
+        points: 10,
+        prompt: `<p><strong>[Top Hat ZEN.1–3]</strong> In an unloaded Zener shunt regulator, the input voltage varies between <strong>10 V</strong> and <strong>16 V</strong>, the limiting resistor is <em>R<sub>lim</sub> = 100</em> &Omega;, and the Zener diode is modeled as an ideal constant voltage drop <em>V<sub>Z</sub> = 5</em> V (<em>r<sub>Z</sub> = 0</em>). Find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) Maximum diode current I_Zmax =', unit: 'mA', ans: 110, sigFigs: 6 },
+          { key: 'b', label: '(b) Minimum diode current I_Zmin =', unit: 'mA', ans: 50, sigFigs: 6 },
+          { key: 'c', label: '(c) Maximum Zener power P_Zmax =', unit: 'mW', ans: 550, sigFigs: 6 }
+        ],
+        explainEn: 'I_Zmax = (16 - 5)/100 = 0.11 A = 110 mA. I_Zmin = (10 - 5)/100 = 0.05 A = 50 mA. P_Zmax = V_Z × I_Zmax = 5 × 110 mA = 550 mW.',
+        explainCn: '最大电流 I_Zmax = (16-5)/100 = 110 mA；最小电流 I_Zmin = (10-5)/100 = 50 mA；最大稳压管功耗 P_Zmax = 5V × 110mA = 550 mW。'
+      },
+      {
+        id: 't6_q3',
+        part: 'electronics',
+        title: 'Bridge 1–2: Full-Wave Bridge Rectifier',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Bridge]</strong> A full-wave diode bridge rectifier is driven by a sinusoid of peak amplitude <strong>12 V</strong> and feeds a resistive load <em>R<sub>L</sub> = 1</em> k&Omega;. Using the constant voltage drop model (<em>V<sub>D</sub> = 0.7</em> V per conducting diode), find the peak output voltage <em>V<sub>o,peak</sub></em> and peak diode current <em>I<sub>D,peak</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_o,peak =', unit: 'V', ans: 10.6, sigFigs: 6 },
+          { key: 'b', label: '(b) I_D,peak =', unit: 'mA', ans: 10.6, sigFigs: 6 }
+        ],
+        explainEn: 'Two diodes conduct in series each half-cycle, so V_o,peak = 12 - 2(0.7) = 10.6 V, and I_D,peak = 10.6 V / 1 kΩ = 10.6 mA.',
+        explainCn: '全波桥式整流每个半周有两只二极管串联导通：V_o,peak = 12 - 2×0.7 = 10.6 V，I_D,peak = 10.6 V / 1 kΩ = 10.6 mA。'
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

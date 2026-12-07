@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeBWonK : ELEC 201 : Top Hat Topic 3 | Parallelearn</title>
+<link rel="stylesheet" href="../../../vendor/webwork/bootstrap.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/fontawesome.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/system.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/problem.min.css">
+<link rel="stylesheet" href="../../../css/elec201-webwork.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="../../../js/elec201-webwork-engine.js"></script>
+<script>
+(function () {
+  window.EXAM_CONFIG = {
+    id: 'elec201-tophat-t3',
+    mode: 'practice',
+    assetPrefix: '../../../',
+    setCode: 'TOPHAT_T3',
+    badgeTitle: 'Parallelearn · Top Hat Topic 3',
+    portalHref: '../TopHat.html',
+    title: 'Topic 3 — Branches, MNA, Thevenin/Norton & Max Power',
+    storageKey: 'pl_elec201_tophat_t3',
+    questions: [
+      {
+        id: 't3_q1',
+        part: 'circuits',
+        title: 'BRN.1–2: Modified Nodal Analysis Branch Types',
+        points: 10,
+        prompt: `<p><strong>[Top Hat BRN.1–2]</strong> In Dr. Linares’s Modified Nodal Analysis (MNA) formulation, which branch type requires introducing an extra unknown branch current variable and an additional voltage-constraint equation?</p>`,
+        blanks: [
+          {
+            key: 'a',
+            label: '(a) Branch requiring extra current variable:',
+            options: ['R-branch', 'RV-branch', 'V-branch (*)', 'RI-branch'],
+            ans: 'V-branch (*)'
+          }
+        ],
+        explainEn: 'An ideal voltage source branch (V-branch *) has zero series resistance so its current cannot be written directly in terms of node voltages; MNA adds its current as an extra unknown.',
+        explainCn: '理想电压源支路 V-branch (*) 没有串联电阻，电流无法直接用节点电压表示，因此 MNA 需引入该支路电流作为额外未知数。'
+      },
+      {
+        id: 't3_q2',
+        part: 'circuits',
+        title: 'L19.1–19.2: Norton Equivalent from Open/Short Tests',
+        points: 10,
+        prompt: `<p><strong>[Top Hat L19.1–19.2]</strong> Open-circuit and short-circuit tests at port <em>pq</em> yield <em>V<sub>oc</sub> = 4.179</em> V and <em>I<sub>sc</sub> = 3</em> A. Find the Norton equivalent current <em>I<sub>N</sub></em> and Norton resistance <em>R<sub>N</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_N =', unit: 'A', ans: 3, sigFigs: 6 },
+          { key: 'b', label: '(b) R_N =', unit: 'Ω', ans: 1.393, sigFigs: 6 }
+        ],
+        explainEn: 'Norton current I_N = I_sc = 3 A. Norton resistance R_N = V_oc / I_sc = 4.179 / 3 = 1.393 Ω.',
+        explainCn: '诺顿电流 I_N = I_sc = 3 A；诺顿等效电阻 R_N = V_oc / I_sc = 4.179 / 3 = 1.393 Ω。'
+      },
+      {
+        id: 't3_q3',
+        part: 'circuits',
+        title: 'L21x.1–2 & Maximum Power Transfer',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Max Power]</strong> A linear network has a Thevenin equivalent of <em>V<sub>th</sub> = 15</em> V and <em>R<sub>th</sub> = 50</em> &Omega; at port <em>pq</em>. A variable load resistor <em>R<sub>L</sub></em> is connected across <em>pq</em>. Find the optimal load <em>R<sub>L</sub></em> for maximum power transfer and the maximum power <em>P<sub>max</sub></em> delivered to <em>R<sub>L</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) Optimal R_L =', unit: 'Ω', ans: 50, sigFigs: 6 },
+          { key: 'b', label: '(b) P_max =', unit: 'W', ans: 1.125, sigFigs: 6 }
+        ],
+        explainEn: 'Maximum power transfer occurs when R_L = R_th = 50 Ω. Then P_max = V_th² / (4 R_th) = 225 / 200 = 1.125 W.',
+        explainCn: '最大功率传输条件为 R_L = R_th = 50 Ω，此时最大功率 P_max = V_th² / (4 R_th) = 225 / 200 = 1.125 W。'
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>

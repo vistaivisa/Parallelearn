@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeBWonK : ELEC 201 : Top Hat Topic 5 | Parallelearn</title>
+<link rel="stylesheet" href="../../../vendor/webwork/bootstrap.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/fontawesome.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/system.min.css">
+<link rel="stylesheet" href="../../../vendor/webwork/problem.min.css">
+<link rel="stylesheet" href="../../../css/elec201-webwork.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="../../../js/elec201-webwork-engine.js"></script>
+<script>
+(function () {
+  window.EXAM_CONFIG = {
+    id: 'elec201-tophat-t5',
+    mode: 'practice',
+    assetPrefix: '../../../',
+    setCode: 'TOPHAT_T5',
+    badgeTitle: 'Parallelearn · Top Hat Topic 5',
+    portalHref: '../TopHat.html',
+    title: 'Topic 5 — Signals, Gains, Decibels & Operational Amplifiers',
+    storageKey: 'pl_elec201_tophat_t5',
+    questions: [
+      {
+        id: 't5_q1',
+        part: 'electronics',
+        title: 'Lec 122: Power Gain in dB & dBW Conversion',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Lec 122]</strong> (a) In a certain amplifier, the output power is twice the input power (<em>P<sub>o</sub> / P<sub>i</sub> = 2</em>). What is the power gain in dB? (b) If you are told that the power output is <strong>17 dBW</strong>, express that power in watts.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) Power gain =', unit: 'dB', ans: 3.010300, sigFigs: 6 },
+          { key: 'b', label: '(b) P_out =', unit: 'W', ans: 50.118723, sigFigs: 6 }
+        ],
+        explainEn: 'Power gain in dB = 10 log10(2) ≈ 3.010300 dB. For 17 dBW: P = 10^(17/10) = 10^1.7 ≈ 50.118723 W.',
+        explainCn: '功率增益 G_dB = 10 log₁₀(2) ≈ 3.010300 dB（工程上常记为 +3 dB 翻倍）。17 dBW 对应功率 P = 10^(17/10) ≈ 50.118723 W。'
+      },
+      {
+        id: 't5_q2',
+        part: 'electronics',
+        title: 'Lec 127: Inverting & Non-Inverting Op-Amp',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Op-Amp]</strong> An ideal Op-Amp uses feedback resistor <em>R<sub>f</sub> = 10</em> k&Omega; and input resistor <em>R<sub>1</sub> = 2</em> k&Omega;, with input <em>V<sub>in</sub> = 0.8</em> V. Find the output voltage <em>V<sub>o</sub></em> when wired as (a) an inverting amplifier, and (b) a non-inverting amplifier.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_o (inverting) =', unit: 'V', ans: -4, sigFigs: 6 },
+          { key: 'b', label: '(b) V_o (non-inverting) =', unit: 'V', ans: 4.8, sigFigs: 6 }
+        ],
+        explainEn: 'Inverting: V_o = -(Rf/R1) V_in = -(10/2)(0.8) = -4 V. Non-inverting: V_o = (1 + Rf/R1) V_in = (1 + 5)(0.8) = 4.8 V.',
+        explainCn: '反相放大器：V_o = -(Rf/R1)V_in = -5×0.8 = -4 V；同相放大器：V_o = (1 + Rf/R1)V_in = 6×0.8 = 4.8 V。'
+      },
+      {
+        id: 't5_q3',
+        part: 'electronics',
+        title: 'Lec 127: Ideal Difference Amplifier',
+        points: 10,
+        prompt: `<p><strong>[Top Hat Difference Amp]</strong> A balanced ideal Op-Amp difference amplifier has <em>R<sub>1</sub> = R<sub>3</sub> = 10</em> k&Omega; and <em>R<sub>2</sub> = R<sub>4</sub> = 50</em> k&Omega;. If <em>V<sub>1</sub> = 1.2</em> V (inverting side) and <em>V<sub>2</sub> = 2.0</em> V (non-inverting side), find <em>V<sub>o</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_o =', unit: 'V', ans: 4, sigFigs: 6 }
+        ],
+        explainEn: 'For a balanced difference amplifier (R2/R1 = R4/R3), V_o = (R2/R1)(V2 - V1) = 5 × (2.0 - 1.2) = 4 V.',
+        explainCn: '平衡差分放大器：V_o = (R2/R1)(V2 - V1) = 5 × (2.0 - 1.2) = 4 V。'
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>
