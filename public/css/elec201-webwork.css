@@ -1,6 +1,8 @@
 /* ============================================================================
- * Parallelearn Shell + Offset Layer for Real WeBWorK math4 v2.20 CSS
- * (All WeBWorK styles come directly from vendor/webwork/*.min.css)
+ * Parallelearn Shell + Real WeBWorK math4 v2.20 Layout Overrides
+ * - Single top masthead (WeBWonK) at top:0 during exam
+ * - Right-aligned ✓ / ✗ in #siblings .problem-list
+ * - Always-visible progress label in .set-progress
  * ============================================================================ */
 @import url('./cpsc259-final.css');
 
@@ -9,49 +11,104 @@ body {
   margin: 0;
 }
 
-/* Keep Parallelearn top bar fixed at top:0, z-index:100 */
-.pl-navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 54px;
-  z-index: 100;
-  padding: 0 18px;
-}
-
-/* Push Pre-Exam Gate below fixed Parallelearn navbar */
+/* Pre-Exam Gate spacing */
 .overview-wrap {
-  margin-top: 80px !important;
+  margin-top: 28px !important;
   padding: 0 16px;
 }
 
-/* Offset real WeBWorK masthead & sidebar below 54px Parallelearn navbar */
+/* Single top masthead at top: 0 (matches system.min.css natively) */
 .masthead {
-  top: 54px !important;
+  top: 0 !important;
+}
+
+.masthead .webwork-logo {
+  padding-left: 4px;
+}
+
+.ww-brand-link {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 8px;
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  margin-right: 12px !important;
+}
+
+.ww-pl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 14px;
+  font-weight: 600;
+  margin-left: 14px;
+}
+
+.masthead .login-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 0 !important;
+  height: 70px;
 }
 
 #site-navigation {
-  top: 54px !important;
-  height: calc(100% - 124px) !important;
+  top: 0 !important;
+  margin-top: 70px !important;
+  height: calc(100% - 70px) !important;
 }
 
 #content {
-  margin-top: 124px !important;
+  margin-top: 70px !important;
   padding-bottom: 36px;
 }
 
 @media only screen and (max-width: 768px) {
-  .masthead {
-    margin-top: 54px;
-  }
   #content {
     margin-top: 12px !important;
   }
   #site-navigation {
-    top: 54px !important;
-    height: calc(100% - 54px) !important;
+    top: 0 !important;
+    margin-top: 0 !important;
+    height: 100% !important;
   }
+}
+
+/* Progress bar label & visibility */
+.progress.set-progress {
+  position: relative;
+}
+
+.ww-progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+  pointer-events: none;
+}
+
+/* Right-align checkmarks / crosses in problem list */
+#site-navigation .problem-list .nav-link {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.ww-mark-ok {
+  font-weight: 700;
+}
+
+.ww-mark-bad {
+  font-weight: 700;
 }
 
 /* Helper for Dual-Part Summary Cards in Problem List / Grades view */

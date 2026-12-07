@@ -546,7 +546,15 @@
     `;
   }
 
+  function isProblemCorrect(q, st) {
+    if (!st || !st.results || !q.blanks || !q.blanks.length) return false;
+    return q.blanks.every(b => st.results[b.key] === true);
+  }
+
   function renderMasthead() {
+    const rem = getRemainingMs();
+    const timerCls = state.finished ? 'timer-pill done' : (state.started && rem < 600000 ? 'timer-pill low' : 'timer-pill');
+    const timerTxt = !state.started ? fmtClock(DURATION_MS) : (state.finished ? 'Submitted' : fmtClock(rem));
     return `
       <div class="masthead" role="banner">
         <div class="webwork-logo">
@@ -556,28 +564,32 @@
               <span class="visually-hidden">toggle sidebar</span>
             </span>
           </button>
-          <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="to courses page" src="../../vendor/webwork/webwork_logo.svg"></a>
+          <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="WeBWonK" src="../../vendor/webwork/webwork_logo.svg"></a>
         </div>
         <div class="institution-logo">
-          <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="MAA" src="../../vendor/webwork/maa_logo.svg"></a>
+          <span class="ww-pl-badge">Parallelearn · ELEC 201 Final</span>
         </div>
         <div class="login-status">
-          Logged in as ${esc(getDisplayName())}.
-          ${!state.finished ? `<button type="button" class="btn btn-light btn-sm ms-2" onclick="ELEC201Exam.finishExam()">Submit Exam</button>` : ''}
+          <span id="nav-timer" class="${timerCls}" title="2.5-hour exam timer cannot be paused">${timerTxt}</span>
+          <span>Logged in as ${esc(getDisplayName())}.</span>
+          ${!state.finished ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.finishExam()">Submit Exam</button>` : ''}
         </div>
       </div>
     `;
   }
 
   function renderSidebar(activeIdx) {
-    const solvedCount = QUESTIONS.filter(q => q.kind !== 'placeholder' && state.qs[q.id].score >= q.points).length;
-    const pct = Math.round((solvedCount / QUESTIONS.length) * 100);
+    const solvedCount = QUESTIONS.filter(q => isProblemCorrect(q, state.qs[q.id])).length;
+    const incorrectCount = QUESTIONS.filter(q => state.qs[q.id]?.attempts > 0 && !isProblemCorrect(q, state.qs[q.id])).length;
+    const okPct = Math.round((solvedCount / QUESTIONS.length) * 100);
+    const badPct = Math.round((incorrectCount / QUESTIONS.length) * 100);
     const barLabel = solvedCount === QUESTIONS.length ? '★Perfect★' : `${solvedCount}/${QUESTIONS.length}`;
 
     return `
       <nav id="site-navigation" class="d-flex flex-column bg-light ${state.sidebarCollapsed ? 'toggle-width' : ''}" aria-label="main navigation">
         <div id="site-links">
           <ul class="nav flex-column">
+            <li class="list-group-item nav-item"><a class="nav-link" href="../../dashboard.html">Parallelearn Home</a></li>
             <li class="list-group-item nav-item"><a class="nav-link" href="#" onclick="ELEC201Exam.goOverview();return false;">Assignments</a></li>
             <li class="list-group-item nav-item">
               <ul class="nav flex-column">
@@ -598,19 +610,24 @@
           <div class="info-box bg-light">
             <h2>Problems</h2>
             <div class="progress set-progress" aria-label="progress bar for current problem set" role="figure">
-              <div class="progress-bar correct-progress" style="width:${pct}%" role="figure">${barLabel}</div>
+              ${okPct > 0 ? `<div class="progress-bar correct-progress" style="width:${okPct}%" role="figure"></div>` : ''}
+              ${badPct > 0 ? `<div class="progress-bar incorrect-progress" style="width:${badPct}%" role="figure"></div>` : ''}
+              <span class="ww-progress-text">${barLabel}</span>
             </div>
             <ul class="nav flex-column problem-list">
               ${QUESTIONS.map((q, i) => {
                 const st = state.qs[q.id];
                 const isAct = state.view === 'question' && i === activeIdx;
+                const ok = isProblemCorrect(q, st);
                 let mark = '';
-                if (q.kind === 'placeholder') mark = '<span class="text-muted" style="font-size:11px;">(slot)</span>';
-                else if (st.score >= q.points) mark = '✓';
-                else if (st.attempts > 0) mark = '✗';
+                if (ok) mark = '<span class="ww-mark-ok">✓</span>';
+                else if (st.attempts > 0) mark = '<span class="ww-mark-bad">✗</span>';
                 return `
                   <li class="nav-item">
-                    <a class="nav-link ${isAct ? 'active' : ''}" href="#" onclick="ELEC201Exam.goQuestion(${i});return false;">Problem ${i + 1} ${mark}</a>
+                    <a class="nav-link ${isAct ? 'active' : ''}" href="#" onclick="ELEC201Exam.goQuestion(${i});return false;">
+                      <span>Problem ${i + 1}</span>
+                      ${mark}
+                    </a>
                   </li>
                 `;
               }).join('')}
@@ -862,11 +879,13 @@
   function render() {
     const root = document.getElementById('app-root');
     if (!root) return;
-    let body = '';
-    if (!state.started) body = renderPreExamGate();
-    else if (state.view === 'overview') body = renderOverview();
-    else body = renderQuestion();
-    root.innerHTML = renderNavbar() + body;
+    if (!state.started) {
+      root.innerHTML = renderNavbar() + renderPreExamGate();
+    } else if (state.view === 'overview') {
+      root.innerHTML = renderOverview();
+    } else {
+      root.innerHTML = renderQuestion();
+    }
   }
 
   function boot() {
