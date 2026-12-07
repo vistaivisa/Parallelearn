@@ -344,36 +344,107 @@ async function init() {
 }
 
 let cachedUsers = [];
+let presetTags = [];
+const selectedUserIds = new Set();
+
+function parseTagList(str) {
+  return String(str || '').split(',').map(t => t.trim()).filter(Boolean);
+}
+
+function updateUserBatchBar() {
+  const n = selectedUserIds.size;
+  const cnt = document.getElementById('user-sel-count');
+  if (cnt) cnt.textContent = `${n} selected`;
+  const hasTag = Boolean(document.getElementById('batch-tag-select')?.value);
+  const addBtn = document.getElementById('btn-batch-add-tag');
+  const remBtn = document.getElementById('btn-batch-rem-tag');
+  if (addBtn) addBtn.disabled = n === 0 || !hasTag;
+  if (remBtn) remBtn.disabled = n === 0 || !hasTag;
+}
+
+function renderTagSelectors() {
+  const tagSet = new Set(presetTags);
+  for (const u of cachedUsers) {
+    parseTagList(u.tags).forEach(t => tagSet.add(t));
+  }
+  const sortedTags = Array.from(tagSet).sort();
+
+  const presetEl = document.getElementById('preset-tags-list');
+  if (presetEl) {
+    presetEl.innerHTML = sortedTags.map(t => `
+      <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-1">
+        ${escapeHtml(t)}
+        <button type="button" class="btn-close" style="font-size:0.55rem;" data-del-preset="${escapeHtml(t)}" aria-label="Remove preset"></button>
+      </span>
+    `).join('') || '<span class="small text-muted">None</span>';
+  }
+
+  const batchSel = document.getElementById('batch-tag-select');
+  if (batchSel) {
+    const prev = batchSel.value;
+    batchSel.innerHTML = sortedTags.length
+      ? sortedTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+      : '<option value="">(No tags)</option>';
+    if (sortedTags.includes(prev)) batchSel.value = prev;
+  }
+
+  for (const selId of ['notify-group-tag', 'dispatch-group-tag']) {
+    const sel = document.getElementById(selId);
+    if (sel) {
+      sel.innerHTML = sortedTags.length
+        ? sortedTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
+        : '<option value="">(No tags yet)</option>';
+    }
+  }
+  updateUserBatchBar();
+}
+
 async function loadUsers() {
-  const { users, allowRegistration } = await apiFetch('/api/admin/users');
+  const [{ users, allowRegistration }, tagData] = await Promise.all([
+    apiFetch('/api/admin/users'),
+    apiFetch('/api/admin/tags').catch(() => ({ presetTags: [] })),
+  ]);
   cachedUsers = users || [];
+  presetTags = tagData.presetTags || [];
+
   const regToggle = document.getElementById('toggle-allow-reg');
   if (regToggle) regToggle.checked = allowRegistration !== false;
 
-  const groupSel = document.getElementById('notify-group-tag');
-  if (groupSel) {
-    const tagSet = new Set();
-    for (const u of cachedUsers) {
-      String(u.tags || '').split(',').map(t => t.trim()).filter(Boolean).forEach(t => tagSet.add(t));
-    }
-    const sortedTags = Array.from(tagSet).sort();
-    groupSel.innerHTML = sortedTags.length
-      ? sortedTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')
-      : '<option value="">(No tags yet — add tags in Users table)</option>';
-  }
+  renderTagSelectors();
 
+  const stuHtml = cachedUsers.map(u => `
+    <label class="form-check small mb-1" style="cursor:pointer;">
+      <input class="form-check-input" type="checkbox" value="${u.id}" data-notify-uid="${u.id}" />
+      <span class="form-check-label">${escapeHtml(u.full_name ? `${u.full_name} (${u.username})` : u.username)} <span class="text-muted">${escapeHtml(u.tags ? `[${u.tags}]` : '')}</span></span>
+    </label>
+  `).join('');
   const stuListEl = document.getElementById('notify-student-list');
-  if (stuListEl) {
-    stuListEl.innerHTML = cachedUsers.map(u => `
+  if (stuListEl) stuListEl.innerHTML = stuHtml;
+
+  const dispStuEl = document.getElementById('dispatch-selected-wrap');
+  if (dispStuEl) {
+    dispStuEl.innerHTML = cachedUsers.map(u => `
       <label class="form-check small mb-1" style="cursor:pointer;">
-        <input class="form-check-input" type="checkbox" value="${u.id}" data-notify-uid="${u.id}" />
+        <input class="form-check-input" type="checkbox" value="${u.id}" data-dispatch-uid="${u.id}" />
         <span class="form-check-label">${escapeHtml(u.full_name ? `${u.full_name} (${u.username})` : u.username)} <span class="text-muted">${escapeHtml(u.tags ? `[${u.tags}]` : '')}</span></span>
       </label>
     `).join('');
   }
 
-  document.getElementById('admin-user-list').innerHTML = users.map(u => `
+  const allTagsSorted = Array.from(new Set([...presetTags, ...cachedUsers.flatMap(u => parseTagList(u.tags))])).sort();
+
+  document.getElementById('admin-user-list').innerHTML = users.map(u => {
+    const uTags = parseTagList(u.tags);
+    const pills = uTags.map(t => `
+      <span class="badge bg-primary-subtle text-primary border border-primary-subtle d-inline-flex align-items-center gap-1">
+        ${escapeHtml(t)}
+        <button type="button" class="btn-close" style="font-size:0.5rem;" data-rem-tag-uid="${u.id}" data-rem-tag="${escapeHtml(t)}" aria-label="Remove"></button>
+      </span>
+    `).join('');
+    const availTags = allTagsSorted.filter(t => !uTags.some(ut => ut.toLowerCase() === t.toLowerCase()));
+    return `
     <tr>
+      <td><input type="checkbox" class="form-check-input" data-select-uid="${u.id}" ${selectedUserIds.has(u.id) ? 'checked' : ''} /></td>
       <td>${u.id}</td>
       <td>${escapeHtml(u.username)} <div class="small text-muted">${escapeHtml(u.email)}</div></td>
       <td>
@@ -381,8 +452,13 @@ async function loadUsers() {
                value="${escapeHtml(u.full_name || '')}" placeholder="Enter real name..." />
       </td>
       <td>
-        <input type="text" class="form-control form-control-sm" data-tags-uid="${u.id}"
-               value="${escapeHtml(u.tags || '')}" placeholder="e.g. 259-Sec101" />
+        <div class="d-flex flex-wrap align-items-center gap-1">
+          ${pills}
+          <select class="form-select form-select-sm w-auto py-0" style="font-size:0.78rem;" data-add-tag-uid="${u.id}">
+            <option value="">+ Tag</option>
+            ${availTags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}
+          </select>
+        </div>
       </td>
       <td>
         <select class="form-select form-select-sm w-auto" data-role-uid="${u.id}">
@@ -397,8 +473,48 @@ async function loadUsers() {
         </button>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
+
+document.getElementById('btn-add-preset-tag')?.addEventListener('click', async () => {
+  const inp = document.getElementById('new-preset-tag');
+  const tag = (inp?.value || '').trim();
+  if (!tag) return;
+  await apiFetch('/api/admin/tags', { method: 'POST', body: { action: 'add_preset', tag } });
+  inp.value = '';
+  await loadUsers();
+});
+
+document.getElementById('preset-tags-list')?.addEventListener('click', async e => {
+  const tag = e.target.dataset.delPreset;
+  if (!tag) return;
+  await apiFetch('/api/admin/tags', { method: 'POST', body: { action: 'delete_preset', tag } });
+  await loadUsers();
+});
+
+document.getElementById('chk-all-users')?.addEventListener('change', e => {
+  if (e.target.checked) cachedUsers.forEach(u => selectedUserIds.add(u.id));
+  else selectedUserIds.clear();
+  document.querySelectorAll('[data-select-uid]').forEach(el => { el.checked = e.target.checked; });
+  updateUserBatchBar();
+});
+
+document.getElementById('batch-tag-select')?.addEventListener('change', updateUserBatchBar);
+
+document.getElementById('btn-batch-add-tag')?.addEventListener('click', async () => {
+  const tag = document.getElementById('batch-tag-select')?.value;
+  if (!tag || !selectedUserIds.size) return;
+  await apiFetch('/api/admin/tags', { method: 'PUT', body: { action: 'batch_add', userIds: Array.from(selectedUserIds), tag } });
+  await loadUsers();
+});
+
+document.getElementById('btn-batch-rem-tag')?.addEventListener('click', async () => {
+  const tag = document.getElementById('batch-tag-select')?.value;
+  if (!tag || !selectedUserIds.size) return;
+  await apiFetch('/api/admin/tags', { method: 'PUT', body: { action: 'batch_remove', userIds: Array.from(selectedUserIds), tag } });
+  await loadUsers();
+});
 
 document.getElementById('toggle-allow-reg')?.addEventListener('change', async e => {
   try {
@@ -721,6 +837,27 @@ document.getElementById('btn-batch-clear').addEventListener('click', () => {
 });
 
 document.getElementById('admin-user-list').addEventListener('change', async e => {
+  const selUid = Number(e.target.dataset.selectUid);
+  if (selUid) {
+    if (e.target.checked) selectedUserIds.add(selUid);
+    else selectedUserIds.delete(selUid);
+    updateUserBatchBar();
+    return;
+  }
+
+  const addTagUid = Number(e.target.dataset.addTagUid);
+  if (addTagUid) {
+    const tag = (e.target.value || '').trim();
+    if (!tag) return;
+    try {
+      await apiFetch('/api/admin/tags', { method: 'PUT', body: { action: 'batch_add', userIds: [addTagUid], tag } });
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
   const fullNameUid = Number(e.target.dataset.fullnameUid);
   if (fullNameUid) {
     try {
@@ -761,6 +898,20 @@ document.getElementById('admin-user-list').addEventListener('change', async e =>
 });
 
 document.getElementById('admin-user-list').addEventListener('click', async e => {
+  const remTagUid = Number(e.target.dataset.remTagUid);
+  if (remTagUid && e.target.dataset.remTag) {
+    try {
+      await apiFetch('/api/admin/tags', {
+        method: 'PUT',
+        body: { action: 'batch_remove', userIds: [remTagUid], tag: e.target.dataset.remTag },
+      });
+      await loadUsers();
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
   const uid = Number(e.target.dataset.banUid);
   if (!uid) return;
   try {
@@ -771,6 +922,93 @@ document.getElementById('admin-user-list').addEventListener('click', async e => 
     await loadUsers();
   } catch (err) {
     alert(err.message);
+  }
+});
+
+// Send Exam / Dispatch Wizard
+let dispatchModal = null;
+function renderDispatchContentList(filter = '') {
+  const listEl = document.getElementById('dispatch-content-list');
+  if (!listEl) return;
+  const term = filter.trim().toLowerCase();
+  const filtered = allContents.filter(c => !term || c.title.toLowerCase().includes(term));
+  listEl.innerHTML = filtered.map(c => `
+    <label class="form-check small mb-1" style="cursor:pointer;">
+      <input class="form-check-input" type="checkbox" value="${c.id}" data-dispatch-cid="${c.id}" ${selectedIds.has(c.id) ? 'checked' : ''} />
+      <span class="form-check-label">${escapeHtml(c.title)}</span>
+    </label>
+  `).join('') || '<div class="text-muted small">No matching assessments.</div>';
+}
+
+document.getElementById('btn-open-dispatch')?.addEventListener('click', () => {
+  if (!dispatchModal) dispatchModal = new bootstrap.Modal(document.getElementById('dispatchExamModal'));
+  document.getElementById('dispatch-exam-form')?.reset();
+  document.getElementById('dispatch-group-wrap')?.classList.add('d-none');
+  document.getElementById('dispatch-selected-wrap')?.classList.add('d-none');
+  document.getElementById('disp-rel-at')?.classList.add('d-none');
+  document.getElementById('disp-ret-at')?.classList.add('d-none');
+  renderDispatchContentList('');
+  dispatchModal.show();
+});
+
+document.getElementById('dispatch-search')?.addEventListener('input', e => {
+  renderDispatchContentList(e.target.value);
+});
+
+document.getElementById('dispatch-audience')?.addEventListener('change', e => {
+  const val = e.target.value;
+  document.getElementById('dispatch-group-wrap')?.classList.toggle('d-none', val !== 'group');
+  document.getElementById('dispatch-selected-wrap')?.classList.toggle('d-none', val !== 'selected');
+});
+
+document.querySelectorAll('input[name="dispRelMode"]').forEach(el => {
+  el.addEventListener('change', () => {
+    const isSched = document.getElementById('disp-rel-sched')?.checked;
+    const inp = document.getElementById('disp-rel-at');
+    if (inp) { inp.classList.toggle('d-none', !isSched); inp.required = isSched; }
+  });
+});
+
+document.querySelectorAll('input[name="dispRetMode"]').forEach(el => {
+  el.addEventListener('change', () => {
+    const isSched = document.getElementById('disp-ret-sched')?.checked;
+    const inp = document.getElementById('disp-ret-at');
+    if (inp) { inp.classList.toggle('d-none', !isSched); inp.required = isSched; }
+  });
+});
+
+document.getElementById('dispatch-exam-form')?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const contentIds = Array.from(document.querySelectorAll('[data-dispatch-cid]:checked')).map(el => Number(el.value));
+  if (!contentIds.length) { alert('Please select at least one assessment.'); return; }
+
+  const audience = document.getElementById('dispatch-audience')?.value || 'all';
+  const groupTag = document.getElementById('dispatch-group-tag')?.value || '';
+  const userIds = Array.from(document.querySelectorAll('[data-dispatch-uid]:checked')).map(el => Number(el.value));
+  const releaseAt = document.getElementById('disp-rel-sched')?.checked ? new Date(document.getElementById('disp-rel-at').value).toISOString() : null;
+  const retractAt = document.getElementById('disp-ret-sched')?.checked ? new Date(document.getElementById('disp-ret-at').value).toISOString() : null;
+  const examMode = document.getElementById('dispatch-exam-mode')?.value || 'single_attempt';
+  const answersReleased = document.getElementById('dispatch-answers')?.value === 'true';
+  const sendPopup = Boolean(document.getElementById('dispatch-ch-popup')?.checked);
+  const sendEmail = Boolean(document.getElementById('dispatch-ch-email')?.checked);
+
+  const btn = document.getElementById('btn-dispatch-submit');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+  try {
+    const res = await apiFetch('/api/admin/dispatch', {
+      method: 'POST',
+      body: { contentIds, audience, groupTag, userIds, releaseAt, retractAt, examMode, answersReleased, sendPopup, sendEmail },
+    });
+    dispatchModal?.hide();
+    selectedIds.clear();
+    await loadContents();
+    alert(`Published ${res.dispatchedCount} assessment(s) to ${res.recipientCount} student(s). Emails sent: ${res.emailCount}`);
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send & Publish';
   }
 });
 
