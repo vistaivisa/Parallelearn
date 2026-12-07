@@ -52,33 +52,26 @@
       margin-bottom: 1rem;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
-    .admin-nav-btn {
-      background: none;
-      border: none;
-      color: rgba(255,255,255,0.65);
-      font-size: 0.9rem;
-      padding: 0.3rem 0.65rem;
-      border-radius: 0.375rem;
-      cursor: pointer;
-    }
-    .admin-nav-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
-    .admin-nav-btn.active { color: #fff; background: rgba(255,255,255,0.18); font-weight: 600; }
   </style>
 </head>
 <body>
   <nav class="navbar navbar-dark navbar-pl px-3" aria-label="Global navigation">
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <a class="navbar-brand fw-semibold mb-0 me-2" href="/dashboard.html">ParallelLearn</a>
-      <a class="nav-link text-white-50 py-1 px-2 small" href="/dashboard.html">Home</a>
-      <span class="text-white-50 small">|</span>
-      <button type="button" class="admin-nav-btn active" data-admin-page="users">Users &amp; Settings</button>
-      <button type="button" class="admin-nav-btn" data-admin-page="contents">Content Governance</button>
-      <button type="button" class="btn btn-primary btn-sm ms-2" id="btn-open-dispatch">Send Exam</button>
-      <button type="button" class="btn btn-outline-light btn-sm ms-1" id="btn-open-notify">Send Notification</button>
+    <div class="d-flex align-items-center gap-3">
+      <a class="navbar-brand fw-semibold mb-0" href="/dashboard.html">ParallelLearn</a>
+      <a class="nav-link text-white-50 py-1 px-1 small" href="/dashboard.html">Home</a>
+      <span class="nav-link text-white py-1 px-1 small fw-semibold">Admin Console</span>
     </div>
   </nav>
 
   <main class="container py-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 border-bottom pb-0">
+      <ul class="nav nav-tabs border-bottom-0">
+        <li class="nav-item"><button type="button" class="nav-link active" data-admin-page="users">Users &amp; Settings</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-admin-page="contents">Content Governance</button></li>
+        <li class="nav-item"><button type="button" class="nav-link" data-admin-page="dispatch">Send Exam</button></li>
+      </ul>
+      <button type="button" class="btn btn-outline-primary btn-sm mb-2" id="btn-open-notify">Send Notification</button>
+    </div>
     <!-- Page 1: Users & Settings -->
     <section id="page-users">
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 p-3 bg-white border rounded shadow-sm">
@@ -153,6 +146,102 @@
 
       <div id="admin-content-groups"></div>
     </section>
+
+    <!-- Page 3: Send Exam (Full-Page) -->
+    <section id="page-dispatch" class="d-none">
+      <form id="dispatch-exam-form" class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0 fw-semibold">Send Exam / Publish Assessment</h5>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">1. Course</label>
+              <select id="dispatch-course" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">2. Type / Folder</label>
+              <select id="dispatch-type" class="form-select form-select-sm"></select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Search Exam</label>
+              <input type="search" id="dispatch-search" class="form-control form-control-sm" placeholder="Filter by title..." />
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label class="form-label small fw-semibold mb-0">3. Select Exam(s)</label>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" id="btn-dispatch-select-all">Select All Shown</button>
+                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-secondary" id="btn-dispatch-clear-all">Clear</button>
+              </div>
+            </div>
+            <div id="dispatch-content-list" class="border rounded p-3 bg-light" style="max-height:220px;overflow:auto;"></div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label small fw-semibold">4. Recipients (Audience)</label>
+            <select class="form-select form-select-sm mb-2" id="dispatch-audience" style="max-width:340px;">
+              <option value="all">All Active Students (Public)</option>
+              <option value="group">By Tag / Group (Whitelist)</option>
+              <option value="selected">Select Individual Students (Whitelist)</option>
+            </select>
+            <div id="dispatch-group-wrap" class="d-none" style="max-width:340px;">
+              <select class="form-select form-select-sm" id="dispatch-group-tag"></select>
+            </div>
+            <div id="dispatch-selected-wrap" class="d-none border rounded p-3 bg-light" style="max-height:200px;overflow:auto;"></div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">5. Open Time (Release)</label>
+              <div class="d-flex gap-3 mb-1">
+                <div class="form-check"><input class="form-check-input" type="radio" name="dispRelMode" id="disp-rel-now" value="now" checked><label class="form-check-label small" for="disp-rel-now">Immediately</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="dispRelMode" id="disp-rel-sched" value="scheduled"><label class="form-check-label small" for="disp-rel-sched">Schedule</label></div>
+              </div>
+              <input type="datetime-local" id="disp-rel-at" class="form-control form-control-sm d-none" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Close Time (Retract)</label>
+              <div class="d-flex gap-3 mb-1">
+                <div class="form-check"><input class="form-check-input" type="radio" name="dispRetMode" id="disp-ret-manual" value="manual" checked><label class="form-check-label small" for="disp-ret-manual">Manual</label></div>
+                <div class="form-check"><input class="form-check-input" type="radio" name="dispRetMode" id="disp-ret-sched" value="scheduled"><label class="form-check-label small" for="disp-ret-sched">Schedule</label></div>
+              </div>
+              <input type="datetime-local" id="disp-ret-at" class="form-control form-control-sm d-none" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">6. Exam Mode</label>
+              <select id="dispatch-exam-mode" class="form-select form-select-sm">
+                <option value="single_attempt">Single Attempt (1x Exam)</option>
+                <option value="practice">Unlimited Practice</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Solutions / Answers</label>
+              <select id="dispatch-answers" class="form-select form-select-sm">
+                <option value="false">Hold Answers (Until Released)</option>
+                <option value="true">Release Answers After Submission</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex gap-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="dispatch-ch-popup" checked />
+                <label class="form-check-label small fw-semibold" for="dispatch-ch-popup">Notify via In-App Popup</label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="dispatch-ch-email" />
+                <label class="form-check-label small fw-semibold" for="dispatch-ch-email">Notify via Email</label>
+              </div>
+            </div>
+            <button type="submit" id="btn-dispatch-submit" class="btn btn-primary px-4">Send &amp; Publish Exam</button>
+          </div>
+        </div>
+      </form>
+    </section>
   </main>
 
   <!-- Add Student Modal -->
@@ -197,89 +286,6 @@
         <div class="modal-footer">
           <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary btn-sm">Create Account</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Send Exam Wizard Modal -->
-  <div class="modal fade" id="dispatchExamModal" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-      <form class="modal-content" id="dispatch-exam-form">
-        <div class="modal-header">
-          <h5 class="modal-title">Send Exam / Publish Assessment</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">1. Select Assessment(s)</label>
-            <input type="search" id="dispatch-search" class="form-control form-control-sm mb-2" placeholder="Filter assessments..." />
-            <div id="dispatch-content-list" class="border rounded p-2 bg-light" style="max-height:150px;overflow:auto;"></div>
-          </div>
-
-          <div class="mb-3">
-            <label class="form-label small fw-semibold">2. Recipients (Audience)</label>
-            <select class="form-select form-select-sm mb-2" id="dispatch-audience">
-              <option value="all">All Active Students (Public)</option>
-              <option value="group">By Tag / Group (Whitelist)</option>
-              <option value="selected">Select Individual Students (Whitelist)</option>
-            </select>
-            <div id="dispatch-group-wrap" class="d-none">
-              <select class="form-select form-select-sm" id="dispatch-group-tag"></select>
-            </div>
-            <div id="dispatch-selected-wrap" class="d-none border rounded p-2 bg-light" style="max-height:130px;overflow:auto;"></div>
-          </div>
-
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">3. Open Time (Release)</label>
-              <div class="d-flex gap-3 mb-1">
-                <div class="form-check"><input class="form-check-input" type="radio" name="dispRelMode" id="disp-rel-now" value="now" checked><label class="form-check-label small" for="disp-rel-now">Immediately</label></div>
-                <div class="form-check"><input class="form-check-input" type="radio" name="dispRelMode" id="disp-rel-sched" value="scheduled"><label class="form-check-label small" for="disp-rel-sched">Schedule</label></div>
-              </div>
-              <input type="datetime-local" id="disp-rel-at" class="form-control form-control-sm d-none" />
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Close Time (Retract)</label>
-              <div class="d-flex gap-3 mb-1">
-                <div class="form-check"><input class="form-check-input" type="radio" name="dispRetMode" id="disp-ret-manual" value="manual" checked><label class="form-check-label small" for="disp-ret-manual">Manual</label></div>
-                <div class="form-check"><input class="form-check-input" type="radio" name="dispRetMode" id="disp-ret-sched" value="scheduled"><label class="form-check-label small" for="disp-ret-sched">Schedule</label></div>
-              </div>
-              <input type="datetime-local" id="disp-ret-at" class="form-control form-control-sm d-none" />
-            </div>
-          </div>
-
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">4. Exam Mode</label>
-              <select id="dispatch-exam-mode" class="form-select form-select-sm">
-                <option value="single_attempt">Single Attempt (1x Exam)</option>
-                <option value="practice">Unlimited Practice</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Solutions / Answers</label>
-              <select id="dispatch-answers" class="form-select form-select-sm">
-                <option value="false">Hold Answers (Until Released)</option>
-                <option value="true">Release Answers After Submission</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2 border-top d-flex gap-4">
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="dispatch-ch-popup" checked />
-              <label class="form-check-label small fw-semibold" for="dispatch-ch-popup">Notify via In-App Popup</label>
-            </div>
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="dispatch-ch-email" />
-              <label class="form-check-label small fw-semibold" for="dispatch-ch-email">Notify via Email</label>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" id="btn-dispatch-submit" class="btn btn-primary btn-sm">Send &amp; Publish</button>
         </div>
       </form>
     </div>

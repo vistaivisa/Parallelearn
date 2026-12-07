@@ -310,9 +310,10 @@ async function retractItems(cids) {
 }
 
 function switchAdminPage(page) {
-  const target = page === 'contents' ? 'contents' : 'users';
+  const target = ['contents', 'dispatch'].includes(page) ? page : 'users';
   document.getElementById('page-users')?.classList.toggle('d-none', target !== 'users');
   document.getElementById('page-contents')?.classList.toggle('d-none', target !== 'contents');
+  document.getElementById('page-dispatch')?.classList.toggle('d-none', target !== 'dispatch');
   document.querySelectorAll('[data-admin-page]').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.adminPage === target);
   });
@@ -798,6 +799,7 @@ async function loadContents() {
   if (courses.has(prevVal)) filterSelect.value = prevVal;
 
   renderGroupedContents();
+  populateDispatchFilters();
 }
 
 /* Events */
@@ -834,6 +836,7 @@ document.getElementById('btn-batch-retract').addEventListener('click', () => {
 document.getElementById('btn-batch-clear').addEventListener('click', () => {
   selectedIds.clear();
   renderGroupedContents();
+  populateDispatchFilters();
 });
 
 document.getElementById('admin-user-list').addEventListener('change', async e => {
@@ -925,13 +928,52 @@ document.getElementById('admin-user-list').addEventListener('click', async e => 
   }
 });
 
-// Send Exam / Dispatch Wizard
-let dispatchModal = null;
-function renderDispatchContentList(filter = '') {
+// Send Exam / Dispatch Full-Page View
+function populateDispatchFilters() {
+  const courseSel = document.getElementById('dispatch-course');
+  if (!courseSel) return;
+  const courses = new Set();
+  for (const c of allContents) {
+    courses.add(extractCourseAndFolder(c, parseMeta(c.body_json)).course);
+  }
+  const prevC = courseSel.value;
+  const sortedC = Array.from(courses).sort();
+  courseSel.innerHTML = '<option value="">All Courses</option>' + sortedC.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  if (sortedC.includes(prevC)) courseSel.value = prevC;
+  populateDispatchTypes();
+}
+
+function populateDispatchTypes() {
+  const courseVal = document.getElementById('dispatch-course')?.value || '';
+  const typeSel = document.getElementById('dispatch-type');
+  if (!typeSel) return;
+  const types = new Set();
+  for (const c of allContents) {
+    const { course, folder } = extractCourseAndFolder(c, parseMeta(c.body_json));
+    if (!courseVal || course === courseVal) types.add(folder);
+  }
+  const prevT = typeSel.value;
+  const sortedT = Array.from(types).sort();
+  typeSel.innerHTML = '<option value="">All Types</option>' + sortedT.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  if (sortedT.includes(prevT)) typeSel.value = prevT;
+  renderDispatchContentList();
+}
+
+function renderDispatchContentList() {
   const listEl = document.getElementById('dispatch-content-list');
   if (!listEl) return;
-  const term = filter.trim().toLowerCase();
-  const filtered = allContents.filter(c => !term || c.title.toLowerCase().includes(term));
+  const courseVal = document.getElementById('dispatch-course')?.value || '';
+  const typeVal = document.getElementById('dispatch-type')?.value || '';
+  const term = (document.getElementById('dispatch-search')?.value || '').trim().toLowerCase();
+
+  const filtered = allContents.filter(c => {
+    const { course, folder } = extractCourseAndFolder(c, parseMeta(c.body_json));
+    if (courseVal && course !== courseVal) return false;
+    if (typeVal && folder !== typeVal) return false;
+    if (term && !c.title.toLowerCase().includes(term)) return false;
+    return true;
+  });
+
   listEl.innerHTML = filtered.map(c => `
     <label class="form-check small mb-1" style="cursor:pointer;">
       <input class="form-check-input" type="checkbox" value="${c.id}" data-dispatch-cid="${c.id}" ${selectedIds.has(c.id) ? 'checked' : ''} />
@@ -940,19 +982,15 @@ function renderDispatchContentList(filter = '') {
   `).join('') || '<div class="text-muted small">No matching assessments.</div>';
 }
 
-document.getElementById('btn-open-dispatch')?.addEventListener('click', () => {
-  if (!dispatchModal) dispatchModal = new bootstrap.Modal(document.getElementById('dispatchExamModal'));
-  document.getElementById('dispatch-exam-form')?.reset();
-  document.getElementById('dispatch-group-wrap')?.classList.add('d-none');
-  document.getElementById('dispatch-selected-wrap')?.classList.add('d-none');
-  document.getElementById('disp-rel-at')?.classList.add('d-none');
-  document.getElementById('disp-ret-at')?.classList.add('d-none');
-  renderDispatchContentList('');
-  dispatchModal.show();
-});
+document.getElementById('dispatch-course')?.addEventListener('change', populateDispatchTypes);
+document.getElementById('dispatch-type')?.addEventListener('change', renderDispatchContentList);
+document.getElementById('dispatch-search')?.addEventListener('input', renderDispatchContentList);
 
-document.getElementById('dispatch-search')?.addEventListener('input', e => {
-  renderDispatchContentList(e.target.value);
+document.getElementById('btn-dispatch-select-all')?.addEventListener('click', () => {
+  document.querySelectorAll('[data-dispatch-cid]').forEach(el => { el.checked = true; });
+});
+document.getElementById('btn-dispatch-clear-all')?.addEventListener('click', () => {
+  document.querySelectorAll('[data-dispatch-cid]').forEach(el => { el.checked = false; });
 });
 
 document.getElementById('dispatch-audience')?.addEventListener('change', e => {
@@ -1000,7 +1038,6 @@ document.getElementById('dispatch-exam-form')?.addEventListener('submit', async 
       method: 'POST',
       body: { contentIds, audience, groupTag, userIds, releaseAt, retractAt, examMode, answersReleased, sendPopup, sendEmail },
     });
-    dispatchModal?.hide();
     selectedIds.clear();
     await loadContents();
     alert(`Published ${res.dispatchedCount} assessment(s) to ${res.recipientCount} student(s). Emails sent: ${res.emailCount}`);
@@ -1008,7 +1045,7 @@ document.getElementById('dispatch-exam-form')?.addEventListener('submit', async 
     alert(err.message);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Send & Publish';
+    btn.textContent = 'Send & Publish Exam';
   }
 });
 
