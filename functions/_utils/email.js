@@ -33,3 +33,26 @@ export async function sendVerificationEmail(env, toEmail, code) {
     throw new Error(`Brevo 发信失败 (${res.status}): ${errText}`);
   }
 }
+
+export async function sendNotificationEmail(env, toEmail, subject, htmlContent) {
+  if (!env.BREVO_API_KEY || !env.EMAIL_FROM || !toEmail) return false;
+  try {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        'accept': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: 'ParallelLearn', email: env.EMAIL_FROM },
+        to: [{ email: toEmail }],
+        subject,
+        htmlContent,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

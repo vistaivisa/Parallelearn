@@ -364,15 +364,16 @@
     try {
       let pathLower = '/';
       try { pathLower = decodeURIComponent(location.pathname).toLowerCase().replace(/\/+$/, '').replace(/\.html$/i, '') || '/'; } catch {}
+      if (pathLower === '/admin' || pathLower === '/index' || pathLower === '/') return;
+
       const isPortal = pathLower === '/dashboard'
         || pathLower.endsWith('/mock final')
         || pathLower.endsWith('/mock lab quiz')
         || pathLower.endsWith('/practiceproblemset')
         || pathLower.endsWith('/courseportal');
-      if (!isPortal) return;
 
       const [res, notifRes] = await Promise.all([
-        fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' }),
+        isPortal ? fetch('/courses/manifest.json', { credentials: 'same-origin', cache: 'no-store' }) : Promise.resolve(null),
         fetch('/api/user/notifications', { credentials: 'same-origin', cache: 'no-store' }).catch(() => null),
       ]);
 

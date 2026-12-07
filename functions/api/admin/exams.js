@@ -1,4 +1,5 @@
 import { ensureExamAttemptsTable, ensureUserNotificationsTable, expireOverdueAttempts, parseContentMeta } from '../../_utils/exams.js';
+import { sendNotificationEmail } from '../../_utils/email.js';
 
 export async function onRequestGet({ request, env }) {
   await ensureExamAttemptsTable(env.DB);
@@ -42,6 +43,7 @@ export async function onRequestPost({ request, env }) {
 
   if (action === 'reset_user') {
     if (!userId) return Response.json({ error: 'Missing userId' }, { status: 400 });
+    const stu = await env.DB.prepare('SELECT email, username FROM users WHERE id = ?').bind(userId).first();
     await env.DB.batch([
       env.DB.prepare('DELETE FROM exam_attempts WHERE content_id = ? AND user_id = ?').bind(contentId, userId),
       env.DB.prepare(
@@ -54,12 +56,20 @@ export async function onRequestPost({ request, env }) {
         relHref
       ),
     ]);
+    if (stu?.email) {
+      await sendNotificationEmail(
+        env,
+        stu.email,
+        `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
+        `<p>Hi ${stu.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+      );
+    }
     return Response.json({ ok: true, message: 'Student attempt reset and notification sent.' });
   }
 
   if (action === 'reset_all') {
     const { results: affected } = await env.DB.prepare(
-      'SELECT DISTINCT user_id FROM exam_attempts WHERE content_id = ?'
+      'SELECT DISTINCT ea.user_id, u.email, u.username FROM exam_attempts ea JOIN users u ON u.id = ea.user_id WHERE ea.content_id = ?'
     ).bind(contentId).all();
 
     const stmts = [
@@ -79,6 +89,16 @@ export async function onRequestPost({ request, env }) {
       );
     }
     await env.DB.batch(stmts);
+    for (const row of (affected || [])) {
+      if (row.email) {
+        await sendNotificationEmail(
+          env,
+          row.email,
+          `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
+          `<p>Hi ${row.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+        );
+      }
+    }
     return Response.json({ ok: true, message: 'All attempts reset and notifications sent.' });
   }
 
