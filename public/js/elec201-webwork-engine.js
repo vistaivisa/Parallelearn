@@ -254,8 +254,6 @@
   function gradeQuestionInternal(q) {
     if (q.kind === 'placeholder') return;
     const st = state.qs[q.id];
-    const maxAtt = q.maxAttempts || 2;
-    if (st.attempts >= maxAtt) return;
     st.attempts++;
     st.isPreview = false;
 
@@ -276,8 +274,7 @@
     }
     st.results = results;
     st.summaryRows = summaryRows;
-    const maxForAttempt = st.attempts === 1 ? q.points : q.points * 0.5;
-    const attemptScore = Math.round((correctCount / q.blanks.length) * maxForAttempt * 100) / 100;
+    const attemptScore = Math.round((correctCount / q.blanks.length) * q.points * 100) / 100;
     st.score = Math.max(st.score || 0, attemptScore);
   }
 
@@ -435,8 +432,7 @@
     submitAnswers(qId) {
       if (state.finished) return;
       const q = QUESTIONS.find(x => x.id === qId);
-      const st = state.qs[qId];
-      if (!q || q.kind === 'placeholder' || st.attempts >= (q.maxAttempts || 2)) return;
+      if (!q || q.kind === 'placeholder') return;
       collectInputs(qId);
       gradeQuestionInternal(q);
       saveLocalState();
@@ -471,12 +467,7 @@
 
   function getQuestionMeta(q) {
     const st = state.qs[q.id];
-    const maxAtt = q.maxAttempts || 2;
-    const attemptsLeft = Math.max(0, maxAtt - st.attempts);
-    const nextAvail = (q.kind === 'placeholder' || state.finished || attemptsLeft === 0 || st.score >= q.points)
-      ? 0
-      : (st.attempts === 1 ? Math.round(q.points * 0.5 * 100) / 100 : q.points);
-    return { st, maxAtt, attemptsLeft, nextAvail };
+    return { st, maxAtt: Infinity, attemptsLeft: 'Unlimited', nextAvail: state.finished ? 0 : q.points };
   }
 
   function renderNavbar() {
@@ -528,7 +519,7 @@
               <strong>ELEC 201 Final Policy:</strong>
               <ul style="margin:6px 0 0 18px;padding:0;">
                 <li>Numerical answers must be accurate to at least <strong>6 significant digits</strong> (expressions like <code>2+2</code> are marked incorrect).</li>
-                <li>Each problem allows <strong>2 graded attempts</strong> (1st attempt: 100%, 2nd attempt: 50% credit).</li>
+                <li>Each problem allows <strong>unlimited attempts</strong> during the 150-minute exam window with <strong>full credit</strong>.</li>
                 <li>Passing requires <strong>&ge; 50% overall</strong> AND <strong>&ge; 25% of total exam</strong> in both Circuits and Electronics.</li>
                 <li>Mode: <strong>${isSingle ? 'Single Attempt' : 'Unlimited Practice'}</strong>.</li>
               </ul>
@@ -578,11 +569,17 @@
     `;
   }
 
+  function isProblemPartial(q, st) {
+    if (!st || !st.results || !q.blanks || !q.blanks.length) return false;
+    const cnt = q.blanks.filter(b => st.results[b.key] === true).length;
+    return cnt > 0 && cnt < q.blanks.length;
+  }
+
   function renderSidebar(activeIdx) {
     const solvedCount = QUESTIONS.filter(q => isProblemCorrect(q, state.qs[q.id])).length;
-    const incorrectCount = QUESTIONS.filter(q => state.qs[q.id]?.attempts > 0 && !isProblemCorrect(q, state.qs[q.id])).length;
+    const inProgressCount = QUESTIONS.filter(q => state.qs[q.id]?.attempts > 0 && !isProblemCorrect(q, state.qs[q.id])).length;
     const okPct = Math.round((solvedCount / QUESTIONS.length) * 100);
-    const badPct = Math.round((incorrectCount / QUESTIONS.length) * 100);
+    const inProgPct = Math.round((inProgressCount / QUESTIONS.length) * 100);
     const barLabel = solvedCount === QUESTIONS.length ? '★Perfect★' : '';
 
     return `
@@ -611,16 +608,18 @@
             <h2>Problems</h2>
             <div class="progress set-progress" aria-label="progress bar for current problem set" role="figure">
               ${okPct > 0 ? `<div class="progress-bar correct-progress" style="width:${okPct}%" role="figure"></div>` : ''}
-              ${badPct > 0 ? `<div class="progress-bar incorrect-progress" style="width:${badPct}%" role="figure"></div>` : ''}
-              <span class="ww-progress-text">${barLabel}</span>
+              ${inProgPct > 0 ? `<div class="progress-bar inprogress-progress" style="width:${inProgPct}%" role="figure"></div>` : ''}
+              ${barLabel ? `<span class="ww-progress-text">${barLabel}</span>` : ''}
             </div>
             <ul class="nav flex-column problem-list">
               ${QUESTIONS.map((q, i) => {
                 const st = state.qs[q.id];
                 const isAct = state.view === 'question' && i === activeIdx;
                 const ok = isProblemCorrect(q, st);
+                const partial = isProblemPartial(q, st);
                 let mark = '';
                 if (ok) mark = '<span class="ww-mark-ok">✓</span>';
+                else if (partial) mark = '<span class="ww-mark-partial">½</span>';
                 else if (st.attempts > 0) mark = '<span class="ww-mark-bad">✗</span>';
                 return `
                   <li class="nav-item">
@@ -703,7 +702,7 @@
         <tr>
           <td><a href="#" onclick="ELEC201Exam.goQuestion(${idx});return false;">Problem ${idx + 1}: ${esc(q.title)}</a></td>
           <td>${partTag}</td>
-          <td>${q.kind === 'placeholder' ? '—' : `${attemptsLeft} / ${maxAtt}`}</td>
+          <td>${q.kind === 'placeholder' ? '—' : `${st.attempts} (Unlimited)`}</td>
           <td><strong>${st.score.toFixed(2).replace(/\.?0+$/, '')}</strong> / ${q.points}</td>
           <td>${statusTxt}</td>
         </tr>
@@ -772,8 +771,8 @@
   function renderQuestion() {
     const idx = state.focusIdx;
     const q = QUESTIONS[idx];
-    const { st, maxAtt, attemptsLeft } = getQuestionMeta(q);
-    const done = state.finished || st.attempts >= maxAtt || st.score >= q.points;
+    const { st } = getQuestionMeta(q);
+    const done = state.finished;
     const ansReady = canShowAnswers();
 
     let problemBody = '';
@@ -838,7 +837,7 @@
               <button type="button" class="btn btn-primary mb-1" onclick="ELEC201Exam.submitAnswers('${q.id}')" ${done ? 'disabled' : ''}>Submit Answers</button>
             </div>
             <div id="score_summary" class="scoreSummary">
-              <p>You have attempted this problem ${st.attempts} time${st.attempts === 1 ? '' : 's'}.<br>Your overall recorded score is ${Math.round((st.score / q.points) * 100)}% (${st.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pts).<br>You have ${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} remaining.</p>
+              <p>You have attempted this problem ${st.attempts} time${st.attempts === 1 ? '' : 's'}.<br>Your overall recorded score is ${Math.round((st.score / q.points) * 100)}% (${st.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pts).<br>You have unlimited attempts remaining.</p>
             </div>
           </div>
         </div>
