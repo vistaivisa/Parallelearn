@@ -15,195 +15,326 @@
 <script src="../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
-  const Q1_SVG = `
-    <svg viewBox="0 0 560 250" width="440" height="196" style="display:block;" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <marker id="arrB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-          <polygon points="0 0, 7 3.5, 0 7" fill="#b91c1c"/>
-        </marker>
-      </defs>
-      <line x1="70" y1="48" x2="115" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
-      <line x1="185" y1="48" x2="265" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
-      <line x1="335" y1="48" x2="515" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
-      <line x1="70" y1="205" x2="515" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
-
-      <line x1="70" y1="48" x2="70" y2="103" stroke="#1d4ed8" stroke-width="2.2"/>
-      <circle cx="70" cy="127" r="23" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
-      <text x="70" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">+</text>
-      <text x="70" y="141" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">−</text>
-      <text x="38" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">V<tspan dy="3" font-size="11">s</tspan></text>
-      <line x1="70" y1="150" x2="70" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
-
-      <polyline points="115,48 122,38 134,58 146,38 158,58 170,38 178,58 185,48" fill="none" stroke="#15803d" stroke-width="2.2"/>
-      <text x="150" y="28" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">1</tspan></text>
-
-      <circle cx="225" cy="48" r="3.5" fill="#1d4ed8"/>
-      <text x="225" y="34" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">V<tspan dy="3" font-size="11">A</tspan></text>
-
-      <polyline points="265,48 272,38 284,58 296,38 308,58 320,38 328,58 335,48" fill="none" stroke="#15803d" stroke-width="2.2"/>
-      <text x="300" y="28" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">2</tspan></text>
-
-      <circle cx="375" cy="48" r="3.5" fill="#1d4ed8"/>
-      <text x="375" y="34" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">V<tspan dy="3" font-size="11">B</tspan></text>
-      <line x1="375" y1="48" x2="375" y2="92" stroke="#1d4ed8" stroke-width="2.2"/>
-      <polyline points="375,92 365,99 385,111 365,123 385,135 365,147 385,155 375,162" fill="none" stroke="#15803d" stroke-width="2.2"/>
-      <text x="355" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">3</tspan></text>
-      <line x1="375" y1="162" x2="375" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
-
-      <line x1="440" y1="48" x2="440" y2="105" stroke="#1d4ed8" stroke-width="2.2"/>
-      <circle cx="440" cy="127" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
-      <line x1="440" y1="140" x2="440" y2="115" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrB)"/>
-      <text x="412" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">I<tspan dy="3" font-size="11">s</tspan></text>
-      <line x1="440" y1="148" x2="440" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
-
-      <line x1="505" y1="48" x2="505" y2="103" stroke="#1d4ed8" stroke-width="2.2"/>
-      <polygon points="505,103 526,127 505,151 484,127" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
-      <line x1="505" y1="114" x2="505" y2="140" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrB)"/>
-      <text x="532" y="132" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">g<tspan dy="3" font-size="11">m</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="11">A</tspan></text>
-      <line x1="505" y1="151" x2="505" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
-
-      <circle cx="518" cy="48" r="4" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
-      <circle cx="518" cy="205" r="4" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
-      <text x="532" y="52" font-family="Times New Roman,serif" font-size="14" fill="#111">+</text>
-      <text x="532" y="209" font-family="Times New Roman,serif" font-size="14" fill="#111">−</text>
-      <line x1="225" y1="205" x2="225" y2="222" stroke="#111" stroke-width="2"/>
-      <line x1="211" y1="222" x2="239" y2="222" stroke="#111" stroke-width="2.2"/>
-      <line x1="216" y1="228" x2="234" y2="228" stroke="#111" stroke-width="2"/>
-      <line x1="220" y1="234" x2="230" y2="234" stroke="#111" stroke-width="1.8"/>
-    </svg>
-  `;
-
   window.EXAM_CONFIG = {
-    id: 'elec201-webwork-final-mock-1',
-    title: 'ELEC 201 — Final Exam Mock 1 (WeBWorK Format)',
-    storageKey: 'pl_elec201_webwork_mock_1',
-    durationMinutes: 150,
-    questions: [
-      {
-        id: 'q1',
-        part: 'circuits',
-        title: 'Modified Nodal Analysis & Thevenin Equivalent',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>In the linear circuit shown below, the bottom rail is chosen as the reference node (<strong>GND = 0 V</strong>). Using Modified Nodal Analysis (MNA) and Thevenin's theorem, find the node voltage <em>V<sub>A</sub></em>, Thevenin voltage <em>V<sub>th</sub></em>, and Thevenin resistance <em>R<sub>th</sub></em> seen from terminals (Node B, GND).</p>`,
-        paramsText: 'D1 = 12,  D2 = 200,  D3 = 300,  D4 = 600,  D5 = 10,  D6 = 2',
-        schematicHtml: Q1_SVG,
-        blanks: [
-          { key: 'a', label: '(a) V_A =', shortLabel: '(a) V_A', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) V_th =', shortLabel: '(b) V_th', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'c', label: '(c) R_th =', shortLabel: '(c) R_th', unit: 'Ω', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q2',
-        part: 'circuits',
-        title: 'p-Operator & Z(p) Impedance Network',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>Using the differential operator <em>p</em> = d/dt, express the series-parallel impedance <em>Z(p)</em> and find the steady-state equivalent values at the specified operating point.</p>`,
-        paramsText: 'D1 = 10,  D2 = 25,  D3 = 0.04,  D4 = 500',
-        blanks: [
-          { key: 'a', label: '(a) |Z(jω)| =', shortLabel: '(a) |Z|', unit: 'Ω', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) i_L(0+) =', shortLabel: '(b) i_L', unit: 'A', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q3',
-        part: 'circuits',
-        title: 'First-Order RC / RL Transient Circuit',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>The switch closes at <em>t</em> = 0 after the circuit has been in DC steady state for a long time. Determine the time constant &tau; and the capacitor voltage <em>v<sub>C</sub>(t)</em> at <em>t</em> = D4 ms.</p>`,
-        paramsText: 'D1 = 15,  D2 = 2.2,  D3 = 47,  D4 = 10',
-        blanks: [
-          { key: 'a', label: '(a) τ =', shortLabel: '(a) τ', unit: 'ms', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) v_C(t) =', shortLabel: '(b) v_C', unit: 'V', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q4',
-        part: 'circuits',
-        title: 'Operational Amplifier & Max Power Transfer',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>Assuming ideal operational amplifiers (<em>v<sub>+</sub> = v<sub>−</sub></em>, <em>i<sub>+</sub> = i<sub>−</sub> = 0</em>), determine the output voltage <em>V<sub>o</sub></em> and the maximum power delivered to the load resistor <em>R<sub>L</sub></em>.</p>`,
-        paramsText: 'D1 = 5,  D2 = 10,  D3 = 47,  D4 = 1.5',
-        blanks: [
-          { key: 'a', label: '(a) V_o =', shortLabel: '(a) V_o', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) P_max =', shortLabel: '(b) P_max', unit: 'mW', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q5',
-        part: 'electronics',
-        title: 'Real Diode & Nonlinear Solver (Shockley / Newton-Raphson)',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>Using the Shockley exponential diode equation (<em>V<sub>T</sub> = 25 mV</em>, <em>n = D3</em>) and small-signal linearization, find the DC operating point <em>V<sub>D</sub></em> and AC small-signal amplitude <em>v<sub>d</sub></em>.</p>`,
-        paramsText: 'D1 = 0.65,  D2 = 1.5,  D3 = 2,  D4 = 12',
-        blanks: [
-          { key: 'a', label: '(a) V_D =', shortLabel: '(a) V_D', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) v_d =', shortLabel: '(b) v_d', unit: 'V', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q6',
-        part: 'electronics',
-        title: 'Rectifier & Zener Shunt Voltage Regulator',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>In the full-wave rectifier and Zener shunt regulator circuit, compute the average output voltage <em>V<sub>o,DC</sub></em> and the peak-to-peak ripple voltage <em>V<sub>o,r</sub></em>.</p>`,
-        paramsText: 'D1 = 6.8,  D2 = 0.037,  D3 = 3.5,  D4 = 44,  D5 = 99',
-        blanks: [
-          { key: 'a', label: '(a) V_oDC =', shortLabel: '(a) V_oDC', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) V_or =', shortLabel: '(b) V_or', unit: 'V', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q7',
-        part: 'electronics',
-        title: 'BJT DC Operating Point & Small-Signal Gain',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>For the BJT common-emitter amplifier circuit (&beta; = D1, <em>V<sub>BE,on</sub> = 0.7 V</em>), determine the collector current <em>I<sub>C</sub></em>, collector-emitter voltage <em>V<sub>CE</sub></em>, and small-signal voltage gain <em>A<sub>v</sub></em>.</p>`,
-        paramsText: 'D1 = 100,  D2 = 12,  D3 = 2.2,  D4 = 4.7',
-        blanks: [
-          { key: 'a', label: '(a) I_C =', shortLabel: '(a) I_C', unit: 'mA', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) V_CE =', shortLabel: '(b) V_CE', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'c', label: '(c) A_v =', shortLabel: '(c) A_v', unit: 'V/V', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      },
-      {
-        id: 'q8',
-        part: 'electronics',
-        title: 'MOSFET Quadratic Model & Current Mirror',
-        points: 12.5,
-        maxAttempts: 2,
-        prompt: `<p>For the enhancement N-MOSFET circuit (<em>V<sub>tn</sub> = D1</em> V, <em>k<sub>n</sub> = D2</em> mA/V<sup>2</sup>), determine the gate-source voltage <em>V<sub>GS</sub></em> and drain current <em>I<sub>D</sub></em>.</p>`,
-        paramsText: 'D1 = 1.2,  D2 = 0.8,  D3 = 10,  D4 = 3.3',
-        blanks: [
-          { key: 'a', label: '(a) V_GS =', shortLabel: '(a) V_GS', unit: 'V', ans: 123, sigFigs: 6 },
-          { key: 'b', label: '(b) I_D =', shortLabel: '(b) I_D', unit: 'mA', ans: 123, sigFigs: 6 }
-        ],
-        explainEn: 'Test grading mode: all answers are set to 123.',
-        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
-      }
-    ]
-  };
+  "id": "elec201-webwork-final-mock-1",
+  "title": "ELEC 201 — Final Exam Mock 1 (WeBWorK Format)",
+  "storageKey": "pl_elec201_webwork_mock_1",
+  "durationMinutes": 150,
+  "questions": [
+    {
+      "id": "q1",
+      "part": "circuits",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "Modified Nodal Analysis & Thevenin Equivalent",
+      "prompt": "<p>In the linear circuit shown below, the bottom rail is chosen as the reference node (<strong>GND = 0 V</strong>). Using Modified Nodal Analysis (MNA) and Thevenin's theorem, find the node voltage <em>V<sub>A</sub></em>, the Thevenin voltage <em>V<sub>th</sub></em>, and the Thevenin resistance <em>R<sub>th</sub></em> seen from the open terminals (Node B, GND).</p>",
+      "paramsText": "V_s = 12 V,  R_1 = 200 Ω,  R_2 = 300 Ω,  R_3 = 600 Ω,  I_s = 10 mA,  g_m = 2 mS (0.002 S)",
+      "schematicHtml": "<svg viewBox=\"0 0 580 245\" width=\"460\" height=\"194\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><line x1=\"70\" y1=\"50\" x2=\"110\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"110\" y1=\"50\" x2=\"123.0\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"187.0\" y1=\"50\" x2=\"200\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"123.0,50 129.0,41 140.0,59 151.0,41 162.0,59 173.0,41 181.0,59 187.0,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"155.0\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₁</text><circle cx=\"215\" cy=\"50\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"215\" y=\"38\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_A</text><line x1=\"200\" y1=\"50\" x2=\"240\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"240\" y1=\"50\" x2=\"253.0\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"317.0\" y1=\"50\" x2=\"330\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"253.0,50 259.0,41 270.0,59 281.0,41 292.0,59 303.0,41 311.0,59 317.0,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"285.0\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₂</text><line x1=\"330\" y1=\"50\" x2=\"515\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"365\" cy=\"50\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"365\" y=\"38\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_B</text><line x1=\"70\" y1=\"50\" x2=\"70\" y2=\"106.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"70\" y1=\"148.5\" x2=\"70\" y2=\"205\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"70\" cy=\"127.5\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><text x=\"70\" y=\"122.5\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">+</text><text x=\"70\" y=\"141.5\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">−</text><text x=\"42\" y=\"132.5\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_s</text><line x1=\"365\" y1=\"50\" x2=\"365\" y2=\"97.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"365\" y1=\"157.5\" x2=\"365\" y2=\"205\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"365,97.5 356,103.5 374,113.5 356,123.5 374,133.5 356,143.5 374,151.5 365,157.5\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"349\" y=\"132.5\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₃</text><line x1=\"435\" y1=\"50\" x2=\"435\" y2=\"106.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"435\" y1=\"148.5\" x2=\"435\" y2=\"205\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"435\" cy=\"127.5\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><line x1=\"435\" y1=\"139.5\" x2=\"435\" y2=\"115.5\" stroke=\"#b91c1c\" stroke-width=\"2.2\" marker-end=\"url(#arrB)\"/><text x=\"411\" y=\"132.5\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">I_s</text><line x1=\"500\" y1=\"50\" x2=\"500\" y2=\"105.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"500\" y1=\"149.5\" x2=\"500\" y2=\"205\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"500,105.5 522,127.5 500,149.5 478,127.5\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><line x1=\"500\" y1=\"115.5\" x2=\"500\" y2=\"139.5\" stroke=\"#b91c1c\" stroke-width=\"2.2\" marker-end=\"url(#arrB)\"/><text x=\"525\" y=\"132.5\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">g_mV_A</text><line x1=\"70\" y1=\"205\" x2=\"515\" y2=\"205\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"515\" cy=\"50\" r=\"4\" fill=\"#fff\" stroke=\"#b91c1c\" stroke-width=\"2\"/><text x=\"527\" y=\"54\" font-family=\"Times New Roman,serif\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">+</text><circle cx=\"515\" cy=\"205\" r=\"4\" fill=\"#fff\" stroke=\"#b91c1c\" stroke-width=\"2\"/><text x=\"527\" y=\"209\" font-family=\"Times New Roman,serif\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">−</text><line x1=\"215\" y1=\"205\" x2=\"215\" y2=\"219\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"202\" y1=\"219\" x2=\"228\" y2=\"219\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"207\" y1=\"225\" x2=\"223\" y2=\"225\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"211\" y1=\"231\" x2=\"219\" y2=\"231\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) V_A =",
+          "shortLabel": "(a) V_A",
+          "unit": "V",
+          "ans": 8.9552239,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) V_th =",
+          "shortLabel": "(b) V_th",
+          "unit": "V",
+          "ans": 4.3880597,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) R_th =",
+          "shortLabel": "(c) R_th",
+          "unit": "Ω",
+          "ans": 223.8806,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "KCL at Node A: (V_A − 12)/200 + (V_A − V_B)/300 = 0. KCL at Node B: (V_B − V_A)/300 + V_B/600 − 0.01 + 0.002 V_A = 0. Solving gives V_A = 8.955224 V and V_th = V_B = 4.388060 V. Shorting Node B to GND (V_B = 0) gives V_A,sc = 12×300/500 = 7.2 V, so I_sc = V_A,sc/300 + 0.01 − 0.002(7.2) = 0.0196 A, hence R_th = V_th / I_sc = 223.8806 Ω.",
+      "explainCn": "节点 A 的 KCL：(V_A−12)/200 + (V_A−V_B)/300 = 0；节点 B 的 KCL：(V_B−V_A)/300 + V_B/600 − 0.01 + 0.002 V_A = 0。解得 V_A = 8.955224 V，V_th = V_B = 4.388060 V。将 B 短接到地得 V_A,sc = 7.2 V，I_sc = 0.0196 A，故 R_th = V_th / I_sc = 223.8806 Ω。"
+    },
+    {
+      "id": "q2",
+      "part": "circuits",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "Ideal Op-Amp Cascade, Load Power & dB Gain",
+      "prompt": "<p>Assuming ideal operational amplifiers (<em>v<sub>+</sub> = v<sub>−</sub></em>, <em>i<sub>+</sub> = i<sub>−</sub> = 0</em>), determine the output voltage <em>V<sub>o2</sub></em>, the power delivered to the load resistor <em>R<sub>L</sub></em>, and the overall voltage gain magnitude |<em>V<sub>o2</sub> / V<sub>in</sub></em>| in decibels (dB).</p>",
+      "paramsText": "V_in = 0.4 V,  V_2 = −1.5 V,  R_1 = 2 kΩ,  R_2 = 8 kΩ,  R_3 = 4 kΩ,  R_4 = 6 kΩ,  R_f = 12 kΩ,  R_L = 600 Ω",
+      "schematicHtml": "<svg viewBox=\"0 0 530 235\" width=\"480\" height=\"213\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><text x=\"30\" y=\"102\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_in</text><line x1=\"34\" y1=\"98\" x2=\"120\" y2=\"98\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"120,50 120,118 180,84\" fill=\"#f8fafc\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"129\" y=\"103\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">+</text><text x=\"129\" y=\"75\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">−</text><line x1=\"80\" y1=\"70\" x2=\"120\" y2=\"70\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"80\" y1=\"70\" x2=\"80\" y2=\"95.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"80\" y1=\"155.0\" x2=\"80\" y2=\"180\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"80,95.0 71,101.0 89,111.0 71,121.0 89,131.0 71,141.0 89,149.0 80,155.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"66\" y=\"130.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₁</text><line x1=\"80\" y1=\"180\" x2=\"80\" y2=\"194\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"67\" y1=\"194\" x2=\"93\" y2=\"194\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"72\" y1=\"200\" x2=\"88\" y2=\"200\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"76\" y1=\"206\" x2=\"84\" y2=\"206\" stroke=\"#111\" stroke-width=\"1.8\"/><line x1=\"95\" y1=\"70\" x2=\"95\" y2=\"28\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"95\" y1=\"28\" x2=\"113.0\" y2=\"28\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"177.0\" y1=\"28\" x2=\"195\" y2=\"28\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"113.0,28 119.0,19 130.0,37 141.0,19 152.0,37 163.0,19 171.0,37 177.0,28\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"145.0\" y=\"12\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₂</text><line x1=\"195\" y1=\"28\" x2=\"195\" y2=\"84\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"180\" y1=\"84\" x2=\"215\" y2=\"84\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"208\" cy=\"84\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"208\" y=\"104\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_o1</text><line x1=\"215\" y1=\"84\" x2=\"233.0\" y2=\"84\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"297.0\" y1=\"84\" x2=\"315\" y2=\"84\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"233.0,84 239.0,75 250.0,93 261.0,75 272.0,93 283.0,75 291.0,93 297.0,84\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"265.0\" y=\"68\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₃</text><text x=\"215\" y=\"138\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V₂</text><line x1=\"220\" y1=\"134\" x2=\"235.5\" y2=\"134\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"299.5\" y1=\"134\" x2=\"315\" y2=\"134\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"235.5,134 241.5,125 252.5,143 263.5,125 274.5,143 285.5,125 293.5,143 299.5,134\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"267.5\" y=\"154\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₄</text><line x1=\"315\" y1=\"84\" x2=\"315\" y2=\"134\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"315\" y1=\"98\" x2=\"350\" y2=\"98\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"350,78 350,146 410,112\" fill=\"#f8fafc\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"359\" y=\"131\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">+</text><text x=\"359\" y=\"103\" font-size=\"14\" font-weight=\"700\" fill=\"#111\">−</text><line x1=\"330\" y1=\"126\" x2=\"350\" y2=\"126\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"126\" x2=\"330\" y2=\"165\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"165\" x2=\"330\" y2=\"179\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"317\" y1=\"179\" x2=\"343\" y2=\"179\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"322\" y1=\"185\" x2=\"338\" y2=\"185\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"326\" y1=\"191\" x2=\"334\" y2=\"191\" stroke=\"#111\" stroke-width=\"1.8\"/><line x1=\"325\" y1=\"98\" x2=\"325\" y2=\"36\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"325\" y1=\"36\" x2=\"343.0\" y2=\"36\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"407.0\" y1=\"36\" x2=\"425\" y2=\"36\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"343.0,36 349.0,27 360.0,45 371.0,27 382.0,45 393.0,27 401.0,45 407.0,36\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"375.0\" y=\"20\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_f</text><line x1=\"425\" y1=\"36\" x2=\"425\" y2=\"112\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"410\" y1=\"112\" x2=\"470\" y2=\"112\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"450\" cy=\"112\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"450\" y=\"96\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_o2</text><line x1=\"470\" y1=\"112\" x2=\"470\" y2=\"123.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"470\" y1=\"183.5\" x2=\"470\" y2=\"195\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"470,123.5 461,129.5 479,139.5 461,149.5 479,159.5 461,169.5 479,177.5 470,183.5\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"486\" y=\"158.5\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_L</text><line x1=\"470\" y1=\"195\" x2=\"470\" y2=\"209\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"457\" y1=\"209\" x2=\"483\" y2=\"209\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"462\" y1=\"215\" x2=\"478\" y2=\"215\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"466\" y1=\"221\" x2=\"474\" y2=\"221\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) V_o2 =",
+          "shortLabel": "(a) V_o2",
+          "unit": "V",
+          "ans": -3,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) P_L =",
+          "shortLabel": "(b) P_L",
+          "unit": "mW",
+          "ans": 15,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) |A_v| =",
+          "shortLabel": "(c) |A_v|",
+          "unit": "dB",
+          "ans": 17.501225,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "Stage 1 (non-inverting): V_o1 = V_in(1 + R_2/R_1) = 0.4(1 + 8/2) = 2.0 V. Stage 2 (inverting summer): V_o2 = −R_f(V_o1/R_3 + V_2/R_4) = −12(2/4 − 1.5/6) = −3.0 V. Load power P_L = V_o2² / R_L = 9 / 600 = 0.015 W = 15 mW. Gain in dB = 20 log₁₀(|−3.0 / 0.4|) = 20 log₁₀(7.5) = 17.501225 dB.",
+      "explainCn": "第一级同相放大：V_o1 = 0.4×(1 + 8/2) = 2.0 V；第二级反相加法器：V_o2 = −12×(2/4 + (−1.5)/6) = −3.0 V。负载功率 P_L = (−3)²/600 = 15 mW；电压增益 = 20 log₁₀(7.5) = 17.501225 dB。"
+    },
+    {
+      "id": "q3",
+      "part": "circuits",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "DC Steady-State Energy & p-Operator Impedance Z(jω)",
+      "prompt": "<p>The circuit is driven by a DC source <em>V<sub>s</sub></em> and has reached DC steady state. Find (a) the energy stored in the inductor <em>W<sub>L</sub></em>, (b) the energy stored in the capacitor <em>W<sub>C</sub></em>, and (c) the magnitude of the driving-point impedance |<em>Z(jω)</em>| seen by the voltage source at <em>ω</em> = 500 rad/s.</p>",
+      "paramsText": "V_s = 24 V,  R_1 = 4 Ω,  R_2 = 8 Ω,  R_3 = 12 Ω,  R_4 = 12 Ω,  L = 0.2 H,  C = 100 μF,  ω = 500 rad/s",
+      "schematicHtml": "<svg viewBox=\"0 0 480 250\" width=\"420\" height=\"219\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><line x1=\"60\" y1=\"50\" x2=\"60\" y2=\"109.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"60\" y1=\"151.0\" x2=\"60\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"60\" cy=\"130.0\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><text x=\"60\" y=\"125.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">+</text><text x=\"60\" y=\"144.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">−</text><text x=\"32\" y=\"135.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_s</text><line x1=\"60\" y1=\"50\" x2=\"88.0\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"152.0\" y1=\"50\" x2=\"180\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"88.0,50 94.0,41 105.0,59 116.0,41 127.0,59 138.0,41 146.0,59 152.0,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"120.0\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₁</text><circle cx=\"195\" cy=\"50\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"195\" y=\"38\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">X</text><line x1=\"180\" y1=\"50\" x2=\"410\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"235\" y1=\"50\" x2=\"235\" y2=\"66.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"235\" y1=\"114.0\" x2=\"235\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><path d=\"M 235 66.0 A 6 6 0 0 1 235 78.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><path d=\"M 235 78.0 A 6 6 0 0 1 235 90.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><path d=\"M 235 90.0 A 6 6 0 0 1 235 102.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><path d=\"M 235 102.0 A 6 6 0 0 1 235 114.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"219\" y=\"95.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">L</text><line x1=\"235\" y1=\"130\" x2=\"235\" y2=\"140.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"235\" y1=\"200.0\" x2=\"235\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"235,140.0 226,146.0 244,156.0 226,166.0 244,176.0 226,186.0 244,194.0 235,200.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"219\" y=\"175.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₂</text><line x1=\"340\" y1=\"50\" x2=\"340\" y2=\"60.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"340\" y1=\"120.0\" x2=\"340\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"340,60.0 331,66.0 349,76.0 331,86.0 349,96.0 331,106.0 349,114.0 340,120.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"324\" y=\"95.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₃</text><line x1=\"340\" y1=\"130\" x2=\"340\" y2=\"140.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"340\" y1=\"200.0\" x2=\"340\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"340,140.0 331,146.0 349,156.0 331,166.0 349,176.0 331,186.0 349,194.0 340,200.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"324\" y=\"175.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₄</text><line x1=\"340\" y1=\"130\" x2=\"410\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"410\" y1=\"130\" x2=\"410\" y2=\"165.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"410\" y1=\"175.0\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"396\" y1=\"165.0\" x2=\"424\" y2=\"165.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"396\" y1=\"175.0\" x2=\"424\" y2=\"175.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><text x=\"426\" y=\"175.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">C</text><line x1=\"60\" y1=\"210\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"195\" y1=\"210\" x2=\"195\" y2=\"224\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"182\" y1=\"224\" x2=\"208\" y2=\"224\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"187\" y1=\"230\" x2=\"203\" y2=\"230\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"191\" y1=\"236\" x2=\"199\" y2=\"236\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) W_L =",
+          "shortLabel": "(a) W_L",
+          "unit": "J",
+          "ans": 0.324,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) W_C =",
+          "shortLabel": "(b) W_C",
+          "unit": "mJ",
+          "ans": 2.592,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) |Z(jω)| =",
+          "shortLabel": "(c) |Z|",
+          "unit": "Ω",
+          "ans": 25.771574,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "In DC-SS, L is a short and C is open. R_eq at Node X is 8 || (12+12) = 6 Ω, so V_X = 24×6/(4+6) = 14.4 V. Thus i_L = 14.4/8 = 1.8 A ⇒ W_L = ½(0.2)(1.8²) = 0.324 J; v_C = 14.4×12/24 = 7.2 V ⇒ W_C = ½(100×10⁻⁶)(7.2²) = 2.592 mJ. At ω = 500 rad/s: Z₁ = 8 + j100 Ω, Z_C = −j20 Ω, Z₂ = 12 + (12 || −j20) = 20.8235 − j5.2941 Ω, Z(jω) = 4 + (Z₁||Z₂) ⇒ |Z(jω)| = 25.771574 Ω.",
+      "explainCn": "直流稳态下电感短路、电容开路：R_eq = 8||(12+12) = 6 Ω，V_X = 14.4 V，i_L = 1.8 A ⇒ W_L = 0.324 J；v_C = 7.2 V ⇒ W_C = 2.592 mJ。在 ω=500 rad/s 下计算 Z(jω) = R₁ + (R₂+jωL)||(R₃ + R₄||(1/jωC))，得 |Z| = 25.771574 Ω。"
+    },
+    {
+      "id": "q4",
+      "part": "circuits",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "First-Order RC Transient with Switch",
+      "prompt": "<p>The switch <em>S</em> has been closed for a long time and opens at <em>t</em> = 0. Determine (a) the initial capacitor voltage <em>v<sub>C</sub>(0<sup>−</sup>)</em>, (b) the time constant <em>τ</em> for <em>t</em> &gt; 0, and (c) the capacitor voltage <em>v<sub>C</sub>(t)</em> at <em>t</em> = 250 ms.</p>",
+      "paramsText": "V_s = 18 V,  V_2 = 4 V,  R_1 = 3 kΩ,  R_2 = 6 kΩ,  R_3 = 2 kΩ,  R_4 = 4 kΩ,  C = 50 μF",
+      "schematicHtml": "<svg viewBox=\"0 0 520 250\" width=\"460\" height=\"221\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><line x1=\"60\" y1=\"50\" x2=\"60\" y2=\"109.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"60\" y1=\"151.0\" x2=\"60\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"60\" cy=\"130.0\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><text x=\"60\" y=\"125.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">+</text><text x=\"60\" y=\"144.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">−</text><text x=\"32\" y=\"135.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_s</text><line x1=\"60\" y1=\"50\" x2=\"70.5\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"134.5\" y1=\"50\" x2=\"145\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"70.5,50 76.5,41 87.5,59 98.5,41 109.5,59 120.5,41 128.5,59 134.5,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"102.5\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₁</text><line x1=\"145\" y1=\"50\" x2=\"165\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"165\" y1=\"50\" x2=\"195\" y2=\"36\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"195\" y1=\"50\" x2=\"230\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"180\" y=\"28\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"normal\" font-size=\"14\" fill=\"#111\">S (opens t=0)</text><circle cx=\"230\" cy=\"50\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"230\" y=\"38\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">A</text><line x1=\"230\" y1=\"50\" x2=\"230\" y2=\"100.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"230\" y1=\"160.0\" x2=\"230\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"230,100.0 221,106.0 239,116.0 221,126.0 239,136.0 221,146.0 239,154.0 230,160.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"214\" y=\"135.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₂</text><line x1=\"230\" y1=\"50\" x2=\"253.0\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"317.0\" y1=\"50\" x2=\"340\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"253.0,50 259.0,41 270.0,59 281.0,41 292.0,59 303.0,41 311.0,59 317.0,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"285.0\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₃</text><circle cx=\"355\" cy=\"50\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"355\" y=\"38\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">B</text><line x1=\"340\" y1=\"50\" x2=\"455\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"355\" y1=\"50\" x2=\"355\" y2=\"125.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"355\" y1=\"135.0\" x2=\"355\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"341\" y1=\"125.0\" x2=\"369\" y2=\"125.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"341\" y1=\"135.0\" x2=\"369\" y2=\"135.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><text x=\"369\" y=\"135.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">C</text><line x1=\"455\" y1=\"50\" x2=\"455\" y2=\"60.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"455\" y1=\"120.0\" x2=\"455\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"455,60.0 446,66.0 464,76.0 446,86.0 464,96.0 446,106.0 464,114.0 455,120.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"469\" y=\"95.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₄</text><line x1=\"455\" y1=\"130\" x2=\"455\" y2=\"149.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"455\" y1=\"191.0\" x2=\"455\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"455\" cy=\"170.0\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><text x=\"455\" y=\"165.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">+</text><text x=\"455\" y=\"184.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">−</text><text x=\"481\" y=\"175.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V₂</text><line x1=\"60\" y1=\"210\" x2=\"455\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"230\" y1=\"210\" x2=\"230\" y2=\"224\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"217\" y1=\"224\" x2=\"243\" y2=\"224\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"222\" y1=\"230\" x2=\"238\" y2=\"230\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"226\" y1=\"236\" x2=\"234\" y2=\"236\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) v_C(0-) =",
+          "shortLabel": "(a) v_C(0-)",
+          "unit": "V",
+          "ans": 8,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) τ =",
+          "shortLabel": "(b) τ",
+          "unit": "ms",
+          "ans": 133.33333,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) v_C(250 ms) =",
+          "shortLabel": "(c) v_C(t)",
+          "unit": "V",
+          "ans": 3.4845598,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "For t < 0 (DC-SS, C open): KCL at A and B gives V_A = 10 V, v_C(0⁻) = V_B = 8.0 V. For t > 0 (S open): R_th seen by C is (R_2+R_3) || R_4 = 8k || 4k = 8/3 kΩ = 2666.67 Ω, so τ = R_th C = 133.33333 ms. As t → ∞, v_C(∞) = 4×8/(8+4) = 8/3 V. Thus v_C(0.25) = 8/3 + (8 − 8/3)e^(−0.25/0.1333333) = 3.4845598 V.",
+      "explainCn": "t < 0 稳态解节点 A、B 得 v_C(0⁻) = 8.0 V。t > 0 开关断开后电容所见戴维南电阻 R_th = (6k+2k)||4k = 8/3 kΩ，故 τ = R_th C = 133.33333 ms，稳态终值 v_C(∞) = 8/3 V，代入一阶响应公式得 v_C(250 ms) = 3.4845598 V。"
+    },
+    {
+      "id": "q5",
+      "part": "electronics",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "Shockley Exact Diode & RV Piecewise-Linear Model",
+      "prompt": "<p>A real diode has Shockley parameters <em>I<sub>0</sub></em> = 2 nA, <em>n</em> = 1.5, and <em>V<sub>T</sub></em> = 26 mV. (a)–(b) Find the RV equivalent model parameters (<em>V<sub>x</sub></em> and <em>R<sub>d</sub></em>) that match the exact Shockley curve at <em>I<sub>1</sub></em> = 0.5 mA and <em>I<sub>2</sub></em> = 10 mA. (c) When this diode is placed in series with <em>V<sub>s</sub></em> = 5 V and <em>R</em> = 1.5 kΩ, use the exact Shockley equation to compute the diode current <em>I<sub>D</sub></em>.</p>",
+      "paramsText": "I_0 = 2 nA,  n = 1.5,  V_T = 26 mV,  I_1 = 0.5 mA,  I_2 = 10 mA,  V_s = 5 V,  R = 1.5 kΩ",
+      "schematicHtml": "<svg viewBox=\"0 0 360 225\" width=\"320\" height=\"200\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><line x1=\"80\" y1=\"50\" x2=\"80\" y2=\"99.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"80\" y1=\"141.0\" x2=\"80\" y2=\"190\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"80\" cy=\"120.0\" r=\"21\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2.2\"/><text x=\"80\" y=\"115.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">+</text><text x=\"80\" y=\"134.0\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"700\" fill=\"#b91c1c\">−</text><text x=\"52\" y=\"125.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_s</text><line x1=\"80\" y1=\"50\" x2=\"123.0\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"187.0\" y1=\"50\" x2=\"230\" y2=\"50\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"123.0,50 129.0,41 140.0,59 151.0,41 162.0,59 173.0,41 181.0,59 187.0,50\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"155.0\" y=\"34\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R</text><line x1=\"230\" y1=\"50\" x2=\"230\" y2=\"110.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"230\" y1=\"130.0\" x2=\"230\" y2=\"190\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"219,110.0 241,110.0 230,130.0\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2\"/><line x1=\"218\" y1=\"130.0\" x2=\"242\" y2=\"130.0\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/><text x=\"248\" y=\"125.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">D (I₀, n, V_T)</text><line x1=\"80\" y1=\"190\" x2=\"230\" y2=\"190\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"155\" y1=\"190\" x2=\"155\" y2=\"204\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"142\" y1=\"204\" x2=\"168\" y2=\"204\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"147\" y1=\"210\" x2=\"163\" y2=\"210\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"151\" y1=\"216\" x2=\"159\" y2=\"216\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) V_x =",
+          "shortLabel": "(a) V_x",
+          "unit": "V",
+          "ans": 0.4785903,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) R_d =",
+          "shortLabel": "(b) R_d",
+          "unit": "Ω",
+          "ans": 12.298269,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) I_D (exact) =",
+          "shortLabel": "(c) I_D",
+          "unit": "mA",
+          "ans": 2.9639027,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "V₁ = nV_T ln(I₁/I₀) = 0.4847394 V, V₂ = nV_T ln(I₂/I₀) = 0.6015730 V. Thus R_d = (V₂−V₁)/(I₂−I₁) = 12.298269 Ω and V_x = V₁ − I₁ R_d = 0.4785903 V. For the series circuit, solving V_D + R I₀(e^(V_D/(nV_T)) − 1) = 5 via Newton-Raphson gives V_D = 0.554146 V and I_D = 2.9639027 mA.",
+      "explainCn": "由肖克莱方程算得 I₁=0.5 mA 与 I₂=10 mA 对应的压降 V₁、V₂，得 R_d = (V₂−V₁)/(I₂−I₁) = 12.298269 Ω，V_x = V₁ − I₁ R_d = 0.4785903 V。串联电路用牛顿迭代法求解精确方程得 I_D = 2.9639027 mA。"
+    },
+    {
+      "id": "q6",
+      "part": "electronics",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "Full-Wave Bridge Rectifier & Zener Shunt Regulator",
+      "prompt": "<p>In the circuit below, the AC source delivers <em>V<sub>s</sub></em> = 12 V (rms) at <em>f</em> = 60 Hz to a full-wave bridge rectifier (4 diodes, each with constant drop <em>V<sub>D</sub></em> = 0.7 V) and filter capacitor <em>C</em> = 470 μF. First, assuming the rectifier directly drives an effective load <em>R<sub>eq</sub></em> = 250 Ω (using the linear discharge approximation), find (a) the average capacitor voltage <em>V<sub>DC</sub></em> and (b) the peak-to-peak ripple <em>V<sub>r</sub></em>. Next, using this <em>V<sub>DC</sub></em> as the input to the Zener regulator stage (<em>R<sub>lim</sub></em> = 100 Ω, <em>V<sub>ZT</sub></em> = 6.8 V @ <em>I<sub>ZT</sub></em> = 20 mA, <em>r<sub>Z</sub></em> = 10 Ω, <em>R<sub>L</sub></em> = 300 Ω), find (c) the regulated DC output voltage <em>V<sub>o</sub></em>.</p>",
+      "paramsText": "V_s = 12 V (rms),  f = 60 Hz,  V_D = 0.7 V,  C = 470 μF,  R_eq = 250 Ω,  R_lim = 100 Ω,  V_ZT = 6.8 V @ 20 mA,  r_Z = 10 Ω,  R_L = 300 Ω",
+      "schematicHtml": "<svg viewBox=\"0 0 545 215\" width=\"480\" height=\"189\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><text x=\"45\" y=\"125\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_s (rms)</text><circle cx=\"45\" cy=\"95\" r=\"18\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2\"/><text x=\"45\" y=\"100\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"normal\" font-size=\"14\" fill=\"#111\">~</text><line x1=\"45\" y1=\"77\" x2=\"45\" y2=\"45\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"45\" y1=\"45\" x2=\"130\" y2=\"45\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"45\" y1=\"113\" x2=\"45\" y2=\"185\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"45\" y1=\"185\" x2=\"130\" y2=\"185\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><rect x=\"105\" y=\"65\" width=\"75\" height=\"100\" rx=\"6\" fill=\"#f8fafc\" stroke=\"#b91c1c\" stroke-width=\"2\"/><text x=\"142\" y=\"110\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"normal\" font-size=\"14\" fill=\"#111\">Bridge</text><text x=\"142\" y=\"128\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"normal\" font-size=\"14\" fill=\"#111\">4×V_D</text><line x1=\"180\" y1=\"80\" x2=\"300\" y2=\"80\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"180\" y1=\"155\" x2=\"480\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"235\" y1=\"80\" x2=\"235\" y2=\"112.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"235\" y1=\"122.5\" x2=\"235\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"221\" y1=\"112.5\" x2=\"249\" y2=\"112.5\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"221\" y1=\"122.5\" x2=\"249\" y2=\"122.5\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><text x=\"249\" y=\"122.5\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">C</text><line x1=\"300\" y1=\"80\" x2=\"310.5\" y2=\"80\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"374.5\" y1=\"80\" x2=\"385\" y2=\"80\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"310.5,80 316.5,71 327.5,89 338.5,71 349.5,89 360.5,71 368.5,89 374.5,80\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"342.5\" y=\"64\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_lim</text><line x1=\"400\" y1=\"80\" x2=\"400\" y2=\"107.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"400\" y1=\"127.5\" x2=\"400\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"389,127.5 411,127.5 400,107.5\" fill=\"#fef08a\" stroke=\"#b91c1c\" stroke-width=\"2\"/><line x1=\"388\" y1=\"107.5\" x2=\"412\" y2=\"107.5\" stroke=\"#b91c1c\" stroke-width=\"2.4\"/><line x1=\"388\" y1=\"107.5\" x2=\"384\" y2=\"112.5\" stroke=\"#b91c1c\" stroke-width=\"2\"/><line x1=\"412\" y1=\"107.5\" x2=\"416\" y2=\"102.5\" stroke=\"#b91c1c\" stroke-width=\"2\"/><text x=\"416\" y=\"122.5\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">D_Z</text><line x1=\"385\" y1=\"80\" x2=\"480\" y2=\"80\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"480\" y1=\"80\" x2=\"480\" y2=\"87.5\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"480\" y1=\"147.5\" x2=\"480\" y2=\"155\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"480,87.5 471,93.5 489,103.5 471,113.5 489,123.5 471,133.5 489,141.5 480,147.5\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"494\" y=\"122.5\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_L</text><circle cx=\"480\" cy=\"80\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"496\" y=\"84\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">V_o</text><line x1=\"235\" y1=\"155\" x2=\"235\" y2=\"169\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"222\" y1=\"169\" x2=\"248\" y2=\"169\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"227\" y1=\"175\" x2=\"243\" y2=\"175\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"231\" y1=\"181\" x2=\"239\" y2=\"181\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) V_DC =",
+          "shortLabel": "(a) V_DC",
+          "unit": "V",
+          "ans": 15.018415,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) V_r =",
+          "shortLabel": "(b) V_r",
+          "unit": "V",
+          "ans": 1.1042952,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) V_o =",
+          "shortLabel": "(c) V_o",
+          "unit": "V",
+          "ans": 7.1486837,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "Peak capacitor voltage V_p = 12√2 − 2(0.7) = 15.570563 V. Ripple V_r = V_p / (2 f R_eq C) = 1.1042952 V, and V_DC = V_p − V_r/2 = 15.018415 V. For the Zener: V_Z0 = 6.8 − (0.02)(10) = 6.6 V. KCL at V_o: (V_o − V_DC)/100 + (V_o − 6.6)/10 + V_o/300 = 0 ⇒ V_o = 7.1486837 V (with I_Z = 54.87 mA > 0).",
+      "explainCn": "电容峰值电压 V_p = 12√2 − 1.4 = 15.570563 V，纹波 V_r = V_p/(2fR_eqC) = 1.1042952 V，平均电压 V_DC = V_p − V_r/2 = 15.018415 V。稳压管模型 V_Z0 = 6.6 V，列写节点方程解得 V_o = 7.1486837 V。"
+    },
+    {
+      "id": "q7",
+      "part": "electronics",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "BJT Voltage-Divider Bias & Small-Signal CE Amplifier",
+      "prompt": "<p>For the NPN BJT common-emitter amplifier shown (<em>β</em> = 120, <em>V<sub>BE,on</sub></em> = 0.7 V, <em>V<sub>T</sub></em> = 25 mV), assume all coupling/bypass capacitors are shorts for AC signals and opens for DC. Determine (a) the DC collector current <em>I<sub>C</sub></em>, (b) the DC collector-emitter voltage <em>V<sub>CE</sub></em>, (c) the small-signal input resistance <em>r<sub>π</sub></em>, and (d) the small-signal voltage gain <em>A<sub>v</sub> = v<sub>o</sub> / v<sub>in</sub></em>.</p>",
+      "paramsText": "V_CC = 15 V,  R_B1 = 56 kΩ,  R_B2 = 18 kΩ,  R_C = 3.3 kΩ,  R_E = 1.2 kΩ,  R_L = 4.7 kΩ,  β = 120",
+      "schematicHtml": "<svg viewBox=\"0 0 480 250\" width=\"430\" height=\"224\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><text x=\"260\" y=\"22\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">+V_CC</text><line x1=\"150\" y1=\"30\" x2=\"330\" y2=\"30\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"30\" x2=\"150\" y2=\"45.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"105.0\" x2=\"150\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"150,45.0 141,51.0 159,61.0 141,71.0 159,81.0 141,91.0 159,99.0 150,105.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"134\" y=\"80.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_B1</text><line x1=\"150\" y1=\"120\" x2=\"236\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"120\" x2=\"150\" y2=\"135.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"195.0\" x2=\"150\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"150,135.0 141,141.0 159,151.0 141,161.0 159,171.0 141,181.0 159,189.0 150,195.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"134\" y=\"170.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_B2</text><line x1=\"90\" y1=\"110\" x2=\"90\" y2=\"115.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"90\" y1=\"125.0\" x2=\"90\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"76\" y1=\"115.0\" x2=\"104\" y2=\"115.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"76\" y1=\"125.0\" x2=\"104\" y2=\"125.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"55\" y1=\"120\" x2=\"88\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"88\" y1=\"108\" x2=\"88\" y2=\"132\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"95\" y1=\"108\" x2=\"95\" y2=\"132\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"95\" y1=\"120\" x2=\"150\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"45\" y=\"124\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">v_in</text><line x1=\"274\" y1=\"30\" x2=\"274\" y2=\"32.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"92.0\" x2=\"274\" y2=\"94\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"274,32.0 265,38.0 283,48.0 265,58.0 283,68.0 265,78.0 283,86.0 274,92.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"258\" y=\"67.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_C</text><circle cx=\"260\" cy=\"120\" r=\"24\" fill=\"#f8fafc\" stroke=\"#111\" stroke-width=\"1.6\"/><line x1=\"236\" y1=\"120\" x2=\"254\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"254\" y1=\"106\" x2=\"254\" y2=\"134\" stroke=\"#111\" stroke-width=\"3\"/><line x1=\"254\" y1=\"113\" x2=\"274\" y2=\"98\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"254\" y1=\"127\" x2=\"274\" y2=\"142\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polygon points=\"271,140 262,138 267,131\" fill=\"#111\"/><text x=\"230\" y=\"102\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">Q</text><line x1=\"274\" y1=\"146\" x2=\"274\" y2=\"148.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"208.0\" x2=\"274\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"274,148.0 265,154.0 283,164.0 265,174.0 283,184.0 265,194.0 283,202.0 274,208.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"258\" y=\"183.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_E</text><line x1=\"274\" y1=\"152\" x2=\"330\" y2=\"152\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"152\" x2=\"330\" y2=\"176.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"186.0\" x2=\"330\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"316\" y1=\"176.0\" x2=\"344\" y2=\"176.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"316\" y1=\"186.0\" x2=\"344\" y2=\"186.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><text x=\"346\" y=\"186.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">C_E</text><line x1=\"274\" y1=\"94\" x2=\"345\" y2=\"94\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"345\" y1=\"82\" x2=\"345\" y2=\"106\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"352\" y1=\"82\" x2=\"352\" y2=\"106\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"352\" y1=\"94\" x2=\"410\" y2=\"94\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"410\" cy=\"94\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"422\" y=\"98\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">v_o</text><line x1=\"410\" y1=\"94\" x2=\"410\" y2=\"122.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"410\" y1=\"182.0\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"410,122.0 401,128.0 419,138.0 401,148.0 419,158.0 401,168.0 419,176.0 410,182.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"424\" y=\"157.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_L</text><line x1=\"150\" y1=\"210\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"210\" x2=\"274\" y2=\"224\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"261\" y1=\"224\" x2=\"287\" y2=\"224\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"266\" y1=\"230\" x2=\"282\" y2=\"230\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"270\" y1=\"236\" x2=\"278\" y2=\"236\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) I_C =",
+          "shortLabel": "(a) I_C",
+          "unit": "mA",
+          "ans": 2.2278946,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) V_CE =",
+          "shortLabel": "(b) V_CE",
+          "unit": "V",
+          "ans": 4.9521952,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) r_π =",
+          "shortLabel": "(c) r_π",
+          "unit": "Ω",
+          "ans": 1346.5628,
+          "sigFigs": 6
+        },
+        {
+          "key": "d",
+          "label": "(d) A_v =",
+          "shortLabel": "(d) A_v",
+          "unit": "V/V",
+          "ans": -172.77323,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "V_BB = 15×18/(56+18) = 3.648649 V, R_BB = 56k||18k = 13.621622 kΩ. I_B = (V_BB − 0.7)/(R_BB + 121×1.2k) = 18.56579 μA ⇒ I_C = 2.227895 mA, V_CE = 15 − I_C(3.3k) − I_E(1.2k) = 4.952195 V (Active). g_m = I_C/V_T = 89.1158 mS, r_π = β/g_m = 1346.5628 Ω. With C_E bypassing R_E, A_v = −g_m (R_C || R_L) = −172.77323 V/V.",
+      "explainCn": "戴维南等效基极偏置 V_BB = 3.6486 V，R_BB = 13.6216 kΩ。求得 I_C = 2.227895 mA，V_CE = 4.952195 V（放大区）。小信号参数 g_m = I_C/V_T = 89.1158 mS，r_π = β/g_m = 1346.5628 Ω；因 C_E 旁路 R_E，增益 A_v = −g_m(R_C||R_L) = −172.77323 V/V。"
+    },
+    {
+      "id": "q8",
+      "part": "electronics",
+      "points": 12.5,
+      "maxAttempts": 2,
+      "title": "Enhancement N-MOSFET Bias & Small-Signal Gain",
+      "prompt": "<p>For the enhancement N-MOSFET common-source amplifier (<em>V<sub>t</sub></em> = 1.5 V, <em>k<sub>n</sub></em> = 1.0 mA/V<sup>2</sup>, <em>V<sub>A</sub></em> = ∞), assume <em>C<sub>S</sub></em> and the coupling capacitors act as shorts at signal frequencies. Compute (a) the DC drain current <em>I<sub>D</sub></em>, (b) the DC drain-source voltage <em>V<sub>DS</sub></em>, and (c) the small-signal voltage gain <em>A<sub>v</sub> = v<sub>o</sub> / v<sub>in</sub></em>.</p>",
+      "paramsText": "V_DD = 15 V,  R_1 = 3.0 MΩ,  R_2 = 1.5 MΩ,  R_D = 4.7 kΩ,  R_S = 1.2 kΩ,  R_L = 10 kΩ,  V_t = 1.5 V,  k_n = 1.0 mA/V²",
+      "schematicHtml": "<svg viewBox=\"0 0 480 250\" width=\"430\" height=\"224\" style=\"display:block;max-width:100%;height:auto;\" xmlns=\"http://www.w3.org/2000/svg\"><defs>\n  <marker id=\"arrB\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#b91c1c\"/>\n  </marker>\n  <marker id=\"arrBlue\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3.5\" orient=\"auto\">\n    <polygon points=\"0 0, 7 3.5, 0 7\" fill=\"#1d4ed8\"/>\n  </marker>\n</defs><text x=\"260\" y=\"22\" text-anchor=\"middle\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">+V_DD</text><line x1=\"150\" y1=\"30\" x2=\"330\" y2=\"30\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"30\" x2=\"150\" y2=\"45.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"105.0\" x2=\"150\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"150,45.0 141,51.0 159,61.0 141,71.0 159,81.0 141,91.0 159,99.0 150,105.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"134\" y=\"80.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₁</text><line x1=\"150\" y1=\"120\" x2=\"236\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"120\" x2=\"150\" y2=\"135.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"150\" y1=\"195.0\" x2=\"150\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"150,135.0 141,141.0 159,151.0 141,161.0 159,171.0 141,181.0 159,189.0 150,195.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"134\" y=\"170.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R₂</text><line x1=\"55\" y1=\"120\" x2=\"88\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"88\" y1=\"108\" x2=\"88\" y2=\"132\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"95\" y1=\"108\" x2=\"95\" y2=\"132\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"95\" y1=\"120\" x2=\"150\" y2=\"120\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"45\" y=\"124\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">v_in</text><line x1=\"274\" y1=\"30\" x2=\"274\" y2=\"33.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"93.0\" x2=\"274\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"274,33.0 265,39.0 283,49.0 265,59.0 283,69.0 265,79.0 283,87.0 274,93.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"258\" y=\"68.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_D</text><circle cx=\"260\" cy=\"120\" r=\"24\" fill=\"#f8fafc\" stroke=\"#111\" stroke-width=\"1.6\"/><line x1=\"236\" y1=\"128\" x2=\"250\" y2=\"128\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"250\" y1=\"108\" x2=\"250\" y2=\"132\" stroke=\"#111\" stroke-width=\"2.4\"/><line x1=\"256\" y1=\"106\" x2=\"256\" y2=\"134\" stroke=\"#111\" stroke-width=\"2.4\" stroke-dasharray=\"6,3\"/><line x1=\"256\" y1=\"110\" x2=\"274\" y2=\"110\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"110\" x2=\"274\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"256\" y1=\"130\" x2=\"274\" y2=\"130\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"130\" x2=\"274\" y2=\"144\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><text x=\"230\" y=\"106\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">M</text><line x1=\"274\" y1=\"144\" x2=\"274\" y2=\"147.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"207.0\" x2=\"274\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"274,147.0 265,153.0 283,163.0 265,173.0 283,183.0 265,193.0 283,201.0 274,207.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"258\" y=\"182.0\" text-anchor=\"end\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_S</text><line x1=\"274\" y1=\"152\" x2=\"330\" y2=\"152\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"152\" x2=\"330\" y2=\"176.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"330\" y1=\"186.0\" x2=\"330\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"316\" y1=\"176.0\" x2=\"344\" y2=\"176.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><line x1=\"316\" y1=\"186.0\" x2=\"344\" y2=\"186.0\" stroke=\"#1d4ed8\" stroke-width=\"2.6\"/><text x=\"346\" y=\"186.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">C_S</text><line x1=\"274\" y1=\"96\" x2=\"345\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"345\" y1=\"84\" x2=\"345\" y2=\"108\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"352\" y1=\"84\" x2=\"352\" y2=\"108\" stroke=\"#1d4ed8\" stroke-width=\"2.4\"/><line x1=\"352\" y1=\"96\" x2=\"410\" y2=\"96\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><circle cx=\"410\" cy=\"96\" r=\"3.5\" fill=\"#1d4ed8\"/><text x=\"422\" y=\"100\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">v_o</text><line x1=\"410\" y1=\"96\" x2=\"410\" y2=\"123.0\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"410\" y1=\"183.0\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><polyline points=\"410,123.0 401,129.0 419,139.0 401,149.0 419,159.0 401,169.0 419,177.0 410,183.0\" fill=\"none\" stroke=\"#15803d\" stroke-width=\"2.2\"/><text x=\"424\" y=\"158.0\" text-anchor=\"start\" font-family=\"Times New Roman,serif\" font-style=\"italic\" font-size=\"14\" fill=\"#111\">R_L</text><line x1=\"150\" y1=\"210\" x2=\"410\" y2=\"210\" stroke=\"#1d4ed8\" stroke-width=\"2.2\"/><line x1=\"274\" y1=\"210\" x2=\"274\" y2=\"224\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"261\" y1=\"224\" x2=\"287\" y2=\"224\" stroke=\"#111\" stroke-width=\"2.2\"/><line x1=\"266\" y1=\"230\" x2=\"282\" y2=\"230\" stroke=\"#111\" stroke-width=\"2\"/><line x1=\"270\" y1=\"236\" x2=\"278\" y2=\"236\" stroke=\"#111\" stroke-width=\"1.8\"/></svg>",
+      "blanks": [
+        {
+          "key": "a",
+          "label": "(a) I_D =",
+          "shortLabel": "(a) I_D",
+          "unit": "mA",
+          "ans": 1.4819848,
+          "sigFigs": 6
+        },
+        {
+          "key": "b",
+          "label": "(b) V_DS =",
+          "shortLabel": "(b) V_DS",
+          "unit": "V",
+          "ans": 6.2562899,
+          "sigFigs": 6
+        },
+        {
+          "key": "c",
+          "label": "(c) A_v =",
+          "shortLabel": "(c) A_v",
+          "unit": "V/V",
+          "ans": -5.5044938,
+          "sigFigs": 6
+        }
+      ],
+      "explainEn": "V_G = 15×1.5/(3.0+1.5) = 5.0 V. Solving I_D = 0.5 k_n (V_G − I_D R_S − V_t)² gives I_D = 1.481985 mA (V_GS = 3.2216 V > V_t) and V_DS = 15 − I_D(4.7k+1.2k) = 6.256290 V > V_ov = 1.7216 V (Saturation). g_m = k_n(V_GS − V_t) = 1.72162 mS, so A_v = −g_m(R_D || R_L) = −5.504494 V/V.",
+      "explainCn": "栅极分压 V_G = 5.0 V。联立饱和区二次方程解得合理解 I_D = 1.481985 mA（V_GS = 3.2216 V > V_t），V_DS = 6.256290 V > V_ov（确认饱和）。g_m = k_n V_ov = 1.72162 mS，增益 A_v = −g_m(R_D||R_L) = −5.504494 V/V。"
+    }
+  ]
+};
 })();
 </script>
 </body>
