@@ -1,0 +1,106 @@
+/* ============================================================================
+ * Parallelearn Shell + Offset Layer for Real WeBWorK math4 v2.20 CSS
+ * (All WeBWorK styles come directly from vendor/webwork/*.min.css)
+ * ============================================================================ */
+@import url('./cpsc259-final.css');
+
+body {
+  background: #ffffff;
+  margin: 0;
+}
+
+/* Keep Parallelearn top bar fixed at top:0, z-index:100 */
+.pl-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  z-index: 100;
+  padding: 0 18px;
+}
+
+/* Push Pre-Exam Gate below fixed Parallelearn navbar */
+.overview-wrap {
+  margin-top: 80px !important;
+  padding: 0 16px;
+}
+
+/* Offset real WeBWorK masthead & sidebar below 54px Parallelearn navbar */
+.masthead {
+  top: 54px !important;
+}
+
+#site-navigation {
+  top: 54px !important;
+  height: calc(100% - 124px) !important;
+}
+
+#content {
+  margin-top: 124px !important;
+  padding-bottom: 36px;
+}
+
+@media only screen and (max-width: 768px) {
+  .masthead {
+    margin-top: 54px;
+  }
+  #content {
+    margin-top: 12px !important;
+  }
+  #site-navigation {
+    top: 54px !important;
+    height: calc(100% - 54px) !important;
+  }
+}
+
+/* Helper for Dual-Part Summary Cards in Problem List / Grades view */
+.ww-parts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ww-part-box {
+  border: 1px solid #dee2e6;
+  border-radius: 0.375rem;
+  padding: 12px 14px;
+  background: #f8f9fa;
+}
+
+.ww-part-box .lbl {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #495057;
+}
+
+.ww-part-box .val {
+  font-size: 20px;
+  font-weight: 700;
+  color: #212529;
+  margin-top: 2px;
+}
+
+.ww-part-box .sub {
+  font-size: 12px;
+  margin-top: 4px;
+  color: #6c757d;
+}
+
+.ww-figure-box {
+  display: inline-block;
+  background: #ffffff;
+  padding: 10px 14px;
+  border: 1px solid #dee2e6;
+  margin-top: 8px;
+}
+
+.ww-answer-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}

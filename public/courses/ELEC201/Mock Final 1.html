@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WeBWorK : 2026W1 V ELEC V 201 101 2026W1 : FINAL_EXAM : 1 | Parallelearn</title>
+<link rel="stylesheet" href="../../vendor/webwork/bootstrap.min.css">
+<link rel="stylesheet" href="../../vendor/webwork/fontawesome.min.css">
+<link rel="stylesheet" href="../../vendor/webwork/system.min.css">
+<link rel="stylesheet" href="../../vendor/webwork/problem.min.css">
+<link rel="stylesheet" href="../../css/elec201-webwork.css">
+</head>
+<body>
+<div id="app-root"></div>
+<script src="../../js/elec201-webwork-engine.js"></script>
+<script>
+(function () {
+  const Q1_SVG = `
+    <svg viewBox="0 0 560 250" width="440" height="196" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrB" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#b91c1c"/>
+        </marker>
+      </defs>
+      <line x1="70" y1="48" x2="115" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
+      <line x1="185" y1="48" x2="265" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
+      <line x1="335" y1="48" x2="515" y2="48" stroke="#1d4ed8" stroke-width="2.2"/>
+      <line x1="70" y1="205" x2="515" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
+
+      <line x1="70" y1="48" x2="70" y2="103" stroke="#1d4ed8" stroke-width="2.2"/>
+      <circle cx="70" cy="127" r="23" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
+      <text x="70" y="121" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">+</text>
+      <text x="70" y="141" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">−</text>
+      <text x="38" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">V<tspan dy="3" font-size="11">s</tspan></text>
+      <line x1="70" y1="150" x2="70" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
+
+      <polyline points="115,48 122,38 134,58 146,38 158,58 170,38 178,58 185,48" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="150" y="28" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">1</tspan></text>
+
+      <circle cx="225" cy="48" r="3.5" fill="#1d4ed8"/>
+      <text x="225" y="34" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">V<tspan dy="3" font-size="11">A</tspan></text>
+
+      <polyline points="265,48 272,38 284,58 296,38 308,58 320,38 328,58 335,48" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="300" y="28" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">2</tspan></text>
+
+      <circle cx="375" cy="48" r="3.5" fill="#1d4ed8"/>
+      <text x="375" y="34" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">V<tspan dy="3" font-size="11">B</tspan></text>
+      <line x1="375" y1="48" x2="375" y2="92" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polyline points="375,92 365,99 385,111 365,123 385,135 365,147 385,155 375,162" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="355" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">R<tspan dy="3" font-size="11">3</tspan></text>
+      <line x1="375" y1="162" x2="375" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
+
+      <line x1="440" y1="48" x2="440" y2="105" stroke="#1d4ed8" stroke-width="2.2"/>
+      <circle cx="440" cy="127" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
+      <line x1="440" y1="140" x2="440" y2="115" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrB)"/>
+      <text x="412" y="132" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="16" fill="#111">I<tspan dy="3" font-size="11">s</tspan></text>
+      <line x1="440" y1="148" x2="440" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
+
+      <line x1="505" y1="48" x2="505" y2="103" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polygon points="505,103 526,127 505,151 484,127" fill="#fef08a" stroke="#b91c1c" stroke-width="2.2"/>
+      <line x1="505" y1="114" x2="505" y2="140" stroke="#b91c1c" stroke-width="2.2" marker-end="url(#arrB)"/>
+      <text x="532" y="132" font-family="Times New Roman,serif" font-style="italic" font-size="15" fill="#111">g<tspan dy="3" font-size="11">m</tspan><tspan dy="-3">V</tspan><tspan dy="3" font-size="11">A</tspan></text>
+      <line x1="505" y1="151" x2="505" y2="205" stroke="#1d4ed8" stroke-width="2.2"/>
+
+      <circle cx="518" cy="48" r="4" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
+      <circle cx="518" cy="205" r="4" fill="#fff" stroke="#b91c1c" stroke-width="2"/>
+      <text x="532" y="52" font-family="Times New Roman,serif" font-size="14" fill="#111">+</text>
+      <text x="532" y="209" font-family="Times New Roman,serif" font-size="14" fill="#111">−</text>
+      <line x1="225" y1="205" x2="225" y2="222" stroke="#111" stroke-width="2"/>
+      <line x1="211" y1="222" x2="239" y2="222" stroke="#111" stroke-width="2.2"/>
+      <line x1="216" y1="228" x2="234" y2="228" stroke="#111" stroke-width="2"/>
+      <line x1="220" y1="234" x2="230" y2="234" stroke="#111" stroke-width="1.8"/>
+    </svg>
+  `;
+
+  window.EXAM_CONFIG = {
+    id: 'elec201-webwork-final-mock-1',
+    title: 'ELEC 201 — Final Exam Mock 1 (WeBWorK Format)',
+    storageKey: 'pl_elec201_webwork_mock_1',
+    durationMinutes: 150,
+    questions: [
+      {
+        id: 'q1',
+        part: 'circuits',
+        title: 'Modified Nodal Analysis & Thevenin Equivalent',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>In the linear circuit shown below, the bottom rail is chosen as the reference node (<strong>GND = 0 V</strong>). Using Modified Nodal Analysis (MNA) and Thevenin's theorem, find the node voltage <em>V<sub>A</sub></em>, Thevenin voltage <em>V<sub>th</sub></em>, and Thevenin resistance <em>R<sub>th</sub></em> seen from terminals (Node B, GND).</p>`,
+        paramsText: 'D1 = 12,  D2 = 200,  D3 = 300,  D4 = 600,  D5 = 10,  D6 = 2',
+        schematicHtml: Q1_SVG,
+        blanks: [
+          { key: 'a', label: '(a) V_A =', shortLabel: '(a) V_A', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) V_th =', shortLabel: '(b) V_th', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'c', label: '(c) R_th =', shortLabel: '(c) R_th', unit: 'Ω', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q2',
+        part: 'circuits',
+        title: 'p-Operator & Z(p) Impedance Network',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>Using the differential operator <em>p</em> = d/dt, express the series-parallel impedance <em>Z(p)</em> and find the steady-state equivalent values at the specified operating point.</p>`,
+        paramsText: 'D1 = 10,  D2 = 25,  D3 = 0.04,  D4 = 500',
+        blanks: [
+          { key: 'a', label: '(a) |Z(jω)| =', shortLabel: '(a) |Z|', unit: 'Ω', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) i_L(0+) =', shortLabel: '(b) i_L', unit: 'A', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q3',
+        part: 'circuits',
+        title: 'First-Order RC / RL Transient Circuit',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>The switch closes at <em>t</em> = 0 after the circuit has been in DC steady state for a long time. Determine the time constant &tau; and the capacitor voltage <em>v<sub>C</sub>(t)</em> at <em>t</em> = D4 ms.</p>`,
+        paramsText: 'D1 = 15,  D2 = 2.2,  D3 = 47,  D4 = 10',
+        blanks: [
+          { key: 'a', label: '(a) τ =', shortLabel: '(a) τ', unit: 'ms', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) v_C(t) =', shortLabel: '(b) v_C', unit: 'V', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q4',
+        part: 'circuits',
+        title: 'Operational Amplifier & Max Power Transfer',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>Assuming ideal operational amplifiers (<em>v<sub>+</sub> = v<sub>−</sub></em>, <em>i<sub>+</sub> = i<sub>−</sub> = 0</em>), determine the output voltage <em>V<sub>o</sub></em> and the maximum power delivered to the load resistor <em>R<sub>L</sub></em>.</p>`,
+        paramsText: 'D1 = 5,  D2 = 10,  D3 = 47,  D4 = 1.5',
+        blanks: [
+          { key: 'a', label: '(a) V_o =', shortLabel: '(a) V_o', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) P_max =', shortLabel: '(b) P_max', unit: 'mW', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q5',
+        part: 'electronics',
+        title: 'Real Diode & Nonlinear Solver (Shockley / Newton-Raphson)',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>Using the Shockley exponential diode equation (<em>V<sub>T</sub> = 25 mV</em>, <em>n = D3</em>) and small-signal linearization, find the DC operating point <em>V<sub>D</sub></em> and AC small-signal amplitude <em>v<sub>d</sub></em>.</p>`,
+        paramsText: 'D1 = 0.65,  D2 = 1.5,  D3 = 2,  D4 = 12',
+        blanks: [
+          { key: 'a', label: '(a) V_D =', shortLabel: '(a) V_D', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) v_d =', shortLabel: '(b) v_d', unit: 'V', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q6',
+        part: 'electronics',
+        title: 'Rectifier & Zener Shunt Voltage Regulator',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>In the full-wave rectifier and Zener shunt regulator circuit, compute the average output voltage <em>V<sub>o,DC</sub></em> and the peak-to-peak ripple voltage <em>V<sub>o,r</sub></em>.</p>`,
+        paramsText: 'D1 = 6.8,  D2 = 0.037,  D3 = 3.5,  D4 = 44,  D5 = 99',
+        blanks: [
+          { key: 'a', label: '(a) V_oDC =', shortLabel: '(a) V_oDC', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) V_or =', shortLabel: '(b) V_or', unit: 'V', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q7',
+        part: 'electronics',
+        title: 'BJT DC Operating Point & Small-Signal Gain',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>For the BJT common-emitter amplifier circuit (&beta; = D1, <em>V<sub>BE,on</sub> = 0.7 V</em>), determine the collector current <em>I<sub>C</sub></em>, collector-emitter voltage <em>V<sub>CE</sub></em>, and small-signal voltage gain <em>A<sub>v</sub></em>.</p>`,
+        paramsText: 'D1 = 100,  D2 = 12,  D3 = 2.2,  D4 = 4.7',
+        blanks: [
+          { key: 'a', label: '(a) I_C =', shortLabel: '(a) I_C', unit: 'mA', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) V_CE =', shortLabel: '(b) V_CE', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'c', label: '(c) A_v =', shortLabel: '(c) A_v', unit: 'V/V', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      },
+      {
+        id: 'q8',
+        part: 'electronics',
+        title: 'MOSFET Quadratic Model & Current Mirror',
+        points: 12.5,
+        maxAttempts: 2,
+        prompt: `<p>For the enhancement N-MOSFET circuit (<em>V<sub>tn</sub> = D1</em> V, <em>k<sub>n</sub> = D2</em> mA/V<sup>2</sup>), determine the gate-source voltage <em>V<sub>GS</sub></em> and drain current <em>I<sub>D</sub></em>.</p>`,
+        paramsText: 'D1 = 1.2,  D2 = 0.8,  D3 = 10,  D4 = 3.3',
+        blanks: [
+          { key: 'a', label: '(a) V_GS =', shortLabel: '(a) V_GS', unit: 'V', ans: 123, sigFigs: 6 },
+          { key: 'b', label: '(b) I_D =', shortLabel: '(b) I_D', unit: 'mA', ans: 123, sigFigs: 6 }
+        ],
+        explainEn: 'Test grading mode: all answers are set to 123.',
+        explainCn: '测试批改模式：所有填空答案已统一设为 123。'
+      }
+    ]
+  };
+})();
+</script>
+</body>
+</html>
