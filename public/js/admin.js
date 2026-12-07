@@ -222,6 +222,9 @@ function ensureScheduleModal() {
         const msgTxt = items.length === 1
           ? `${items[0].course ? `Course: ${items[0].course}\n` : ''}Assessment: ${items[0].title}\n\nA new assessment has been published on ParallelLearn.`
           : `The following assessments have been published on ParallelLearn:\n${items.map(i => '• ' + i.label).join('\n')}`;
+        const singlePath = pendingBatchIds.length === 1
+          ? encodeURI(String(parseMeta(contentsMap.get(pendingBatchIds[0])?.body_json).path || ''))
+          : '';
         await apiFetch('/api/admin/notify', {
           method: 'POST',
           body: {
@@ -229,6 +232,7 @@ function ensureScheduleModal() {
             contentId: pendingBatchIds.length === 1 ? pendingBatchIds[0] : 0,
             title: titleTxt,
             message: msgTxt,
+            href: singlePath,
             sendPopup: false,
             sendEmail: true,
           },

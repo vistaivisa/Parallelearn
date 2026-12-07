@@ -306,6 +306,26 @@ details.sync-details summary {
         </div>
       </div>
 
+      <!-- 1b. Notification Settings -->
+      <div class="card" id="notifications">
+        <div class="card-header">
+          <h2>Notification settings</h2>
+        </div>
+        <div class="card-body">
+          <p style="margin-top:0;font-size:.92rem;color:#495057;">
+            Manage whether ParallelLearn sends email notifications to your account when new assessments are released or updated.
+          </p>
+          <label class="option-row">
+            <input type="checkbox" id="chk-email-notifications" checked>
+            <span>Receive email notifications for new assignments, exams, and attempt resets</span>
+          </label>
+          <div class="action-bar">
+            <button type="button" id="btn-save-notifications" class="btn btn-primary">Save Notification Settings</button>
+            <span id="notif-save-status" style="font-size:.85rem;color:var(--bs-muted);align-self:center;"></span>
+          </div>
+        </div>
+      </div>
+
       <!-- 2. Cloud Progress Sync (Cross-Device) -->
       <div class="card">
         <div class="card-header">

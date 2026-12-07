@@ -423,7 +423,41 @@ async function init() {
   }
 
   await refreshCloudSummary();
+  await loadNotificationSettings();
 }
+
+async function loadNotificationSettings() {
+  const chk = document.getElementById('chk-email-notifications');
+  const statusEl = document.getElementById('notif-save-status');
+  if (!chk) return;
+  try {
+    const res = await apiFetch('/api/user/notification-settings');
+    chk.checked = res.emailNotifications !== false;
+    if (statusEl) statusEl.textContent = chk.checked ? 'Email notifications enabled' : 'Email notifications disabled';
+  } catch {}
+}
+
+document.getElementById('btn-save-notifications')?.addEventListener('click', async () => {
+  const chk = document.getElementById('chk-email-notifications');
+  const btn = document.getElementById('btn-save-notifications');
+  const statusEl = document.getElementById('notif-save-status');
+  if (!chk || !btn) return;
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+  try {
+    const res = await apiFetch('/api/user/notification-settings', {
+      method: 'PUT',
+      body: { emailNotifications: chk.checked },
+    });
+    if (statusEl) statusEl.textContent = res.emailNotifications ? 'Email notifications enabled' : 'Email notifications disabled';
+    showBanner('Notification settings saved.', 'success');
+  } catch (err) {
+    showBanner(err.message || 'Failed to save notification settings.', 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Save Notification Settings';
+  }
+});
 
 document.getElementById('btn-upload-cloud').addEventListener('click', handleUploadCloud);
 document.getElementById('btn-download-merge').addEventListener('click', () => handleDownloadCloud(false));

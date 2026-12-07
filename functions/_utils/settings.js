@@ -12,6 +12,10 @@ export async function ensureUserAndSettingsSchema(db) {
     if (!hasTags) {
       await db.prepare("ALTER TABLE users ADD COLUMN tags TEXT NOT NULL DEFAULT ''").run();
     }
+    const hasEmailNotif = (results || []).some((col) => col.name === 'email_notifications');
+    if (!hasEmailNotif) {
+      await db.prepare('ALTER TABLE users ADD COLUMN email_notifications INTEGER NOT NULL DEFAULT 1').run();
+    }
   } catch {}
 
   await db.prepare(`

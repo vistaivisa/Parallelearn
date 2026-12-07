@@ -1,5 +1,6 @@
 import { ensureExamAttemptsTable, ensureUserNotificationsTable, expireOverdueAttempts, parseContentMeta } from '../../_utils/exams.js';
-import { sendNotificationEmail } from '../../_utils/email.js';
+import { ensureUserAndSettingsSchema } from '../../_utils/settings.js';
+import { sendNotificationEmail, buildNotificationEmailHtml } from '../../_utils/email.js';
 
 export async function onRequestGet({ request, env }) {
   await ensureExamAttemptsTable(env.DB);
@@ -74,7 +75,8 @@ export async function onRequestPost({ request, env }) {
 
   if (action === 'reset_user') {
     if (!userId) return Response.json({ error: 'Missing userId' }, { status: 400 });
-    const stu = await env.DB.prepare('SELECT email, username FROM users WHERE id = ?').bind(userId).first();
+    await ensureUserAndSettingsSchema(env.DB);
+    const stu = await env.DB.prepare('SELECT email, username, email_notifications FROM users WHERE id = ?').bind(userId).first();
     const curAtt = await env.DB.prepare(
       'SELECT * FROM exam_attempts WHERE content_id = ? AND user_id = ?'
     ).bind(contentId, userId).first();
@@ -107,20 +109,29 @@ export async function onRequestPost({ request, env }) {
       );
     }
     await env.DB.batch(stmts);
-    if (sendEmail && stu?.email) {
+    if (sendEmail && stu?.email && stu.email_notifications !== 0) {
+      const origin = new URL(request.url).origin;
+      const html = buildNotificationEmailHtml({
+        origin,
+        title: `Exam Attempt Reset — ${cleanTitle}`,
+        bodyText: `Hi ${stu.username || 'Student'},\n\nYour attempt for ${cleanTitle} has been reset by your instructor. You can now sign in and retake it.`,
+        actionUrl: relHref ? `/courses/${relHref}` : '/dashboard.html',
+        actionLabel: 'You can review the assessment here',
+      });
       await sendNotificationEmail(
         env,
         stu.email,
         `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
-        `<p>Hi ${stu.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+        html
       );
     }
     return Response.json({ ok: true, message: 'Student attempt reset.' });
   }
 
   if (action === 'reset_all') {
+    await ensureUserAndSettingsSchema(env.DB);
     const { results: affected } = await env.DB.prepare(
-      'SELECT DISTINCT ea.user_id, ea.status, ea.answer_json, ea.score, ea.max_score, u.email, u.username FROM exam_attempts ea JOIN users u ON u.id = ea.user_id WHERE ea.content_id = ?'
+      'SELECT DISTINCT ea.user_id, ea.status, ea.answer_json, ea.score, ea.max_score, u.email, u.username, u.email_notifications FROM exam_attempts ea JOIN users u ON u.id = ea.user_id WHERE ea.content_id = ?'
     ).bind(contentId).all();
 
     const stmts = [];
@@ -153,13 +164,20 @@ export async function onRequestPost({ request, env }) {
     }
     await env.DB.batch(stmts);
     if (sendEmail) {
+      const origin = new URL(request.url).origin;
       await Promise.all(
-        (affected || []).map((row) => row.email
+        (affected || []).map((row) => (row.email && row.email_notifications !== 0)
           ? sendNotificationEmail(
               env,
               row.email,
               `[ParallelLearn] Exam Attempt Reset — ${cleanTitle}`,
-              `<p>Hi ${row.username || 'Student'},</p><p>Your attempt for <strong>${cleanTitle}</strong> has been reset by your instructor. You can now sign in and retake it.</p>`
+              buildNotificationEmailHtml({
+                origin,
+                title: `Exam Attempt Reset — ${cleanTitle}`,
+                bodyText: `Hi ${row.username || 'Student'},\n\nYour attempt for ${cleanTitle} has been reset by your instructor. You can now sign in and retake it.`,
+                actionUrl: relHref ? `/courses/${relHref}` : '/dashboard.html',
+                actionLabel: 'You can review the assessment here',
+              })
             )
           : Promise.resolve(false))
       );

@@ -1,12 +1,10 @@
 import { ensureUserNotificationsTable } from '../../_utils/exams.js';
-import { sendNotificationEmail } from '../../_utils/email.js';
-
-function escapeHtmlBasic(s) {
-  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
+import { ensureUserAndSettingsSchema } from '../../_utils/settings.js';
+import { sendNotificationEmail, buildNotificationEmailHtml } from '../../_utils/email.js';
 
 export async function onRequestPost({ request, env }) {
   await ensureUserNotificationsTable(env.DB);
+  await ensureUserAndSettingsSchema(env.DB);
   const body = await request.json().catch(() => ({}));
   const title = (body.title || '').trim();
   const message = (body.message || '').trim();
@@ -30,34 +28,34 @@ export async function onRequestPost({ request, env }) {
   if (target === 'selected' && userIds.length) {
     const ph = userIds.map(() => '?').join(',');
     const { results } = await env.DB.prepare(
-      `SELECT id, username, email FROM users WHERE id IN (${ph}) AND is_banned = 0`
+      `SELECT id, username, email, email_notifications FROM users WHERE id IN (${ph}) AND is_banned = 0`
     ).bind(...userIds).all();
     recipients = results || [];
   } else if (target === 'group' && groupTag) {
-    const { results } = await env.DB.prepare('SELECT id, username, email, tags FROM users WHERE is_banned = 0').all();
+    const { results } = await env.DB.prepare('SELECT id, username, email, tags, email_notifications FROM users WHERE is_banned = 0').all();
     recipients = (results || []).filter((u) => {
       const tagList = String(u.tags || '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
       return tagList.includes(groupTag);
     });
   } else if (target === 'user' && userId) {
-    const u = await env.DB.prepare('SELECT id, username, email FROM users WHERE id = ? AND is_banned = 0').bind(userId).first();
+    const u = await env.DB.prepare('SELECT id, username, email, email_notifications FROM users WHERE id = ? AND is_banned = 0').bind(userId).first();
     if (u) recipients = [u];
   } else if (target === 'content_audience' && contentId) {
     const content = await env.DB.prepare('SELECT visibility FROM contents WHERE id = ?').bind(contentId).first();
     if (content?.visibility === 'shared') {
       const { results } = await env.DB.prepare(`
-        SELECT u.id, u.username, u.email
+        SELECT u.id, u.username, u.email, u.email_notifications
         FROM content_permissions cp
         JOIN users u ON u.id = cp.user_id
         WHERE cp.content_id = ? AND u.is_banned = 0
       `).bind(contentId).all();
       recipients = results || [];
     } else if (content?.visibility === 'public') {
-      const { results } = await env.DB.prepare('SELECT id, username, email FROM users WHERE is_banned = 0').all();
+      const { results } = await env.DB.prepare('SELECT id, username, email, email_notifications FROM users WHERE is_banned = 0').all();
       recipients = results || [];
     }
   } else {
-    const { results } = await env.DB.prepare('SELECT id, username, email FROM users WHERE is_banned = 0').all();
+    const { results } = await env.DB.prepare('SELECT id, username, email, email_notifications FROM users WHERE is_banned = 0').all();
     recipients = results || [];
   }
 
@@ -76,14 +74,22 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (sendEmail && recipients.length) {
-    const html = `
-      <div style="font-family:sans-serif;max-width:520px;margin:auto;padding:20px;border:1px solid #dee2e6;border-radius:6px;">
-        <h3 style="color:#212529;margin-top:0;">${escapeHtmlBasic(title)}</h3>
-        <p style="white-space:pre-line;color:#334155;">${escapeHtmlBasic(message)}</p>
-      </div>
-    `;
+    const origin = new URL(request.url).origin;
+    const actionUrl = href
+      ? (/^https?:\/\//i.test(href) ? href : (href.startsWith('/') ? href : `/courses/${href.replace(/^\/+/, '')}`))
+      : '/dashboard.html';
+    const actionLabel = href ? 'You can review the assessment here' : 'You can view your courses here';
+    const html = buildNotificationEmailHtml({
+      origin,
+      title,
+      bodyText: message,
+      actionUrl,
+      actionLabel,
+    });
     const results = await Promise.all(
-      recipients.map((u) => u.email ? sendNotificationEmail(env, u.email, `[ParallelLearn] ${title}`, html) : Promise.resolve(false))
+      recipients.map((u) => (u.email && u.email_notifications !== 0)
+        ? sendNotificationEmail(env, u.email, `[ParallelLearn] ${title}`, html)
+        : Promise.resolve(false))
     );
     emailCount = results.filter(Boolean).length;
   }
