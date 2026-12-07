@@ -733,6 +733,22 @@
     st.score = Math.max(st.score || 0, attemptScore);
   }
 
+  function autosaveToServer() {
+    if (!sessionInfo.online || !state.started || state.finished) return;
+    fetch('/api/exams/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        path: location.pathname,
+        action: 'autosave',
+        score: totalScore(),
+        maxScore: TOTAL_MAX_PTS,
+        answerJson: JSON.stringify(state.qs),
+      }),
+    }).catch(() => {});
+  }
+
   window.CPSC259Exam = {
     goOverview() { state.view = 'overview'; saveLocalState(); render(); },
     goQuestion(idx) { state.view = 'question'; state.focusIdx = idx; saveLocalState(); render(); },
@@ -746,6 +762,7 @@
       document.querySelectorAll('[data-bkey]').forEach(el => { st.inputs[el.dataset.bkey] = el.value; });
       gradeBlanksInternal(q);
       saveLocalState();
+      autosaveToServer();
       render();
     },
     saveBlanks(qId) {
@@ -753,6 +770,7 @@
       const st = state.qs[qId];
       document.querySelectorAll('[data-bkey]').forEach(el => { st.inputs[el.dataset.bkey] = el.value; });
       saveLocalState();
+      autosaveToServer();
     },
     gradeCode(qId) {
       if (state.finished) return;
@@ -767,6 +785,7 @@
       st.lastReport = rep;
       st.score = rep.score || 0;
       saveLocalState();
+      autosaveToServer();
       render();
     },
     saveCode(qId) {
@@ -775,6 +794,7 @@
       const ta = document.getElementById('code-editor');
       if (ta) st.code = ta.value;
       saveLocalState();
+      autosaveToServer();
     },
     toggleUserMenu(e) {
       if (e) e.stopPropagation();

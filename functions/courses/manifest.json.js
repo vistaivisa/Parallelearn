@@ -1,5 +1,5 @@
 import { syncCoursesToDB } from '../_utils/sync-courses.js';
-import { ensureExamAttemptsTable } from '../_utils/exams.js';
+import { ensureExamAttemptsTable, expireOverdueAttempts } from '../_utils/exams.js';
 
 function isNotRetracted(bodyJson, now = Date.now()) {
   try {
@@ -16,6 +16,7 @@ export async function onRequestGet({ env, data }) {
   await ensureExamAttemptsTable(env.DB);
 
   const { user } = data;
+  await expireOverdueAttempts(env.DB, { userId: user.id });
   const { results: attemptRows } = await env.DB.prepare(
     'SELECT content_id, status, score, max_score FROM exam_attempts WHERE user_id = ?'
   ).bind(user.id).all();

@@ -65,6 +65,37 @@ export async function findCourseContentByPath(db, rawPath) {
   }) || null;
 }
 
+export const DEFAULT_EXAM_DURATION_MS = 130 * 60 * 1000;
+
+export async function expireOverdueAttempts(db, { contentId = null, userId = null } = {}) {
+  const cutoffMs = Date.now() - DEFAULT_EXAM_DURATION_MS;
+  if (contentId && userId) {
+    await db.prepare(`
+      UPDATE exam_attempts
+      SET status = 'submitted',
+          submitted_at_ms = COALESCE(submitted_at_ms, started_at_ms + ?),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE content_id = ? AND user_id = ? AND status = 'in_progress' AND started_at_ms <= ?
+    `).bind(DEFAULT_EXAM_DURATION_MS, contentId, userId, cutoffMs).run();
+  } else if (contentId) {
+    await db.prepare(`
+      UPDATE exam_attempts
+      SET status = 'submitted',
+          submitted_at_ms = COALESCE(submitted_at_ms, started_at_ms + ?),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE content_id = ? AND status = 'in_progress' AND started_at_ms <= ?
+    `).bind(DEFAULT_EXAM_DURATION_MS, contentId, cutoffMs).run();
+  } else if (userId) {
+    await db.prepare(`
+      UPDATE exam_attempts
+      SET status = 'submitted',
+          submitted_at_ms = COALESCE(submitted_at_ms, started_at_ms + ?),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE user_id = ? AND status = 'in_progress' AND started_at_ms <= ?
+    `).bind(DEFAULT_EXAM_DURATION_MS, userId, cutoffMs).run();
+  }
+}
+
 export async function verifyCourseAccess(db, user, content) {
   if (!content) return false;
   return canReadContent(db, user, content);

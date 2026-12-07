@@ -1,5 +1,6 @@
 import {
   ensureExamAttemptsTable,
+  expireOverdueAttempts,
   findCourseContentByPath,
   parseContentMeta,
   getExamPolicy,
@@ -30,6 +31,8 @@ export async function onRequestGet({ request, env, data }) {
 
   const meta = parseContentMeta(content.body_json);
   const policy = getExamPolicy(meta);
+
+  await expireOverdueAttempts(env.DB, { contentId: content.id, userId: user.id });
 
   const row = await env.DB.prepare(
     'SELECT id, attempt_number, status, started_at_ms, submitted_at_ms, score, max_score FROM exam_attempts WHERE content_id = ? AND user_id = ?'
@@ -82,9 +85,26 @@ export async function onRequestPost({ request, env, data }) {
     }
   }
 
+  await expireOverdueAttempts(env.DB, { contentId: content.id, userId: user.id });
+
   const existing = await env.DB.prepare(
     'SELECT * FROM exam_attempts WHERE content_id = ? AND user_id = ?'
   ).bind(content.id, user.id).first();
+
+  if (action === 'autosave') {
+    if (!existing || existing.status !== 'in_progress') {
+      return Response.json({ ok: false, status: existing?.status || 'not_started' });
+    }
+    const score = Number(body.score || 0);
+    const maxScore = Number(body.maxScore || 100);
+    const answerJson = typeof body.answerJson === 'string' ? body.answerJson : JSON.stringify(body.answerJson || {});
+    await env.DB.prepare(`
+      UPDATE exam_attempts
+      SET score = ?, max_score = ?, answer_json = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE content_id = ? AND user_id = ? AND status = 'in_progress'
+    `).bind(score, maxScore, answerJson, content.id, user.id).run();
+    return Response.json({ ok: true });
+  }
 
   if (action === 'start') {
     if (existing && existing.status === 'submitted') {

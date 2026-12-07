@@ -1,4 +1,4 @@
-import { ensureExamAttemptsTable } from '../../_utils/exams.js';
+import { ensureExamAttemptsTable, expireOverdueAttempts } from '../../_utils/exams.js';
 
 export async function onRequestGet({ request, env }) {
   await ensureExamAttemptsTable(env.DB);
@@ -7,6 +7,8 @@ export async function onRequestGet({ request, env }) {
   if (!contentId) {
     return Response.json({ error: 'Missing contentId' }, { status: 400 });
   }
+
+  await expireOverdueAttempts(env.DB, { contentId });
 
   const { results } = await env.DB.prepare(`
     SELECT ea.id, ea.content_id, ea.user_id, ea.attempt_number, ea.status,
