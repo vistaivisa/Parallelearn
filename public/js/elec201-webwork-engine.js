@@ -596,13 +596,10 @@
           <a href="#" onclick="ELEC201Exam.goOverview();return false;"><img alt="WeBWonK" src="${ASSET_PREFIX}vendor/webwork/webwork_logo.svg"></a>
         </div>
         <div class="institution-logo">
-          <span class="ww-pl-badge">${esc(cfg.badgeTitle || 'Parallelearn · ELEC 201 Final')}</span>
+          <span class="ww-pl-badge">Parallelearn</span>
         </div>
         <div class="login-status">
-          ${IS_PRACTICE
-            ? `<span class="timer-pill done" title="Untimed practice mode">Untimed Practice</span>`
-            : `<span id="nav-timer" class="${timerCls}" title="2.5-hour exam timer cannot be paused">${timerTxt}</span>`
-          }
+          ${IS_PRACTICE ? '' : `<span id="nav-timer" class="${timerCls}">${timerTxt}</span>`}
           <span>Logged in as ${esc(getDisplayName())}.</span>
           ${IS_PRACTICE
             ? `<button type="button" class="btn btn-light btn-sm" onclick="ELEC201Exam.resetPractice()">Reset</button>`
@@ -877,7 +874,6 @@
                   ${ansReady && q.explainEn ? `
                     <div class="alert alert-info mt-3 mb-0">
                       <div><strong>Solution:</strong> ${q.explainEn}</div>
-                      ${q.explainCn ? `<div class="mt-1"><strong>中文解析：</strong> ${q.explainCn}</div>` : ''}
                     </div>
                   ` : ''}
                 </div></div>
