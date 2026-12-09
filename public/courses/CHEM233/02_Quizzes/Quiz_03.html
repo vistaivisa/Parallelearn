@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz 3 — Carbocations, SN1/SN2 & Alcohol Activation | Parallelearn CHEM 233</title>
+<title>Quiz 3 — Carbocations, SN1/SN2 & Alcohol Activation | Parallelearn</title>
 <style>
 :root {
   --pl-dark: #212529;
@@ -36,24 +36,48 @@ body {
   position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.16);
 }
 .pl-nav-left { display: flex; align-items: center; gap: 14px; font-size: 14px; }
-.pl-brand { font-weight: 700; font-size: 18px; color: #fff; text-decoration: none; }
-.pl-course { color: rgba(255,255,255,0.72); font-weight: 500; }
-.pl-nav-link { color: rgba(255,255,255,0.85); cursor: pointer; padding: 4px 10px; border-radius: 4px; text-decoration: none; }
+.pl-brand { font-weight: 600; font-size: 18px; color: #fff; text-decoration: none; }
+.pl-course { color: rgba(255,255,255,0.68); }
+.pl-nav-link { color: rgba(255,255,255,0.82); cursor: pointer; padding: 4px 8px; border-radius: 4px; text-decoration: none; }
 .pl-nav-link:hover { color: #fff; background: var(--pl-dark-hover); }
 .pl-nav-right { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
 .timer-pill {
-  font-family: var(--font-mono); font-weight: 700; padding: 4px 11px; border-radius: 4px;
+  font-family: var(--font-mono); font-weight: 700; padding: 4px 10px; border-radius: 4px;
   background: #343a40; border: 1px solid #495057; color: #fff;
 }
 .timer-pill.low { background: #842029; border-color: #dc3545; }
 .timer-pill.done { background: #0f5132; border-color: #198754; }
+
+.nav-user-wrap { position: relative; display: inline-flex; align-items: center; }
+.nav-user-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
+  background: transparent; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px;
+  color: rgba(255,255,255,0.9); font-size: 13.5px; cursor: pointer; font-family: inherit;
+}
+.nav-user-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-user-caret {
+  display: inline-block; width: 0; height: 0;
+  border-top: 4px solid currentColor; border-right: 4px solid transparent; border-left: 4px solid transparent;
+}
+.nav-user-menu {
+  display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 170px;
+  background: #fff; color: #212529; border: 1px solid var(--pl-border); border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.16); padding: 6px 0; z-index: 1500;
+}
+.nav-user-menu.open { display: block; }
+.nav-user-item {
+  display: block; width: 100%; text-align: left; padding: 7px 14px; font-size: 13.5px;
+  color: #212529; text-decoration: none; background: none; border: none; cursor: pointer; font-family: inherit;
+}
+.nav-user-item:hover { background: #f1f5f9; }
+.nav-user-divider { height: 1px; background: var(--pl-border); margin: 5px 0; }
 
 .pl-container { max-width: 1200px; margin: 22px auto 48px; padding: 0 16px; }
 .overview-wrap { max-width: 960px; margin: 0 auto; }
 .focus-grid { display: grid; grid-template-columns: minmax(0, 74%) minmax(250px, 26%); gap: 20px; align-items: start; }
 @media (max-width: 900px) { .focus-grid { grid-template-columns: 1fr; } }
 
-.pl-card { background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: 6px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.pl-card { background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: 6px; overflow: hidden; margin-bottom: 16px; }
 .pl-card-header { padding: 10px 16px; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .pl-card-header.primary { background: var(--pl-primary); color: #fff; }
 .pl-card-header.secondary { background: var(--pl-secondary); color: #fff; font-size: 14px; }
@@ -104,7 +128,7 @@ body {
 .pl-progress-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #212529; }
 .pl-progress-label.on-green { color: #fff; }
 
-.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .info-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; }
 .info-lbl { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; }
 .info-val { font-size: 15px; font-weight: 600; color: #0f172a; }
@@ -149,11 +173,10 @@ body {
 
 .q-nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .explain-box {
-  margin-top: 16px; padding: 14px 16px; border-radius: 6px;
-  background: #f8fafc; border: 1px solid #cbd5e1; font-size: 14.2px;
+  margin-top: 14px; padding: 12px 14px; border-radius: 6px;
+  background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14px;
 }
-.explain-en { margin-bottom: 10px; }
-.explain-cn { padding-top: 10px; border-top: 1px dashed #cbd5e1; color: #334155; }
+.explain-cn { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #bfdbfe; color: #334155; }
 .toast-msg {
   position: fixed; bottom: 22px; right: 22px; background: #212529; color: #fff;
   padding: 9px 15px; border-radius: 6px; font-size: 13.5px; opacity: 0; pointer-events: none;
@@ -173,6 +196,17 @@ body {
   const DURATION_MS = DURATION_MIN * 60 * 1000;
   const TOTAL_MAX_PTS = QUESTIONS.reduce((s, q) => s + q.points, 0);
   const STORAGE_KEY = EXAM_CONFIG.storageKey;
+
+  let sessionInfo = {
+    online: false,
+    user: { id: 0, username: 'Student', full_name: '', email: '', role: 'user' },
+    policy: { examMode: 'practice', answersReleased: true, allowPause: false },
+    retractAt: null,
+    attempt: null,
+    serverOffsetMs: 0,
+    reviewMode: false,
+    reviewStudentName: '',
+  };
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -196,9 +230,9 @@ body {
     };
   }
 
-  let state = loadState();
+  let state = loadLocalState();
 
-  function loadState() {
+  function loadLocalState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
@@ -216,11 +250,43 @@ body {
     }
   }
 
-  function saveState() {
+  function saveLocalState() {
+    if (sessionInfo.reviewMode) return;
     try {
       state.locked = Boolean(state.finished);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
+  }
+
+  function nowServerMs() {
+    return Date.now() + sessionInfo.serverOffsetMs;
+  }
+
+  function getRemainingMs() {
+    if (!state.startedAtMs) return DURATION_MS;
+    return Math.max(0, (state.startedAtMs + DURATION_MS) - nowServerMs());
+  }
+
+  function fmtClock(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = x => String(x).padStart(2, '0');
+    return `${h}:${pad(m)}:${pad(s)}`;
+  }
+
+  function getDisplayName() {
+    if (sessionInfo.reviewMode && sessionInfo.reviewStudentName) {
+      return sessionInfo.reviewStudentName;
+    }
+    const fn = (sessionInfo.user.full_name || '').trim();
+    return fn || sessionInfo.user.username || 'Student';
+  }
+
+  function canShowAnswers() {
+    if (!state.finished) return false;
+    return sessionInfo.policy.answersReleased !== false;
   }
 
   function showToast(msg) {
@@ -230,18 +296,6 @@ body {
     el.classList.add('show');
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
-  }
-
-  function getRemainingMs() {
-    if (!state.startedAtMs) return DURATION_MS;
-    return Math.max(0, (state.startedAtMs + DURATION_MS) - Date.now());
-  }
-
-  function fmtClock(ms) {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
   let tickerId = null;
@@ -279,22 +333,127 @@ body {
     return Math.round(state.questions.reduce((s, qs) => s + (qs.score || 0), 0) * 100) / 100;
   }
 
-  function startQuiz() {
-    const cb = document.getElementById('honor-check');
-    if (!cb || !cb.checked) return;
-    state.started = true;
-    state.finished = false;
-    state.locked = false;
-    state.startedAtMs = Date.now();
-    state.view = 'overview';
-    saveState();
+  function autosaveToServer() {
+    if (!sessionInfo.online || !state.started || state.finished) return;
+    fetch('/api/exams/session', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        path: location.pathname,
+        action: 'autosave',
+        score: totalScore(),
+        maxScore: TOTAL_MAX_PTS,
+        answerJson: JSON.stringify(state.questions),
+      }),
+    }).catch(() => {});
+  }
+
+  async function initSession() {
+    try {
+      const sp = new URLSearchParams(location.search);
+      const revAtt = sp.get('reviewAttemptId');
+      const revSub = sp.get('reviewSubmissionId');
+      let apiUrl = '/api/exams/session?path=' + encodeURIComponent(location.pathname);
+      if (revAtt) apiUrl += '&reviewAttemptId=' + encodeURIComponent(revAtt);
+      if (revSub) apiUrl += '&reviewSubmissionId=' + encodeURIComponent(revSub);
+
+      const res = await fetch(apiUrl, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const data = await res.json();
+        sessionInfo.online = true;
+        sessionInfo.user = data.user || sessionInfo.user;
+        sessionInfo.policy = data.policy || sessionInfo.policy;
+        sessionInfo.retractAt = data.retractAt || null;
+        sessionInfo.attempt = data.attempt || null;
+        if (data.serverNowMs) sessionInfo.serverOffsetMs = data.serverNowMs - Date.now();
+
+        if (data.policy?.reviewMode && data.reviewAttempt) {
+          sessionInfo.reviewMode = true;
+          sessionInfo.reviewStudentName = data.reviewAttempt.studentName || 'Student';
+          let parsedQs = [];
+          try { parsedQs = JSON.parse(data.reviewAttempt.answerJson || '[]'); } catch {}
+          const base = defaultState();
+          state = {
+            ...base,
+            started: true,
+            finished: true,
+            locked: true,
+            startedAtMs: data.reviewAttempt.startedAtMs || null,
+            submittedAtMs: data.reviewAttempt.submittedAtMs || null,
+            view: 'overview',
+            questions: Array.isArray(parsedQs) && parsedQs.length === QUESTIONS.length ? parsedQs : base.questions,
+          };
+        } else if (sessionInfo.attempt) {
+          if (sessionInfo.attempt.status === 'submitted') {
+            state.started = true;
+            state.finished = true;
+            state.locked = true;
+            state.startedAtMs = sessionInfo.attempt.startedAtMs;
+            state.submittedAtMs = sessionInfo.attempt.submittedAtMs;
+          } else if (sessionInfo.attempt.status === 'in_progress') {
+            state.started = true;
+            state.finished = false;
+            state.locked = false;
+            state.startedAtMs = sessionInfo.attempt.startedAtMs;
+          }
+          saveLocalState();
+        } else if (sessionInfo.policy.examMode === 'single_attempt' && state.finished) {
+          state = defaultState();
+          saveLocalState();
+        }
+      }
+    } catch {}
     render();
     startTicker();
   }
 
-  function submitQuiz(autoTimeout = false) {
+  async function startQuiz() {
+    const cb = document.getElementById('honor-check');
+    if (!cb || !cb.checked) return;
+    const btn = document.getElementById('btn-start-exam');
+    if (btn) btn.disabled = true;
+
+    const nowMs = nowServerMs();
+    if (sessionInfo.online) {
+      try {
+        const res = await fetch('/api/exams/session', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: location.pathname, action: 'start' }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alert(data.error || 'Unable to start exam.');
+          if (btn) btn.disabled = false;
+          return;
+        }
+        sessionInfo.attempt = data.attempt;
+        sessionInfo.policy = data.policy || sessionInfo.policy;
+        state.startedAtMs = data.attempt?.startedAtMs || nowMs;
+      } catch {
+        state.startedAtMs = nowMs;
+      }
+    } else {
+      state.startedAtMs = nowMs;
+    }
+
+    state.started = true;
+    state.finished = false;
+    state.locked = false;
+    state.view = 'overview';
+    saveLocalState();
+    render();
+    startTicker();
+  }
+
+  async function submitQuiz(autoTimeout = false) {
     if (state.finished) return;
-    if (!autoTimeout && !confirm('Submit your quiz? Answers and explanations will be revealed after submission, and you will not be able to edit your selections.')) {
+    if (!autoTimeout && !confirm('Submit and finish the quiz? Once submitted, you cannot edit your answers.')) {
       return;
     }
     QUESTIONS.forEach((q, i) => {
@@ -304,16 +463,53 @@ body {
     });
     state.finished = true;
     state.locked = true;
-    state.submittedAtMs = Date.now();
+    state.submittedAtMs = nowServerMs();
     state.view = 'overview';
-    saveState();
+    saveLocalState();
+
+    if (sessionInfo.online) {
+      try {
+        const res = await fetch('/api/exams/session', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            path: location.pathname,
+            action: 'submit',
+            score: totalScore(),
+            maxScore: TOTAL_MAX_PTS,
+            answerJson: JSON.stringify(state.questions),
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          sessionInfo.attempt = data.attempt;
+          sessionInfo.policy = data.policy || sessionInfo.policy;
+        }
+      } catch {}
+    }
+
     render();
   }
 
-  function resetQuiz() {
-    if (!confirm('Start a fresh 30-minute attempt? Your current answers will be cleared.')) return;
+  async function resetQuiz() {
+    if (sessionInfo.policy.examMode === 'single_attempt') {
+      alert('Single Attempt mode is active. Only an instructor/admin can reset your attempt.');
+      return;
+    }
+    if (!confirm('Start a fresh timed attempt? Your current answers will be cleared.')) return;
+    if (sessionInfo.online) {
+      try {
+        await fetch('/api/exams/session', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: location.pathname, action: 'reset_practice' }),
+        });
+      } catch {}
+    }
     state = defaultState();
-    saveState();
+    saveLocalState();
     render();
   }
 
@@ -321,28 +517,42 @@ body {
     const rem = getRemainingMs();
     const timerCls = state.finished ? 'timer-pill done' : (state.started && rem < 300000 ? 'timer-pill low' : 'timer-pill');
     const timerTxt = !state.started ? fmtClock(DURATION_MS) : (state.finished ? 'Submitted' : fmtClock(rem));
+    const isAdmin = sessionInfo.user.role === 'admin';
     return `
       <nav class="pl-navbar">
         <div class="pl-nav-left">
-          <a class="pl-brand" href="../courseportal.html">Parallelearn</a>
+          <a class="pl-brand" href="../courseportal.html">ParallelTest</a>
           <span class="pl-course">CHEM 233</span>
           ${state.started ? `<span class="pl-nav-link" onclick="QuizApp.goOverview()">Overview</span>` : ''}
           ${state.started && state.view === 'question' ? `<span class="pl-nav-link">Question ${state.focusIdx + 1}</span>` : ''}
         </div>
         <div class="pl-nav-right">
-          <span id="nav-timer" class="${timerCls}" title="30-minute timed quiz (no pause)">${timerTxt}</span>
-          <a class="pl-nav-link" href="../courseportal.html">Portal</a>
+          <span id="nav-timer" class="${timerCls}" title="Timed assessment cannot be paused">${timerTxt}</span>
+          <div class="nav-user-wrap">
+            <button type="button" class="nav-user-btn" onclick="QuizApp.toggleUserMenu(event)">
+              <span>${esc(getDisplayName())}</span>
+              <span class="nav-user-caret"></span>
+            </button>
+            <div id="nav-user-menu" class="nav-user-menu">
+              ${isAdmin ? `<a href="/admin.html" class="nav-user-item">Admin Console</a>` : ''}
+              <a href="/settings.html" class="nav-user-item">Settings</a>
+              <div class="nav-user-divider"></div>
+              <button type="button" class="nav-user-item" onclick="QuizApp.logout()">Log out</button>
+            </div>
+          </div>
         </div>
       </nav>
     `;
   }
 
   function renderPreExamGate() {
+    const isSingle = sessionInfo.policy.examMode === 'single_attempt';
+    const uname = getDisplayName();
     return `
       <div class="overview-wrap">
         <div class="pl-card">
           <div class="pl-card-header dark">
-            <span>Assessment Information — ${esc(EXAM_CONFIG.title)}</span>
+            <span>Exam Information — ${esc(EXAM_CONFIG.title)}</span>
           </div>
           <div class="pl-card-body">
             <div class="info-grid">
@@ -351,15 +561,18 @@ body {
               <div class="info-box"><div class="info-lbl">Total Points</div><div class="info-val">${TOTAL_MAX_PTS} pts</div></div>
             </div>
             <div class="alert-box warn">
-              <strong>Quiz Rules:</strong> Once started, the ${DURATION_MIN}-minute countdown timer cannot be paused. Correct answers, scores, and step-by-step explanations are revealed only after you submit the quiz.
+              ${isSingle
+                ? '<strong>Notice:</strong> You have 1 attempt for this assessment.'
+                : '<strong>Notice:</strong> Unlimited practice attempts.'}
             </div>
             <label class="honor-row">
               <input type="checkbox" id="honor-check" onchange="document.getElementById('btn-start-exam').disabled = !this.checked;" />
-              <span>I understand that the ${DURATION_MIN}-minute timer begins immediately and cannot be paused once started.</span>
+              <span>I confirm that I am <strong>${esc(uname)}</strong>, I will abide by Academic Integrity rules, and I understand the timer cannot be paused once started.</span>
             </label>
+            ${sessionInfo.retractAt ? `<div style="margin-top:10px;font-size:12.5px;color:var(--pl-muted);text-align:right;">Closes at ${esc(new Date(sessionInfo.retractAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }))}</div>` : ''}
           </div>
           <div class="pl-card-footer" style="justify-content:center;">
-            <button id="btn-start-exam" class="btn btn-primary" disabled onclick="QuizApp.startQuiz()">Start Quiz</button>
+            <button id="btn-start-exam" class="btn btn-primary" disabled onclick="QuizApp.startQuiz()">Start Exam</button>
           </div>
         </div>
       </div>
@@ -369,6 +582,8 @@ body {
   function renderOverview() {
     const earned = totalScore();
     const pct = TOTAL_MAX_PTS ? Math.round((earned / TOTAL_MAX_PTS) * 100) : 0;
+    const isSingle = sessionInfo.policy.examMode === 'single_attempt';
+    const ansReady = canShowAnswers();
     const answeredCount = state.questions.filter(qs => (qs.selected || []).length > 0).length;
 
     const rows = QUESTIONS.map((q, idx) => {
@@ -402,14 +617,15 @@ body {
     return `
       <div class="overview-wrap">
         ${state.finished ? `
-          <div class="alert-box success">
-            <strong>Quiz Submitted</strong> — Final Score: <strong>${earned.toFixed(2).replace(/\.?0+$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>. Open any question below to review the correct answers and bilingual step-by-step explanations.
+          <div class="alert-box ${ansReady ? 'success' : 'info'}">
+            <strong>${sessionInfo.reviewMode ? `Instructor Review Mode — ${esc(getDisplayName())}` : 'Exam Submitted'}</strong> — Score: <strong>${earned.toFixed(2).replace(/\.?0+$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)</strong>.
+            ${sessionInfo.reviewMode
+              ? 'Click any question below to inspect the student\'s full rendered exam responses and grading.'
+              : (ansReady
+                  ? 'Answers and explanations are now available below.'
+                  : 'Answers and explanations are currently withheld until released by your instructor.')}
           </div>
-        ` : `
-          <div class="alert-box info">
-            <strong>In Progress:</strong> ${answeredCount} / ${QUESTIONS.length} questions answered. Answers and explanations remain hidden until you click <strong>Submit Quiz</strong>.
-          </div>
-        `}
+        ` : ''}
         <div class="pl-card">
           <div class="pl-card-header primary">
             <span>${esc(EXAM_CONFIG.title)} — Assessment Overview</span>
@@ -417,7 +633,7 @@ body {
           </div>
           <div class="pl-card-body" style="padding:0;">
             <div style="padding:14px 18px;border-bottom:1px solid var(--pl-border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <div><strong>Progress:</strong> ${answeredCount} / ${QUESTIONS.length} answered &nbsp;|&nbsp; <strong>Score:</strong> ${state.finished ? `${earned.toFixed(2).replace(/\.?0+$/, '')} / ${TOTAL_MAX_PTS} (${pct}%)` : 'Hidden until submitted'}</div>
+              <div><strong>Student:</strong> ${esc(getDisplayName())} &nbsp;|&nbsp; <strong>Answered:</strong> ${answeredCount} / ${QUESTIONS.length} &nbsp;|&nbsp; <strong>Score:</strong> ${state.finished ? `${earned.toFixed(2).replace(/\.?0+$/, '')} / ${TOTAL_MAX_PTS}` : 'Hidden until submitted'}</div>
               ${state.finished ? `
                 <div style="min-width:220px;flex:0 1 260px;">
                   <div class="pl-progress">
@@ -432,10 +648,10 @@ body {
             </table>
           </div>
           <div class="pl-card-footer">
-            <span style="color:var(--pl-muted);font-size:13px;">${esc(EXAM_CONFIG.subtitle)}</span>
+            <span style="color:var(--pl-muted);font-size:13px;">${isSingle ? 'Single Attempt' : 'Unlimited Practice'}</span>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              ${!state.finished ? `<button class="btn btn-danger" onclick="QuizApp.submitQuiz()">Submit Quiz</button>` : ''}
-              ${state.finished ? `<button class="btn btn-outline" onclick="QuizApp.resetQuiz()">↻ Retake Quiz</button>` : ''}
+              ${!state.finished ? `<button class="btn btn-danger" onclick="QuizApp.submitQuiz()">Submit Exam</button>` : ''}
+              ${state.finished && !isSingle ? `<button class="btn btn-outline" onclick="QuizApp.resetQuiz()">Practice Again</button>` : ''}
             </div>
           </div>
         </div>
@@ -450,6 +666,7 @@ body {
     const selSet = new Set(qs.selected || []);
     const ansSet = new Set(q.answer);
     const done = state.finished;
+    const ansReady = canShowAnswers();
 
     const optsHtml = q.options.map((optHtml, oi) => {
       const isSel = selSet.has(oi);
@@ -457,16 +674,16 @@ body {
       let cls = 'opt-item';
       if (done) cls += ' disabled';
       if (!done && isSel) cls += ' selected';
-      if (done) {
+      if (ansReady) {
         if (isSel && isAns) cls += ' ans-correct';
         else if (isSel && !isAns) cls += ' ans-wrong';
         else if (!isSel && isAns) cls += ' ans-missed';
       }
       let tag = '';
-      if (done) {
-        if (isSel && isAns) tag = '<span class="opt-tag ok">✓ Your Choice (Correct)</span>';
-        else if (isSel && !isAns) tag = '<span class="opt-tag bad">✗ Your Choice (Incorrect)</span>';
-        else if (!isSel && isAns) tag = '<span class="opt-tag miss">✓ Correct Answer</span>';
+      if (ansReady) {
+        if (isSel && isAns) tag = '<span class="opt-tag ok">✓ Correct</span>';
+        else if (isSel && !isAns) tag = '<span class="opt-tag bad">✗ Incorrect</span>';
+        else if (!isSel && isAns) tag = '<span class="opt-tag miss">✓ Answer</span>';
       }
       const inpType = q.multi ? 'checkbox' : 'radio';
       return `
@@ -479,15 +696,17 @@ body {
     }).join('');
 
     let explainHtml = '';
-    if (done) {
+    if (ansReady) {
       const ansLabels = [...ansSet].sort((a,b)=>a-b).map(i => `Option ${i + 1}`).join(', ');
       explainHtml = `
         <div class="explain-box">
-          <div style="margin-bottom:8px;"><strong>Correct Answer:</strong> ${esc(ansLabels)} &nbsp;|&nbsp; <strong>Score:</strong> ${qs.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pt</div>
-          <div class="explain-en"><strong>Explanation (EN):</strong> ${q.explainEn}</div>
-          <div class="explain-cn"><strong>中文解析 (CN):</strong> ${q.explainCn}</div>
+          <div style="margin-bottom:8px;"><strong>Answer:</strong> ${esc(ansLabels)} &nbsp;|&nbsp; <strong>Score:</strong> ${qs.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pt</div>
+          <div><strong>Explanation:</strong> ${q.explainEn}</div>
+          <div class="explain-cn"><strong>中文解析：</strong>${q.explainCn}</div>
         </div>
       `;
+    } else if (done && !ansReady) {
+      explainHtml = `<div class="alert-box info" style="margin-top:12px;">Answers and explanations are currently withheld until released by your instructor.</div>`;
     }
 
     const answeredCount = state.questions.filter(x => (x.selected || []).length > 0).length;
@@ -507,7 +726,7 @@ body {
           <div class="pl-card-footer">
             <div style="display:flex;align-items:center;gap:10px;">
               ${!done ? `<button class="btn btn-primary" onclick="QuizApp.saveToast()">Save</button>` : ''}
-              <span style="font-size:13px;color:var(--pl-muted);">${done ? 'Submitted & Graded' : (selSet.size ? 'Selection saved locally' : 'No option selected')}</span>
+              <span style="font-size:13px;color:var(--pl-muted);">${done ? 'Submitted' : (selSet.size ? 'Selection saved' : 'Not answered')}</span>
             </div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-outline" onclick="QuizApp.goQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''}>&larr; Prev</button>
@@ -522,7 +741,7 @@ body {
               <p style="margin-top:0;"><strong>Answered:</strong> ${answeredCount} / ${QUESTIONS.length}</p>
               <p><strong>Score:</strong> ${done ? `${qs.score.toFixed(2).replace(/\.?0+$/, '')} / ${q.points} pt` : 'Hidden until submitted'}</p>
               <button class="btn btn-outline btn-block" onclick="QuizApp.goOverview()">Back to Overview</button>
-              ${!done ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="QuizApp.submitQuiz()">Submit Quiz</button>` : `<button class="btn btn-outline btn-block" style="margin-top:8px;" onclick="QuizApp.resetQuiz()">↻ Retake Quiz</button>`}
+              ${!done ? `<button class="btn btn-danger btn-block" style="margin-top:8px;" onclick="QuizApp.submitQuiz()">Submit Exam</button>` : ''}
             </div>
           </div>
           <div class="pl-card">
@@ -563,12 +782,12 @@ body {
     startQuiz,
     submitQuiz() { submitQuiz(false); },
     resetQuiz,
-    goOverview() { state.view = 'overview'; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    goOverview() { state.view = 'overview'; saveLocalState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     goQuestion(idx) {
       if (idx < 0 || idx >= QUESTIONS.length) return;
       state.view = 'question';
       state.focusIdx = idx;
-      saveState();
+      saveLocalState();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -584,20 +803,34 @@ body {
         qs.selected = [optIdx];
       }
       qs.status = qs.selected.length > 0 ? 'saved' : 'unanswered';
-      saveState();
+      saveLocalState();
+      autosaveToServer();
       render();
     },
     saveToast() {
-      saveState();
+      saveLocalState();
+      autosaveToServer();
       showToast('Response saved.');
+    },
+    toggleUserMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('nav-user-menu');
+      if (m) m.classList.toggle('open');
+    },
+    async logout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      } catch {}
+      location.href = '/index.html';
     }
   };
 
-  render();
-  if (state.started && !state.finished) {
-    if (getRemainingMs() <= 0) submitQuiz(true);
-    else startTicker();
-  }
+  document.addEventListener('click', () => {
+    const m = document.getElementById('nav-user-menu');
+    if (m) m.classList.remove('open');
+  });
+
+  initSession();
 })();
 </script>
 </body>
