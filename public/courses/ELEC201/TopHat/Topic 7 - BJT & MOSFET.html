@@ -56,6 +56,77 @@
     </svg>
   `;
 
+  const MOS_DIV_SVG = (vtop, rg1, rg2, rd, rs, isPmos) => `
+    <svg viewBox="0 0 340 245" width="300" height="216" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="75" y1="28" x2="215" y2="28" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="145" y="18" text-anchor="middle" font-size="13" font-weight="700">${vtop}</text>
+      <line x1="75" y1="28" x2="75" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="75,52 67,58 83,68 67,78 83,88 67,98 75,104" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="60" y="82" text-anchor="end" font-size="12.5">${rg1}</text>
+      <line x1="75" y1="104" x2="75" y2="142" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="75,142 67,148 83,158 67,168 83,178 67,188 75,194" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="60" y="172" text-anchor="end" font-size="12.5">${rg2}</text>
+      <line x1="75" y1="194" x2="75" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Gate -->
+      <line x1="75" y1="123" x2="176" y2="123" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="176" y1="106" x2="176" y2="140" stroke="#111" stroke-width="2.5"/>
+      <line x1="183" y1="106" x2="183" y2="140" stroke="#111" stroke-width="2.5"/>
+      <line x1="183" y1="110" x2="215" y2="110" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="183" y1="136" x2="215" y2="136" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="166" y="116" text-anchor="end" font-size="11.5">${isPmos ? 'PMOS' : 'NMOS'}</text>
+      <!-- Top right resistor (RD or wire) -->
+      ${(!isPmos && rd) ? `
+        <line x1="215" y1="28" x2="215" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+        <polyline points="215,52 207,58 223,68 207,78 223,88 207,98 215,104" fill="none" stroke="#15803d" stroke-width="2"/>
+        <text x="232" y="82" font-size="12.5">${rd}</text>
+        <line x1="215" y1="104" x2="215" y2="110" stroke="#1d4ed8" stroke-width="2"/>
+      ` : `<line x1="215" y1="28" x2="215" y2="110" stroke="#1d4ed8" stroke-width="2"/>`}
+      <!-- Bottom right resistor (RS or RD for PMOS) -->
+      ${(isPmos ? rd : rs) ? `
+        <line x1="215" y1="136" x2="215" y2="146" stroke="#1d4ed8" stroke-width="2"/>
+        <polyline points="215,146 207,152 223,162 207,172 223,182 207,192 215,198" fill="none" stroke="#15803d" stroke-width="2"/>
+        <text x="232" y="176" font-size="12.5">${isPmos ? rd : rs}</text>
+        <line x1="215" y1="198" x2="215" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      ` : `<line x1="215" y1="136" x2="215" y2="218" stroke="#1d4ed8" stroke-width="2"/>`}
+      <line x1="75" y1="218" x2="215" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="145" y1="218" x2="145" y2="230" stroke="#111" stroke-width="2"/>
+      <line x1="133" y1="230" x2="157" y2="230" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
+  const BJT_DIV_SVG = (vcc, rb1, rb2, rc, re) => `
+    <svg viewBox="0 0 340 245" width="300" height="216" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="75" y1="28" x2="215" y2="28" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="145" y="18" text-anchor="middle" font-size="13" font-weight="700">${vcc}</text>
+      <line x1="75" y1="28" x2="75" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="75,52 67,58 83,68 67,78 83,88 67,98 75,104" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="60" y="82" text-anchor="end" font-size="12.5">${rb1}</text>
+      <line x1="75" y1="104" x2="75" y2="142" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="75,142 67,148 83,158 67,168 83,178 67,188 75,194" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="60" y="172" text-anchor="end" font-size="12.5">${rb2}</text>
+      <line x1="75" y1="194" x2="75" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Base & NPN -->
+      <line x1="75" y1="123" x2="180" y2="123" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="195" cy="123" r="18" fill="#fef08a" stroke="#b91c1c" stroke-width="1.8"/>
+      <line x1="184" y1="112" x2="184" y2="134" stroke="#111" stroke-width="2.5"/>
+      <line x1="184" y1="118" x2="215" y2="104" stroke="#111" stroke-width="2"/>
+      <line x1="184" y1="128" x2="215" y2="142" stroke="#111" stroke-width="2"/>
+      <text x="220" y="127" font-size="12">β=100</text>
+      <!-- RC -->
+      <line x1="215" y1="28" x2="215" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="215,52 207,58 223,68 207,78 223,88 207,98 215,104" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="232" y="82" font-size="12.5">${rc}</text>
+      <!-- RE -->
+      <line x1="215" y1="142" x2="215" y2="150" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="215,150 207,156 223,166 207,176 223,186 207,196 215,202" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="232" y="180" font-size="12.5">${re}</text>
+      <line x1="215" y1="202" x2="215" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="75" y1="218" x2="215" y2="218" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="145" y1="218" x2="145" y2="230" stroke="#111" stroke-width="2"/>
+      <line x1="133" y1="230" x2="157" y2="230" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t7',
     mode: 'practice',
@@ -112,7 +183,8 @@
         part: 'electronics',
         title: 'MOS.7: Source-Degenerated NMOS',
         points: 10,
-        prompt: `<p>In a voltage-divider biased NMOS with source degeneration (<em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = R<sub>G2</sub> = 10</em> M&Omega;, <em>R<sub>D</sub> = R<sub>S</sub> = 6</em> k&Omega;, <em>V<sub>t</sub> = 1</em> V, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>), find the drain current <em>i<sub>D</sub></em> in mA.</p>`,
+        prompt: `<p>In the voltage-divider biased NMOS with source degeneration (<em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = R<sub>G2</sub> = 10</em> M&Omega;, <em>R<sub>D</sub> = R<sub>S</sub> = 6</em> k&Omega;, <em>V<sub>t</sub> = 1</em> V, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>), find the drain current <em>i<sub>D</sub></em> in mA.</p>`,
+        schematicHtml: MOS_DIV_SVG('10 V', '10 MΩ', '10 MΩ', '6 kΩ', '6 kΩ', false),
         blanks: [
           { key: 'a', label: '(a) i_D =', unit: 'mA', ans: 0.5, sigFigs: 6 }
         ],
@@ -134,7 +206,8 @@
         part: 'electronics',
         title: 'EX.8: Enhancement PMOS Bias',
         points: 10,
-        prompt: `<p>For an enhancement P-type MOSFET with <em>V<sub>SS</sub> = 9</em> V, <em>R<sub>G1</sub> = 5</em> M&Omega;, <em>R<sub>G2</sub> = 15</em> M&Omega;, <em>R<sub>D</sub> = 4</em> k&Omega;, <em>k<sub>p</sub> = 0.5</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = −1</em> V, and <em>V<sub>A</sub> = &infin;</em>, find:</p>`,
+        prompt: `<p>For the enhancement P-type MOSFET shown below (<em>V<sub>SS</sub> = 9</em> V, <em>R<sub>G1</sub> = 5</em> M&Omega;, <em>R<sub>G2</sub> = 15</em> M&Omega;, <em>R<sub>D</sub> = 4</em> k&Omega;, <em>k<sub>p</sub> = 0.5</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = −1</em> V, <em>V<sub>A</sub> = &infin;</em>), find:</p>`,
+        schematicHtml: MOS_DIV_SVG('9 V', '5 MΩ', '15 MΩ', '4 kΩ', '', true),
         blanks: [
           { key: 'a', label: '(a) I_D =', unit: 'μA', ans: 390.625, sigFigs: 6 },
           { key: 'b', label: '(b) v_D =', unit: 'V', ans: 1.5625, sigFigs: 6 }
@@ -146,7 +219,8 @@
         part: 'electronics',
         title: 'EX.9: Enhancement NMOS (Triode Check)',
         points: 10,
-        prompt: `<p>For an enhancement N-type MOSFET with <em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = 2</em> M&Omega;, <em>R<sub>G2</sub> = 8</em> M&Omega;, <em>R<sub>D</sub> = 10</em> k&Omega;, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = 1</em> V, and <em>V<sub>A</sub> = &infin;</em>, find:</p>`,
+        prompt: `<p>For the enhancement N-type MOSFET shown below (<em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = 2</em> M&Omega;, <em>R<sub>G2</sub> = 8</em> M&Omega;, <em>R<sub>D</sub> = 10</em> k&Omega;, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = 1</em> V, <em>V<sub>A</sub> = &infin;</em>), find:</p>`,
+        schematicHtml: MOS_DIV_SVG('10 V', '2 MΩ', '8 MΩ', '10 kΩ', '', false),
         blanks: [
           { key: 'a', label: '(a) I_D =', unit: 'μA', ans: 985.772951, sigFigs: 6 },
           { key: 'b', label: '(b) v_DS =', unit: 'V', ans: 0.142270, sigFigs: 6 }
@@ -183,6 +257,7 @@
         title: 'BJT1: BJT Collector Voltage (Active Mode)',
         points: 10,
         prompt: `<p>An NPN BJT voltage-divider circuit has <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>B1</sub> = R<sub>B2</sub> = 50</em> k&Omega;, <em>R<sub>C</sub> = 5</em> k&Omega;, <em>R<sub>E</sub> = 300</em> &Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Compute the collector voltage <em>V<sub>x</sub></em> in volts, ignoring saturation or cut-off.</p>`,
+        schematicHtml: BJT_DIV_SVG('12 V', '50 kΩ', '50 kΩ', '5 kΩ', '300 Ω'),
         blanks: [
           { key: 'a', label: '(a) V_x =', unit: 'V', ans: -35.920434, sigFigs: 6 }
         ],
@@ -194,6 +269,7 @@
         title: 'BJT2–4: BJT Q-Point & Optimal Bias Design',
         points: 10,
         prompt: `<p>An NPN BJT voltage-divider circuit has <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>B1</sub> = 150</em> k&Omega;, <em>R<sub>B2</sub> = 50</em> k&Omega;, <em>R<sub>C</sub> = 5</em> k&Omega;, <em>R<sub>E</sub> = 3</em> k&Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Find (a) <em>V<sub>C</sub></em>, (b) <em>V<sub>E</sub></em>, and (c) the new value of <em>R<sub>B2</sub></em> (in &Omega;) required to set the BJT at its optimal operating point (<em>V<sub>CE</sub> = V<sub>CC</sub> / 2</em>).</p>`,
+        schematicHtml: BJT_DIV_SVG('12 V', '150 kΩ', '50 kΩ', '5 kΩ', '3 kΩ'),
         blanks: [
           { key: 'a', label: '(a) V_C =', unit: 'V', ans: 8.622614, sigFigs: 6 },
           { key: 'b', label: '(b) V_E =', unit: 'V', ans: 2.046696, sigFigs: 6 },
@@ -207,6 +283,7 @@
         title: 'BJT Base Current i_B',
         points: 10,
         prompt: `<p>An NPN BJT voltage-divider bias circuit has <em>V<sub>CC</sub> = 5</em> V, <em>R<sub>B1</sub> = 5</em> k&Omega;, <em>R<sub>B2</sub> = 5</em> k&Omega;, <em>R<sub>C</sub> = 100</em> &Omega;, <em>R<sub>E</sub> = 470</em> &Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Compute the base current <em>i<sub>B</sub></em> in &mu;A.</p>`,
+        schematicHtml: BJT_DIV_SVG('5 V', '5 kΩ', '5 kΩ', '100 Ω', '470 Ω'),
         blanks: [
           { key: 'a', label: '(a) i_B =', unit: 'μA', ans: 36.021613, sigFigs: 6 }
         ],

@@ -15,6 +15,33 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const TH_SVG = `
+    <svg viewBox="0 0 360 175" width="320" height="156" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="65" y1="35" x2="115" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="115,35 122,27 132,43 142,27 152,43 162,27 168,35" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="142" y="20" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">th</tspan></text>
+      <line x1="168" y1="35" x2="255" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="255" cy="35" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="248" y="24" font-family="Times New Roman,serif" font-style="italic" font-size="14">a</text>
+      <line x1="65" y1="35" x2="65" y2="66" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="65" cy="88" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="65" y="83" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="65" y="101" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="38" y="93" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="14">V<tspan dy="3" font-size="10">th</tspan></text>
+      <line x1="65" y1="109" x2="65" y2="145" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="145" x2="255" y2="145" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="255" cy="145" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="248" y="164" font-family="Times New Roman,serif" font-style="italic" font-size="14">b</text>
+      <!-- Load RL -->
+      <line x1="259" y1="35" x2="290" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="290" y1="35" x2="290" y2="62" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="290,62 282,69 298,79 282,89 298,99 282,109 290,116" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="306" y="94" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">L</tspan></text>
+      <line x1="290" y1="116" x2="290" y2="145" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="259" y1="145" x2="290" y2="145" stroke="#1d4ed8" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t3',
     mode: 'practice',
@@ -57,7 +84,8 @@
         part: 'circuits',
         title: 'W4.Q0–Q2 new: Speaker Power & Max Power Transfer',
         points: 10,
-        prompt: `<p>A music amplifier can be represented by a Thevenin equivalent circuit at port 'ab' with <em>V<sub>th</sub> = 100</em> V and <em>R<sub>th</sub> = 8</em> &Omega;, connected to a speaker <em>R<sub>spk</sub></em>. Find the power delivered to the speaker (in W) for:</p>`,
+        prompt: `<p>A music amplifier can be represented by a Thevenin equivalent circuit at port 'ab' with <em>V<sub>th</sub> = 100</em> V and <em>R<sub>th</sub> = 8</em> &Omega;, connected to a speaker <em>R<sub>L</sub> = R<sub>spk</sub></em>. Find the power delivered to the speaker (in W) for:</p>`,
+        schematicHtml: TH_SVG,
         blanks: [
           { key: 'a', label: '(a) R_spk = 0.1 Ω: P =', unit: 'W', ans: 15.241579, sigFigs: 6 },
           { key: 'b', label: '(b) R_spk = 1000 Ω: P =', unit: 'W', ans: 9.841900, sigFigs: 6 },
@@ -70,7 +98,8 @@
         part: 'circuits',
         title: 'Maximum Power Transfer',
         points: 10,
-        prompt: `<p>A linear network has a Thevenin equivalent of <em>V<sub>th</sub> = 15</em> V and <em>R<sub>th</sub> = 50</em> &Omega; at port <em>pq</em>. A variable load resistor <em>R<sub>L</sub></em> is connected across <em>pq</em>. Find the optimal load <em>R<sub>L</sub></em> and maximum power <em>P<sub>max</sub></em> delivered to <em>R<sub>L</sub></em>.</p>`,
+        prompt: `<p>A linear network has a Thevenin equivalent of <em>V<sub>th</sub> = 15</em> V and <em>R<sub>th</sub> = 50</em> &Omega; at port <em>ab</em>. A variable load resistor <em>R<sub>L</sub></em> is connected across <em>ab</em>. Find the optimal load <em>R<sub>L</sub></em> and maximum power <em>P<sub>max</sub></em> delivered to <em>R<sub>L</sub></em>.</p>`,
+        schematicHtml: TH_SVG,
         blanks: [
           { key: 'a', label: '(a) Optimal R_L =', unit: 'Ω', ans: 50, sigFigs: 6 },
           { key: 'b', label: '(b) P_max =', unit: 'W', ans: 1.125, sigFigs: 6 }

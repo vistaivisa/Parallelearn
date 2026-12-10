@@ -67,6 +67,70 @@
     </svg>
   `;
 
+  const DELTA_SVG = `
+    <svg viewBox="0 0 360 190" width="320" height="168" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="65" y1="35" x2="65" y2="72" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="65" cy="95" r="22" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="65" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="65" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="36" y="100" text-anchor="end" font-size="13">10 V</text>
+      <line x1="65" y1="117" x2="65" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="35" x2="170" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="155" x2="170" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Vertical 12 ohm -->
+      <line x1="170" y1="35" x2="170" y2="62" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="170,62 162,68 178,76 162,84 178,92 162,100 178,108 170,114" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="155" y="92" text-anchor="end" font-size="13">12 Ω</text>
+      <line x1="170" y1="114" x2="170" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Upper-right 12 ohm -->
+      <line x1="170" y1="35" x2="212" y2="56" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="212,56 220,52 224,66 234,58 238,72 248,64 252,76" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="242" y="48" font-size="13">12 Ω</text>
+      <line x1="252" y1="76" x2="285" y2="95" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Lower-right 12 ohm -->
+      <line x1="170" y1="155" x2="212" y2="134" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="212,134 220,138 224,124 234,132 238,118 248,126 252,114" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="242" y="148" font-size="13">12 Ω</text>
+      <line x1="252" y1="114" x2="285" y2="95" stroke="#1d4ed8" stroke-width="2"/>
+    </svg>
+  `;
+
+  const SUP_SVG = `
+    <svg viewBox="0 0 390 190" width="350" height="170" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrSup" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#b91c1c"/>
+        </marker>
+      </defs>
+      <line x1="65" y1="40" x2="105" y2="40" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="105,40 112,32 122,48 132,32 142,48 152,32 158,40" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="132" y="24" text-anchor="middle" font-size="13">2 kΩ</text>
+      <line x1="158" y1="40" x2="310" y2="40" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="220" cy="40" r="3.5" fill="#1d4ed8"/>
+      <text x="220" y="26" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14">V<tspan dy="3" font-size="10">o</tspan></text>
+      <line x1="65" y1="40" x2="65" y2="75" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="65" cy="97" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="65" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="65" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="38" y="102" text-anchor="end" font-size="13">12 V</text>
+      <line x1="65" y1="118" x2="65" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- 4k load -->
+      <line x1="220" y1="40" x2="220" y2="70" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="220,70 212,77 228,87 212,97 228,107 212,117 220,124" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="205" y="102" text-anchor="end" font-size="13">4 kΩ</text>
+      <line x1="220" y1="124" x2="220" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- 3 mA upward -->
+      <line x1="310" y1="40" x2="310" y2="76" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="310" cy="97" r="20" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="310" y1="109" x2="310" y2="85" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrSup)"/>
+      <text x="336" y="102" font-size="13">3 mA</text>
+      <line x1="310" y1="117" x2="310" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="155" x2="310" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="185" y1="155" x2="185" y2="170" stroke="#111" stroke-width="2"/>
+      <line x1="173" y1="170" x2="197" y2="170" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t2',
     mode: 'practice',
@@ -106,6 +170,7 @@
         title: 'L12.1–12.2: Equivalent Resistance & Source Power',
         points: 10,
         prompt: `<p>Three identical <strong>12 &Omega;</strong> resistors are connected in a Delta (&Delta;) loop. A <strong>10 V</strong> ideal voltage source is connected across two of the three terminals. Find (a) the equivalent resistance <em>R<sub>eq</sub></em> seen by the source, and (b) the power <em>P</em> delivered by the 10 V source.</p>`,
+        schematicHtml: DELTA_SVG,
         blanks: [
           { key: 'a', label: '(a) R_eq =', unit: 'Ω', ans: 8, sigFigs: 6 },
           { key: 'b', label: '(b) P =', unit: 'W', ans: 12.5, sigFigs: 6 }
@@ -121,6 +186,7 @@
         <p>(a) Contribution to <em>V<sub>o</sub></em> from the 12 V source alone (3 mA open);<br>
         (b) Contribution to <em>V<sub>o</sub></em> from the 3 mA source alone (12 V shorted);<br>
         (c) Total voltage <em>V<sub>o</sub></em> with both sources operating.</p>`,
+        schematicHtml: SUP_SVG,
         blanks: [
           { key: 'a', label: '(a) V_o1 =', unit: 'V', ans: 8, sigFigs: 6 },
           { key: 'b', label: '(b) V_o2 =', unit: 'V', ans: 4, sigFigs: 6 },

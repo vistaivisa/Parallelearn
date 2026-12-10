@@ -15,6 +15,113 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const BRIDGE_SVG = `
+    <svg viewBox="0 0 380 215" width="340" height="192" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <!-- 10 V source -->
+      <circle cx="55" cy="108" r="20" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="55" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="55" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="28" y="112" text-anchor="end" font-size="13">10 V</text>
+      <line x1="55" y1="88" x2="55" y2="55" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="55" x2="145" y2="55" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="128" x2="55" y2="165" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="165" x2="185" y2="165" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Bridge Diamond -->
+      <!-- Top node (185, 30), Left (145, 55)? Let's use clean square diamond: L(130,108), T(185,45), R(240,108), B(185,170) -->
+      <line x1="55" y1="55" x2="130" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="165" x2="240" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Diode a (L->T) -->
+      <line x1="130" y1="108" x2="185" y2="45" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="150,73 163,83 165,68" fill="#111"/>
+      <text x="142" y="70" font-family="Times New Roman,serif" font-style="italic" font-size="14">a</text>
+      <!-- Diode c (R->T) -->
+      <line x1="240" y1="108" x2="185" y2="45" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="220,73 207,83 205,68" fill="#111"/>
+      <text x="224" y="70" font-family="Times New Roman,serif" font-style="italic" font-size="14">c</text>
+      <!-- Diode d (B->L) -->
+      <line x1="185" y1="170" x2="130" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="150,143 163,133 165,148" fill="#111"/>
+      <text x="142" y="154" font-family="Times New Roman,serif" font-style="italic" font-size="14">d</text>
+      <!-- Diode b (B->R) -->
+      <line x1="185" y1="170" x2="240" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="220,143 207,133 205,148" fill="#111"/>
+      <text x="224" y="154" font-family="Times New Roman,serif" font-style="italic" font-size="14">b</text>
+      <!-- Load 100 ohm between T and B -->
+      <line x1="185" y1="45" x2="320" y2="45" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="320" y1="45" x2="320" y2="75" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="320,75 312,81 328,89 312,97 328,105 312,113 328,121 320,127" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="336" y="106" font-size="13">100 Ω</text>
+      <line x1="320" y1="127" x2="320" y2="170" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="185" y1="170" x2="320" y2="170" stroke="#1d4ed8" stroke-width="2"/>
+    </svg>
+  `;
+
+  const DIV_DIODE_SVG = (r1, r2, r3, r4) => `
+    <svg viewBox="0 0 360 220" width="320" height="196" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <text x="90" y="20" text-anchor="middle" font-size="13" font-weight="700">12 V</text>
+      <text x="250" y="20" text-anchor="middle" font-size="13" font-weight="700">12 V</text>
+      <line x1="90" y1="26" x2="90" y2="42" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="90,42 82,48 98,56 82,64 98,72 82,80 90,86" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="75" y="68" text-anchor="end" font-size="13">${r1}</text>
+      <line x1="90" y1="86" x2="90" y2="128" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="90,128 82,134 98,142 82,150 98,158 82,166 90,172" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="75" y="154" text-anchor="end" font-size="13">${r2}</text>
+      <line x1="90" y1="172" x2="90" y2="190" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Right divider -->
+      <line x1="250" y1="26" x2="250" y2="42" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="250,42 242,48 258,56 242,64 258,72 242,80 250,86" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="266" y="68" font-size="13">${r3}</text>
+      <line x1="250" y1="86" x2="250" y2="128" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="250,128 242,134 258,142 242,150 258,158 242,166 250,172" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="266" y="154" font-size="13">${r4}</text>
+      <line x1="250" y1="172" x2="250" y2="190" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Diode L -> R -->
+      <line x1="90" y1="107" x2="158" y2="107" stroke="#1d4ed8" stroke-width="2"/>
+      <polygon points="158,95 158,119 180,107" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="180" y1="95" x2="180" y2="119" stroke="#b91c1c" stroke-width="2.5"/>
+      <line x1="180" y1="107" x2="250" y2="107" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="102" y="98" font-family="Times New Roman,serif" font-style="italic" font-size="13">L</text>
+      <text x="234" y="98" font-family="Times New Roman,serif" font-style="italic" font-size="13">R</text>
+      <!-- Ground -->
+      <line x1="90" y1="190" x2="250" y2="190" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="170" y1="190" x2="170" y2="203" stroke="#111" stroke-width="2"/>
+      <line x1="158" y1="203" x2="182" y2="203" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
+  const ZENER_SVG = (vin, rs, rl, isZener) => `
+    <svg viewBox="0 0 360 190" width="320" height="168" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="65" y1="40" x2="115" y2="40" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="115,40 122,32 132,48 142,32 152,48 162,32 168,40" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="142" y="24" text-anchor="middle" font-size="13">${rs}</text>
+      <line x1="168" y1="40" x2="290" y2="40" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Vin -->
+      <line x1="65" y1="40" x2="65" y2="75" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="65" cy="97" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="65" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="65" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="38" y="102" text-anchor="end" font-size="12.5">${vin}</text>
+      <line x1="65" y1="118" x2="65" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Diode / Zener branch -->
+      <line x1="205" y1="40" x2="205" y2="82" stroke="#1d4ed8" stroke-width="2"/>
+      ${isZener ? `
+        <polygon points="193,112 217,112 205,90" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+        <polyline points="191,86 195,90 215,90 219,94" fill="none" stroke="#b91c1c" stroke-width="2"/>
+      ` : `
+        <polygon points="193,86 217,86 205,108" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+        <line x1="193" y1="108" x2="217" y2="108" stroke="#b91c1c" stroke-width="2.2"/>
+        <text x="223" y="102" font-size="11.5">(4×)</text>
+      `}
+      <line x1="205" y1="112" x2="205" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Load RL -->
+      <line x1="290" y1="40" x2="290" y2="70" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="290,70 282,77 298,87 282,97 298,107 282,117 290,124" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="306" y="102" font-size="12.5">${rl}</text>
+      <line x1="290" y1="124" x2="290" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="155" x2="290" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t6',
     mode: 'practice',
@@ -30,6 +137,7 @@
         title: 'Bridge.1 & Bridge.2: Ideal Diode Bridge',
         points: 10,
         prompt: `<p>In a full-wave bridge rectifier driven by a <strong>10 V</strong> DC source across a <strong>100 &Omega;</strong> load, diodes <em>a</em> and <em>b</em> are closed (ON) while diodes <em>c</em> and <em>d</em> are open (OFF). Using the ideal diode model, find (a) current through diode <em>a</em> in mA, and (b) voltage drop across diode <em>c</em> (<em>V<sub>A</sub> − V<sub>C</sub></em>) in volts.</p>`,
+        schematicHtml: BRIDGE_SVG,
         blanks: [
           { key: 'a', label: '(a) I_a =', unit: 'mA', ans: 100, sigFigs: 6 },
           { key: 'b', label: '(b) V_c =', unit: 'V', ans: -10, sigFigs: 6 }
@@ -41,7 +149,8 @@
         part: 'electronics',
         title: 'S25.W8.Q1 / Q3 / Q10: Two-Divider Diode Circuit (ON)',
         points: 10,
-        prompt: `<p>A diode is connected from node L (anode) to node R (cathode). Node L is the midpoint of a <strong>12 V</strong> divider with <strong>2 k&Omega;</strong> (top) and <strong>9 k&Omega;</strong> (to GND). Node R is the midpoint of a <strong>12 V</strong> divider with <strong>6 k&Omega;</strong> (top) and <strong>3 k&Omega;</strong> (to GND). Find the diode current (in mA) under three models:</p>`,
+        prompt: `<p>A diode is connected from node L (anode) to node R (cathode). Find the diode current (in mA) under three models:</p>`,
+        schematicHtml: DIV_DIODE_SVG('2 kΩ', '9 kΩ', '6 kΩ', '3 kΩ'),
         blanks: [
           { key: 'a', label: '(a) Ideal diode: I_D =', unit: 'mA', ans: 1.6, sigFigs: 6 },
           { key: 'b', label: '(b) Real diode (Io=2 nA, n=1.5, Vt=26 mV): I_D =', unit: 'mA', ans: 1.455239, sigFigs: 6 },
@@ -54,7 +163,8 @@
         part: 'electronics',
         title: 'S29.W8.Q2 / Q4 / Q11: Reverse-Biased Diode',
         points: 10,
-        prompt: `<p>Now swap the resistors on each side: node L (anode) has <strong>9 k&Omega;</strong> (top) and <strong>2 k&Omega;</strong> (to GND); node R (cathode) has <strong>3 k&Omega;</strong> (top) and <strong>6 k&Omega;</strong> (to GND), both powered by <strong>12 V</strong>. Find the diode voltage <em>V<sub>D</sub> = V<sub>L</sub> − V<sub>R</sub></em> in volts.</p>`,
+        prompt: `<p>In the two-divider circuit below, find the diode voltage <em>V<sub>D</sub> = V<sub>L</sub> − V<sub>R</sub></em> in volts.</p>`,
+        schematicHtml: DIV_DIODE_SVG('9 kΩ', '2 kΩ', '3 kΩ', '6 kΩ'),
         blanks: [
           { key: 'a', label: '(a) V_D =', unit: 'V', ans: -5.818182, sigFigs: 6 }
         ],
@@ -81,6 +191,7 @@
         <p>(a) Using RV model (<em>V<sub>x</sub> = 0.5</em> V, <em>R<sub>s</sub> = 5</em> &Omega;), find current in diode <em>a</em> (in mA).<br>
         (b) Using the same RV model, find voltage drop across diode <em>c</em> (in V).<br>
         (c) Using constant-voltage model (0.7 V), find current in diode <em>a</em> (in A).</p>`,
+        schematicHtml: BRIDGE_SVG,
         blanks: [
           { key: 'a', label: '(a) I_a (RV, mA) =', unit: 'mA', ans: 81.818182, sigFigs: 6 },
           { key: 'b', label: '(b) V_c (RV, V) =', unit: 'V', ans: -9.090909, sigFigs: 6 },
@@ -94,6 +205,7 @@
         title: 'W8.ZEN1–3: 4-Diode Shunt Limiter',
         points: 10,
         prompt: `<p>Four silicon diodes in series (<em>V<sub>on</sub> = 0.7</em> V each) are connected in shunt across a load <em>R<sub>L</sub> = 300 ~ 1000</em> &Omega;, fed by an input <em>V<sub>in</sub> = 5 ~ 7</em> V through a <strong>100 &Omega;</strong> limiting resistor. Find:</p>`,
+        schematicHtml: ZENER_SVG('5~7 V', '100 Ω', '300~1000 Ω', false),
         blanks: [
           { key: 'a', label: '(a) Max diode current =', unit: 'mA', ans: 39.2, sigFigs: 6 },
           { key: 'b', label: '(b) Min diode current =', unit: 'mA', ans: 12.666667, sigFigs: 6 },
@@ -107,6 +219,7 @@
         title: 'W8.ZEN4: Zener Regulator Ripple (%)',
         points: 10,
         prompt: `<p>A Zener shunt regulator has <em>V<sub>in</sub> = 7 ~ 12</em> V, <em>R<sub>s</sub> = 100</em> &Omega;, and <em>R<sub>L</sub> = 300 ~ 1000</em> &Omega;. The Zener specs are <em>V<sub>ZT</sub> = 5.1</em> V at <em>I<sub>ZT</sub> = 20</em> mA with <em>r<sub>ZT</sub> = 2</em> &Omega;. Report the output ripple in percent.</p>`,
+        schematicHtml: ZENER_SVG('7~12 V', '100 Ω', '300~1000 Ω', true),
         blanks: [
           { key: 'a', label: '(a) Ripple =', unit: '%', ans: 2.360292, sigFigs: 6 }
         ],

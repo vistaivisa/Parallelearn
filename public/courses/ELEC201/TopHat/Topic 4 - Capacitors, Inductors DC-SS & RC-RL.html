@@ -15,6 +15,41 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const DCSS_SVG = `
+    <svg viewBox="0 0 390 190" width="350" height="170" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="60" y1="35" x2="105" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="105,35 112,27 122,43 132,27 142,43 152,27 158,35" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="132" y="20" text-anchor="middle" font-size="13">4 Ω</text>
+      <line x1="158" y1="35" x2="310" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="215" cy="35" r="3.5" fill="#1d4ed8"/>
+      <text x="215" y="22" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14">X</text>
+      <!-- 12 V source -->
+      <line x1="60" y1="35" x2="60" y2="72" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="60" cy="94" r="21" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="60" y="89" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">+</text>
+      <text x="60" y="107" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">−</text>
+      <text x="32" y="99" text-anchor="end" font-size="13">12 V</text>
+      <line x1="60" y1="115" x2="60" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- 0.2 H + 6 ohm branch -->
+      <line x1="215" y1="35" x2="215" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+      <path d="M215,52 C226,52 226,64 215,64 C226,64 226,76 215,76 C226,76 226,88 215,88" fill="none" stroke="#b91c1c" stroke-width="2"/>
+      <text x="198" y="75" text-anchor="end" font-size="12.5">0.2 H</text>
+      <line x1="215" y1="88" x2="215" y2="100" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="215,100 207,106 223,114 207,122 223,130 207,138 215,144" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="198" y="126" text-anchor="end" font-size="12.5">6 Ω</text>
+      <line x1="215" y1="144" x2="215" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- 100 uF capacitor -->
+      <line x1="310" y1="35" x2="310" y2="87" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="294" y1="87" x2="326" y2="87" stroke="#111" stroke-width="2.5"/>
+      <line x1="294" y1="97" x2="326" y2="97" stroke="#111" stroke-width="2.5"/>
+      <text x="332" y="96" font-size="13">100 μF</text>
+      <line x1="310" y1="97" x2="310" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="60" y1="155" x2="310" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="185" y1="155" x2="185" y2="170" stroke="#111" stroke-width="2"/>
+      <line x1="173" y1="170" x2="197" y2="170" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t4',
     mode: 'practice',
@@ -43,6 +78,7 @@
         title: 'L23: Stored Energy in DC Steady State',
         points: 10,
         prompt: `<p>A <strong>12 V</strong> DC source in series with a <strong>4 &Omega;</strong> resistor feeds a node <em>X</em>. Connected from <em>X</em> to GND are two parallel branches: (1) a <strong>0.2 H</strong> inductor in series with a <strong>6 &Omega;</strong> resistor, and (2) a <strong>100 &mu;F</strong> capacitor. Assuming the circuit has been in DC steady state for a long time, find:</p>`,
+        schematicHtml: DCSS_SVG,
         blanks: [
           { key: 'a', label: '(a) W_L =', unit: 'J', ans: 0.144, sigFigs: 6 },
           { key: 'b', label: '(b) W_C =', unit: 'mJ', ans: 2.592, sigFigs: 6 }

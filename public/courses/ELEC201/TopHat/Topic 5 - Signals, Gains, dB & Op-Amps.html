@@ -70,6 +70,55 @@
     </svg>
   `;
 
+  const OA_2026_3 = `
+    <svg viewBox="0 0 430 215" width="380" height="190" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <!-- 1 V source -->
+      <circle cx="55" cy="110" r="18" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="55" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">+</text>
+      <text x="55" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">−</text>
+      <text x="30" y="114" text-anchor="end" font-size="13">1 V</text>
+      <line x1="55" y1="92" x2="55" y2="42" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="42" x2="115" y2="42" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="115" y1="42" x2="115" y2="52" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="115,52 107,58 123,66 107,74 123,82 107,90 115,96" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="132" y="76" font-size="13">10 kΩ</text>
+      <line x1="115" y1="96" x2="115" y2="118" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="115,118 107,124 123,132 107,140 123,148 107,156 115,162" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="132" y="144" font-size="13">90 kΩ</text>
+      <line x1="115" y1="162" x2="115" y2="188" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- V+ connection -->
+      <line x1="115" y1="106" x2="195" y2="106" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Op-Amp -->
+      <polygon points="195,90 195,146 255,118" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="203" y="111" font-size="14" font-weight="700" fill="#b91c1c">+</text>
+      <text x="203" y="135" font-size="14" font-weight="700" fill="#b91c1c">−</text>
+      <!-- Inverting feedback 50k & 100k -->
+      <line x1="195" y1="130" x2="175" y2="130" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="175" y1="130" x2="175" y2="146" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="175,146 167,151 183,157 167,163 183,169 167,175 175,180" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="160" y="168" text-anchor="end" font-size="12">50 kΩ</text>
+      <line x1="175" y1="180" x2="175" y2="188" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="175" y1="158" x2="215" y2="158" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="215,158 221,150 229,166 237,150 245,166 253,150 259,158" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="237" y="144" text-anchor="middle" font-size="12">100 kΩ</text>
+      <line x1="259" y1="158" x2="290" y2="158" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="290" y1="158" x2="290" y2="118" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Output & 10k load -->
+      <line x1="255" y1="118" x2="365" y2="118" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="340" y1="118" x2="340" y2="134" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="340,134 332,140 348,148 332,156 348,164 332,172 340,178" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="356" y="160" font-size="12.5">10 kΩ</text>
+      <line x1="340" y1="178" x2="340" y2="188" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="368" cy="118" r="3.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="378" y="122" font-family="Times New Roman,serif" font-style="italic" font-size="14">V<tspan dy="3" font-size="10">o</tspan></text>
+      <!-- Ground rail -->
+      <line x1="55" y1="128" x2="55" y2="188" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="55" y1="188" x2="340" y2="188" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="195" y1="188" x2="195" y2="200" stroke="#111" stroke-width="2"/>
+      <line x1="183" y1="200" x2="207" y2="200" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t5',
     mode: 'practice',
@@ -113,7 +162,8 @@
         part: 'electronics',
         title: '2026.3 & 2026.4: Non-Inverting Op-Amp & Output Current',
         points: 10,
-        prompt: `<p>A <strong>1 V</strong> source feeds the non-inverting input of an ideal Op-Amp through a voltage divider (<strong>10 k&Omega;</strong> series, <strong>90 k&Omega;</strong> to ground). The inverting input connects to ground via <strong>50 k&Omega;</strong> and to the output via <strong>100 k&Omega;</strong>. A <strong>10 k&Omega;</strong> load resistor connects from the output to ground. Find (a) <em>V<sub>o</sub></em> in volts, and (b) Op-Amp output current <em>I<sub>o</sub></em> in &mu;A.</p>`,
+        prompt: `<p>In the ideal Op-Amp circuit shown below, find (a) <em>V<sub>o</sub></em> in volts, and (b) Op-Amp output current <em>I<sub>o</sub></em> in &mu;A.</p>`,
+        schematicHtml: OA_2026_3,
         blanks: [
           { key: 'a', label: '(a) V_o =', unit: 'V', ans: 2.7, sigFigs: 6 },
           { key: 'b', label: '(b) I_o =', unit: 'μA', ans: 288, sigFigs: 6 }
