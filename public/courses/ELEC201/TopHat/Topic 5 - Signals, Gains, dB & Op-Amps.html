@@ -15,6 +15,61 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const OA_2026_5 = `
+    <svg viewBox="0 0 430 200" width="380" height="176" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrOA" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#b91c1c"/>
+        </marker>
+      </defs>
+      <!-- 2 mA upward source -->
+      <line x1="65" y1="95" x2="65" y2="112" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="65" cy="132" r="18" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="65" y1="142" x2="65" y2="122" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrOA)"/>
+      <text x="40" y="136" text-anchor="end" font-size="13">2 mA</text>
+      <line x1="65" y1="150" x2="65" y2="175" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- 5k resistor -->
+      <line x1="125" y1="95" x2="125" y2="112" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="125,112 117,118 133,126 117,134 133,142 117,150 125,156" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="142" y="138" font-size="13">5 kΩ</text>
+      <line x1="125" y1="156" x2="125" y2="175" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Top rail Va to Vo -->
+      <line x1="65" y1="95" x2="150" y2="95" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="105" cy="95" r="3.5" fill="#1d4ed8"/>
+      <text x="105" y="84" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14">V<tspan dy="3" font-size="10">a</tspan></text>
+      <!-- 20k to inverting input -->
+      <polyline points="150,95 156,87 164,103 172,87 180,103 188,87 194,95" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="172" y="78" text-anchor="middle" font-size="13">20 kΩ</text>
+      <line x1="194" y1="95" x2="255" y2="95" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Top 10k feedback -->
+      <line x1="105" y1="95" x2="105" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="105" y1="35" x2="170" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="170,35 176,27 184,43 192,27 200,43 208,27 214,35" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="192" y="20" text-anchor="middle" font-size="13">10 kΩ</text>
+      <line x1="214" y1="35" x2="345" y2="35" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="345" y1="35" x2="345" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Middle 10k feedback -->
+      <line x1="230" y1="95" x2="230" y2="62" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="230" y1="62" x2="255" y2="62" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="255,62 261,54 269,70 277,54 285,70 293,54 299,62" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="277" y="50" text-anchor="middle" font-size="13">10 kΩ</text>
+      <line x1="299" y1="62" x2="345" y2="62" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Op-Amp triangle -->
+      <polygon points="255,80 255,136 315,108" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="263" y="100" font-size="14" font-weight="700" fill="#b91c1c">−</text>
+      <text x="262" y="124" font-size="14" font-weight="700" fill="#b91c1c">+</text>
+      <line x1="315" y1="108" x2="380" y2="108" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="384" cy="108" r="3.5" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="394" y="112" font-family="Times New Roman,serif" font-style="italic" font-size="14">V<tspan dy="3" font-size="10">o</tspan></text>
+      <!-- Non-inverting to GND -->
+      <line x1="255" y1="120" x2="225" y2="120" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="225" y1="120" x2="225" y2="175" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="65" y1="175" x2="384" y2="175" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="225" y1="175" x2="225" y2="188" stroke="#111" stroke-width="2"/>
+      <line x1="211" y1="188" x2="239" y2="188" stroke="#111" stroke-width="2"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t5',
     mode: 'practice',
@@ -27,37 +82,54 @@
       {
         id: 't5_q1',
         part: 'electronics',
-        title: 'Lec 122: Power Gain in dB & dBW Conversion',
+        title: 'W6.Q1 / Qdb9 / AMP.1: Decibel Conversions',
         points: 10,
-        prompt: `<p>(a) In a certain amplifier, the output power is twice the input power (<em>P<sub>o</sub> / P<sub>i</sub> = 2</em>). What is the power gain in dB? (b) If you are told that the power output is <strong>17 dBW</strong>, express that power in watts.</p>`,
+        prompt: `<p>(a) If an amplifier has a power gain of <strong>3 dB</strong>, what is the ratio <em>P<sub>out</sub> / P<sub>in</sub></em> (rounded to 1 digit)?<br>
+        (b) If the power gain is <strong>9 dB</strong>, what is the ratio <em>P<sub>out</sub> / P<sub>in</sub></em> (rounded to 1 digit)?<br>
+        (c) Convert a voltage gain of <strong>145 V/V</strong> to dB.<br>
+        (d) Express an output power of <strong>17 dBW</strong> in watts.</p>`,
         blanks: [
-          { key: 'a', label: '(a) Power gain =', unit: 'dB', ans: 3.010300, sigFigs: 6 },
-          { key: 'b', label: '(b) P_out =', unit: 'W', ans: 50.118723, sigFigs: 6 }
+          { key: 'a', label: '(a) P_out / P_in (3 dB) =', unit: '', ans: 2, sigFigs: 6 },
+          { key: 'b', label: '(b) P_out / P_in (9 dB) =', unit: '', ans: 8, sigFigs: 6 },
+          { key: 'c', label: '(c) A_v in dB =', unit: 'dB', ans: 43.22736, sigFigs: 6 },
+          { key: 'd', label: '(d) P_out (17 dBW) =', unit: 'W', ans: 50.118723, sigFigs: 6 }
         ],
-        explainEn: 'Power gain in dB = 10 log10(2) ≈ 3.010300 dB. For 17 dBW: P = 10^(17/10) = 10^1.7 ≈ 50.118723 W.'
+        explainEn: '10^(3/10) ≈ 2; 10^(9/10) ≈ 8; 20 log10(145) = 43.22736 dB; 10^(17/10) = 50.118723 W.'
       },
       {
-        id: 't5_q2',
+        id: 't5_2026_5',
         part: 'electronics',
-        title: 'Lec 127: Inverting & Non-Inverting Op-Amp',
+        title: '2026.5: Ideal Op-Amp with Multiple Feedback Paths',
         points: 10,
-        prompt: `<p>An ideal Op-Amp uses feedback resistor <em>R<sub>f</sub> = 10</em> k&Omega; and input resistor <em>R<sub>1</sub> = 2</em> k&Omega;, with input <em>V<sub>in</sub> = 0.8</em> V. Find the output voltage <em>V<sub>o</sub></em> when wired as (a) an inverting amplifier, and (b) a non-inverting amplifier.</p>`,
+        prompt: `<p>In the ideal Op-Amp circuit shown below, report the output voltage <em>V<sub>o</sub></em> in volts.</p>`,
+        schematicHtml: OA_2026_5,
         blanks: [
-          { key: 'a', label: '(a) V_o (inverting) =', unit: 'V', ans: -4, sigFigs: 6 },
-          { key: 'b', label: '(b) V_o (non-inverting) =', unit: 'V', ans: 4.8, sigFigs: 6 }
+          { key: 'a', label: '(a) V_o =', unit: 'V', ans: -2.5, sigFigs: 6 }
         ],
-        explainEn: 'Inverting: V_o = -(Rf/R1) V_in = -(10/2)(0.8) = -4 V. Non-inverting: V_o = (1 + Rf/R1) V_in = (1 + 5)(0.8) = 4.8 V.'
+        explainEn: 'Virtual short gives V- = V+ = 0 V. KCL at Va: -2 + Va/5 + Va/20 + (Va - Vo)/10 = 0. KCL at V-: (0 - Va)/20 + (0 - Vo)/10 = 0 => Va = -2 Vo. Substituting gives Vo = -2.5 V.'
+      },
+      {
+        id: 't5_2026_3',
+        part: 'electronics',
+        title: '2026.3 & 2026.4: Non-Inverting Op-Amp & Output Current',
+        points: 10,
+        prompt: `<p>A <strong>1 V</strong> source feeds the non-inverting input of an ideal Op-Amp through a voltage divider (<strong>10 k&Omega;</strong> series, <strong>90 k&Omega;</strong> to ground). The inverting input connects to ground via <strong>50 k&Omega;</strong> and to the output via <strong>100 k&Omega;</strong>. A <strong>10 k&Omega;</strong> load resistor connects from the output to ground. Find (a) <em>V<sub>o</sub></em> in volts, and (b) Op-Amp output current <em>I<sub>o</sub></em> in &mu;A.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_o =', unit: 'V', ans: 2.7, sigFigs: 6 },
+          { key: 'b', label: '(b) I_o =', unit: 'μA', ans: 288, sigFigs: 6 }
+        ],
+        explainEn: 'V+ = 1 × 90/(10+90) = 0.9 V = V-. KCL at V-: 0.9/50 + (0.9 - Vo)/100 = 0 => Vo = 2.7 V. Output current Io = (Vo - V-)/100k + Vo/10k = (1.8/100 + 2.7/10) mA = 0.288 mA = 288 μA.'
       },
       {
         id: 't5_q3',
         part: 'electronics',
-        title: 'Lec 127: Ideal Difference Amplifier',
+        title: 'Ideal Difference Amplifier',
         points: 10,
         prompt: `<p>A balanced ideal Op-Amp difference amplifier has <em>R<sub>1</sub> = R<sub>3</sub> = 10</em> k&Omega; and <em>R<sub>2</sub> = R<sub>4</sub> = 50</em> k&Omega;. If <em>V<sub>1</sub> = 1.2</em> V (inverting side) and <em>V<sub>2</sub> = 2.0</em> V (non-inverting side), find <em>V<sub>o</sub></em>.</p>`,
         blanks: [
           { key: 'a', label: '(a) V_o =', unit: 'V', ans: 4, sigFigs: 6 }
         ],
-        explainEn: 'For a balanced difference amplifier (R2/R1 = R4/R3), V_o = (R2/R1)(V2 - V1) = 5 × (2.0 - 1.2) = 4 V.'
+        explainEn: 'V_o = (R2/R1)(V2 - V1) = 5 × (2.0 - 1.2) = 4 V.'
       }
     ]
   };

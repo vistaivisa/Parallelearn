@@ -29,7 +29,7 @@
         part: 'circuits',
         title: 'BRN.1–2: Modified Nodal Analysis Branch Types',
         points: 10,
-        prompt: `<p>In Dr. Linares’s Modified Nodal Analysis (MNA) formulation, which branch type requires introducing an extra unknown branch current variable and an additional voltage-constraint equation?</p>`,
+        prompt: `<p>In Modified Nodal Analysis (MNA), which branch type requires introducing an extra unknown branch current variable and an additional voltage-constraint equation?</p>`,
         blanks: [
           {
             key: 'a',
@@ -38,7 +38,7 @@
             ans: 'V-branch (*)'
           }
         ],
-        explainEn: 'An ideal voltage source branch (V-branch *) has zero series resistance so its current cannot be written directly in terms of node voltages; MNA adds its current as an extra unknown.'
+        explainEn: 'An ideal voltage source branch (V-branch *) has zero series resistance, so its current cannot be expressed directly in terms of node voltages; MNA adds its current as an extra unknown.'
       },
       {
         id: 't3_q2',
@@ -53,16 +53,29 @@
         explainEn: 'Norton current I_N = I_sc = 3 A. Norton resistance R_N = V_oc / I_sc = 4.179 / 3 = 1.393 Ω.'
       },
       {
+        id: 't3_w4new',
+        part: 'circuits',
+        title: 'W4.Q0–Q2 new: Speaker Power & Max Power Transfer',
+        points: 10,
+        prompt: `<p>A music amplifier can be represented by a Thevenin equivalent circuit at port 'ab' with <em>V<sub>th</sub> = 100</em> V and <em>R<sub>th</sub> = 8</em> &Omega;, connected to a speaker <em>R<sub>spk</sub></em>. Find the power delivered to the speaker (in W) for:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) R_spk = 0.1 Ω: P =', unit: 'W', ans: 15.241579, sigFigs: 6 },
+          { key: 'b', label: '(b) R_spk = 1000 Ω: P =', unit: 'W', ans: 9.841900, sigFigs: 6 },
+          { key: 'c', label: '(c) R_spk = 8 Ω: P =', unit: 'W', ans: 312.5, sigFigs: 6 }
+        ],
+        explainEn: 'P(R) = (V_th / (R_th + R))² × R = (100 / (8 + R))² × R. Evaluating at R = 0.1, 1000, and 8 Ω gives 15.241579 W, 9.841900 W, and 312.5 W (maximum power at R = R_th).'
+      },
+      {
         id: 't3_q3',
         part: 'circuits',
-        title: 'L21x.1–2 & Maximum Power Transfer',
+        title: 'Maximum Power Transfer',
         points: 10,
-        prompt: `<p>A linear network has a Thevenin equivalent of <em>V<sub>th</sub> = 15</em> V and <em>R<sub>th</sub> = 50</em> &Omega; at port <em>pq</em>. A variable load resistor <em>R<sub>L</sub></em> is connected across <em>pq</em>. Find the optimal load <em>R<sub>L</sub></em> for maximum power transfer and the maximum power <em>P<sub>max</sub></em> delivered to <em>R<sub>L</sub></em>.</p>`,
+        prompt: `<p>A linear network has a Thevenin equivalent of <em>V<sub>th</sub> = 15</em> V and <em>R<sub>th</sub> = 50</em> &Omega; at port <em>pq</em>. A variable load resistor <em>R<sub>L</sub></em> is connected across <em>pq</em>. Find the optimal load <em>R<sub>L</sub></em> and maximum power <em>P<sub>max</sub></em> delivered to <em>R<sub>L</sub></em>.</p>`,
         blanks: [
           { key: 'a', label: '(a) Optimal R_L =', unit: 'Ω', ans: 50, sigFigs: 6 },
           { key: 'b', label: '(b) P_max =', unit: 'W', ans: 1.125, sigFigs: 6 }
         ],
-        explainEn: 'Maximum power transfer occurs when R_L = R_th = 50 Ω. Then P_max = V_th² / (4 R_th) = 225 / 200 = 1.125 W.'
+        explainEn: 'Maximum power transfer occurs when R_L = R_th = 50 Ω, giving P_max = V_th² / (4 R_th) = 225 / 200 = 1.125 W.'
       }
     ]
   };

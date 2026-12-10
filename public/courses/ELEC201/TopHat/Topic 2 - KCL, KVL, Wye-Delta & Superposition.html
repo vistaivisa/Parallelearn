@@ -15,6 +15,58 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const W3_SVG = `
+    <svg viewBox="0 0 420 230" width="380" height="208" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrW3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <polygon points="0 0, 7 3.5, 0 7" fill="#b91c1c"/>
+        </marker>
+      </defs>
+      <!-- Top node m -->
+      <circle cx="170" cy="25" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="170" y="15" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="14">m (V<tspan dy="3" font-size="10">m</tspan><tspan dy="-3">=15V)</tspan></text>
+      <!-- 5 ohm & 2V vertical to n -->
+      <line x1="170" y1="29" x2="170" y2="42" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="170,42 162,48 178,56 162,64 178,72 162,80 170,86" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="155" y="68" text-anchor="end" font-size="13">5 Ω</text>
+      <line x1="170" y1="86" x2="170" y2="96" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="170" cy="114" r="18" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="170" y="109" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">+</text>
+      <text x="170" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">−</text>
+      <text x="145" y="118" text-anchor="end" font-size="13">2 V</text>
+      <line x1="170" y1="132" x2="170" y2="155" stroke="#1d4ed8" stroke-width="2"/>
+      <!-- Node n -->
+      <circle cx="170" cy="155" r="4.5" fill="#1d4ed8"/>
+      <text x="170" y="146" dx="-12" font-family="Times New Roman,serif" font-style="italic" font-size="14">n</text>
+      <!-- Left branch to p -->
+      <line x1="170" y1="155" x2="135" y2="175" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="135,175 127,172 121,188 109,176 103,192 91,180 86,188" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="102" y="168" text-anchor="end" font-size="13">10 Ω</text>
+      <line x1="86" y1="188" x2="65" y2="200" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="62" cy="202" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="58" y="220" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13">p (V<tspan dy="3" font-size="10">p</tspan><tspan dy="-3">=10V)</tspan></text>
+      <!-- Right branch: 7A source (drop x), 5V source, 2 ohm to k -->
+      <line x1="170" y1="155" x2="210" y2="165" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="228" cy="170" r="18" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <line x1="216" y1="167" x2="238" y2="173" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrW3)"/>
+      <text x="230" y="146" text-anchor="middle" font-size="13">7 A</text>
+      <text x="204" y="186" font-size="12" fill="#b91c1c">+</text>
+      <text x="247" y="192" font-size="12" fill="#b91c1c">−</text>
+      <text x="228" y="203" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13">x</text>
+      <line x1="246" y1="175" x2="265" y2="180" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="282" cy="184" r="17" fill="#fef08a" stroke="#b91c1c" stroke-width="2"/>
+      <text x="274" y="188" font-size="12" font-weight="700" fill="#b91c1c">+</text>
+      <text x="287" y="188" font-size="12" font-weight="700" fill="#b91c1c">−</text>
+      <text x="284" y="162" text-anchor="middle" font-size="13">5 V</text>
+      <line x1="299" y1="188" x2="314" y2="192" stroke="#1d4ed8" stroke-width="2"/>
+      <polyline points="314,192 320,184 328,200 336,184 344,200 352,184 358,196" fill="none" stroke="#15803d" stroke-width="2"/>
+      <text x="342" y="176" text-anchor="middle" font-size="13">2 Ω</text>
+      <line x1="358" y1="196" x2="378" y2="202" stroke="#1d4ed8" stroke-width="2"/>
+      <circle cx="382" cy="203" r="4" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="372" y="222" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="13">k (V<tspan dy="3" font-size="10">k</tspan><tspan dy="-3">=20V)</tspan></text>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t2',
     mode: 'practice',
@@ -25,15 +77,28 @@
     storageKey: 'pl_elec201_tophat_t2',
     questions: [
       {
+        id: 't2_w3q1',
+        part: 'circuits',
+        title: 'W3.Q1 & W3.Q2: Node Voltage & Current Source Drop',
+        points: 10,
+        prompt: `<p>In the circuit shown below, node potentials are <em>V<sub>p</sub> = 10</em> V, <em>V<sub>m</sub> = 15</em> V, and <em>V<sub>k</sub> = 20</em> V (referenced to ground). Find (a) the voltage of node <em>n</em> in volts, and (b) the voltage drop <em>x</em> across the 7 A current source (left positive, right negative) in volts.</p>`,
+        schematicHtml: W3_SVG,
+        blanks: [
+          { key: 'a', label: '(a) V_n =', unit: 'V', ans: -11.333333, sigFigs: 6 },
+          { key: 'b', label: '(b) x =', unit: 'V', ans: -50.333333, sigFigs: 6 }
+        ],
+        explainEn: 'KCL at node n: (Vn + 2 - 15)/5 + (Vn - 10)/10 + 7 = 0 => Vn = -34/3 = -11.333333 V. Moving back from k (20 V): Vmid = 20 + 7×2 + 5 = 39 V, so x = Vn - 39 = -50.333333 V.'
+      },
+      {
         id: 't2_q1',
         part: 'circuits',
-        title: 'L10.1–10.3: Generalized KCL (Gaussian Surface)',
+        title: 'L10.3: Generalized KCL (Gaussian Surface)',
         points: 10,
         prompt: `<p>A closed Gaussian surface encloses a sub-circuit with 4 wires crossing the boundary: currents of <strong>3 A</strong> and <strong>5 A</strong> enter the surface, a current of <strong>2 A</strong> leaves the surface, and an unknown current <em>I<sub>x</sub></em> leaves the surface. Find <em>I<sub>x</sub></em>.</p>`,
         blanks: [
           { key: 'a', label: '(a) I_x =', unit: 'A', ans: 6, sigFigs: 6 }
         ],
-        explainEn: 'By Generalized KCL, total current entering a Gaussian surface equals total current leaving: 3 + 5 = 2 + I_x => I_x = 6 A.'
+        explainEn: 'By Generalized KCL, total current entering equals total current leaving: 3 + 5 = 2 + I_x => I_x = 6 A.'
       },
       {
         id: 't2_q2',
@@ -45,7 +110,7 @@
           { key: 'a', label: '(a) R_eq =', unit: 'Ω', ans: 8, sigFigs: 6 },
           { key: 'b', label: '(b) P =', unit: 'W', ans: 12.5, sigFigs: 6 }
         ],
-        explainEn: 'Across two terminals of the Δ, one 12 Ω resistor is in parallel with two 12 Ω resistors in series (24 Ω): R_eq = 12 || 24 = (12×24)/36 = 8 Ω. Power delivered = V² / R_eq = 100 / 8 = 12.5 W.'
+        explainEn: 'Across two terminals of the Δ, one 12 Ω resistor is in parallel with 12 + 12 = 24 Ω: R_eq = 12 || 24 = 8 Ω. Power delivered = 10² / 8 = 12.5 W.'
       },
       {
         id: 't2_q3',
@@ -61,7 +126,7 @@
           { key: 'b', label: '(b) V_o2 =', unit: 'V', ans: 4, sigFigs: 6 },
           { key: 'c', label: '(c) V_o =', unit: 'V', ans: 12, sigFigs: 6 }
         ],
-        explainEn: 'With 3 mA open: voltage divider gives V_o1 = 12 × 4/(2+4) = 8 V. With 12 V shorted: 2 kΩ || 4 kΩ = 4/3 kΩ, so V_o2 = 3 mA × (4/3 kΩ) = 4 V. Total V_o = 8 + 4 = 12 V.'
+        explainEn: 'V_o1 = 12 × 4/(2+4) = 8 V. V_o2 = 3 mA × (2k || 4k) = 4 V. Total V_o = 8 + 4 = 12 V.'
       }
     ]
   };

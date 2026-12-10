@@ -200,6 +200,54 @@
           { key: 'c', label: '(c) Optimal R_B2 =', unit: 'Ω', ans: 55063.11, sigFigs: 6 }
         ],
         explainEn: 'With RB2 = 50 kΩ: IB = 0.00675477 mA, VC = 12 - 500 IB = 8.622614 V, VE = 303 IB = 2.046696 V. For optimal VCE = 6 V: 803 IB = 6 => IB = 6/803 mA, VB = 0.7 + 303 IB, and (VB - 12)/150 + VB/R2 + IB = 0 gives R2 = 55.06311 kΩ = 55063.11 Ω.'
+      },
+      {
+        id: 't7_bjt_ib',
+        part: 'electronics',
+        title: 'BJT Base Current i_B',
+        points: 10,
+        prompt: `<p>An NPN BJT voltage-divider bias circuit has <em>V<sub>CC</sub> = 5</em> V, <em>R<sub>B1</sub> = 5</em> k&Omega;, <em>R<sub>B2</sub> = 5</em> k&Omega;, <em>R<sub>C</sub> = 100</em> &Omega;, <em>R<sub>E</sub> = 470</em> &Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Compute the base current <em>i<sub>B</sub></em> in &mu;A.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) i_B =', unit: 'μA', ans: 36.021613, sigFigs: 6 }
+        ],
+        explainEn: 'Solving (VB - 5)/5 + VB/5 + IB = 0 and (VB - 0.7)/0.47 = 101 IB gives IB = 0.036021613 mA = 36.021613 μA.'
+      },
+      {
+        id: 't7_bjt_zener',
+        part: 'electronics',
+        title: 'Zener-Biased BJT Current Source',
+        points: 10,
+        prompt: `<p>In a Zener-referenced BJT current source tied to <em>−V<sub>EE</sub></em>, the Zener diode clamps the base at <strong>5.1 V</strong> above <em>−V<sub>EE</sub></em>. Given &beta; = 100, <em>V<sub>BE</sub> = 0.7</em> V, and <em>R<sub>E</sub> = 4.4</em> k&Omega;, calculate the collector current <em>I<sub>C</sub></em> in mA.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_C =', unit: 'mA', ans: 0.990099, sigFigs: 6 }
+        ],
+        explainEn: 'Voltage across RE is 5.1 - 0.7 = 4.4 V, so IE = 4.4 / 4.4 kΩ = 1 mA, and IC = (100/101) × 1 = 0.990099 mA.'
+      },
+      {
+        id: 't7_bjt_rpi',
+        part: 'electronics',
+        title: 'Temperature-Dependent Small-Signal r_π',
+        points: 10,
+        prompt: `<p>A common-emitter NPN BJT with <em>V<sub>CC</sub> = 5</em> V, <em>R<sub>B</sub> = 100</em> k&Omega;, <em>R<sub>C</sub> = 100</em> &Omega;, &beta; = 200, and <em>V<sub>BE</sub> = 0.7</em> V operates at <strong>T = 293 K</strong> (use <em>k/q = 8.617333&times;10<sup>−5</sup></em> V/K). Compute <em>r<sub>&pi;</sub></em> in ohms.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) r_π =', unit: 'Ω', ans: 587.180881, sigFigs: 6 }
+        ],
+        explainEn: 'IB = (5 - 0.7)/100 kΩ = 0.043 mA. VT = (1.380649e-23 × 293)/1.602176634e-19 = 0.02524878 V. r_π = VT / IB = 587.180881 Ω.'
+      },
+      {
+        id: 't7_bjt_ac',
+        part: 'electronics',
+        title: 'BJT.AC1–5: Common-Emitter AC Amplifier',
+        points: 10,
+        prompt: `<p>A bypassed common-emitter amplifier has <em>V<sub>CC</sub> = 15</em> V, <em>R<sub>1</sub> = 33</em> k&Omega;, <em>R<sub>2</sub> = 7.5</em> k&Omega;, <em>R<sub>C</sub> = 4.7</em> k&Omega;, <em>R<sub>E</sub> = 2</em> k&Omega; (bypassed by a large capacitor), <em>R<sub>sig</sub> = 10</em> k&Omega;, <em>R<sub>L</sub> = 1</em> k&Omega;, &beta; = 100, <em>V<sub>BE</sub> = 0.7</em> V, and <em>V<sub>T</sub> = 0.025</em> V. Find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_BQ =', unit: 'μA', ans: 9.983983, sigFigs: 6 },
+          { key: 'b', label: '(b) V_CEQ =', unit: 'V', ans: 8.290763, sigFigs: 6 },
+          { key: 'c', label: '(c) r_π =', unit: 'Ω', ans: 2504.01, sigFigs: 6 },
+          { key: 'd', label: '(d) g_m =', unit: 'S', ans: 0.039936, sigFigs: 6 },
+          { key: 'e', label: '(e) A_v = v_o / v_s =', unit: 'V/V', ans: -4.96679, sigFigs: 6 }
+        ],
+        explainEn: 'DC: (VB - 15)/33 + VB/7.5 + IB = 0 and (VB - 0.7)/2 = 101 IB => IBQ = 9.983983 μA, ICQ = 0.998398 mA, VCEQ = 8.290763 V. Small-signal: gm = ICQ/VT = 0.039936 S, r_π = β/gm = 2504.01 Ω, Rin = 33k || 7.5k || r_π, Av = -(Rin / (10k + Rin)) × gm × (4.7k || 1k) = -4.96679 V/V.'
       }
     ]
   };

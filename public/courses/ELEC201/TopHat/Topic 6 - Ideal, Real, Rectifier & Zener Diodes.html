@@ -21,46 +21,112 @@
     assetPrefix: '../../../',
     setCode: 'TOPHAT_T6',
     portalHref: '../TopHat.html',
-    title: 'Topic 6 — Ideal Diode, Shockley Real Diode, Rectifier & Zener',
+    title: 'Topic 6 — Ideal, Real, Rectifier & Zener Diodes',
     storageKey: 'pl_elec201_tophat_t6',
     questions: [
       {
-        id: 't6_q1',
+        id: 't6_bridge',
         part: 'electronics',
-        title: 'Lec 131: Thermal Voltage & Shockley Diode Power',
+        title: 'Bridge.1 & Bridge.2: Ideal Diode Bridge',
         points: 10,
-        prompt: `<p>Compute the thermal voltage <em>V<sub>T</sub> = kT/q</em> at room temperature <strong>25 &deg;C</strong> (use <em>T = 298.15</em> K and <em>k/q = 8.617333&times;10<sup>−5</sup></em> V/K). For a diode with <em>n = 1</em> and <em>I<sub>0</sub> = 3</em> nA carrying <em>I<sub>D</sub> = 2</em> A, find (a) <em>V<sub>T</sub></em> in mV, (b) diode voltage <em>V<sub>D</sub></em> in V, and (c) diode power <em>P<sub>D</sub></em> in W.</p>`,
+        prompt: `<p>In a full-wave bridge rectifier driven by a <strong>10 V</strong> DC source across a <strong>100 &Omega;</strong> load, diodes <em>a</em> and <em>b</em> are closed (ON) while diodes <em>c</em> and <em>d</em> are open (OFF). Using the ideal diode model, find (a) current through diode <em>a</em> in mA, and (b) voltage drop across diode <em>c</em> (<em>V<sub>A</sub> − V<sub>C</sub></em>) in volts.</p>`,
         blanks: [
-          { key: 'a', label: '(a) V_T =', unit: 'mV', ans: 25.69258, sigFigs: 6 },
-          { key: 'b', label: '(b) V_D =', unit: 'V', ans: 0.5220205, sigFigs: 6 },
-          { key: 'c', label: '(c) P_D =', unit: 'W', ans: 1.044041, sigFigs: 6 }
+          { key: 'a', label: '(a) I_a =', unit: 'mA', ans: 100, sigFigs: 6 },
+          { key: 'b', label: '(b) V_c =', unit: 'V', ans: -10, sigFigs: 6 }
         ],
-        explainEn: 'V_T = 8.617333e-5 × 298.15 = 0.02569258 V = 25.69258 mV. V_D = V_T ln(I_D / I_0) = 0.02569258 × ln(2 / 3e-9) ≈ 0.5220205 V. Power P_D = V_D × I_D ≈ 1.044041 W.'
+        explainEn: 'With ideal ON diodes a, b, the 10 V source appears directly across 100 Ω: Ia = 10 / 100 = 0.1 A = 100 mA. Diode c is reverse-biased by 10 V: Vc = -10 V.'
       },
       {
-        id: 't6_q2',
+        id: 't6_s25w8_1',
         part: 'electronics',
-        title: 'ZEN.1–3: Zener Shunt Regulator Current & Power',
+        title: 'S25.W8.Q1 / Q3 / Q10: Two-Divider Diode Circuit (ON)',
         points: 10,
-        prompt: `<p>In an unloaded Zener shunt regulator, the input voltage varies between <strong>10 V</strong> and <strong>16 V</strong>, the limiting resistor is <em>R<sub>lim</sub> = 100</em> &Omega;, and the Zener diode is modeled as an ideal constant voltage drop <em>V<sub>Z</sub> = 5</em> V (<em>r<sub>Z</sub> = 0</em>). Find:</p>`,
+        prompt: `<p>A diode is connected from node L (anode) to node R (cathode). Node L is the midpoint of a <strong>12 V</strong> divider with <strong>2 k&Omega;</strong> (top) and <strong>9 k&Omega;</strong> (to GND). Node R is the midpoint of a <strong>12 V</strong> divider with <strong>6 k&Omega;</strong> (top) and <strong>3 k&Omega;</strong> (to GND). Find the diode current (in mA) under three models:</p>`,
         blanks: [
-          { key: 'a', label: '(a) Maximum diode current I_Zmax =', unit: 'mA', ans: 110, sigFigs: 6 },
-          { key: 'b', label: '(b) Minimum diode current I_Zmin =', unit: 'mA', ans: 50, sigFigs: 6 },
-          { key: 'c', label: '(c) Maximum Zener power P_Zmax =', unit: 'mW', ans: 550, sigFigs: 6 }
+          { key: 'a', label: '(a) Ideal diode: I_D =', unit: 'mA', ans: 1.6, sigFigs: 6 },
+          { key: 'b', label: '(b) Real diode (Io=2 nA, n=1.5, Vt=26 mV): I_D =', unit: 'mA', ans: 1.455239, sigFigs: 6 },
+          { key: 'c', label: '(c) RV model (Vx=0.5 V, Rd=10 Ω): I_D =', unit: 'mA', ans: 1.458489, sigFigs: 6 }
         ],
-        explainEn: 'I_Zmax = (16 - 5)/100 = 0.11 A = 110 mA. I_Zmin = (10 - 5)/100 = 0.05 A = 50 mA. P_Zmax = V_Z × I_Zmax = 5 × 110 mA = 550 mW.'
+        explainEn: 'Thevenin equivalents: Vth,L = 12×9/11 = 108/11 V, Rth,L = 18/11 kΩ; Vth,R = 12×3/9 = 4 V, Rth,R = 2 kΩ. Thus ΔV = 64/11 V and Rtotal = 40/11 kΩ. (a) Ideal: ID = (64/11)/(40/11) = 1.6 mA. (b) Solving Shockley + loop gives 1.455239 mA. (c) RV: (64/11 - 0.5)/(40000/11 + 10) = 1.458489 mA.'
       },
       {
-        id: 't6_q3',
+        id: 't6_s29w8_2',
         part: 'electronics',
-        title: 'Bridge 1–2: Full-Wave Bridge Rectifier',
+        title: 'S29.W8.Q2 / Q4 / Q11: Reverse-Biased Diode',
         points: 10,
-        prompt: `<p>A full-wave diode bridge rectifier is driven by a sinusoid of peak amplitude <strong>12 V</strong> and feeds a resistive load <em>R<sub>L</sub> = 1</em> k&Omega;. Using the constant voltage drop model (<em>V<sub>D</sub> = 0.7</em> V per conducting diode), find the peak output voltage <em>V<sub>o,peak</sub></em> and peak diode current <em>I<sub>D,peak</sub></em>.</p>`,
+        prompt: `<p>Now swap the resistors on each side: node L (anode) has <strong>9 k&Omega;</strong> (top) and <strong>2 k&Omega;</strong> (to GND); node R (cathode) has <strong>3 k&Omega;</strong> (top) and <strong>6 k&Omega;</strong> (to GND), both powered by <strong>12 V</strong>. Find the diode voltage <em>V<sub>D</sub> = V<sub>L</sub> − V<sub>R</sub></em> in volts.</p>`,
         blanks: [
-          { key: 'a', label: '(a) V_o,peak =', unit: 'V', ans: 10.6, sigFigs: 6 },
-          { key: 'b', label: '(b) I_D,peak =', unit: 'mA', ans: 10.6, sigFigs: 6 }
+          { key: 'a', label: '(a) V_D =', unit: 'V', ans: -5.818182, sigFigs: 6 }
         ],
-        explainEn: 'Two diodes conduct in series each half-cycle, so V_o,peak = 12 - 2(0.7) = 10.6 V, and I_D,peak = 10.6 V / 1 kΩ = 10.6 mA.'
+        explainEn: 'VL = 12 × 2/11 = 24/11 V, VR = 12 × 6/9 = 8 V. Since VL < VR, the diode is OFF (reverse biased) and VD = 24/11 - 8 = -64/11 = -5.818182 V.'
+      },
+      {
+        id: 't6_s25w8_5',
+        part: 'electronics',
+        title: 'S25.W8.Q5 & Q6: Two-Point Secant RV Model',
+        points: 10,
+        prompt: `<p>A real diode has <em>I<sub>o</sub> = 2</em> nA, <em>n = 1.5</em>, and <em>V<sub>t</sub> = 26</em> mV. Model it as an RV branch (<em>V<sub>D</sub> = V<sub>x</sub> + I<sub>D</sub> R<sub>d</sub></em>) matching the Shockley curve at <strong>0.5 mA</strong> and <strong>10 mA</strong>. Find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_x =', unit: 'V', ans: 0.478590, sigFigs: 6 },
+          { key: 'b', label: '(b) R_d =', unit: 'Ω', ans: 12.298269, sigFigs: 6 }
+        ],
+        explainEn: 'Using V(I) = n Vt ln(I/Io + 1): Rd = (V(10 mA) - V(0.5 mA)) / (0.01 - 0.0005) = 12.298269 Ω, and Vx = V(0.5 mA) - 0.0005 Rd = 0.478590 V.'
+      },
+      {
+        id: 't6_s25w8_7',
+        part: 'electronics',
+        title: 'S25.W8.Q7 / Q8 / Q09: Bridge Rectifier Models',
+        points: 10,
+        prompt: `<p>In the 10 V full-wave bridge rectifier with <strong>100 &Omega;</strong> load (diodes a, b ON; c, d OFF):</p>
+        <p>(a) Using RV model (<em>V<sub>x</sub> = 0.5</em> V, <em>R<sub>s</sub> = 5</em> &Omega;), find current in diode <em>a</em> (in mA).<br>
+        (b) Using the same RV model, find voltage drop across diode <em>c</em> (in V).<br>
+        (c) Using constant-voltage model (0.7 V), find current in diode <em>a</em> (in A).</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_a (RV, mA) =', unit: 'mA', ans: 81.818182, sigFigs: 6 },
+          { key: 'b', label: '(b) V_c (RV, V) =', unit: 'V', ans: -9.090909, sigFigs: 6 },
+          { key: 'c', label: '(c) I_a (0.7 V, A) =', unit: 'A', ans: 0.086, sigFigs: 6 }
+        ],
+        explainEn: '(a) Ia = (10 - 2×0.5)/(100 + 2×5) = 9/110 A = 81.818182 mA. (b) Vc = -10 + (0.5 + 5×0.08181818) = -9.090909 V. (c) Ia = (10 - 1.4)/100 = 0.086 A.'
+      },
+      {
+        id: 't6_zen1',
+        part: 'electronics',
+        title: 'W8.ZEN1–3: 4-Diode Shunt Limiter',
+        points: 10,
+        prompt: `<p>Four silicon diodes in series (<em>V<sub>on</sub> = 0.7</em> V each) are connected in shunt across a load <em>R<sub>L</sub> = 300 ~ 1000</em> &Omega;, fed by an input <em>V<sub>in</sub> = 5 ~ 7</em> V through a <strong>100 &Omega;</strong> limiting resistor. Find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) Max diode current =', unit: 'mA', ans: 39.2, sigFigs: 6 },
+          { key: 'b', label: '(b) Min diode current =', unit: 'mA', ans: 12.666667, sigFigs: 6 },
+          { key: 'c', label: '(c) Max power in one diode =', unit: 'mW', ans: 27.44, sigFigs: 6 }
+        ],
+        explainEn: 'Clamp voltage VZ,eq = 4 × 0.7 = 2.8 V. ID,max = (7 - 2.8)/100 - 2.8/1000 = 39.2 mA. ID,min = (5 - 2.8)/100 - 2.8/300 = 12.666667 mA. P_max = 0.7 V × 39.2 mA = 27.44 mW.'
+      },
+      {
+        id: 't6_zen4',
+        part: 'electronics',
+        title: 'W8.ZEN4: Zener Regulator Ripple (%)',
+        points: 10,
+        prompt: `<p>A Zener shunt regulator has <em>V<sub>in</sub> = 7 ~ 12</em> V, <em>R<sub>s</sub> = 100</em> &Omega;, and <em>R<sub>L</sub> = 300 ~ 1000</em> &Omega;. The Zener specs are <em>V<sub>ZT</sub> = 5.1</em> V at <em>I<sub>ZT</sub> = 20</em> mA with <em>r<sub>ZT</sub> = 2</em> &Omega;. Report the output ripple in percent.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) Ripple =', unit: '%', ans: 2.360292, sigFigs: 6 }
+        ],
+        explainEn: 'VZ0 = 5.1 - 0.02×2 = 5.06 V. Solving (VL - Vin)/100 + (VL - 5.06)/2 + VL/RL = 0 at (12 V, 1000 Ω) and (7 V, 300 Ω) gives Vmax and Vmin, and (Vmax - Vmin)/((Vmax + Vmin)/2) × 100 = 2.360292%.'
+      },
+      {
+        id: 't6_w8q',
+        part: 'electronics',
+        title: 'W8.Q1–Q4: Diode RV & Rectifier Ripple',
+        points: 10,
+        prompt: `<p>(a) A diode has <em>I = 1</em> mA at <em>V = 0.7</em> V with incremental resistance <em>R<sub>V</sub> = 4</em> &Omega;; find <em>V<sub>x</sub></em>.<br>
+        (b–c) A diode with <em>I<sub>o</sub> = 0.1</em> nA, <em>n = 1.5</em>, <em>V<sub>t</sub> = 0.025</em> V is linearized between <strong>1 mA</strong> and <strong>10 mA</strong>; find <em>R<sub>d</sub></em> and <em>V<sub>x</sub></em>.<br>
+        (d) A full-wave rectifier has <em>C = 500</em> &mu;F, <em>R<sub>L</sub> = 100</em> &Omega;, <em>V<sub>peak</sub> = 100</em> V, <em>f = 60</em> Hz; find approximate ripple <em>V<sub>r</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_x =', unit: 'V', ans: 0.696, sigFigs: 6 },
+          { key: 'b', label: '(b) R_d =', unit: 'Ω', ans: 9.594104, sigFigs: 6 },
+          { key: 'c', label: '(c) V_x =', unit: 'V', ans: 0.594834, sigFigs: 6 },
+          { key: 'd', label: '(d) V_r =', unit: 'V', ans: 16.666667, sigFigs: 6 }
+        ],
+        explainEn: '(a) Vx = 0.7 - 0.001×4 = 0.696 V. (b–c) Secant between 1 mA and 10 mA gives Rd = 9.594104 Ω and Vx = 0.594834 V. (d) Vr = Vpeak / (2 f RL C) = 100 / (120 × 100 × 500e-6) = 16.666667 V.'
       }
     ]
   };

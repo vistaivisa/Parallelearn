@@ -35,32 +35,57 @@
           { key: 'b', label: '(b) In DC steady state, which element acts like an open circuit?', options: ['Capacitor', 'Inductor'], ans: 'Capacitor' },
           { key: 'c', label: '(c) "If I double the voltage in a capacitor, its energy triplicates."', options: ['TRUE', 'FALSE'], ans: 'FALSE' }
         ],
-        explainEn: 'In DC-SS: dv/dt = 0 => i_C = 0 (open circuit), di/dt = 0 => v_L = 0 (wire/short). Since W_C = 1/2 C V², doubling V quadruples (4×) the energy, so "triplicates" is FALSE.'
+        explainEn: 'In DC steady state: dv/dt = 0 => i_C = 0 (open circuit), di/dt = 0 => v_L = 0 (wire/short). Since W_C = 1/2 C V², doubling V quadruples (4×) the energy, so "triplicates" is FALSE.'
       },
       {
         id: 't4_q2',
         part: 'circuits',
-        title: 'L23.1–23.2: Stored Energy in DC Steady State',
+        title: 'L23: Stored Energy in DC Steady State',
         points: 10,
-        prompt: `<p>A <strong>12 V</strong> DC source in series with a <strong>4 &Omega;</strong> resistor feeds a node <em>X</em>. Connected from <em>X</em> to GND are two parallel branches: (1) a <strong>0.2 H</strong> inductor in series with a <strong>6 &Omega;</strong> resistor, and (2) a <strong>100 &mu;F</strong> capacitor. Assuming the circuit has been in DC steady state for a long time, find:</p>
-        <p>(a) Energy stored in the 0.2 H inductor (in J);<br>(b) Energy stored in the 100 &mu;F capacitor (in mJ).</p>`,
+        prompt: `<p>A <strong>12 V</strong> DC source in series with a <strong>4 &Omega;</strong> resistor feeds a node <em>X</em>. Connected from <em>X</em> to GND are two parallel branches: (1) a <strong>0.2 H</strong> inductor in series with a <strong>6 &Omega;</strong> resistor, and (2) a <strong>100 &mu;F</strong> capacitor. Assuming the circuit has been in DC steady state for a long time, find:</p>`,
         blanks: [
           { key: 'a', label: '(a) W_L =', unit: 'J', ans: 0.144, sigFigs: 6 },
           { key: 'b', label: '(b) W_C =', unit: 'mJ', ans: 2.592, sigFigs: 6 }
         ],
-        explainEn: 'In DC-SS, L is a short and C is open. Current I_L = 12 / (4 + 6) = 1.2 A. W_L = 0.5 × 0.2 × (1.2)² = 0.144 J. V_C = V_X = 1.2 × 6 = 7.2 V. W_C = 0.5 × 100e-6 × (7.2)² = 2.592e-3 J = 2.592 mJ.'
+        explainEn: 'In DC-SS, L is a short and C is open. I_L = 12 / (4 + 6) = 1.2 A => W_L = 0.5 × 0.2 × (1.2)² = 0.144 J. V_C = 1.2 × 6 = 7.2 V => W_C = 0.5 × 100e-6 × (7.2)² = 2.592e-3 J = 2.592 mJ.'
       },
       {
-        id: 't4_q3',
+        id: 't4_w5q1',
         part: 'circuits',
-        title: 'First-Order RC Transient Response',
+        title: 'W5.Q1–Q3: Exponential Current Decay',
         points: 10,
-        prompt: `<p>A <strong>50 &mu;F</strong> capacitor charged to <em>v<sub>C</sub>(0) = 10</em> V is connected at <em>t = 0</em> across a <strong>2 k&Omega;</strong> resistor (with no independent sources). Find the time constant &tau; (in ms) and <em>v<sub>C</sub>(t)</em> at <em>t = 100</em> ms.</p>`,
+        prompt: `<p>An exponential current has final value 0. At <em>t = 2</em> s, <em>i(2) = 6.77511398228</em> A; at <em>t = 4</em> s, <em>i(4) = 3.60020807413</em> A. Find (a) initial amplitude <em>I<sub>0</sub></em>, (b) time constant &tau;, and (c) settling time 5&tau;.</p>`,
         blanks: [
-          { key: 'a', label: '(a) τ =', unit: 'ms', ans: 100, sigFigs: 6 },
-          { key: 'b', label: '(b) v_C(100 ms) =', unit: 'V', ans: 3.6787944, sigFigs: 6 }
+          { key: 'a', label: '(a) I_0 =', unit: 'A', ans: 12.75, sigFigs: 6 },
+          { key: 'b', label: '(b) τ =', unit: 's', ans: 3.163, sigFigs: 6 },
+          { key: 'c', label: '(c) 5τ =', unit: 's', ans: 15.815, sigFigs: 6 }
         ],
-        explainEn: 'τ = RC = 2000 × 50e-6 = 0.1 s = 100 ms. v_C(t) = 10 e^(-t/τ) => at t = τ, v_C = 10 e^(-1) ≈ 3.678794 V.'
+        explainEn: 'From i(t) = I0 e^(-t/τ), dividing i(2)/i(4) = e^(2/τ) => τ = 2 / ln(6.77511398228 / 3.60020807413) = 3.163 s, I0 = 12.75 A, and 5τ = 15.815 s.'
+      },
+      {
+        id: 't4_w5q4',
+        part: 'circuits',
+        title: 'W5.Q4 & W5.Q5: First-Order ODEs',
+        points: 10,
+        prompt: `<p>Solve the following first-order differential equations at <em>t = 2</em>:</p>
+        <p>(a) <em>y(0) = 12</em>, &nbsp; <em>12 dy/dt + 5y = 17</em>. Find <em>y(2)</em>.<br>
+        (b) <em>y(0) = 25</em>, &nbsp; <em>15 dy/dt + 5y = 17</em>. Find <em>y(2)</em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) y(2) =', unit: '', ans: 7.137545, sigFigs: 6 },
+          { key: 'b', label: '(b) y(2) =', unit: '', ans: 14.48981, sigFigs: 6 }
+        ],
+        explainEn: 'Steady state y(∞) = 17/5 = 3.4. For (a), τ = 12/5 = 2.4 s => y(2) = 3.4 + (12 - 3.4)e^(-2/2.4) = 7.137545. For (b), τ = 15/5 = 3 s => y(2) = 3.4 + (25 - 3.4)e^(-2/3) = 14.48981.'
+      },
+      {
+        id: 't4_w5q6',
+        part: 'circuits',
+        title: 'W5.Q6: RC Charging Time',
+        points: 10,
+        prompt: `<p>In a series RC charging circuit with <em>V<sub>c0</sub> = 5</em> V, <em>V<sub>s</sub> = 12</em> V, <em>R = 100</em> &Omega;, and <em>C = 100</em> &mu;F, find the time <em>t</em> (in ms) for <em>v<sub>c</sub>(t)</em> to reach <strong>8 V</strong>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) t =', unit: 'ms', ans: 5.596158, sigFigs: 6 }
+        ],
+        explainEn: 'τ = RC = 100 × 100e-6 = 0.01 s = 10 ms. Solving 12 + (5 - 12)e^(-t/10 ms) = 8 gives t = -10 ln(4/7) = 5.596158 ms.'
       }
     ]
   };
