@@ -15,50 +15,191 @@
 <script src="../../../js/elec201-webwork-engine.js"></script>
 <script>
 (function () {
+  const JFET_SVG = `
+    <svg viewBox="0 0 360 250" width="320" height="222" style="display:block;" xmlns="http://www.w3.org/2000/svg">
+      <line x1="80" y1="30" x2="220" y2="30" stroke="#1d4ed8" stroke-width="2.2"/>
+      <text x="150" y="20" text-anchor="middle" font-family="Times New Roman,serif" font-style="italic" font-size="15">V<tspan dy="3" font-size="10">DD</tspan></text>
+      <!-- R1 -->
+      <line x1="80" y1="30" x2="80" y2="55" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polyline points="80,55 72,62 88,72 72,82 88,92 72,102 80,108" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="64" y="86" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">1</tspan></text>
+      <line x1="80" y1="108" x2="80" y2="145" stroke="#1d4ed8" stroke-width="2.2"/>
+      <!-- R2 -->
+      <polyline points="80,145 72,152 88,162 72,172 88,182 72,192 80,198" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="64" y="176" text-anchor="end" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">2</tspan></text>
+      <line x1="80" y1="198" x2="80" y2="220" stroke="#1d4ed8" stroke-width="2.2"/>
+      <!-- Gate -->
+      <line x1="80" y1="126" x2="185" y2="126" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polygon points="175,121 185,126 175,131" fill="#111"/>
+      <text x="160" y="118" font-family="Times New Roman,serif" font-style="italic" font-size="13">G</text>
+      <!-- JFET channel -->
+      <line x1="187" y1="108" x2="187" y2="144" stroke="#111" stroke-width="3"/>
+      <line x1="187" y1="112" x2="220" y2="112" stroke="#1d4ed8" stroke-width="2.2"/>
+      <line x1="187" y1="140" x2="220" y2="140" stroke="#1d4ed8" stroke-width="2.2"/>
+      <text x="230" y="112" font-family="Times New Roman,serif" font-style="italic" font-size="13">D</text>
+      <text x="230" y="146" font-family="Times New Roman,serif" font-style="italic" font-size="13">S</text>
+      <!-- RD -->
+      <line x1="220" y1="30" x2="220" y2="55" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polyline points="220,55 212,62 228,72 212,82 228,92 212,102 220,108" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="236" y="84" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">D</tspan></text>
+      <line x1="220" y1="108" x2="220" y2="112" stroke="#1d4ed8" stroke-width="2.2"/>
+      <!-- RS -->
+      <line x1="220" y1="140" x2="220" y2="148" stroke="#1d4ed8" stroke-width="2.2"/>
+      <polyline points="220,148 212,155 228,165 212,175 228,185 212,195 220,201" fill="none" stroke="#15803d" stroke-width="2.2"/>
+      <text x="236" y="178" font-family="Times New Roman,serif" font-style="italic" font-size="14">R<tspan dy="3" font-size="10">S</tspan></text>
+      <line x1="220" y1="201" x2="220" y2="220" stroke="#1d4ed8" stroke-width="2.2"/>
+      <!-- Ground -->
+      <line x1="80" y1="220" x2="220" y2="220" stroke="#1d4ed8" stroke-width="2.2"/>
+      <line x1="150" y1="220" x2="150" y2="232" stroke="#111" stroke-width="2"/>
+      <line x1="138" y1="232" x2="162" y2="232" stroke="#111" stroke-width="2"/>
+      <line x1="143" y1="237" x2="157" y2="237" stroke="#111" stroke-width="1.8"/>
+    </svg>
+  `;
+
   window.EXAM_CONFIG = {
     id: 'elec201-tophat-t7',
     mode: 'practice',
     assetPrefix: '../../../',
     setCode: 'TOPHAT_T7',
     portalHref: '../TopHat.html',
-    title: 'Topic 7 — BJT Load Line, Biasing & MOSFET',
+    title: 'Topic 7 — BJT, JFET & MOSFET',
     storageKey: 'pl_elec201_tophat_t7',
     questions: [
       {
-        id: 't7_q1',
+        id: 't7_jfet1',
         part: 'electronics',
-        title: 'BJT1: Optimal Q-Point & Base Resistor R_B',
+        title: 'JFET.1: JFET Saturation Bias',
         points: 10,
-        prompt: `<p>An NPN Common-Emitter stage has <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>C</sub> = 2</em> k&Omega;, <em>R<sub>E</sub> = 0</em>, &beta; = 100, and <em>V<sub>BE,on</sub> = 0.7</em> V. What should be the collector current <em>I<sub>CQ</sub></em> and base bias resistor <em>R<sub>B</sub></em> (tied to <em>V<sub>CC</sub></em>) to set the Q-point optimally at the center of the load line (<em>V<sub>CEQ</sub> = V<sub>CC</sub> / 2</em>)?</p>`,
+        prompt: `<p>Assume the N-channel JFET in the voltage-divider bias circuit below is in saturation mode. Solve for the drain current <em>I<sub>D</sub></em> in mA.</p>`,
+        paramsText: 'VDD = 12 V,  R1 = 720 kΩ,  R2 = 140 kΩ,  RD = 1.7 kΩ,  RS = 0.9 kΩ,  IDSS = 12 mA,  Vpo = -2.9 V',
+        schematicHtml: JFET_SVG,
         blanks: [
-          { key: 'a', label: '(a) I_CQ =', unit: 'mA', ans: 3, sigFigs: 6 },
-          { key: 'b', label: '(b) R_B =', unit: 'kΩ', ans: 376.6667, sigFigs: 6 }
+          { key: 'a', label: '(a) I_D =', unit: 'mA', ans: 3.622399, sigFigs: 6 }
         ],
-        explainEn: 'Optimal V_CEQ = 6 V => I_CQ = (12 - 6) / 2 kΩ = 3 mA. I_BQ = I_CQ / β = 0.03 mA. R_B = (12 - 0.7) / 0.03 mA = 376.6667 kΩ.'
+        explainEn: 'VG = 12 × 140 / (720 + 140) = 1.953488 V. VGS = VG - 0.9 ID. Solving ID = 12(1 - VGS/(-2.9))² with VGS > -2.9 V gives ID = 3.622399 mA.'
       },
       {
-        id: 't7_q2',
+        id: 't7_jfet2',
         part: 'electronics',
-        title: 'BJT2: Optimal Q-Point Including Emitter Resistor R_E',
+        title: 'JFET.2–6: JFET Operating Point & Power',
         points: 10,
-        prompt: `<p>Repeat the optimal Q-point design (<em>V<sub>CEQ</sub> = V<sub>CC</sub>/2 = 6</em> V) with <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>C</sub> = 2</em> k&Omega;, &beta; = 100, <em>V<sub>BE,on</sub> = 0.7</em> V, now including an emitter resistor <em>R<sub>E</sub> = 2</em> k&Omega;. Using <em>I<sub>E</sub> = ((&beta;+1)/&beta;) I<sub>C</sub></em>, find <em>I<sub>CQ</sub></em> and the required base voltage <em>V<sub>B</sub></em>.</p>`,
+        prompt: `<p>For the same JFET voltage-divider bias topology with the parameters below, find (a) gate voltage <em>V<sub>G</sub></em>, (b) drain current <em>I<sub>D</sub></em>, (c) overdrive voltage <em>V<sub>ov</sub></em>, (d) channel drop <em>V<sub>ds</sub></em>, and (e) power absorbed by the JFET.</p>`,
+        paramsText: 'VDD = 15 V,  R1 = 750 kΩ,  R2 = 180 kΩ,  RD = 1.5 kΩ,  RS = 0.9 kΩ,  IDSS = 10 mA,  VGS(off) = -3.2 V',
+        schematicHtml: JFET_SVG,
         blanks: [
-          { key: 'a', label: '(a) I_CQ =', unit: 'mA', ans: 1.492537, sigFigs: 6 },
-          { key: 'b', label: '(b) V_B =', unit: 'V', ans: 3.714925, sigFigs: 6 }
+          { key: 'a', label: '(a) V_G =', unit: 'V', ans: 2.903226, sigFigs: 6 },
+          { key: 'b', label: '(b) I_D =', unit: 'mA', ans: 4.418043, sigFigs: 6 },
+          { key: 'c', label: '(c) V_ov =', unit: 'V', ans: 2.126987, sigFigs: 6 },
+          { key: 'd', label: '(d) V_ds =', unit: 'V', ans: 4.396698, sigFigs: 6 },
+          { key: 'e', label: '(e) P =', unit: 'W', ans: 0.019425, sigFigs: 6 }
         ],
-        explainEn: 'V_CC - I_C R_C - (1.01 I_C) R_E = V_CEQ => I_C (2 + 2.02) = 6 => I_CQ = 6/4.02 ≈ 1.492537 mA. Then I_E = 1.01 × 1.492537 ≈ 1.507463 mA, so V_B = I_E R_E + 0.7 ≈ 3.714925 V.'
+        explainEn: 'VG = 15 × 180 / 930 = 2.903226 V. Solving ID = 10(1 + (VG - 0.9 ID)/3.2)² with VGS > -3.2 V gives ID = 4.418043 mA, VGS = -1.073013 V, Vov = VGS + 3.2 = 2.126987 V, Vds = 15 - 2.4 ID = 4.396698 V ≥ Vov (saturation confirmed), and P = (4.418043e-3) × 4.396698 = 0.019425 W.'
       },
       {
-        id: 't7_q3',
+        id: 't7_mos1',
         part: 'electronics',
-        title: 'MOSFET: Operating Region & Quadratic Drain Current',
+        title: 'MOS.1 & MOS.2: NMOS Common-Source (Triode)',
         points: 10,
-        prompt: `<p>An enhancement N-MOSFET has <em>V<sub>tn</sub> = 1.2</em> V and <em>k<sub>n</sub> = 0.8</em> mA/V<sup>2</sup>. If <em>V<sub>GS</sub> = 3.2</em> V and <em>V<sub>DS</sub> = 5.0</em> V, determine its region of operation and drain current <em>I<sub>D</sub></em>.</p>`,
+        prompt: `<p>An NMOS common-source circuit has <em>V<sub>GG</sub> = 4</em> V, <em>V<sub>t</sub> = 1</em> V, <em>k<sub>n</sub> = 1.2</em> mA/V<sup>2</sup>, and drain resistor <em>R<sub>D</sub> = 7</em> k&Omega;. Report the drain current <em>I<sub>D</sub></em> (in mA) for:</p>`,
         blanks: [
-          { key: 'a', label: '(a) Region:', options: ['Cutoff', 'Triode', 'Saturation'], ans: 'Saturation' },
-          { key: 'b', label: '(b) I_D =', unit: 'mA', ans: 1.6, sigFigs: 6 }
+          { key: 'a', label: '(a) VDD = 2 V: I_D =', unit: 'mA', ans: 0.274672, sigFigs: 6 },
+          { key: 'b', label: '(b) VDD = 7 V: I_D =', unit: 'mA', ans: 0.960040, sigFigs: 6 }
         ],
-        explainEn: 'V_GS = 3.2 V > V_tn = 1.2 V (on), and V_DS = 5.0 V >= V_GS - V_tn = 2.0 V => Saturation. I_D = 0.5 k_n (V_GS - V_tn)² = 0.5 × 0.8 × 2² = 1.6 mA.'
+        explainEn: 'Vov = 4 - 1 = 3 V. Saturation ID,sat = 0.5(1.2)(3)² = 5.4 mA gives VDS < 0, so the NMOS is in Triode. Solving ID = 1.2(3 VDS - 0.5 VDS²) with VDS = VDD - 7 ID (0 < VDS < 3) gives ID = 0.274672 mA (VDD = 2 V) and 0.960040 mA (VDD = 7 V).'
+      },
+      {
+        id: 't7_mos7',
+        part: 'electronics',
+        title: 'MOS.7: Source-Degenerated NMOS',
+        points: 10,
+        prompt: `<p>In a voltage-divider biased NMOS with source degeneration (<em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = R<sub>G2</sub> = 10</em> M&Omega;, <em>R<sub>D</sub> = R<sub>S</sub> = 6</em> k&Omega;, <em>V<sub>t</sub> = 1</em> V, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>), find the drain current <em>i<sub>D</sub></em> in mA.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) i_D =', unit: 'mA', ans: 0.5, sigFigs: 6 }
+        ],
+        explainEn: 'VG = 5 V, VGS = 5 - 6 ID. Assuming saturation: ID = 0.5(1)(4 - 6 ID)². Choosing the root with VGS > 1 V gives ID = 0.5 mA (VGS = 2 V, VDS = 4 V ≥ 1 V).'
+      },
+      {
+        id: 't7_ex7',
+        part: 'electronics',
+        title: 'EX.7: Extract Threshold Voltage V_t',
+        points: 10,
+        prompt: `<p>An NMOS transistor has threshold voltage 1 V &lt; <em>V<sub>t</sub></em> &lt; 3 V, <em>V<sub>DD</sub> = 20</em> V, drain resistor <em>R = 100</em> &Omega;, and <em>V<sub>A</sub> = &infin;</em>. When <em>v<sub>GS</sub> = 3.2</em> V, <em>v<sub>DS</sub> = 15.4</em> V; when <em>v<sub>GS</sub> = 3.3</em> V, <em>v<sub>DS</sub> = 10.5</em> V. Find <em>V<sub>t</sub></em> in volts.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_t =', unit: 'V', ans: 2.971212, sigFigs: 6 }
+        ],
+        explainEn: 'ID1 = (20 - 15.4)/100 = 46 mA, ID2 = (20 - 10.5)/100 = 95 mA. Both are in saturation. Solving 0.046 = 0.5 kn (3.2 - Vt)² and 0.095 = 0.5 kn (3.3 - Vt)² gives Vt = 2.971212 V.'
+      },
+      {
+        id: 't7_ex8',
+        part: 'electronics',
+        title: 'EX.8: Enhancement PMOS Bias',
+        points: 10,
+        prompt: `<p>For an enhancement P-type MOSFET with <em>V<sub>SS</sub> = 9</em> V, <em>R<sub>G1</sub> = 5</em> M&Omega;, <em>R<sub>G2</sub> = 15</em> M&Omega;, <em>R<sub>D</sub> = 4</em> k&Omega;, <em>k<sub>p</sub> = 0.5</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = −1</em> V, and <em>V<sub>A</sub> = &infin;</em>, find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_D =', unit: 'μA', ans: 390.625, sigFigs: 6 },
+          { key: 'b', label: '(b) v_D =', unit: 'V', ans: 1.5625, sigFigs: 6 }
+        ],
+        explainEn: 'VS = 9 V, VG = 9 × 15 / 20 = 6.75 V, so VSG = 2.25 V > |Vt|. In saturation: ID = 0.5(0.5)(2.25 - 1)² = 0.390625 mA = 390.625 μA, and vD = ID RD = 1.5625 V (VSD = 7.4375 V ≥ 1.25 V).'
+      },
+      {
+        id: 't7_ex9',
+        part: 'electronics',
+        title: 'EX.9: Enhancement NMOS (Triode Check)',
+        points: 10,
+        prompt: `<p>For an enhancement N-type MOSFET with <em>V<sub>DD</sub> = 10</em> V, <em>R<sub>G1</sub> = 2</em> M&Omega;, <em>R<sub>G2</sub> = 8</em> M&Omega;, <em>R<sub>D</sub> = 10</em> k&Omega;, <em>k<sub>n</sub> = 1</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = 1</em> V, and <em>V<sub>A</sub> = &infin;</em>, find:</p>`,
+        blanks: [
+          { key: 'a', label: '(a) I_D =', unit: 'μA', ans: 985.772951, sigFigs: 6 },
+          { key: 'b', label: '(b) v_DS =', unit: 'V', ans: 0.142270, sigFigs: 6 }
+        ],
+        explainEn: 'VG = 10 × 8 / 10 = 8 V, Vov = 7 V. Saturation gives VDS < 0, so the transistor operates in Triode. Solving ID = 1(7 vDS - 0.5 vDS²) with vDS = 10 - 10 ID gives vDS = 0.142270 V and ID = 0.985773 mA = 985.772951 μA.'
+      },
+      {
+        id: 't7_ex10',
+        part: 'electronics',
+        title: 'EX.10: Common-Source NMOS AC Amplifier (VA = ∞)',
+        points: 10,
+        prompt: `<p>A common-source NMOS amplifier has <em>V<sub>DD</sub> = 9</em> V, <em>R<sub>1</sub> = 15</em> M&Omega;, <em>R<sub>2</sub> = 5</em> M&Omega;, <em>R<sub>D</sub> = 4</em> k&Omega;, <em>R<sub>L</sub> = 20</em> k&Omega;, <em>k<sub>n</sub> = 0.5</em> mA/V<sup>2</sup>, <em>V<sub>t</sub> = 1</em> V, and <em>V<sub>A</sub> = &infin;</em>. Find the AC voltage gain <em>A<sub>v</sub> = v<sub>o</sub>/v<sub>s</sub></em> and AC current gain <em>A<sub>i</sub> = i<sub>o</sub>/i<sub>s</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) A_v =', unit: 'V/V', ans: -2.083333, sigFigs: 6 },
+          { key: 'b', label: '(b) A_i =', unit: 'A/A', ans: -390.625, sigFigs: 6 }
+        ],
+        explainEn: 'VGS = 9 × 5 / 20 = 2.25 V, gm = 0.5(2.25 - 1) = 0.625 mA/V. Av = -gm (RD || RL) = -0.625 × (4 || 20) = -2.083333 V/V. Rin = 15M || 5M = 3750 kΩ, so Ai = Av (Rin / RL) = -390.625 A/A.'
+      },
+      {
+        id: 't7_ex11',
+        part: 'electronics',
+        title: 'EX.11: Common-Source NMOS AC Amplifier (VA = -50 V)',
+        points: 10,
+        prompt: `<p>Repeat the common-source NMOS amplifier from EX.10, now including Early voltage <em>V<sub>A</sub> = −50</em> V in both DC and AC analysis. Find <em>A<sub>v</sub></em> and <em>A<sub>i</sub></em>.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) A_v =', unit: 'V/V', ans: -2.323335, sigFigs: 6 },
+          { key: 'b', label: '(b) A_i =', unit: 'A/A', ans: -435.625288, sigFigs: 6 }
+        ],
+        explainEn: 'Solving ID = 0.25(1.25)²(1 + VDS/50) with VDS = 9 - 4 ID gives ID = 0.446970 mA, VDS = 7.212121 V. Then gm = 2 ID / 1.25 = 0.715152 mA/V, ro = (50 + 7.212121)/0.446970 = 128 kΩ, Av = -gm (4 || 20 || 128) = -2.323335 V/V, and Ai = -435.625288 A/A.'
+      },
+      {
+        id: 't7_bjt1',
+        part: 'electronics',
+        title: 'BJT1: BJT Collector Voltage (Active Mode)',
+        points: 10,
+        prompt: `<p>An NPN BJT voltage-divider circuit has <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>B1</sub> = R<sub>B2</sub> = 50</em> k&Omega;, <em>R<sub>C</sub> = 5</em> k&Omega;, <em>R<sub>E</sub> = 300</em> &Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Compute the collector voltage <em>V<sub>x</sub></em> in volts, ignoring saturation or cut-off.</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_x =', unit: 'V', ans: -35.920434, sigFigs: 6 }
+        ],
+        explainEn: 'Solving (VB - 12)/50 + VB/50 + IB = 0 and (VB - 0.7)/0.3 = 101 IB gives IB = 0.0958409 mA, so Vx = 12 - 5(100 IB) = -35.920434 V.'
+      },
+      {
+        id: 't7_bjt2',
+        part: 'electronics',
+        title: 'BJT2–4: BJT Q-Point & Optimal Bias Design',
+        points: 10,
+        prompt: `<p>An NPN BJT voltage-divider circuit has <em>V<sub>CC</sub> = 12</em> V, <em>R<sub>B1</sub> = 150</em> k&Omega;, <em>R<sub>B2</sub> = 50</em> k&Omega;, <em>R<sub>C</sub> = 5</em> k&Omega;, <em>R<sub>E</sub> = 3</em> k&Omega;, &beta; = 100, and <em>V<sub>BE</sub> = 0.7</em> V. Find (a) <em>V<sub>C</sub></em>, (b) <em>V<sub>E</sub></em>, and (c) the new value of <em>R<sub>B2</sub></em> (in &Omega;) required to set the BJT at its optimal operating point (<em>V<sub>CE</sub> = V<sub>CC</sub> / 2</em>).</p>`,
+        blanks: [
+          { key: 'a', label: '(a) V_C =', unit: 'V', ans: 8.622614, sigFigs: 6 },
+          { key: 'b', label: '(b) V_E =', unit: 'V', ans: 2.046696, sigFigs: 6 },
+          { key: 'c', label: '(c) Optimal R_B2 =', unit: 'Ω', ans: 55063.11, sigFigs: 6 }
+        ],
+        explainEn: 'With RB2 = 50 kΩ: IB = 0.00675477 mA, VC = 12 - 500 IB = 8.622614 V, VE = 303 IB = 2.046696 V. For optimal VCE = 6 V: 803 IB = 6 => IB = 6/803 mA, VB = 0.7 + 303 IB, and (VB - 12)/150 + VB/R2 + IB = 0 gives R2 = 55.06311 kΩ = 55063.11 Ω.'
       }
     ]
   };
