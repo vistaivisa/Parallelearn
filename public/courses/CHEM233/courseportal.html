@@ -370,6 +370,20 @@
         <span style="font-size:0.84rem;font-weight:500;color:#6c757d;">UBC CHEM 233 Final Exam Prep</span>
       </div>
       <div class="pl-card-body"><div class="portal-grid">
+        <a class="portal-card" href="06_Final_Drills/Module09_13_PostMT2_200_FinalStyle.html" data-cid="m09_13_final_200_v1" data-total="200">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+            <span class="portal-card-title">★ Modules 09–13: Carbonyls, Sugars, NAS, Redox &amp; Enolates (200 Qs · SVG)</span>
+          </div>
+          <div class="portal-card-desc">200 Qs · Acetals/Imines, Carbohydrates/Tollens, NAS, Redox &amp; Enolates/Aldol/Claisen + 12 Full Mechanisms</div>
+          <div class="portal-card-status" id="st_m09_13_final_200_v1">Not started</div>
+        </a>
+        <a class="portal-card" href="06_Final_Drills/SN1_SN2_E1_E2_200_FinalStyle.html" data-cid="sn12_e12_200_v1" data-total="200">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
+            <span class="portal-card-title">★ Modules 07–08: SN1 / SN2 / E1 / E2 Master Drill (200 Qs · SVG)</span>
+          </div>
+          <div class="portal-card-desc">200 Qs · 4 Reagent Boxes, Chair Trans-Diaxial E2, Alcohol Activation, Stereochem &amp; Mechanisms</div>
+          <div class="portal-card-status" id="st_sn12_e12_200_v1">Not started</div>
+        </a>
         <a class="portal-card" href="06_Final_Drills/Module08_Enolate_Chemistry_108Qs.html" data-cid="final_m08_enolate">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
             <span class="portal-card-title">Module 08: Enolate Chemistry (108 Qs)</span>
@@ -397,13 +411,6 @@
           </div>
           <div class="portal-card-desc">48 Qs · 2D Skeletal SVG Reactions, Oxidation States, Visual Work/Fail &amp; Reagent Bank</div>
           <div class="portal-card-status" id="st_final_m07_redox_v2">Not started</div>
-        </a>
-        <a class="portal-card" href="06_Final_Drills/SN1_SN2_E1_E2_200_FinalStyle.html" data-cid="final_sn_e_200">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.35rem;">
-            <span class="portal-card-title">★ S<sub>N</sub>1 / S<sub>N</sub>2 / E1 / E2 Final-Style (200 Qs · SVG)</span>
-          </div>
-          <div class="portal-card-desc">200 Qs · Part 1A–1C MCQs (110 Qs) + Part 2A–2C Short Answer, Chair/Newman/Fischer, Mechanisms &amp; Synthesis (90 Qs)</div>
-          <div class="portal-card-status" id="st_final_sn_e_200">Not started</div>
         </a></div></div>
     </div>
     <div class="pl-card">
@@ -542,15 +549,28 @@
           if (!raw) return;
           const st = JSON.parse(raw);
           const el = document.getElementById('st_' + cid);
-          if (!st || !st.questions) return;
-          const done = st.questions.filter(q => q.status !== 'unanswered').length;
-          const total = st.questions.length;
-          if (st.locked) {
-            el.textContent = `✓ Submitted (${done}/${total} answered)`;
-            el.style.background = '#d1e7dd'; el.style.color = '#0f5132';
-          } else if (done > 0) {
-            el.textContent = `In progress: ${done}/${total} answered`;
-            el.style.background = '#fff3cd'; el.style.color = '#664d03';
+          if (!st || !el) return;
+          if (Array.isArray(st.questions)) {
+            const done = st.questions.filter(q => q.status !== 'unanswered').length;
+            const total = st.questions.length;
+            if (st.locked) {
+              el.textContent = `✓ Submitted (${done}/${total} answered)`;
+              el.style.background = '#d1e7dd'; el.style.color = '#0f5132';
+            } else if (done > 0) {
+              el.textContent = `In progress: ${done}/${total} answered`;
+              el.style.background = '#fff3cd'; el.style.color = '#664d03';
+            }
+          } else if (st.answers && typeof st.answers === 'object') {
+            const vals = Object.values(st.answers).filter(a => a && (a.correct === true || a.correct === false));
+            const done = vals.length;
+            const ok = vals.filter(a => a.correct === true).length;
+            const total = Number(card.getAttribute('data-total')) || 200;
+            if (done > 0) {
+              const acc = Math.round((ok / done) * 100);
+              el.textContent = done >= total ? `✓ Completed (${done}/${total} · ${acc}%)` : `In progress: ${done}/${total} answered (${acc}%)`;
+              el.style.background = done >= total ? '#d1e7dd' : '#fff3cd';
+              el.style.color = done >= total ? '#0f5132' : '#664d03';
+            }
           }
         } catch (e) {}
       });
