@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SN1 / SN2 / E1 / E2 3D 机理与立体化学交互演示 — CHEM 233 | Parallelearn</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    body { font-family: 'Inter', 'Microsoft YaHei', 'PingFang SC', system-ui, -apple-system, sans-serif; }
+    canvas { touch-action: none; }
+
+    /* Unified Parallelearn Top Navbar */
+    .pl-navbar {
+      background-color: #212529;
+      color: #ffffff;
+      padding: 0 1.25rem;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+    .pl-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .pl-brand {
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .pl-brand:hover { color: #e9ecef; }
+    .pl-nav-link {
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 0.3rem 0.55rem;
+      border-radius: 0.375rem;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .pl-nav-link:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Range slider styling */
+    input[type="range"].rxn-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+    input[type="range"].rxn-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased select-none">
+
+  <!-- Unified Parallelearn Top Navbar -->
+  <nav class="pl-navbar" aria-label="Global navigation">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="./courseportal.html">Parallelearn</a>
+      <a class="pl-nav-link" href="./courseportal.html" style="color:rgba(255,255,255,0.94);font-weight:600;">CHEM 233, 2026W</a>
+      <a class="pl-nav-link" href="./courseportal.html">← Course Portal</a>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold" id="mastery-counter">
+        已探索 1 / 6 模块
+      </span>
+    </div>
+  </nav>
+
+  <!-- Header & 6 Module Tabs -->
+  <header class="border-b border-slate-800 bg-slate-900/85 backdrop-blur px-5 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+    <div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">CHEM 233 · Ch 6–7</span>
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">S<sub>N</sub>1 / S<sub>N</sub>2 / E1 / E2 取代与消除 3D 交互实验室</h1>
+      </div>
+      <p class="text-xs text-slate-400 mt-1">
+        把抽象机理变成一眼看懂的 3D 动作：<span class="text-cyan-400 font-semibold">背面撞门翻伞 (S<sub>N</sub>2)</span> ·
+        <span class="text-amber-400 font-semibold">平面 C⁺ 双面外消旋 (S<sub>N</sub>1)</span> ·
+        <span class="text-emerald-400 font-semibold">180° 反式共平面 &amp; 椅式双直立 (E2)</span> ·
+        <span class="text-rose-400 font-semibold">先酸碱后关环陷阱</span>
+      </p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap bg-slate-800/90 p-1 rounded-xl border border-slate-700/60 gap-1" id="sceneTabs">
+      <button data-scene="sn2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+        1. S<sub>N</sub>2 背面翻转
+      </button>
+      <button data-scene="sn1" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50">
+        2. S<sub>N</sub>1 平面 C⁺
+      </button>
+      <button data-scene="e2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50">
+        3. E2 反式共平面
+      </button>
+      <button data-scene="chair" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50">
+        4. 环己烷双直立 E2
+      </button>
+      <button data-scene="e1" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50">
+        5. 温度开关 &amp; 共振
+      </button>
+      <button data-scene="traps" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50">
+        6. 酸碱关环 &amp; 醇活化
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Layout -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 p-4 sm:p-5">
+
+    <!-- LEFT: 3D WebGL Canvas Area (Cols 1-8) -->
+    <div class="lg:col-span-8 flex flex-col bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden relative shadow-2xl min-h-[540px]">
+
+      <!-- Top-left overlay controls -->
+      <div class="absolute top-3.5 left-3.5 z-10 flex flex-wrap gap-2 pointer-events-auto max-w-[75%]">
+        <button id="btn-toggle-orbitals" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 shadow-md backdrop-blur transition-all flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> 轨道 / 电子云: <span id="orbital-status" class="text-cyan-300">开</span>
+        </button>
+        <button id="btn-autorotate" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 shadow-md backdrop-blur transition-all">
+          自动旋转: <span id="rotate-status" class="text-slate-400">关</span>
+        </button>
+        <button id="btn-reset-view" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 shadow-md backdrop-blur transition-all">
+          重置视角
+        </button>
+      </div>
+
+      <!-- Top-right Drag Hint -->
+      <div class="absolute top-3.5 right-3.5 z-10 bg-slate-950/75 backdrop-blur px-3 py-1 rounded-md border border-slate-800 text-[11px] text-slate-400 pointer-events-none hidden sm:block">
+        🖱️ 左键拖拽旋转 | 滚轮缩放 | 右键平移
+      </div>
+
+      <!-- Dynamic Condition / Variant Switcher Bar (floating top-center below buttons) -->
+      <div id="variant-bar" class="absolute top-14 left-3.5 z-10 flex flex-wrap gap-1.5 bg-slate-950/85 backdrop-blur p-1.5 rounded-xl border border-slate-800 shadow-lg">
+        <!-- Populated dynamically per scene -->
+      </div>
+
+      <!-- Live 3D Stage Caption Pill -->
+      <div class="absolute bottom-24 left-3.5 right-3.5 sm:right-auto sm:max-w-md z-10 bg-slate-950/85 backdrop-blur px-3.5 py-2.5 rounded-xl border border-slate-800/90 text-xs pointer-events-none shadow-lg">
+        <div class="flex items-center gap-2 mb-0.5">
+          <span id="stage-step-pill" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold text-[11px] border border-cyan-500/30">反应起点 (0%)</span>
+          <span id="stage-headline" class="font-bold text-white">底物等待进攻</span>
+        </div>
+        <p id="stage-subtext" class="text-slate-300 leading-relaxed text-[11.5px]">拖动下方进度条或点击「▶ 播放反应」，实时观察 3D 成键、断键与构型翻转。</p>
+      </div>
+
+      <!-- Legend (bottom-right above timeline) -->
+      <div class="absolute bottom-24 right-3.5 z-10 bg-slate-950/80 backdrop-blur p-2.5 rounded-xl border border-slate-800/80 text-[11px] space-y-1 pointer-events-none hidden md:block">
+        <div class="font-semibold text-slate-300 mb-0.5">3D 颜色图例：</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span> 碳骨架 (C) / 烷基 (R)</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> 离去基 LG (Br / OTs)</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span> 亲核试剂 Nu⁻ / 碱 Base</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 关键 β-H / 酸性 H</div>
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded bg-emerald-400 inline-block"></span> 新成键 / 反式共平面轴</div>
+      </div>
+
+      <!-- WebGL Canvas Container -->
+      <div id="canvas-container" class="w-full flex-1 min-h-[450px]"></div>
+
+      <!-- Bottom Reaction Progress & Playback Bar -->
+      <div class="bg-slate-950/95 border-t border-slate-800 px-4 py-3 flex flex-wrap items-center gap-3 z-10">
+        <button id="btn-play" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition-all flex items-center gap-1.5">
+          <span id="play-icon">▶</span> <span id="play-label">播放反应</span>
+        </button>
+        <button id="btn-replay" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition-all">
+          ↺ 重置
+        </button>
+        <div class="flex-1 flex items-center gap-3 min-w-[180px]">
+          <span class="text-[11px] text-slate-400 font-mono whitespace-nowrap">反应进程</span>
+          <input id="rxn-slider" type="range" min="0" max="100" value="0" class="rxn-slider flex-1">
+          <span id="rxn-pct" class="text-xs font-mono text-cyan-400 w-10 text-right">0%</span>
+        </div>
+        <!-- Quick Jump Milestones -->
+        <div id="milestone-btns" class="flex items-center gap-1.5">
+          <button data-t="0" class="ms-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700">起点</button>
+          <button data-t="50" class="ms-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 border border-slate-700">过渡态/中间体</button>
+          <button data-t="100" class="ms-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-emerald-300 border border-slate-700">产物</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Explanatory, Live Energy Curve & Mini-Quiz Panel (Cols 9-12) -->
+    <div class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Card 1: Active Mechanism Insight + Live Energy Curve -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-lg space-y-3.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="badge-mech" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+            一步协同 · 双分子
+          </span>
+          <span id="badge-rate" class="text-xs font-mono text-cyan-300 bg-cyan-950/60 px-2.5 py-1 rounded border border-cyan-800/50">
+            Rate = k[R-LG][Nu]
+          </span>
+        </div>
+
+        <div>
+          <h2 id="card-title" class="text-base sm:text-lg font-bold text-white">1. S<sub>N</sub>2 背面进攻与雨伞翻转</h2>
+          <p id="card-story" class="text-xs text-amber-200/95 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 mt-2 leading-relaxed">
+            🏠 <strong>小学生秒懂直觉：</strong>新房客从后门一脚撞进来，旧房客同一瞬间从前门被挤飞，房间里的三把椅子像大风吹雨伞一样整个“翻面”！
+          </p>
+        </div>
+
+        <!-- Live Synchronized SVG Energy Diagram -->
+        <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800/90">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-semibold text-slate-300">⚡ 实时联动能量曲线 (Free Energy G)</span>
+            <span id="energy-label" class="text-cyan-400 font-mono">1 座山峰 · 无中间体</span>
+          </div>
+          <svg id="energy-svg" viewBox="0 0 320 128" class="w-full h-auto overflow-visible">
+            <!-- Axes -->
+            <line x1="28" y1="108" x2="306" y2="108" stroke="#475569" stroke-width="1.5" />
+            <line x1="28" y1="108" x2="28" y2="14" stroke="#475569" stroke-width="1.5" />
+            <text x="14" y="64" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 14 64)">G ↑</text>
+            <text x="42" y="122" fill="#94a3b8" font-size="9.5">反应物</text>
+            <text x="278" y="122" fill="#94a3b8" font-size="9.5">产物</text>
+            <!-- Dynamic secondary comparison curve (e.g. H2O vs DMSO or E1 vs SN1) -->
+            <path id="energy-path-alt" d="" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3" opacity="0.65" />
+            <!-- Main curve -->
+            <path id="energy-path-main" d="M 36 86 C 95 86, 125 24, 165 24 C 205 24, 235 96, 296 96" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+            <!-- Peak / valley annotations -->
+            <g id="energy-annotations"></g>
+            <!-- Moving progress ball -->
+            <circle id="energy-dot-glow" cx="36" cy="86" r="8" fill="#fbbf24" opacity="0.3" />
+            <circle id="energy-dot" cx="36" cy="86" r="4.8" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6" />
+          </svg>
+        </div>
+
+        <!-- 3 Core Breakdown Bullets -->
+        <div class="bg-slate-950/60 rounded-xl p-3.5 border border-slate-800/80 text-xs space-y-2.5">
+          <div class="flex items-start gap-2">
+            <span class="text-cyan-400 font-bold">●</span>
+            <div>
+              <strong id="b1-title" class="text-slate-200">轨道本质 (HOMO → σ*)：</strong>
+              <p id="b1-text" class="text-slate-400 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-amber-400 font-bold">●</span>
+            <div>
+              <strong id="b2-title" class="text-slate-200">立体化学铁律：</strong>
+              <p id="b2-text" class="text-slate-400 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-rose-400 font-bold">●</span>
+            <div>
+              <strong id="b3-title" class="text-slate-200">考场防坑指南：</strong>
+              <p id="b3-text" class="text-slate-400 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- UBC Exam Takeaway -->
+        <div id="exam-takeaway" class="bg-indigo-950/45 border border-indigo-500/30 rounded-xl p-3 text-xs text-indigo-200 leading-relaxed"></div>
+      </div>
+
+      <!-- Card 2: 1-Click Instant Mini Check -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-lg text-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-200 flex items-center gap-1.5">
+            <span>🎯</span> 10 秒直觉快测
+          </h3>
+          <span id="quiz-status" class="text-[11px] text-slate-400">点击选项立即揭晓</span>
+        </div>
+        <p id="quiz-q" class="text-slate-200 leading-relaxed font-medium"></p>
+        <div id="quiz-opts" class="space-y-1.5"></div>
+        <div id="quiz-fb" class="hidden rounded-lg p-2.5 text-xs leading-relaxed"></div>
+      </div>
+
+      <!-- Card 3: UBC Official 4-Box Reagent Cheat Matrix -->
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 shadow-lg text-xs">
+        <h3 class="font-bold text-slate-200 mb-2 flex items-center justify-between">
+          <span>🧰 UBC 官方四类试剂箱速查 (先查酸碱!)</span>
+          <span class="text-[10px] font-normal text-slate-400">Module 8 Slide 7</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400">
+                <th class="py-1 pr-2">试剂箱</th>
+                <th class="py-1 px-1.5">代表试剂</th>
+                <th class="py-1 pl-1.5">主路径</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              <tr class="text-sky-300">
+                <td class="py-1.5 pr-2 font-bold">Box 1 纯亲核</td>
+                <td class="py-1.5 px-1.5 font-mono">Cl⁻ Br⁻ I⁻ CN⁻ N₃⁻ RS⁻ RSH</td>
+                <td class="py-1.5 pl-1.5">1°/2° → <b>S<sub>N</sub>2</b></td>
+              </tr>
+              <tr class="text-rose-300">
+                <td class="py-1.5 pr-2 font-bold">Box 2 纯碱</td>
+                <td class="py-1.5 px-1.5 font-mono">NaH (H⁻), LDA (R₂N⁻)</td>
+                <td class="py-1.5 pl-1.5">先拔酸 H；无酸全 <b>E2</b></td>
+              </tr>
+              <tr class="text-violet-300">
+                <td class="py-1.5 pr-2 font-bold">Box 3 强亲核/强碱</td>
+                <td class="py-1.5 px-1.5 font-mono">HO⁻, MeO⁻, EtO⁻; <span class="text-amber-300">t-BuO⁻</span></td>
+                <td class="py-1.5 pl-1.5">1° S<sub>N</sub>2, 2°/3° E2 (<span class="text-amber-300">t-BuO⁻全E2</span>)</td>
+              </tr>
+              <tr class="text-emerald-300">
+                <td class="py-1.5 pr-2 font-bold">Box 4 弱亲核/弱碱</td>
+                <td class="py-1.5 px-1.5 font-mono">H₂O, MeOH, EtOH</td>
+                <td class="py-1.5 pl-1.5">3°/烯丙/苄: 室温<b>S<sub>N</sub>1</b> / Δ<b>E1</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. EDUCATIONAL CONTENT & ENERGY CURVE DEFINITIONS FOR ALL 6 3D MODULES
+    // =========================================================================
+    const SCENES = {
+      sn2: {
+        badgeMech: '一步协同 · 双分子 (Concerted)',
+        badgeClass: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+        badgeRate: 'Rate = k[R-LG][Nu]',
+        title: '1. S<sub>N</sub>2 背面进攻与雨伞翻转 (Walden Inversion)',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>新房客（蓝色 Nu⁻）必须从旧房客（红色 Br）<strong>正后方 180°</strong> 一脚踹门进来！中间一瞬间三根“伞骨”被压平，随后整把雨伞彻底翻面！',
+        variants: [
+          { id: 'dmso', label: '⚡ DMSO 极性非质子 (裸露快 10⁵×)' },
+          { id: 'h2o',  label: '🧥 H₂O 极性质子 (氢键棉被包裹变慢)' }
+        ],
+        energyLabel: (v) => v === 'dmso' ? 'DMSO：活化能低 · 极快' : 'H₂O：溶剂壳拉低 Nu⁻ · 翻山更难',
+        energyMain: (v) => v === 'dmso'
+          ? 'M 36 74 C 95 74, 125 32, 165 32 C 205 32, 235 98, 296 98'
+          : 'M 36 92 C 95 92, 125 18, 165 18 C 205 18, 235 98, 296 98',
+        energyAlt: (v) => v === 'dmso'
+          ? 'M 36 92 C 95 92, 125 18, 165 18 C 205 18, 235 98, 296 98'
+          : 'M 36 74 C 95 74, 125 32, 165 32 C 205 32, 235 98, 296 98',
+        annotations: (v) => `
+          <text x="165" y="${v === 'dmso' ? 24 : 12}" fill="#fbbf24" font-size="9.5" font-weight="bold" text-anchor="middle">[Nu···C···Br]‡ 五配位过渡态</text>
+          <text x="72" y="${v === 'dmso' ? 66 : 104}" fill="#38bdf8" font-size="8.5">${v === 'dmso' ? '裸露 Nu⁻ (高能活泼)' : '被氢键包裹的 Nu⁻'}</text>
+        `,
+        b1Title: '轨道本质 (HOMO → σ* 背面重叠)：',
+        b1Text: 'C–Br 键的反键轨道 <strong class="text-cyan-300">σ* 最大瓣位于碳的正后方 (180°)</strong>。亲核试剂孤对电子必须从背面注入 σ*，才能一边成新键、一边削弱并踢走 Br⁻。',
+        b2Title: '位阻排序与 100% 构型翻转：',
+        b2Text: '背后越宽敞越快：<strong class="text-white">甲基 &gt; 1° &gt; 2° ≫ 3° (完全堵死不做 S<sub>N</sub>2)</strong>。手性碳发生 S<sub>N</sub>2 必定 <strong class="text-emerald-300">100% 镜像翻转</strong>（楔形变虚线）。',
+        b3Title: '溶剂效应反差：',
+        b3Text: '点击上方切换 <strong class="text-amber-300">DMSO vs H₂O</strong>：H₂O 会用氢键给小阴离子穿上厚“棉被”，大幅拖慢进攻；DMSO 不包阴离子（光脚丫跑），S<sub>N</sub>2 快达 10⁵ 倍！',
+        takeaway: '💡 <strong>UBC 必考陷阱：</strong>3D 空间构型 100% 翻转，但 R/S 字母<strong>不一定</strong>从 R 变 S（取决于新基团 CIP 优先级顺序，画图先翻楔形/虚线再重新判 R/S）！',
+        stageInfo: (t, v) => {
+          if (t < 0.2) return ['起点 (0%)', v === 'h2o' ? 'Nu⁻ 被水分子氢键壳包裹，缓慢靠近背面' : '裸露 Nu⁻ 对准 C–Br 背面 180° σ* 轨道', '观察碳原子左侧淡青色 σ* 反键轨道瓣：只有正后方没有被 Br 挡住。'];
+          if (t < 0.65) return ['五配位过渡态 (‡)', '新键半成、旧键半断，三根伞骨压成平面！', '注意：这不是中间体（不能分离），只是山顶一瞬间经过的过渡态！'];
+          return ['产物 (100%)', '雨伞彻底向右翻面 (Walden 翻转)，Br⁻ 离去', '原来的左倾四面体完全翻转成右倾四面体，单一立体异构体！'];
+        },
+        quiz: {
+          q: '将 (R)-2-溴丁烷 与 NaCN 在 DMSO 中反应，若将 NaCN 浓度加倍，速率与产物构型如何变化？',
+          opts: [
+            { text: 'A. 速率不变，得到 50:50 外消旋体', ok: false },
+            { text: 'B. 速率翻倍 (2×)，得到 100% 构型翻转产物', ok: true },
+            { text: 'C. 速率变 4 倍，发生 E2 生成 2-丁烯', ok: false }
+          ],
+          fb: '✅ 正确！CN⁻ 属于 Box 1 纯亲核试剂，遇 2° 卤代烷在极性非质子 DMSO 中专一走 S<sub>N</sub>2：Rate = k[R-Br][CN⁻]，[CN⁻] 加倍则速率翻倍，立体中心 100% 翻转！'
+        }
+      },
+
+      sn1: {
+        badgeMech: '两步反应 · 单分子 (Stepwise)',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        badgeRate: 'Rate = k[R-LG] (与 Nu 无关!)',
+        title: '2. S<sub>N</sub>1 慢速解离与平面碳正离子外消旋化',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>旧房客自己先慢吞吞收拾行李搬走（第一步最慢），留下一张<strong>扁平的空桌子（sp² 碳正离子）</strong>；新房客从桌子上面、下面扑上来的机会各占 50%！',
+        variants: [
+          { id: 'both',  label: '🎲 双面 50:50 进攻 (外消旋体 Racemic)' },
+          { id: 'front', label: '⬆️ 仅看正面进攻 (构型保持侧)' },
+          { id: 'back',  label: '⬇️ 仅看背面进攻 (构型翻转侧)' }
+        ],
+        energyLabel: () => '2 座山峰 + 中间山谷 (C⁺ 中间体)',
+        energyMain: () => 'M 36 88 C 72 88, 92 20, 122 20 C 152 20, 162 64, 185 64 C 208 64, 218 44, 238 44 C 258 44, 272 94, 296 94',
+        energyAlt: () => '',
+        annotations: () => `
+          <text x="120" y="13" fill="#fb7185" font-size="9" font-weight="bold" text-anchor="middle">TS1 (最慢 RDS：C–Br 断裂)</text>
+          <text x="186" y="80" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">平面 C⁺ 山谷</text>
+          <text x="244" y="37" fill="#34d399" font-size="8.5" text-anchor="middle">TS2 (快)</text>
+        `,
+        b1Title: '第一步决速步 (RDS)：',
+        b1Text: 'C–LG 自发异裂是最高山峰（TS1），此时亲核试剂还没出场！因此 <strong class="text-amber-300">亲核试剂浓度翻 3 倍，反应速率也完全不变</strong>。',
+        b2Title: 'sp² 平面碳正离子 & 50:50 外消旋：',
+        b2Text: '旋转 3D 视图观察 <strong class="text-cyan-300">50% 进度处的中间体</strong>：三个基团躺在完全平坦的三角形平面，垂直空 p 轨道上下两瓣完全对称，溶剂从上/下面进攻概率相等 → <strong class="text-white">50% R + 50% S</strong>。',
+        b3Title: '谁能做 S<sub>N</sub>1？',
+        b3Text: '必须能形成稳定的 C⁺：<strong class="text-emerald-300">3°、烯丙位 (Allylic)、苄位 (Benzylic)</strong> 最快；甲基和普通 1° 卤代烷<strong>绝对不做 S<sub>N</sub>1 / E1</strong>！',
+        takeaway: '💡 <strong>UBC 画图铁律：</strong>手性中心做 S<sub>N</sub>1 时必须把翻转与保持两个对映体（或非对映体）都画出来；中性水/醇进攻后<strong>千万别漏掉最后一步去质子化 (-H⁺)</strong>！',
+        stageInfo: (t) => {
+          if (t < 0.42) return ['Step 1：慢速解离 (RDS)', 'C–Br 键自发拉长断裂，四面体逐渐摊平', '只有底物 1 个分子参与决速步，极性质子溶剂帮助稳定正在离去的 Br⁻。'];
+          if (t < 0.62) return ['中间体：平面 sp² 碳正离子', '三个烷基完全共面，上下伸出对称空 p 轨道！', '暂停旋转看看：这张“平桌子”没有任何正反面偏见，手性在这一刻消失了！'];
+          return ['Step 2–3：双面快速捕获 + 去质子', '溶剂从上下两瓣等概率进攻 → 50:50 外消旋产物', '进攻后先生成带正电的 R–O⁺(H)CH₃，再由另一分子溶剂拔掉 H⁺ 得中性醚。'];
+        },
+        quiz: {
+          q: '(R)-3-溴-3-甲基己烷 在纯甲醇 (CH₃OH) 中室温溶剂解，把甲醇换成 2 倍浓度时速率与产物是？',
+          opts: [
+            { text: 'A. 速率不变，得到 (R) 与 (S) 1:1 外消旋醚混合物', ok: true },
+            { text: 'B. 速率翻倍，仅得到 (S) 翻转产物', ok: false },
+            { text: 'C. 不反应，因为 3° 底物位阻太大', ok: false }
+          ],
+          fb: '✅ 正确！3° 卤代烷 + Box 4 弱亲核甲醇 + 室温 = 经典 S<sub>N</sub>1。速率 Rate = k[R-Br] 与甲醇无关，经平面 sp² 碳正离子得 50:50 外消旋醚！'
+        }
+      },
+
+      e2: {
+        badgeMech: '一步协同 · 反式共平面',
+        badgeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+        badgeRate: 'Rate = k[R-LG][Base]',
+        title: '3. E2 消除：180° 反式共平面 (Anti-Periplanar) 铁律',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>零食小偷（强碱）偷走隔壁房间的 β-H、旧房客 Br 被挤走、两间房搭起双键小桥——三件事一步完成，但 <strong>H 和 Br 必须像跷跷板两端一样呈 180° 站对位</strong>！',
+        variants: [
+          { id: 'anti',   label: '✅ 180° 反式共平面 (Anti — 轨道平行秒反应)' },
+          { id: 'gauche', label: '❌ 60° 邻位交叉 (Gauche — 轨道歪斜不反应)' },
+          { id: 'bulky',  label: '🍔 换大胖碱 t-BuO⁻ (专挑外侧 H → Hofmann)' }
+        ],
+        energyLabel: (v) => v === 'gauche' ? '60° 轨道不平行 · 无法协同成 π 键!' : '一步翻越单峰 · 协同生成 C=C 双键',
+        energyMain: (v) => v === 'gauche'
+          ? 'M 36 86 C 95 86, 130 6, 170 6 C 210 6, 245 70, 296 70'
+          : 'M 36 86 C 95 86, 125 30, 165 30 C 205 30, 235 95, 296 95',
+        energyAlt: () => 'M 36 86 C 95 86, 125 30, 165 30 C 205 30, 235 95, 296 95',
+        annotations: (v) => v === 'gauche'
+          ? `<text x="170" y="18" fill="#fb7185" font-size="9.5" font-weight="bold" text-anchor="middle">❌ 60° 扭转：p 轨道无法并肩重叠 (禁阻)</text>`
+          : `<text x="165" y="22" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">180° Anti 过渡态：平行 p 轨道直接合拢成 π 键</text>`,
+        b1Title: '为什么非要 180° 反式共平面？',
+        b1Text: 'Cβ–H 的成键电子要直接滑入 Cα–Br 的背面 <strong class="text-cyan-300">σ* 反键轨道</strong>！只有 H 朝正上、Br 朝正下（二面角 180°）时，两个正在生成的 p 轨道才严格平行，顺滑闭合为 π 键。',
+        b2Title: '小碱 Zaitsev vs 大胖碱 Hofmann：',
+        b2Text: '小碱（<strong class="text-white">HO⁻, MeO⁻, EtO⁻</strong>）选内部氢生成更稳定的<strong class="text-emerald-300">多取代烯烃 (Zaitsev)</strong>；大体积碱（<strong class="text-amber-300">t-BuO⁻, LDA</strong>）钻不进拥挤处，只能拔外侧氢得<strong class="text-amber-300">少取代端烯 (Hofmann)</strong>。',
+        b3Title: '单 β-H 手性底物立体专一性：',
+        b3Text: '若 β-碳上<strong>只有一个 β-H</strong>，先把 C–C 键旋转到 β-H 与 LG 呈 180° 反式共平面，两侧剩余基团同侧出 (Z)、异侧出 (E)，产物唯一锁定！',
+        takeaway: '💡 <strong>点击上方「60° 邻位交叉」试试：</strong>旋转视角从 C–C 键轴向看过去（Newman 投影视角），你会一眼看到 180° 直线对齐与 60° 错开的天壤之别！',
+        stageInfo: (t, v) => {
+          if (v === 'gauche') return ['构象禁阻 (60° Gauche)', 'β-H 与 Br 夹角仅 60°，轨道无法背面重叠！', '必须先绕 C–C 单键旋转到 180° 反式共平面，否则 E2 无法启动。'];
+          if (t < 0.25) return ['起点：180° 反式站位就绪', v === 'bulky' ? '大体积 t-BuO⁻ 避开拥挤内侧，瞄准外侧无位阻 β-H' : '金色 β-H 朝正上 (+Y)，红色 Br 朝正下 (-Y)，绿色共平面轴贯通', '尝试把视角转到侧面或沿 C–C 键看 Newman 投影！'];
+          if (t < 0.7) return ['协同过渡态 (‡)', '碱拔 H⁺、C=C π 键生成、Br⁻ 离去三步并作一步！', '上下两对平行 p 轨道正在肩并肩融合为双键 π 电子云。'];
+          return ['产物：烯烃 (C=C) 生成', v === 'bulky' ? '大碱生成位阻小的 Hofmann 烯烃' : '两个 sp³ 碳重杂化为平面 sp² 双键碳，绿色双键形成', '反应一步完成，无碳正离子中间体。'];
+        },
+        quiz: {
+          q: '2-溴丁烷 分别与 ① NaOEt（小强碱）和 ② KOt-Bu（大体积碱）发生 E2 反应，主产物分别是？',
+          opts: [
+            { text: 'A. ① 2-丁烯 (Zaitsev)；② 1-丁烯 (Hofmann)', ok: true },
+            { text: 'B. ① 1-丁烯 (Hofmann)；② 2-丁烯 (Zaitsev)', ok: false },
+            { text: 'C. 两者都主要发生 S<sub>N</sub>2 生成醚', ok: false }
+          ],
+          fb: '✅ 正确！2° 卤代烷遇强碱主要走 E2：小体积 EtO⁻ 得热力学更稳定的多取代 2-丁烯（Zaitsev），大胖子 t-BuO⁻ 只能拔末端 CH₃ 上的氢得 1-丁烯（Hofmann）！'
+        }
+      },
+
+      chair: {
+        badgeMech: '椅式构象锁死 · 立体专一',
+        badgeClass: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+        badgeRate: '1,2-Trans-Diaxial 铁律',
+        title: '4. 环己烷椅式 E2：反式双直立 (Trans-Diaxial) 要求',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>在六元环“躺椅”上，只有当离去基 Br 和隔壁的 H <strong>同时竖直站立（一朝天、一朝地 = 反式双直立）</strong>时才能凑够 180°！平躺着（平伏键）绝不能做 E2！',
+        variants: [
+          { id: 'cis',   label: '✅ 顺式 cis-1-Br-4-t-Bu (Br 直立 Axial → 秒速 E2)' },
+          { id: 'trans', label: '❌ 反式 trans-1-Br-4-t-Bu (Br 平伏 Equatorial → 卡死)' }
+        ],
+        energyLabel: (v) => v === 'cis' ? 'Br 处于直立键 · 邻位有反式直立 H · 极快!' : 't-Bu 锁死椅式 · Br 被迫平伏 · E2 几乎为 0!',
+        energyMain: (v) => v === 'cis'
+          ? 'M 36 84 C 95 84, 125 30, 165 30 C 205 30, 235 96, 296 96'
+          : 'M 36 88 C 95 88, 130 8, 170 8 C 210 8, 245 72, 296 72',
+        energyAlt: () => 'M 36 84 C 95 84, 125 30, 165 30 C 205 30, 235 96, 296 96',
+        annotations: (v) => v === 'cis'
+          ? `<text x="165" y="22" fill="#34d399" font-size="9.5" font-weight="bold" text-anchor="middle">✅ Axial Br (↑) + Axial β-H (↓) = 180° 完美共平面</text>`
+          : `<text x="168" y="18" fill="#fb7185" font-size="9.5" font-weight="bold" text-anchor="middle">❌ Equatorial Br 找不到任何 180° β-H (翻椅需 t-Bu 直立，太贵!)</text>`,
+        b1Title: '椅式六元环的几何铁律：',
+        b1Text: '环己烷不能像开链烷烃那样自由旋转！只有 <strong class="text-emerald-300">C1 直立键 (Axial ↑) 与 C2/C6 直立键 (Axial ↓)</strong> 才呈 180° 反式共平面（在平面楔形图上表现为 <strong class="text-white">一楔一虚 1,2-trans</strong>）。',
+        b2Title: '叔丁基 (t-Bu) 构象锁：',
+        b2Text: 'C4 上巨大的 <strong class="text-amber-300">t-Bu 必须待在平伏键 (Equatorial)</strong>。在顺式异构体中，C1-Br 被迫朝上直立（正好快速 E2！）；在反式异构体中，C1-Br 朝外平伏，翻椅极其困难，反应速率慢上万倍！',
+        b3Title: '若邻位只有一个反式直立 H？',
+        b3Text: '即使某侧能生成更稳定的 Zaitsev 双键，只要那一侧的 H 和 Br 是顺式（无法同时双直立），就<strong>绝对不能消那边</strong>，只能消有反式直立 H 的那一侧！',
+        takeaway: '💡 <strong>考场 3 秒破题法：</strong>遇到环己烷 + 强碱，先找 LG 旁边的 <strong>1,2-反式 H（一楔一虚）</strong>，再检查 LG 能不能翻到直立键 (Axial)！',
+        stageInfo: (t, v) => {
+          if (v === 'trans') return ['构象锁死 (Equatorial Br)', '红色 Br 斜向外侧平伏键，没有任何 180° 对齐的 β-H！', '左侧庞大的紫色 t-Bu 把椅子死死锁住，无法翻椅，E2 卡死。'];
+          if (t < 0.25) return ['顺式椅式：双直立就绪', '红色 Br 竖直朝上 (Axial ↑)，邻位金色 β-H 竖直朝下 (Axial ↓)', '旋转 3D 椅子观察绿色虚线轴：一上一下严格呈 180° 反式双直立！'];
+          if (t < 0.7) return ['椅式 E2 协同过渡态', 'EtO⁻ 拔除朝下的直立 β-H，朝上的直立 Br⁻ 同步离去', 'C1–C2 之间正在形成双键。'];
+          return ['产物：4-叔丁基环己烯', 'C1=C2 双键生成，双直立消除完成！', '顺式异构体比反式异构体的 E2 速率快约 500 倍以上。'];
+        },
+        quiz: {
+          q: '在环己烷 E2 反应中，离去基 -Br 与被拔除的邻位 β-H 在平面楔形/虚线结构式上必须是什么关系？',
+          opts: [
+            { text: 'A. 1,2-顺式 (同为楔形或同为虚线)，这样方便碱同时靠近', ok: false },
+            { text: 'B. 1,2-反式 (一楔一虚)，这样在椅式中才能同时处于反式双直立 (trans-diaxial)', ok: true },
+            { text: 'C. 两者都必须在平伏键 (equatorial) 上', ok: false }
+          ],
+          fb: '✅ 正确！椅式相邻碳的直立键严格“一上一下”，对应平面图就是一楔一虚（1,2-trans），唯有如此才能满足 180° 反式共平面！'
+        }
+      },
+
+      e1: {
+        badgeMech: '共享 C⁺ 中间体 · 温度与共振',
+        badgeClass: 'bg-rose-500/20 text-rose-300 border-rose-500/30',
+        badgeRate: 'No Heat → SN1 | Δ Heat → E1',
+        title: '5. S<sub>N</sub>1 vs E1 温度分叉 & 烯丙位共振双产物',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>S<sub>N</sub>1 和 E1 前半集一模一样（都是旧房客先走留下 C⁺）！后半集<strong>不加热就安静住进新房客 (S<sub>N</sub>1)</strong>；<strong>一加热大家爱热闹拆成更多小分子 (E1 搭双键)</strong>！',
+        variants: [
+          { id: 'cool',   label: '❄️ 室温 (No Heat → S<sub>N</sub>1 取代为主)' },
+          { id: 'heat',   label: '🔥 加热 (Δ Heat → E1 消除成 Zaitsev 烯烃)' },
+          { id: 'allyl',  label: '🌊 烯丙位共振 C⁺ (1,2 + 1,4 双产物 · 不重排!)' }
+        ],
+        energyLabel: (v) => v === 'heat' ? '加热 (Δ)：熵增 ΔS°>0 让 E1 胜出' : (v === 'allyl' ? '3 个平行 p 轨道共享正电荷 → 两处都能被进攻' : '室温：取代成 σ 键 TS2 更低 → SN1 胜出'),
+        energyMain: (v) => v === 'heat'
+          ? 'M 36 88 C 72 88, 92 20, 122 20 C 152 20, 162 64, 185 64 C 208 64, 218 40, 238 40 C 258 40, 272 82, 296 82'
+          : 'M 36 88 C 72 88, 92 20, 122 20 C 152 20, 162 64, 185 64 C 208 64, 218 48, 238 48 C 258 48, 272 96, 296 96',
+        energyAlt: () => 'M 36 88 C 72 88, 92 20, 122 20 C 152 20, 162 64, 185 64 C 208 64, 218 40, 238 40 C 258 40, 272 82, 296 82',
+        annotations: (v) => `
+          <text x="118" y="13" fill="#fb7185" font-size="9" font-weight="bold" text-anchor="middle">共同决速步 TS1</text>
+          <text x="186" y="80" fill="#fbbf24" font-size="9" font-weight="bold" text-anchor="middle">${v === 'allyl' ? '离域烯丙 C⁺' : '共享 C⁺'}</text>
+          <text x="262" y="${v === 'heat' ? 32 : 106}" fill="${v === 'heat' ? '#fb7185' : '#38bdf8'}" font-size="9" font-weight="bold" text-anchor="middle">${v === 'heat' ? '🔥 E1 烯烃主产物' : '❄️ SN1 取代主产物'}</text>
+        `,
+        b1Title: '为什么加热偏爱 E1？',
+        b1Text: '消除反应把 1 个底物分子拆成 2~3 个产物分子，混乱度增大（<strong class="text-rose-300">熵增 ΔS° &gt; 0</strong>）。根据 ΔG° = ΔH° − TΔS°，温度 T 越高，−TΔS° 越负，消除越占优势！',
+        b2Title: '醇酸催化脱水 (ROH + H₂SO₄ + Δ)：',
+        b2Text: '坏离去基 −OH 先被强酸质子化成 <strong class="text-white">−OH₂⁺</strong> → 水离去生成 C⁺ → <strong>用弱碱 H₂O 或 HSO₄⁻（严禁画 HO⁻！）</strong>拔走 β-H 得最稳定的 Zaitsev 烯烃（反式 E 为主）。',
+        b3Title: 'UBC 课程边界：不画重排，必画烯丙共振！',
+        b3Text: '点击上方<strong class="text-cyan-300">「烯丙位共振 C⁺」</strong>：在 CHEM 233 中<strong>不考虑 1,2-氢/甲基迁移重排</strong>，但不对称烯丙位碳正离子有两处 δ⁺ 位点，<strong>必须画出 1,2- 和 1,4- 两种取代产物</strong>！',
+        takeaway: '💡 <strong>秒判口诀：</strong>看到 3° 醇 + 浓 H₂SO₄ + HEAT → 三步走 E1 脱水；看到不对称烯丙基卤 + MeOH → 先画共振式，两个正电碳各接一次 OMe！',
+        stageInfo: (t, v) => {
+          if (v === 'allyl') {
+            if (t < 0.45) return ['烯丙位 C–Cl 解离', 'Cl⁻ 离去，三个相邻碳的垂直 p 轨道立刻连通成共轭桥！', '正电荷并不是死锁在一个碳上，而是分摊在首尾 C1 与 C3 两端 (δ⁺)。'];
+            return ['共振双位点捕获 (1,2 + 1,4 产物)', '甲醇既能进攻 C3 (原位)，也能进攻 C1 (共振端位)！', '无需任何碳正离子重排，仅靠 π 电子共振离域就会同时给出两种异构醚产物。'];
+          }
+          if (t < 0.45) return ['共同第一步：解离生成 C⁺', '无论 S<sub>N</sub>1 还是 E1，第一步完全相同：离去基带电子离开', '此时来到分岔路口（平面 C⁺ 中间体）。'];
+          if (v === 'heat') return ['🔥 加热分支 → E1 消除', '弱碱（溶剂水/醇）拔走邻位金色 β-H，折叠形成稳定 Zaitsev 双键！', '1 分子变多分子，高温熵增驱动 E1 成为主路径。'];
+          return ['❄️ 室温分支 → S<sub>N</sub>1 取代', '溶剂氧孤对电子直接扑向 C⁺ 空轨道，再去质子得取代产物', '低温/室温下成 σ 键活化能更低，S<sub>N</sub>1 为主产物。'];
+        },
+        quiz: {
+          q: '3-氯-1-丁烯 (CH₂=CH–CH(Cl)CH₃) 在甲醇中室温溶剂解 (S<sub>N</sub>1)，会得到什么有机产物？',
+          opts: [
+            { text: 'A. 只得到 CH₂=CH–CH(OCH₃)CH₃ 一种产物', ok: false },
+            { text: 'B. 因烯丙位碳正离子共振，同时得到 CH₂=CH–CH(OCH₃)CH₃ 与 CH₃OCH₂–CH=CH–CH₃', ok: true },
+            { text: 'C. 发生甲基迁移重排生成叔丁基甲醚', ok: false }
+          ],
+          fb: '✅ 正确！Cl⁻ 离去后形成不对称烯丙位碳正离子 [CH₂=CH–C⁺H–CH₃ ↔ ⁺CH₂–CH=CH–CH₃]，甲醇进攻两个 δ⁺ 碳分别给出 1,2- 和 1,4- 两种醚产物！'
+        }
+      },
+
+      traps: {
+        badgeMech: '考场高频综合大题',
+        badgeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+        badgeRate: 'Rule #1: Acid–Base FIRST!',
+        title: '6. 先酸碱分子内关环 & 醇活化立体控制 (TsCl vs PBr₃)',
+        story: '🏠 <strong>小学生秒懂直觉：</strong>强碱 NaH 进门看到醇的 −OH，根本忍住不去管远处的 Br，<strong>第一件事永远是先抢酸性的 H⁺</strong>！抢完变成带负电的 −O⁻，自己弯腰一捅就把自己关成五元环 THF！',
+        variants: [
+          { id: 'thf',  label: '🪤 陷阱 A：4-溴-1-丁醇 + NaH → 分子内 S<sub>N</sub>2 关成五元环 THF' },
+          { id: 'tscl', label: '🔒 醇活化 B1：TsCl / Py (不动 C–O 键 = 100% 构型保持)' },
+          { id: 'pbr3', label: '🔄 醇活化 B2：PBr₃ (Br⁻ 背面进攻 = 100% 构型翻转)' }
+        ],
+        energyLabel: (v) => v === 'thf' ? '极快酸碱去质子 → 分子内 5 元环背面进攻' : (v === 'tscl' ? '氧进攻硫 · 手性 C–O 键从未断裂 (Retention)' : '氧先连磷活化 · Br⁻ 背面 S<sub>N</sub>2 翻转 (Inversion)'),
+        energyMain: () => 'M 36 78 C 68 78, 82 48, 106 48 C 130 48, 142 66, 166 66 C 190 66, 208 32, 236 32 C 264 32, 276 98, 296 98',
+        energyAlt: () => '',
+        annotations: (v) => v === 'thf'
+          ? `<text x="106" y="40" fill="#fbbf24" font-size="8.8" font-weight="bold" text-anchor="middle">① 酸碱拔 H (极快)</text>
+             <text x="236" y="24" fill="#34d399" font-size="8.8" font-weight="bold" text-anchor="middle">② 分子内 S<sub>N</sub>2 关 5 元环</text>`
+          : `<text x="106" y="40" fill="#38bdf8" font-size="8.8" font-weight="bold" text-anchor="middle">① −OH 活化成好 LG</text>
+             <text x="236" y="24" fill="#34d399" font-size="8.8" font-weight="bold" text-anchor="middle">${v === 'tscl' ? '② C–O 未断：构型保持!' : '② Br⁻ 背面撞击：翻转!'}</text>`,
+        b1Title: '考场第 0 铁律 (Acid–Base First)：',
+        b1Text: '分子内只要同时存在 <strong class="text-amber-300">−OH / −SH / −CO₂H / 端炔 H</strong>，遇到强碱（NaH, LDA, RO⁻）<strong>第一步 100% 先发生酸碱拔质子</strong>！随后检查生成的负离子能否<strong>分子内 S<sub>N</sub>2 关成 5 或 6 元环</strong>。',
+        b2Title: '醇活化三剑客立体对照：',
+        b2Text: '• <strong class="text-emerald-300">TsCl / 吡啶</strong> → R–OTs：手性碳 C–O 键<strong>完全没断</strong> ⇒ <strong class="text-emerald-300">100% 构型保持</strong><br>• <strong class="text-sky-300">PBr₃ 或 SOCl₂/Py</strong> → R–Br / R–Cl：Br⁻/Cl⁻ 从背面做 S<sub>N</sub>2 ⇒ <strong class="text-sky-300">100% 构型翻转</strong>',
+        b3Title: 'MT2 必考合成大招：双重翻转 = 净保持！',
+        b3Text: '想把 (R)-2-丁醇 变成<strong>同侧构型</strong>的 (R)-腈？<br>① <strong class="text-white">TsCl/Py (保持) + NaCN (翻转)</strong> ⇒ 净<strong>翻转</strong>；<br>② <strong class="text-amber-300">PBr₃ (翻转 #1) + NaCN (翻转 #2)</strong> ⇒ 双重翻转 = <strong>净保持</strong>！',
+        takeaway: '💡 <strong>一眼识破 NaH：</strong>NaH 里的 H⁻ 半径极小、不可极化，在 CHEM 233 中<strong>永远只做纯碱 (Box 2 Base ONLY)</strong>，绝不会去攻击碳或还原酮！',
+        stageInfo: (t, v) => {
+          if (v === 'thf') {
+            if (t < 0.35) return ['Step 1：Acid-Base First!', 'NaH (H⁻) 优先夺取 −OH 上的酸性氢，放出 H₂ 气体，生成强亲核烷氧负离子 −O⁻', '千万人掉坑写成末端 E2！记住：酸碱反应永远比消除快几个数量级！'];
+            if (t < 0.75) return ['Step 2：链卷曲 & 分子内背面进攻', '自身的 −O⁻ 弯过来从背面 180° 顶向 C4–Br！', '分子内反应远远快于分子间反应，5 元环与 6 元环最容易闭合。'];
+            return ['产物：四氢呋喃 (THF 五元环醚)', 'Br⁻ 被踢出，干净利落关成稳定的五元环醚！', '数碳检查：O + C1 + C2 + C3 + C4 = 5 元环，一个碳都没少！'];
+          }
+          if (v === 'tscl') {
+            if (t < 0.5) return ['醇氧进攻 TsCl 的硫原子', '注意看手性碳（中心球）与氧之间的键：纹丝不动！', '整个反应发生在氧原子外侧，手性碳的四根键一根都没断。'];
+            return ['产物：R–OTs (100% 构型保持)', '糟糕的 −OH 变成了极佳离去基 −OTs，且手性碳立体构型 100% 保持原样！', '下一步若再加 Box 1 纯亲核试剂（如 CN⁻），就会发生 1 次翻转（总效果：净翻转）。'];
+          }
+          if (t < 0.45) return ['Step 1：醇氧进攻 PBr₃ 活化', '−OH 变成极好离去基 −OPBr₂，同时释放出游离 Br⁻', '此时手性碳构型尚未改变，Br⁻ 绕到正后方准备进攻。'];
+          return ['Step 2：Br⁻ 背面 S<sub>N</sub>2 进攻 (100% 翻转!)', 'Br⁻ 从 180° 背面撞入，伞骨翻转，踢出 HOPBr₂！', '若下一步再加 NaCN 做第二次 S<sub>N</sub>2，翻转 + 翻转 = 净构型保持！'];
+        },
+        quiz: {
+          q: '想把 (S)-2-丁醇 转化为构型保持的 (S)-2-丁硫醇 (-SH 仍在同一侧楔形/虚线方向)，最佳两步路线是？',
+          opts: [
+            { text: 'A. ① TsCl, pyridine → ② NaSH, DMSO', ok: false },
+            { text: 'B. ① PBr₃ → ② NaSH, DMSO (两次 S<sub>N</sub>2 翻转 = 净保持)', ok: true },
+            { text: 'C. ① NaH → ② H₂S', ok: false }
+          ],
+          fb: '✅ 正确！路线 A 中 TsCl 保持 + NaSH 翻转 = 净翻转得 (R)；路线 B 中 PBr₃ 翻转第 1 次得 (R)-2-溴丁烷，NaSH 再翻转第 2 次回到 (S)-2-丁硫醇（双重翻转净保持）！'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 2. THREE.JS 3D ENGINE SETUP
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020617);
+
+    const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 1000);
+    camera.position.set(0, 3.6, 8.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxDistance = 22;
+    controls.minDistance = 3.5;
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 0.85);
+    dir1.position.set(6, 10, 8);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.45);
+    dir2.position.set(-6, -4, -6);
+    scene.add(dir2);
+
+    // Subtle Grid Floor
+    const grid = new THREE.GridHelper(12, 24, 0x1e293b, 0x0f172a);
+    grid.position.y = -2.45;
+    scene.add(grid);
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    // Materials
+    const MAT = {
+      cCenter: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.28, metalness: 0.15 }),
+      cAlkyl1: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35 }),
+      cAlkyl2: new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35 }),
+      cBulky:  new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.32 }),
+      hWhite:  new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 }),
+      hBeta:   new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.25, emissive: 0xd97706, emissiveIntensity: 0.35 }),
+      lgRed:   new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25, metalness: 0.15 }),
+      nuBlue:  new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.22, emissive: 0x0284c7, emissiveIntensity: 0.28 }),
+      oxyRed:  new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.25 }),
+      newGreen:new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.25, emissive: 0x059669, emissiveIntensity: 0.3 }),
+      bond:    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.45 }),
+      bondPart:new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.7 }),
+      bondAxis:new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.55 }),
+      lobePos: new THREE.MeshPhysicalMaterial({ color: 0xf87171, transparent: true, opacity: 0.58, roughness: 0.15 }),
+      lobeNeg: new THREE.MeshPhysicalMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.58, roughness: 0.15 }),
+      lobeSig: new THREE.MeshPhysicalMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.38, roughness: 0.15 }),
+      lobeLP:  new THREE.MeshPhysicalMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.65, roughness: 0.2 }),
+      solvShell: new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.18, roughness: 0.1, wireframe: false }),
+      solvWire:  new THREE.MeshBasicMaterial({ color: 0x7dd3fc, wireframe: true, transparent: true, opacity: 0.35 })
+    };
+
+    // Geometry Helpers
+    function sphere(r, mat, pos) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 28), mat);
+      if (pos) m.position.copy(pos);
+      return m;
+    }
+
+    function cylinderBetween(p1, p2, r, mat) {
+      const d = p1.distanceTo(p2);
+      if (d < 0.001) return new THREE.Group();
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 16), mat);
+      m.position.copy(p1).add(p2).multiplyScalar(0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+      return m;
+    }
+
+    function dashedBetween(p1, p2, segs, r, mat) {
+      const g = new THREE.Group();
+      for (let i = 0; i < segs; i++) {
+        if (i % 2 === 1) continue;
+        const a = p1.clone().lerp(p2, i / segs);
+        const b = p1.clone().lerp(p2, (i + 0.7) / segs);
+        g.add(cylinderBetween(a, b, r, mat));
+      }
+      return g;
+    }
+
+    function pOrbital(pos, dirVec, scale, opScale = 1) {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      const geom = new THREE.ConeGeometry(0.36 * scale, 0.92 * scale, 24);
+      const mPos = MAT.lobePos.clone();
+      mPos.opacity = 0.58 * opScale;
+      const mNeg = MAT.lobeNeg.clone();
+      mNeg.opacity = 0.58 * opScale;
+
+      const top = new THREE.Mesh(geom, mPos);
+      top.position.y = 0.5 * scale;
+      top.rotation.x = Math.PI; // point cone tip toward nucleus
+      g.add(top);
+
+      const cap1 = new THREE.Mesh(new THREE.SphereGeometry(0.35 * scale, 20, 20), mPos);
+      cap1.position.y = 0.94 * scale;
+      g.add(cap1);
+
+      const bot = new THREE.Mesh(geom, mNeg);
+      bot.position.y = -0.5 * scale;
+      g.add(bot);
+
+      const cap2 = new THREE.Mesh(new THREE.SphereGeometry(0.35 * scale, 20, 20), mNeg);
+      cap2.position.y = -0.94 * scale;
+      g.add(cap2);
+
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec.clone().normalize());
+      return g;
+    }
+
+    function singleLobe(pos, dirVec, scale, mat) {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.34 * scale, 0.85 * scale, 22), mat);
+      cone.position.y = 0.48 * scale;
+      cone.rotation.x = Math.PI;
+      g.add(cone);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.33 * scale, 18, 18), mat);
+      cap.position.y = 0.9 * scale;
+      g.add(cap);
+      g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirVec.clone().normalize());
+      return g;
+    }
+
+    // Floating 3D Canvas Sprite Label
+    function makeLabel(text, bgColor = 'rgba(15,23,42,0.88)', textColor = '#f8fafc', scale = 1.0) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = 'bold 30px "Microsoft YaHei", Inter, sans-serif';
+      const w = Math.max(110, ctx.measureText(text).width + 38);
+      canvas.width = w;
+      canvas.height = 56;
+      ctx.font = 'bold 30px "Microsoft YaHei", Inter, sans-serif';
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(4, 4, w - 8, 48, 14);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, w / 2, 29);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set((w / 100) * 0.62 * scale, 0.36 * scale, 1);
+      return sp;
+    }
+
+    function smoothstep(a, b, x) {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // =========================================================================
+    // 3. REAL-TIME 3D SCENE RENDERERS ( parameterized by progress t in [0, 1] )
+    // =========================================================================
+    let currentScene = 'sn2';
+    let currentVariant = 'dmso';
+    let rxnT = 0;          // 0.0 -> 1.0
+    let isPlaying = false;
+    let showOrbitals = true;
+    let autoRotate = false;
+    const visitedScenes = new Set(['sn2']);
+
+    function clearGroup(g) {
+      while (g.children.length > 0) {
+        const c = g.children[0];
+        g.remove(c);
+      }
+    }
+
+    function rebuild3D() {
+      clearGroup(rootGroup);
+      if (currentScene === 'sn2') renderSN2(rxnT, currentVariant);
+      else if (currentScene === 'sn1') renderSN1(rxnT, currentVariant);
+      else if (currentScene === 'e2') renderE2(rxnT, currentVariant);
+      else if (currentScene === 'chair') renderChair(rxnT, currentVariant);
+      else if (currentScene === 'e1') renderE1(rxnT, currentVariant);
+      else if (currentScene === 'traps') renderTraps(rxnT, currentVariant);
+    }
+
+    // --- SCENE 1: SN2 Backside Attack & Umbrella Walden Inversion ---
+    function renderSN2(t, variant) {
+      const cPos = new THREE.Vector3(0, 0, 0);
+      rootGroup.add(sphere(0.42, MAT.cCenter, cPos));
+
+      // Umbrella inversion angle: -0.58 rad (leftward) -> 0 (planar TS at t=0.5) -> +0.58 rad (rightward)
+      const tilt = (t - 0.5) * 2 * 0.56;
+      const rLen = 1.48;
+      const subSpecs = [
+        { ang: Math.PI / 2,      r: 0.34, mat: MAT.cAlkyl1, lbl: 'CH₃' },
+        { ang: Math.PI * 7 / 6,  r: 0.38, mat: MAT.cBulky,  lbl: 'Et' },
+        { ang: -Math.PI / 6,     r: 0.24, mat: MAT.hWhite,  lbl: 'H' }
+      ];
+      subSpecs.forEach(s => {
+        const x = Math.sin(tilt) * rLen;
+        const radial = Math.cos(tilt) * rLen;
+        const y = Math.sin(s.ang) * radial;
+        const z = Math.cos(s.ang) * radial;
+        const p = new THREE.Vector3(x, y, z);
+        rootGroup.add(cylinderBetween(cPos, p, 0.08, MAT.bond));
+        rootGroup.add(sphere(s.r, s.mat, p));
+        const lb = makeLabel(s.lbl);
+        lb.position.copy(p).add(new THREE.Vector3(0, s.r + 0.32, 0));
+        rootGroup.add(lb);
+      });
+
+      // Incoming Nu- from left (-X) & departing Br- to right (+X)
+      const nuX = -4.2 + smoothstep(0, 0.85, t) * 2.55; // -4.2 -> -1.65
+      const lgX =  1.7 + smoothstep(0.25, 1.0, t) * 2.65; // 1.7 -> 4.35
+      const nuPos = new THREE.Vector3(nuX, 0, 0);
+      const lgPos = new THREE.Vector3(lgX, 0, 0);
+
+      rootGroup.add(sphere(0.38, t > 0.75 ? MAT.newGreen : MAT.nuBlue, nuPos));
+      const nuLbl = makeLabel(t > 0.75 ? 'NC–' : 'Nu⁻ (CN⁻)', 'rgba(3,105,161,0.9)', '#e0f2fe');
+      nuLbl.position.copy(nuPos).add(new THREE.Vector3(0, 0.68, 0));
+      rootGroup.add(nuLbl);
+
+      rootGroup.add(sphere(0.44, MAT.lgRed, lgPos));
+      const lgLbl = makeLabel(t > 0.6 ? 'Br⁻ (已离去)' : 'LG (Br)', 'rgba(159,18,57,0.9)', '#ffe4e6');
+      lgLbl.position.copy(lgPos).add(new THREE.Vector3(0, 0.72, 0));
+      rootGroup.add(lgLbl);
+
+      // Bonds: solid vs partial dashed around TS
+      if (t < 0.32) {
+        rootGroup.add(cylinderBetween(cPos, lgPos, 0.09, MAT.bond));
+      } else if (t < 0.72) {
+        rootGroup.add(dashedBetween(nuPos, cPos, 9, 0.065, MAT.bondPart));
+        rootGroup.add(dashedBetween(cPos, lgPos, 9, 0.065, MAT.bondPart));
+        // TS planar halo ring
+        const ring = new THREE.Mesh(
+          new THREE.RingGeometry(1.55, 1.66, 36),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+        );
+        ring.rotation.y = Math.PI / 2;
+        rootGroup.add(ring);
+      } else {
+        rootGroup.add(cylinderBetween(nuPos, cPos, 0.095, MAT.newGreen));
+      }
+
+      // Solvation cage if variant === 'h2o'
+      if (variant === 'h2o' && t < 0.75) {
+        const cageFade = 1 - smoothstep(0.35, 0.75, t);
+        const shell = new THREE.Mesh(new THREE.SphereGeometry(0.92, 20, 20), MAT.solvShell);
+        shell.position.copy(nuPos);
+        shell.scale.setScalar(cageFade);
+        rootGroup.add(shell);
+        const wire = new THREE.Mesh(new THREE.IcosahedronGeometry(0.94, 1), MAT.solvWire);
+        wire.position.copy(nuPos);
+        rootGroup.add(wire);
+        // Little H2O molecules clinging to Nu-
+        for (let k = 0; k < 5; k++) {
+          const a = (k / 5) * Math.PI * 2;
+          const wp = nuPos.clone().add(new THREE.Vector3(Math.cos(a) * 0.4, Math.sin(a) * 0.88, Math.cos(a) * 0.82));
+          rootGroup.add(sphere(0.14, MAT.oxyRed, wp));
+        }
+      }
+
+      // Orbitals: backside sigma* lobe on C & lone pair lobe on Nu
+      if (showOrbitals && t < 0.75) {
+        const sigScale = 1.05 * (1 - smoothstep(0.45, 0.75, t));
+        rootGroup.add(singleLobe(cPos, new THREE.Vector3(-1, 0, 0), sigScale, MAT.lobeSig));
+        rootGroup.add(singleLobe(nuPos, new THREE.Vector3(1, 0, 0), 0.85 * sigScale, MAT.lobeLP));
+      }
+    }
+
+    // --- SCENE 2: SN1 Two-Step Ionization & Planar sp2 Carbocation Racemization ---
+    function renderSN1(t, variant) {
+      const cPos = new THREE.Vector3(0, 0, 0);
+      rootGroup.add(sphere(0.42, MAT.cCenter, cPos));
+
+      // Step 1 (0 -> 0.48): C-Br stretches along +Y, alkyls flatten from downward pyramid into X-Z horizontal plane!
+      const ionize = smoothstep(0.05, 0.45, t);
+      const capture = smoothstep(0.60, 0.98, t);
+
+      // Pyramid angle in Y: starts at -0.38 (pointing down away from top Br), flattens to 0 at intermediate,
+      // then bends slightly if single-face variant selected
+      let yTilt = -0.38 * (1 - ionize);
+      if (t > 0.6) {
+        if (variant === 'front') yTilt = -0.35 * capture;
+        else if (variant === 'back') yTilt = +0.35 * capture;
+      }
+
+      const rSpecs = [
+        { ang: 0,               r: 0.36, mat: MAT.cAlkyl1, lbl: 'CH₃' },
+        { ang: Math.PI * 2 / 3, r: 0.39, mat: MAT.cAlkyl2, lbl: 'Et' },
+        { ang: Math.PI * 4 / 3, r: 0.42, mat: MAT.cBulky,  lbl: 'Pr' }
+      ];
+      rSpecs.forEach(s => {
+        const horiz = Math.cos(yTilt) * 1.52;
+        const p = new THREE.Vector3(Math.cos(s.ang) * horiz, Math.sin(yTilt) * 1.52, Math.sin(s.ang) * horiz);
+        rootGroup.add(cylinderBetween(cPos, p, 0.085, MAT.bond));
+        rootGroup.add(sphere(s.r, s.mat, p));
+        const lb = makeLabel(s.lbl);
+        lb.position.copy(p).multiplyScalar(1.32);
+        rootGroup.add(lb);
+      });
+
+      // Departing Br along +Y (or shifted +X/+Y so top/bottom faces are totally clear!)
+      const brPos = new THREE.Vector3(1.2 * ionize * 2.4, 1.65 + ionize * 1.8, 0.8 * ionize);
+      if (t < 0.72) {
+        rootGroup.add(sphere(0.43, MAT.lgRed, brPos));
+        const brLbl = makeLabel(ionize > 0.7 ? 'Br⁻ (已离去)' : 'Br');
+        brLbl.position.copy(brPos).add(new THREE.Vector3(0.7, 0.3, 0));
+        rootGroup.add(brLbl);
+        if (ionize < 0.25) rootGroup.add(cylinderBetween(cPos, brPos, 0.09, MAT.bond));
+        else if (ionize < 0.85) rootGroup.add(dashedBetween(cPos, brPos, 8, 0.06, MAT.bondPart));
+      }
+
+      // Planar sp2 horizontal plane disk + vertical empty p-orbital at intermediate
+      if (ionize > 0.55 && capture < 0.85) {
+        const disk = new THREE.Mesh(
+          new THREE.CircleGeometry(1.85, 36),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.14 * (1 - capture * 0.6), side: THREE.DoubleSide })
+        );
+        disk.rotation.x = Math.PI / 2;
+        rootGroup.add(disk);
+
+        if (showOrbitals) {
+          rootGroup.add(pOrbital(cPos, new THREE.Vector3(0, 1, 0), 1.22, 1 - capture * 0.5));
+        }
+        const cPlusLbl = makeLabel('平面 sp² C⁺', 'rgba(180,83,9,0.92)', '#fef3c7');
+        cPlusLbl.position.set(-1.55, 0.45, 0);
+        rootGroup.add(cPlusLbl);
+      }
+
+      // Top & Bottom CH3OH Nucleophiles
+      const topY = 3.5 - capture * 1.85;
+      const botY = -3.5 + capture * 1.85;
+
+      if (variant === 'both' || variant === 'front') {
+        const pTop = new THREE.Vector3(0, topY, 0);
+        rootGroup.add(sphere(0.35, capture > 0.75 ? MAT.newGreen : MAT.nuBlue, pTop));
+        const l1 = makeLabel(variant === 'both' ? 'MeOH 上方进攻 (50%)' : 'MeOH 正面进攻', 'rgba(3,105,161,0.9)', '#e0f2fe');
+        l1.position.copy(pTop).add(new THREE.Vector3(0, 0.58, 0));
+        rootGroup.add(l1);
+        if (t > 0.52) {
+          if (capture < 0.8) rootGroup.add(dashedBetween(cPos, pTop, 7, 0.06, MAT.bondAxis));
+          else rootGroup.add(cylinderBetween(cPos, pTop, 0.085, MAT.newGreen));
+        }
+      }
+
+      if (variant === 'both' || variant === 'back') {
+        const pBot = new THREE.Vector3(0, botY, 0);
+        rootGroup.add(sphere(0.35, capture > 0.75 ? MAT.newGreen : MAT.nuBlue, pBot));
+        const l2 = makeLabel(variant === 'both' ? 'MeOH 下方进攻 (50%)' : 'MeOH 背面进攻', 'rgba(3,105,161,0.9)', '#e0f2fe');
+        l2.position.copy(pBot).add(new THREE.Vector3(0, -0.58, 0));
+        rootGroup.add(l2);
+        if (t > 0.52) {
+          if (capture < 0.8) rootGroup.add(dashedBetween(cPos, pBot, 7, 0.06, MAT.bondAxis));
+          else rootGroup.add(cylinderBetween(cPos, pBot, 0.085, MAT.newGreen));
+        }
+      }
+    }
+
+    // --- SCENE 3: E2 Anti-Periplanar 180° Elimination ---
+    function renderE2(t, variant) {
+      const effT = variant === 'gauche' ? Math.min(t, 0.12) : t;
+      const prog = smoothstep(0.1, 0.9, effT);
+
+      const cBeta  = new THREE.Vector3(-0.88 + prog * 0.1, 0, 0);
+      const cAlpha = new THREE.Vector3( 0.88 - prog * 0.1, 0, 0);
+
+      rootGroup.add(sphere(0.38, MAT.cCenter, cBeta));
+      rootGroup.add(sphere(0.38, MAT.cCenter, cAlpha));
+
+      // C-C sigma bond (+ second green pi bond forming!)
+      if (prog < 0.55) {
+        rootGroup.add(cylinderBetween(cBeta, cAlpha, 0.09, MAT.bond));
+      } else {
+        rootGroup.add(cylinderBetween(cBeta.clone().add(new THREE.Vector3(0, 0.11, 0)), cAlpha.clone().add(new THREE.Vector3(0, 0.11, 0)), 0.075, MAT.bond));
+        rootGroup.add(cylinderBetween(cBeta.clone().add(new THREE.Vector3(0, -0.11, 0)), cAlpha.clone().add(new THREE.Vector3(0, -0.11, 0)), 0.075, MAT.newGreen));
+      }
+
+      // Flanking substituents on C_beta and C_alpha flattening into X-Z plane
+      const subY = 0.35 * (1 - prog);
+      const b1 = cBeta.clone().add(new THREE.Vector3(-0.75, -subY,  1.1));
+      const b2 = cBeta.clone().add(new THREE.Vector3(-0.75, -subY, -1.1));
+      const a1 = cAlpha.clone().add(new THREE.Vector3(0.75,  subY,  1.1));
+      const a2 = cAlpha.clone().add(new THREE.Vector3(0.75,  subY, -1.1));
+      [ [cBeta, b1, MAT.cAlkyl1], [cBeta, b2, MAT.hWhite], [cAlpha, a1, MAT.cAlkyl2], [cAlpha, a2, MAT.hWhite] ].forEach(([c, p, m]) => {
+        rootGroup.add(cylinderBetween(c, p, 0.07, MAT.bond));
+        rootGroup.add(sphere(m === MAT.hWhite ? 0.22 : 0.32, m, p));
+      });
+
+      // Beta-H position: +Y (180° anti to -Y Br) OR rotated 120° (60° dihedral to -Y Br) if gauche!
+      const dihedral = variant === 'gauche' ? (Math.PI * 2 / 3) : 0; // 0 = straight +Y (180° from -Y Br)
+      const hDir = new THREE.Vector3(-0.18 * (1 - prog), Math.cos(dihedral), Math.sin(dihedral)).normalize();
+      const hDist = 1.32 + prog * 1.45;
+      const hPos = cBeta.clone().add(hDir.clone().multiplyScalar(hDist));
+
+      // Br position: straight -Y
+      const brPos = cAlpha.clone().add(new THREE.Vector3(0.22, -1.48 - prog * 1.85, 0));
+
+      rootGroup.add(sphere(0.27, MAT.hBeta, hPos));
+      const hLbl = makeLabel(variant === 'gauche' ? 'β-H (60° 歪斜 ❌)' : 'β-H (180° 朝上)', 'rgba(180,83,9,0.92)', '#fef3c7');
+      hLbl.position.copy(hPos).add(new THREE.Vector3(-0.95, 0.25, 0));
+      rootGroup.add(hLbl);
+
+      rootGroup.add(sphere(0.43, MAT.lgRed, brPos));
+      const brLbl = makeLabel('LG (Br 朝下)', 'rgba(159,18,57,0.9)', '#ffe4e6');
+      brLbl.position.copy(brPos).add(new THREE.Vector3(0.95, -0.2, 0));
+      rootGroup.add(brLbl);
+
+      // Base swooping in
+      const basePos = hPos.clone().add(new THREE.Vector3(-0.5, 1.55 - prog * 0.65, 0));
+      const isBulky = variant === 'bulky';
+      rootGroup.add(sphere(isBulky ? 0.52 : 0.36, isBulky ? MAT.cBulky : MAT.nuBlue, basePos));
+      if (isBulky) {
+        // 3 methyl bumps on t-BuO-
+        for (let k = 0; k < 3; k++) {
+          const a = (k / 3) * Math.PI * 2;
+          rootGroup.add(sphere(0.28, MAT.cBulky, basePos.clone().add(new THREE.Vector3(Math.cos(a)*0.48, 0.42, Math.sin(a)*0.48))));
+        }
+      }
+      const bLbl = makeLabel(isBulky ? '大胖碱 t-BuO⁻ (Hofmann)' : '强碱 EtO⁻ (Zaitsev)', 'rgba(3,105,161,0.9)', '#e0f2fe');
+      bLbl.position.copy(basePos).add(new THREE.Vector3(0, 0.75, 0));
+      rootGroup.add(bLbl);
+
+      // Bonds & anti-periplanar green plane indicator
+      if (prog < 0.25) {
+        rootGroup.add(cylinderBetween(cBeta, hPos, 0.075, MAT.bond));
+        rootGroup.add(cylinderBetween(cAlpha, brPos, 0.085, MAT.bond));
+      } else if (prog < 0.78) {
+        rootGroup.add(dashedBetween(basePos, hPos, 6, 0.06, MAT.bondPart));
+        rootGroup.add(dashedBetween(cBeta, hPos, 6, 0.06, MAT.bondPart));
+        rootGroup.add(dashedBetween(cAlpha, brPos, 7, 0.06, MAT.bondPart));
+      } else {
+        rootGroup.add(cylinderBetween(basePos, hPos, 0.08, MAT.newGreen));
+      }
+
+      // Translucent anti-periplanar X-Y plane sheet when aligned
+      if (variant !== 'gauche' && prog < 0.65) {
+        const plane = new THREE.Mesh(
+          new THREE.PlaneGeometry(3.3, 3.1),
+          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+        );
+        rootGroup.add(plane);
+      }
+
+      // Parallel nascent pi p-orbitals appearing
+      if (showOrbitals && variant !== 'gauche' && prog > 0.28) {
+        const op = smoothstep(0.28, 0.85, prog);
+        rootGroup.add(pOrbital(cBeta, new THREE.Vector3(0, 1, 0), 1.05, op));
+        rootGroup.add(pOrbital(cAlpha, new THREE.Vector3(0, 1, 0), 1.05, op));
+      }
+    }
+
+    // --- SCENE 4: Cyclohexane Chair Trans-Diaxial E2 ---
+    function renderChair(t, variant) {
+      const isCis = variant === 'cis';
+      const effT = isCis ? t : 0;
+      const prog = smoothstep(0.1, 0.9, effT);
+
+      // Authentic 3D chair cyclohexane coordinates (C1..C6, alternating y = +0.26 / -0.26)
+      const R = 1.52;
+      const chair = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const y = (i % 2 === 0) ? 0.28 : -0.28; // C0(C1)=+y(up), C1(C2)=-y(down), C3(C4)=-y(down)
+        chair.push(new THREE.Vector3(Math.cos(a) * R, y, Math.sin(a) * R));
+      }
+      // Flatten C0-C1 slightly as double bond forms
+      if (prog > 0.4) {
+        chair[0].y = 0.28 * (1 - prog * 0.45);
+        chair[1].y = -0.28 * (1 - prog * 0.45);
+      }
+
+      for (let i = 0; i < 6; i++) {
+        rootGroup.add(sphere(0.33, (i === 0 || i === 1) ? MAT.cCenter : MAT.cAlkyl1, chair[i]));
+        const next = chair[(i + 1) % 6];
+        rootGroup.add(cylinderBetween(chair[i], next, 0.08, MAT.bond));
+        if (i === 0 && prog > 0.55) {
+          // Double bond C1=C2
+          const up = new THREE.Vector3(0, 0.16, 0);
+          rootGroup.add(cylinderBetween(chair[0].clone().add(up), chair[1].clone().add(up), 0.068, MAT.newGreen));
+        }
+      }
+
+      // C4 (index 3, y = -0.28): Bulky t-Bu locked EQUATORIAL (pointing outward)
+      const c4 = chair[3];
+      const eq4Dir = new THREE.Vector3(c4.x, 0.18, c4.z).normalize();
+      const tBuCenter = c4.clone().add(eq4Dir.clone().multiplyScalar(1.42));
+      rootGroup.add(cylinderBetween(c4, tBuCenter, 0.085, MAT.bond));
+      rootGroup.add(sphere(0.42, MAT.cBulky, tBuCenter));
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2;
+        const mp = tBuCenter.clone().add(new THREE.Vector3(Math.cos(a)*0.45 - 0.35, Math.sin(a)*0.55, Math.sin(a)*0.45));
+        rootGroup.add(sphere(0.28, MAT.cBulky, mp));
+      }
+      const tbuLbl = makeLabel('t-Bu 平伏锁死椅子', 'rgba(107,33,168,0.9)', '#f3e8ff');
+      tbuLbl.position.copy(tBuCenter).add(new THREE.Vector3(-0.4, 0.85, 0));
+      rootGroup.add(tbuLbl);
+
+      // C1 (index 0, y = +0.28 -> Axial is STRAIGHT UP +Y; Equatorial is outward & slightly down)
+      const c1 = chair[0];
+      let brPos;
+      if (isCis) {
+        brPos = c1.clone().add(new THREE.Vector3(0.2 * prog, 1.38 + prog * 1.7, 0));
+      } else {
+        const eq1Dir = new THREE.Vector3(c1.x, -0.32, c1.z).normalize();
+        brPos = c1.clone().add(eq1Dir.multiplyScalar(1.42));
+      }
+      rootGroup.add(sphere(0.42, MAT.lgRed, brPos));
+      const brLbl = makeLabel(isCis ? 'Br 直立 (Axial ↑)' : 'Br 平伏 (Equatorial ❌)', 'rgba(159,18,57,0.9)', '#ffe4e6');
+      brLbl.position.copy(brPos).add(new THREE.Vector3(0.85, 0.35, 0));
+      rootGroup.add(brLbl);
+
+      // C2 (index 1, y = -0.28 -> Axial β-H is STRAIGHT DOWN -Y!)
+      const c2 = chair[1];
+      const hAxPos = c2.clone().add(new THREE.Vector3(0, -1.25 - prog * 1.3, 0));
+      rootGroup.add(sphere(0.26, MAT.hBeta, hAxPos));
+      const hLbl = makeLabel('β-H 直立 (Axial ↓)', 'rgba(180,83,9,0.92)', '#fef3c7');
+      hLbl.position.copy(hAxPos).add(new THREE.Vector3(0.95, -0.2, 0));
+      rootGroup.add(hLbl);
+
+      if (prog < 0.28) {
+        rootGroup.add(cylinderBetween(c1, brPos, 0.085, MAT.bond));
+        rootGroup.add(cylinderBetween(c2, hAxPos, 0.075, MAT.bond));
+      } else if (prog < 0.78) {
+        rootGroup.add(dashedBetween(c1, brPos, 7, 0.06, MAT.bondPart));
+        rootGroup.add(dashedBetween(c2, hAxPos, 7, 0.06, MAT.bondPart));
+      }
+
+      // Highlight 180° trans-diaxial green alignment bar + Base when cis
+      if (isCis) {
+        if (prog < 0.7) {
+          rootGroup.add(dashedBetween(brPos, hAxPos, 11, 0.045, MAT.bondAxis));
+        }
+        const basePos = hAxPos.clone().add(new THREE.Vector3(0.4, -1.35 + prog * 0.55, 0.3));
+        rootGroup.add(sphere(0.34, MAT.nuBlue, basePos));
+        const bLbl = makeLabel('EtO⁻');
+        bLbl.position.copy(basePos).add(new THREE.Vector3(0, -0.52, 0));
+        rootGroup.add(bLbl);
+        if (prog > 0.75) rootGroup.add(cylinderBetween(basePos, hAxPos, 0.075, MAT.newGreen));
+        if (showOrbitals && prog > 0.35) {
+          rootGroup.add(pOrbital(c1, new THREE.Vector3(0, 1, 0), 0.95, prog));
+          rootGroup.add(pOrbital(c2, new THREE.Vector3(0, 1, 0), 0.95, prog));
+        }
+      }
+    }
+
+    // --- SCENE 5: SN1 vs E1 Heat Switch & Allylic Resonance ---
+    function renderE1(t, variant) {
+      if (variant === 'allyl') {
+        // 3-carbon allylic system C1 - C2 - C3 + methyl C4
+        const ion = smoothstep(0.05, 0.42, t);
+        const cap = smoothstep(0.55, 0.98, t);
+        const c1 = new THREE.Vector3(-1.55, 0, 0.35);
+        const c2 = new THREE.Vector3(0, 0, -0.25);
+        const c3 = new THREE.Vector3(1.55, 0, 0.35);
+        const c4 = new THREE.Vector3(2.95, 0, -0.25);
+        [c1, c2, c3].forEach(c => rootGroup.add(sphere(0.37, MAT.cCenter, c)));
+        rootGroup.add(sphere(0.34, MAT.cAlkyl1, c4));
+        rootGroup.add(cylinderBetween(c1, c2, 0.085, MAT.bond));
+        rootGroup.add(cylinderBetween(c2, c3, 0.085, MAT.bond));
+        rootGroup.add(cylinderBetween(c3, c4, 0.08, MAT.bond));
+
+        // Delocalized partial double bond across C1-C2-C3
+        const off = new THREE.Vector3(0, 0, 0.18);
+        rootGroup.add(dashedBetween(c1.clone().add(off), c2.clone().add(off), 7, 0.055, MAT.bondAxis));
+        if (ion > 0.3) rootGroup.add(dashedBetween(c2.clone().add(off), c3.clone().add(off), 7, 0.055, MAT.bondAxis));
+
+        // Departing Cl from C3
+        if (t < 0.65) {
+          const clPos = c3.clone().add(new THREE.Vector3(0.4, -1.45 - ion * 1.6, 0));
+          rootGroup.add(sphere(0.4, MAT.lgRed, clPos));
+          if (ion < 0.3) rootGroup.add(cylinderBetween(c3, clPos, 0.08, MAT.bond));
+          else rootGroup.add(dashedBetween(c3, clPos, 6, 0.055, MAT.bondPart));
+        }
+
+        // 3 Parallel Vertical p-Orbitals across C1, C2, C3!
+        if (showOrbitals && ion > 0.25) {
+          [c1, c2, c3].forEach(c => rootGroup.add(pOrbital(c, new THREE.Vector3(0, 1, 0), 1.02, Math.min(1, ion * 1.2))));
+        }
+
+        const l1 = makeLabel('C1 (δ⁺ → 1,4-产物)', 'rgba(180,83,9,0.9)', '#fef3c7');
+        l1.position.copy(c1).add(new THREE.Vector3(-0.3, -0.75, 0));
+        rootGroup.add(l1);
+        const l3 = makeLabel('C3 (δ⁺ → 1,2-产物)', 'rgba(180,83,9,0.9)', '#fef3c7');
+        l3.position.copy(c3).add(new THREE.Vector3(0.3, -0.75, 0));
+        rootGroup.add(l3);
+
+        // Two MeOH nucleophiles attacking C1 and C3 simultaneously!
+        const m1 = c1.clone().add(new THREE.Vector3(0, 3.1 - cap * 1.55, 0));
+        const m3 = c3.clone().add(new THREE.Vector3(0, 3.1 - cap * 1.55, 0));
+        [ [c1, m1, 'MeOH → 1,4-醚'], [c3, m3, 'MeOH → 1,2-醚'] ].forEach(([c, mp, txt]) => {
+          rootGroup.add(sphere(0.33, cap > 0.78 ? MAT.newGreen : MAT.nuBlue, mp));
+          const lb = makeLabel(txt, 'rgba(3,105,161,0.9)', '#e0f2fe');
+          lb.position.copy(mp).add(new THREE.Vector3(0, 0.55, 0));
+          rootGroup.add(lb);
+          if (t > 0.5) {
+            if (cap < 0.8) rootGroup.add(dashedBetween(c, mp, 6, 0.055, MAT.bondAxis));
+            else rootGroup.add(cylinderBetween(c, mp, 0.08, MAT.newGreen));
+          }
+        });
+        return;
+      }
+
+      // Shared C+ branching into SN1 (cool) vs E1 (heat)
+      const ion = smoothstep(0.05, 0.42, t);
+      const step2 = smoothstep(0.52, 0.96, t);
+      const isHeat = variant === 'heat';
+
+      const cAlpha = new THREE.Vector3(0.65, 0, 0);
+      const cBeta  = new THREE.Vector3(-0.95, 0, 0);
+      rootGroup.add(sphere(0.4, MAT.cCenter, cAlpha));
+      rootGroup.add(sphere(0.36, MAT.cCenter, cBeta));
+      rootGroup.add(cylinderBetween(cBeta, cAlpha, 0.085, MAT.bond));
+      if (isHeat && step2 > 0.6) {
+        const up = new THREE.Vector3(0, 0.14, 0);
+        rootGroup.add(cylinderBetween(cBeta.clone().add(up), cAlpha.clone().add(up), 0.075, MAT.newGreen));
+      }
+
+      // Alkyls
+      [ new THREE.Vector3(1.45, 0, 1.15), new THREE.Vector3(1.45, 0, -1.15) ].forEach(p => {
+        rootGroup.add(cylinderBetween(cAlpha, p, 0.075, MAT.bond));
+        rootGroup.add(sphere(0.32, MAT.cAlkyl1, p));
+      });
+      [ new THREE.Vector3(-1.7, 0, 1.05), new THREE.Vector3(-1.7, 0, -1.05) ].forEach(p => {
+        rootGroup.add(cylinderBetween(cBeta, p, 0.075, MAT.bond));
+        rootGroup.add(sphere(0.28, MAT.cAlkyl2, p));
+      });
+
+      // Departing H2O / LG downward
+      if (t < 0.6) {
+        const lgP = cAlpha.clone().add(new THREE.Vector3(0.3, -1.4 - ion * 1.6, 0));
+        rootGroup.add(sphere(0.38, MAT.lgRed, lgP));
+        if (ion < 0.3) rootGroup.add(cylinderBetween(cAlpha, lgP, 0.08, MAT.bond));
+        else rootGroup.add(dashedBetween(cAlpha, lgP, 6, 0.055, MAT.bondPart));
+      }
+
+      if (showOrbitals && ion > 0.35 && (!isHeat || step2 < 0.7)) {
+        rootGroup.add(pOrbital(cAlpha, new THREE.Vector3(0, 1, 0), 1.1, 1));
+      }
+
+      // Beta-H on C_beta
+      const hPos = cBeta.clone().add(new THREE.Vector3(0, 1.28 + (isHeat ? step2 * 1.2 : 0), 0));
+      rootGroup.add(sphere(0.25, MAT.hBeta, hPos));
+      if (!isHeat || step2 < 0.35) rootGroup.add(cylinderBetween(cBeta, hPos, 0.07, MAT.bond));
+      else if (step2 < 0.8) rootGroup.add(dashedBetween(cBeta, hPos, 6, 0.055, MAT.bondPart));
+
+      // Solvent molecule H2O/ROH: attacks C_alpha if cool (SN1), or plucks beta-H if heat (E1)!
+      const target = isHeat ? hPos.clone().add(new THREE.Vector3(0, 0.65, 0)) : cAlpha.clone().add(new THREE.Vector3(0, 1.5, 0));
+      const start  = new THREE.Vector3(-0.1, 3.3, 0);
+      const solvPos = start.clone().lerp(target, step2);
+      rootGroup.add(sphere(0.34, step2 > 0.78 ? MAT.newGreen : MAT.nuBlue, solvPos));
+      const sLbl = makeLabel(isHeat ? '🔥 H₂O 拔 β-H → E1 烯烃' : '❄️ ROH 扑 C⁺ → SN1 醚', 'rgba(3,105,161,0.9)', '#e0f2fe');
+      sLbl.position.copy(solvPos).add(new THREE.Vector3(0, 0.58, 0));
+      rootGroup.add(sLbl);
+      if (step2 > 0.78) {
+        rootGroup.add(cylinderBetween(solvPos, isHeat ? hPos : cAlpha, 0.08, MAT.newGreen));
+      }
+    }
+
+    // --- SCENE 6: Acid-Base First Intramolecular THF Cyclization & Alcohol Activation ---
+    function renderTraps(t, variant) {
+      if (variant === 'thf') {
+        // Step 1 (0 -> 0.35): NaH plucks H from HO-C1-C2-C3-C4-Br
+        // Step 2 (0.35 -> 1.0): Chain curls into regular pentagon (THF) and O- kicks out Br- from backside!
+        const ab = smoothstep(0.05, 0.35, t);
+        const curl = smoothstep(0.35, 0.92, t);
+
+        // Interpolate 5 ring vertices (O, C1, C2, C3, C4) from open zig-zag chain to closed 5-membered ring!
+        const openPts = [
+          new THREE.Vector3(-2.6,  0.4, 0),   // O
+          new THREE.Vector3(-1.3, -0.3, 0),   // C1
+          new THREE.Vector3( 0.0,  0.4, 0),   // C2
+          new THREE.Vector3( 1.3, -0.3, 0),   // C3
+          new THREE.Vector3( 2.6,  0.4, 0)    // C4
+        ];
+        const ringR = 1.38;
+        const closedPts = [0, 1, 2, 3, 4].map(i => {
+          const a = Math.PI / 2 + (i / 5) * Math.PI * 2; // O at top
+          return new THREE.Vector3(Math.cos(a) * ringR, Math.sin(a) * ringR, 0);
+        });
+
+        const pts = openPts.map((p, i) => p.clone().lerp(closedPts[i], curl));
+        // Draw O + C1..C4
+        rootGroup.add(sphere(0.38, ab > 0.5 ? MAT.nuBlue : MAT.oxyRed, pts[0]));
+        const oLbl = makeLabel(curl > 0.8 ? 'THF 氧' : (ab > 0.5 ? '–O⁻ (强亲核!)' : '–OH'));
+        oLbl.position.copy(pts[0]).add(new THREE.Vector3(-0.1, 0.68, 0));
+        rootGroup.add(oLbl);
+
+        for (let i = 1; i < 5; i++) {
+          rootGroup.add(sphere(0.33, MAT.cCenter, pts[i]));
+          rootGroup.add(cylinderBetween(pts[i - 1], pts[i], 0.085, MAT.bond));
+        }
+
+        // Acidic proton + NaH (H-)
+        if (t < 0.55) {
+          const hAcid = pts[0].clone().add(new THREE.Vector3(-0.6 - ab * 1.1, 0.7 + ab * 0.9, 0));
+          const hBase = pts[0].clone().add(new THREE.Vector3(-1.9 + ab * 0.2, 1.9 - ab * 0.2, 0));
+          rootGroup.add(sphere(0.24, MAT.hBeta, hAcid));
+          rootGroup.add(sphere(0.28, MAT.nuBlue, hBase));
+          const nahLbl = makeLabel(ab > 0.7 ? 'H₂↑ 放出' : 'NaH (纯碱拔 H!)');
+          nahLbl.position.copy(hBase).add(new THREE.Vector3(0, 0.52, 0));
+          rootGroup.add(nahLbl);
+          if (ab < 0.4) rootGroup.add(cylinderBetween(pts[0], hAcid, 0.065, MAT.bond));
+          else rootGroup.add(cylinderBetween(hBase, hAcid, 0.07, MAT.newGreen));
+        }
+
+        // Closing O -> C4 bond & departing Br-
+        const c4 = pts[4];
+        const backDir = c4.clone().sub(pts[0]).normalize();
+        const brPos = c4.clone().add(backDir.multiplyScalar(1.38 + smoothstep(0.55, 1.0, t) * 1.8));
+        rootGroup.add(sphere(0.42, MAT.lgRed, brPos));
+        const brLbl = makeLabel(curl > 0.8 ? 'Br⁻ (被踢走)' : 'C4–Br');
+        brLbl.position.copy(brPos).add(new THREE.Vector3(0.75, 0.25, 0));
+        rootGroup.add(brLbl);
+
+        if (curl < 0.55) {
+          rootGroup.add(cylinderBetween(c4, brPos, 0.085, MAT.bond));
+          if (curl > 0.2) rootGroup.add(dashedBetween(pts[0], c4, 7, 0.055, MAT.bondAxis));
+        } else if (curl < 0.85) {
+          rootGroup.add(dashedBetween(pts[0], c4, 7, 0.065, MAT.bondPart));
+          rootGroup.add(dashedBetween(c4, brPos, 7, 0.065, MAT.bondPart));
+        } else {
+          rootGroup.add(cylinderBetween(pts[0], c4, 0.09, MAT.newGreen));
+        }
+        return;
+      }
+
+      // Alcohol activation stereocontrol: TsCl (Retention) vs PBr3 (Inversion)
+      const cPos = new THREE.Vector3(0, 0, 0);
+      rootGroup.add(sphere(0.42, MAT.cCenter, cPos));
+
+      const isTs = variant === 'tscl';
+      const invProg = isTs ? 0 : smoothstep(0.4, 0.95, t);
+      const tilt = (-0.52) + invProg * 1.04; // stays -0.52 for TsCl (Retention!), flips to +0.52 for PBr3 (Inversion!)
+
+      const subs = [
+        { ang: Math.PI / 2,     r: 0.34, mat: MAT.cAlkyl1, lbl: 'CH₃' },
+        { ang: Math.PI * 7 / 6, r: 0.39, mat: MAT.cBulky,  lbl: 'Et' },
+        { ang: -Math.PI / 6,    r: 0.24, mat: MAT.hWhite,  lbl: 'H' }
+      ];
+      subs.forEach(s => {
+        const p = new THREE.Vector3(Math.sin(tilt) * 1.48, Math.sin(s.ang) * Math.cos(tilt) * 1.48, Math.cos(s.ang) * Math.cos(tilt) * 1.48);
+        rootGroup.add(cylinderBetween(cPos, p, 0.08, MAT.bond));
+        rootGroup.add(sphere(s.r, s.mat, p));
+        const lb = makeLabel(s.lbl);
+        lb.position.copy(p).add(new THREE.Vector3(0, s.r + 0.3, 0));
+        rootGroup.add(lb);
+      });
+
+      if (isTs) {
+        // C-O bond NEVER breaks! Ts attaches onto O on the right (+X)
+        const oPos = new THREE.Vector3(1.55, 0, 0);
+        rootGroup.add(cylinderBetween(cPos, oPos, 0.095, MAT.newGreen));
+        rootGroup.add(sphere(0.35, MAT.oxyRed, oPos));
+        const tsX = 3.9 - smoothstep(0.1, 0.75, t) * 1.05;
+        const tsPos = new THREE.Vector3(tsX, 0.35, 0);
+        rootGroup.add(sphere(0.48, MAT.cBulky, tsPos));
+        const tsLbl = makeLabel(t > 0.65 ? '–OTs (C–O 未断 · 构型保持!)' : 'TsCl (氧攻硫)', 'rgba(6,95,70,0.92)', '#d1fae5');
+        tsLbl.position.copy(tsPos).add(new THREE.Vector3(0, 0.78, 0));
+        rootGroup.add(tsLbl);
+        if (t > 0.55) rootGroup.add(cylinderBetween(oPos, tsPos, 0.085, MAT.newGreen));
+        else rootGroup.add(dashedBetween(oPos, tsPos, 6, 0.06, MAT.bondPart));
+      } else {
+        // PBr3: -OH on right becomes -OPBr2 and departs right, while Br- attacks from LEFT (-X) -> 100% Inversion!
+        const act = smoothstep(0.05, 0.4, t);
+        const oPos = new THREE.Vector3(1.55 + invProg * 2.3, 0, 0);
+        rootGroup.add(sphere(0.38, MAT.oxyRed, oPos));
+        const oLbl = makeLabel(act > 0.5 ? '–OPBr₂ (好离去基)' : '–OH + PBr₃');
+        oLbl.position.copy(oPos).add(new THREE.Vector3(0, 0.68, 0));
+        rootGroup.add(oLbl);
+
+        const brX = -4.0 + smoothstep(0.35, 0.92, t) * 2.35;
+        const brPos = new THREE.Vector3(brX, 0, 0);
+        rootGroup.add(sphere(0.42, invProg > 0.75 ? MAT.newGreen : MAT.lgRed, brPos));
+        const brLbl = makeLabel(invProg > 0.75 ? 'Br (100% 背面翻转!)' : 'Br⁻ 背面进攻', 'rgba(3,105,161,0.9)', '#e0f2fe');
+        brLbl.position.copy(brPos).add(new THREE.Vector3(0, 0.72, 0));
+        rootGroup.add(brLbl);
+
+        if (invProg < 0.3) rootGroup.add(cylinderBetween(cPos, oPos, 0.085, MAT.bond));
+        else if (invProg < 0.75) {
+          rootGroup.add(dashedBetween(brPos, cPos, 7, 0.06, MAT.bondPart));
+          rootGroup.add(dashedBetween(cPos, oPos, 7, 0.06, MAT.bondPart));
+        } else {
+          rootGroup.add(cylinderBetween(brPos, cPos, 0.095, MAT.newGreen));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. UI SYNCHRONIZATION (ENERGY CURVE DOT, TEXT CARDS, QUIZ & CONTROLS)
+    // =========================================================================
+    const sliderEl = document.getElementById('rxn-slider');
+    const pctEl    = document.getElementById('rxn-pct');
+    const mainPath = document.getElementById('energy-path-main');
+    const altPath  = document.getElementById('energy-path-alt');
+    const dotEl    = document.getElementById('energy-dot');
+    const glowEl   = document.getElementById('energy-dot-glow');
+
+    function updateProgressUI() {
+      const pct = Math.round(rxnT * 100);
+      sliderEl.value = pct;
+      pctEl.textContent = pct + '%';
+
+      // Move live marker dot along SVG energy curve
+      const len = mainPath.getTotalLength();
+      if (len > 0) {
+        const pt = mainPath.getPointAtLength(rxnT * len);
+        dotEl.setAttribute('cx', pt.x);
+        dotEl.setAttribute('cy', pt.y);
+        glowEl.setAttribute('cx', pt.x);
+        glowEl.setAttribute('cy', pt.y);
+      }
+
+      // Update floating 3D stage caption
+      const cfg = SCENES[currentScene];
+      const [pill, head, sub] = cfg.stageInfo(rxnT, currentVariant);
+      document.getElementById('stage-step-pill').textContent = pill;
+      document.getElementById('stage-headline').innerHTML = head;
+      document.getElementById('stage-subtext').innerHTML = sub;
+
+      rebuild3D();
+    }
+
+    function refreshVariantPanel() {
+      const cfg = SCENES[currentScene];
+      const bar = document.getElementById('variant-bar');
+      bar.innerHTML = '';
+      cfg.variants.forEach(v => {
+        const btn = document.createElement('button');
+        const active = v.id === currentVariant;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow transition-all'
+          : 'px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-all';
+        btn.innerHTML = v.label;
+        btn.addEventListener('click', () => {
+          currentVariant = v.id;
+          refreshVariantPanel();
+          refreshEnergyCurve();
+          updateProgressUI();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function refreshEnergyCurve() {
+      const cfg = SCENES[currentScene];
+      document.getElementById('energy-label').textContent = cfg.energyLabel(currentVariant);
+      mainPath.setAttribute('d', cfg.energyMain(currentVariant));
+      altPath.setAttribute('d', cfg.energyAlt(currentVariant));
+      document.getElementById('energy-annotations').innerHTML = cfg.annotations(currentVariant);
+    }
+
+    function refreshQuiz() {
+      const qz = SCENES[currentScene].quiz;
+      document.getElementById('quiz-q').innerHTML = qz.q;
+      const optsEl = document.getElementById('quiz-opts');
+      const fbEl   = document.getElementById('quiz-fb');
+      const stEl   = document.getElementById('quiz-status');
+      fbEl.className = 'hidden rounded-lg p-2.5 text-xs leading-relaxed';
+      stEl.textContent = '点击选项立即揭晓';
+      optsEl.innerHTML = '';
+
+      qz.opts.forEach(o => {
+        const b = document.createElement('button');
+        b.className = 'w-full text-left px-3 py-2 rounded-lg bg-slate-950/70 hover:bg-slate-800 border border-slate-800 text-slate-200 transition-all';
+        b.innerHTML = o.text;
+        b.addEventListener('click', () => {
+          Array.from(optsEl.children).forEach(c => {
+            c.className = 'w-full text-left px-3 py-2 rounded-lg bg-slate-950/40 border border-slate-800/60 text-slate-400';
+          });
+          if (o.ok) {
+            b.className = 'w-full text-left px-3 py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/50 text-emerald-200 font-semibold';
+            fbEl.className = 'rounded-lg p-2.5 text-xs leading-relaxed bg-emerald-950/60 border border-emerald-500/30 text-emerald-200';
+            fbEl.innerHTML = qz.fb;
+            stEl.innerHTML = '<span class="text-emerald-400 font-bold">✓ 已答对</span>';
+          } else {
+            b.className = 'w-full text-left px-3 py-2 rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-200 font-semibold';
+            fbEl.className = 'rounded-lg p-2.5 text-xs leading-relaxed bg-rose-950/60 border border-rose-500/30 text-rose-200';
+            fbEl.innerHTML = '❌ 再想想！提示：观察左侧 3D 进度动画与上方决速步/位阻规律，再选一次。';
+            stEl.innerHTML = '<span class="text-rose-400 font-bold">再试一次</span>';
+          }
+        });
+        optsEl.appendChild(b);
+      });
+    }
+
+    function switchScene(key) {
+      currentScene = key;
+      const cfg = SCENES[key];
+      currentVariant = cfg.variants[0].id;
+      rxnT = 0;
+      isPlaying = false;
+      updatePlayBtn();
+
+      visitedScenes.add(key);
+      document.getElementById('mastery-counter').textContent = `已探索 ${visitedScenes.size} / 6 模块`;
+
+      // Update Tab active styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.scene === key;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-300 hover:text-white hover:bg-slate-700/50';
+      });
+
+      // Populate Right Insight Card
+      const bm = document.getElementById('badge-mech');
+      bm.textContent = cfg.badgeMech;
+      bm.className = `px-3 py-1 rounded-full text-xs font-bold border ${cfg.badgeClass}`;
+      document.getElementById('badge-rate').textContent = cfg.badgeRate;
+      document.getElementById('card-title').innerHTML = cfg.title;
+      document.getElementById('card-story').innerHTML = cfg.story;
+      document.getElementById('b1-title').innerHTML = cfg.b1Title;
+      document.getElementById('b1-text').innerHTML  = cfg.b1Text;
+      document.getElementById('b2-title').innerHTML = cfg.b2Title;
+      document.getElementById('b2-text').innerHTML  = cfg.b2Text;
+      document.getElementById('b3-title').innerHTML = cfg.b3Title;
+      document.getElementById('b3-text').innerHTML  = cfg.b3Text;
+      document.getElementById('exam-takeaway').innerHTML = cfg.takeaway;
+
+      // Reset camera angle nicely for each scene
+      if (key === 'chair') camera.position.set(0, 4.2, 8.6);
+      else if (key === 'sn1') camera.position.set(2.4, 2.6, 8.4);
+      else camera.position.set(0, 3.2, 8.6);
+      controls.target.set(0, 0, 0);
+      controls.update();
+
+      refreshVariantPanel();
+      refreshEnergyCurve();
+      refreshQuiz();
+      updateProgressUI();
+    }
+
+    function updatePlayBtn() {
+      document.getElementById('play-icon').textContent = isPlaying ? '⏸' : '▶';
+      document.getElementById('play-label').textContent = isPlaying ? '暂停' : (rxnT >= 0.99 ? '重播反应' : '播放反应');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchScene(btn.dataset.scene));
+    });
+
+    sliderEl.addEventListener('input', (e) => {
+      isPlaying = false;
+      updatePlayBtn();
+      rxnT = parseInt(e.target.value, 10) / 100;
+      updateProgressUI();
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (rxnT >= 0.99) rxnT = 0;
+      isPlaying = !isPlaying;
+      updatePlayBtn();
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      isPlaying = false;
+      rxnT = 0;
+      updatePlayBtn();
+      updateProgressUI();
+    });
+
+    document.querySelectorAll('.ms-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        isPlaying = false;
+        rxnT = parseInt(b.dataset.t, 10) / 100;
+        updatePlayBtn();
+        updateProgressUI();
+      });
+    });
+
+    document.getElementById('btn-toggle-orbitals').addEventListener('click', () => {
+      showOrbitals = !showOrbitals;
+      const st = document.getElementById('orbital-status');
+      st.textContent = showOrbitals ? '开' : '关';
+      st.className = showOrbitals ? 'text-cyan-300' : 'text-slate-400';
+      rebuild3D();
+    });
+
+    document.getElementById('btn-autorotate').addEventListener('click', () => {
+      autoRotate = !autoRotate;
+      const st = document.getElementById('rotate-status');
+      st.textContent = autoRotate ? '开' : '关';
+      st.className = autoRotate ? 'text-emerald-400' : 'text-slate-400';
+    });
+
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      camera.position.set(0, 3.2, 8.6);
+      controls.target.set(0, 0, 0);
+      controls.update();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Boot initial scene
+    switchScene('sn2');
+
+    // Animation loop
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isPlaying) {
+        rxnT += dt * 0.24; // ~4.2 seconds full reaction sweep
+        if (rxnT >= 1.0) {
+          rxnT = 1.0;
+          isPlaying = false;
+          updatePlayBtn();
+        }
+        updateProgressUI();
+      }
+
+      if (autoRotate) {
+        rootGroup.rotation.y += dt * 0.45;
+      } else {
+        rootGroup.rotation.y = 0;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
