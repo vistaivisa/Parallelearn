@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELEC 221 | ParallelLearn Course Portal</title>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --pl-primary: #0d6efd;
+      --pl-bg: #f8f9fa;
+      --pl-card: #ffffff;
+      --pl-border: #dee2e6;
+      --pl-success: #198754;
+      --pl-danger: #dc3545;
+      --pl-purple: #6f42c1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--pl-bg);
+      color: #212529;
+      line-height: 1.5;
+    }
+    .pl-navbar {
+      background: var(--pl-dark);
+      color: #fff;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .pl-nav-left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .pl-brand { font-size: 1.2rem; font-weight: 600; color: #fff; text-decoration: none; }
+    .pl-nav-link {
+      color: rgba(255,255,255,0.82);
+      text-decoration: none;
+      font-size: 0.93rem;
+      padding: 0.22rem 0.5rem;
+      border-radius: 0.3rem;
+    }
+    .pl-nav-link:hover, .pl-nav-link.active { color: #fff; background: rgba(255,255,255,0.14); }
+    .pl-container { max-width: 1320px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .pl-banner {
+      background: #e7f1ff;
+      border: 1px solid #b6d4fe;
+      color: #084298;
+      padding: 1rem 1.2rem;
+      border-radius: 0.375rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .pl-banner-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .pl-btn-sm {
+      background: #fff;
+      color: #0d6efd;
+      border: 1px solid #b6d4fe;
+      border-radius: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .pl-btn-sm:hover { background: #0d6efd; color: #fff; }
+    .pl-progress-wrap {
+      width: 100%;
+      height: 0.55rem;
+      background: #cfe2ff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .pl-progress-fill { height: 100%; background: var(--pl-success); width: 0%; transition: width 0.3s ease; }
+
+    .ref-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.25rem;
+    }
+    .ref-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.8rem 1rem;
+      background: #fff;
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .ref-link:hover { border-color: var(--pl-primary); box-shadow: 0 3px 10px rgba(13,110,253,0.09); }
+    .ref-link-title { font-weight: 700; font-size: 0.92rem; color: #0d6efd; }
+    .ref-link-sub { font-size: 0.8rem; color: #6c757d; }
+
+    .pl-card {
+      background: var(--pl-card);
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .pl-card-header {
+      padding: 0.8rem 1.15rem;
+      background: #f1f3f5;
+      border-bottom: 1px solid var(--pl-border);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .collapsible-header { cursor: pointer; user-select: none; transition: background 0.15s; }
+    .collapsible-header:hover { background: #e9ecef; }
+    .stage-title-wrap { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .collapse-arrow { display: inline-block; width: 0.9rem; text-align: center; transition: transform 0.18s ease; color: #495057; }
+    .pl-card.is-collapsed .collapse-arrow { transform: rotate(-90deg); }
+    .pl-card.is-collapsed .pl-card-body { display: none; }
+    .pl-card.is-collapsed .pl-card-header { border-bottom: none; }
+    .pl-card-body { padding: 1.15rem; }
+
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.95rem; }
+    .portal-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      padding: 0.95rem 1rem;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .portal-card:hover {
+      border-color: var(--pl-primary);
+      box-shadow: 0 4px 12px rgba(13,110,253,0.1);
+      transform: translateY(-2px);
+    }
+    .portal-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .portal-card-title { font-weight: 700; font-size: 0.97rem; color: #0d6efd; }
+    .portal-type-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: #e9ecef;
+      color: #495057;
+      white-space: nowrap;
+    }
+    .portal-type-tag.tag-exam { background: #f8d7da; color: #842029; }
+    .portal-type-tag.tag-design { background: #ede9fe; color: #5b21b6; }
+    .portal-type-tag.tag-trainer { background: #fff3cd; color: #664d03; }
+    .portal-card-desc { font-size: 0.84rem; color: #6c757d; margin-bottom: 0.6rem; line-height: 1.45; }
+    .portal-card-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #495057;
+      background: #f8f9fa;
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .portal-card.is-locked-upcoming { background: #f8f9fa; border-style: dashed; cursor: not-allowed; opacity: 0.88; }
+    .portal-card.is-locked-upcoming:hover { border-color: var(--pl-border); box-shadow: none; transform: none; }
+    .portal-card.is-locked-upcoming .portal-card-title { color: #6c757d; }
+    .portal-sched-tag {
+      display: inline-block;
+      margin-left: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0a58ca;
+      background: #e7f1ff;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+    }
+    .portal-sched-tag.is-upcoming { color: #664d03; background: #fff3cd; }
+    @media (max-width: 768px) {
+      .portal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="pl-navbar">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+      <a class="pl-nav-link active" href="./courseportal.html">ELEC 221</a>
+      <a class="pl-nav-link" href="/dashboard.html">Dashboard</a>
+      <a class="pl-nav-link" href="./ELEC_221_Final_Formula_Sheet.pdf" target="_blank" rel="noopener">Formula Sheet</a>
+    </div>
+  </nav>
+
+  <main class="pl-container">
+    <div class="pl-banner">
+      <div style="flex:1;min-width:260px;">
+        <div><strong>ELEC 221 — Signals and Systems</strong> | Topic-Organized Practice Modules, System Design Workshop &amp; Timed Mock Final Exams</div>
+        <div style="font-size:0.84rem;margin-top:0.25rem;color:#0a58ca;" id="overall-progress-text">Overall progress: 0 / 15 modules started</div>
+        <div class="pl-progress-wrap"><div class="pl-progress-fill" id="overall-progress-bar"></div></div>
+      </div>
+      <div class="pl-banner-actions">
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(false)">Expand All</button>
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(true)">Collapse All</button>
+      </div>
+    </div>
+
+    <div class="ref-strip">
+      <a class="ref-link" href="./ELEC_221_Final_Formula_Sheet.pdf" target="_blank" rel="noopener">
+        <span class="ref-link-title">Final Formula Sheet (PDF)</span>
+        <span class="ref-link-sub">Official 9-page transform tables (CTFS, DTFS, CTFT, DTFT, Laplace)</span>
+      </a>
+      <a class="ref-link" href="./ELEC221_Textbook_Vol1.pdf" target="_blank" rel="noopener">
+        <span class="ref-link-title">Course Textbook Vol. I (PDF)</span>
+        <span class="ref-link-sub">Chapters 1-6: Signals, Convolution, CTFS, DTFS, CTFT, Bode &amp; ODEs</span>
+      </a>
+      <a class="ref-link" href="./ELEC221_Textbook_Vol2.pdf" target="_blank" rel="noopener">
+        <span class="ref-link-title">Course Textbook Vol. II (PDF)</span>
+        <span class="ref-link-sub">Chapters 7-11: DTFT, Sampling, AM/SSB/FDM, Laplace ROC, Feedback &amp; z</span>
+      </a>
+      <a class="ref-link" href="./TF_200_Master_Trainer.html">
+        <span class="ref-link-title">200-Question T/F/? Trainer</span>
+        <span class="ref-link-sub">High-volume conceptual trap drill covering all course chapters</span>
+      </a>
+    </div>
+
+    <div class="pl-card" id="stage_0"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 1: Foundations, Convolution &amp; Fourier Series</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Signals, LTI systems, convolution, eigenfunctions, CTFS, DTFS &amp; basic filters (Hours 1-12)</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="01_Foundations_and_Convolution/01_Signals_Transforms_Properties.html" data-cid="01_signals_properties" data-skey="pl_elec221_01_signals_properties"><div class="portal-card-head"><span class="portal-card-title">Module 01: Signals, Transformations &amp; System Properties</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (17 pts) — Complex numbers, independent-variable transformations, energy/power signals, and the six core system properties.</div><div class="portal-card-status" id="st_01_signals_properties">Not started</div></a><a class="portal-card" href="01_Foundations_and_Convolution/02_Impulse_Response_Convolution.html" data-cid="02_convolution_lti" data-skey="pl_elec221_02_convolution_lti"><div class="portal-card-head"><span class="portal-card-title">Module 02: LTI Systems, Impulse Response &amp; Convolution</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (15 pts) — DT/CT convolution sum and integral, causality/stability from impulse response, and complex exponential eigenfunctions.</div><div class="portal-card-status" id="st_02_convolution_lti">Not started</div></a><a class="portal-card" href="02_Fourier_Series_and_Filters/03_CTFS_Properties_RC_Filters.html" data-cid="03_ctfs_filters" data-skey="pl_elec221_03_ctfs_filters"><div class="portal-card-head"><span class="portal-card-title">Module 03: Continuous-Time Fourier Series &amp; CT Filters</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (14 pts) — CTFS coefficients, Dirichlet conditions, Gibbs phenomenon, symmetry, Parseval&#x27;s identity, and RC/ideal filters.</div><div class="portal-card-status" id="st_03_ctfs_filters">Not started</div></a><a class="portal-card" href="02_Fourier_Series_and_Filters/04_DTFS_Periodicity_DT_Filters.html" data-cid="04_dtfs_filters" data-skey="pl_elec221_04_dtfs_filters"><div class="portal-card-head"><span class="portal-card-title">Module 04: Discrete-Time Fourier Series &amp; DT Filters</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (14 pts) — DT periodicity conditions, high-vs-low DT frequency intuition, DTFS coefficients, Parseval&#x27;s identity, and FIR/IIR filters.</div><div class="portal-card-status" id="st_04_dtfs_filters">Not started</div></a></div></div></div>
+<div class="pl-card" id="stage_1"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 2: CTFT, Magnitude-Phase, Bode Plots &amp; CT ODEs</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Continuous-time Fourier transform, duality, Bode plots, 1st &amp; 2nd-order systems (Hours 13-20)</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="03_CTFT_Bode_and_ODE_Systems/05_CTFT_Duality_Convolution_Mult.html" data-cid="05_ctft_duality" data-skey="pl_elec221_05_ctft_duality"><div class="portal-card-head"><span class="portal-card-title">Module 05: CTFT, Duality, Convolution &amp; Multiplication</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (14 pts) — CTFT pairs, periodic spectra, rect-sinc duality, convolution/multiplication properties, and Parseval&#x27;s relation.</div><div class="portal-card-status" id="st_05_ctft_duality">Not started</div></a><a class="portal-card" href="03_CTFT_Bode_and_ODE_Systems/06_Magnitude_Phase_Bode_ODEs.html" data-cid="06_bode_odes" data-skey="pl_elec221_06_bode_odes"><div class="portal-card-head"><span class="portal-card-title">Module 06: Magnitude-Phase, Bode Plots &amp; CT ODE Systems</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (15 pts) — Linear phase, all-pass filters, Bode plots, first-order time constants, and second-order damping analysis.</div><div class="portal-card-status" id="st_06_bode_odes">Not started</div></a></div></div></div>
+<div class="pl-card" id="stage_2"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 3: DTFT, Sampling, Modulation, Laplace ROC &amp; Feedback</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Post-midterm core: DTFT, Nyquist/aliasing/multirate, AM/SSB/FDM/TDM, Laplace ROC, feedback &amp; z-transform (Hours 21-34)</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="04_DTFT_Sampling_and_Multirate/07_DTFT_and_Difference_Equations.html" data-cid="07_dtft_lccde" data-skey="pl_elec221_07_dtft_lccde"><div class="portal-card-head"><span class="portal-card-title">Module 07: DTFT &amp; Difference-Equation Systems</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (13 pts) — 2pi-periodic DTFT pairs, ideal DT filters, LCCDE frequency response, inverse difference equations, and Parseval&#x27;s relation.</div><div class="portal-card-status" id="st_07_dtft_lccde">Not started</div></a><a class="portal-card" href="04_DTFT_Sampling_and_Multirate/08_Sampling_Aliasing_Decimation.html" data-cid="08_sampling_multirate" data-skey="pl_elec221_08_sampling_multirate"><div class="portal-card-head"><span class="portal-card-title">Module 08: Sampling, Aliasing &amp; Multirate Processing</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">12 Questions (21 pts) — Sampling theorem, Nyquist rate, aliasing fold-back, CT-to-DT conversion, and DT decimation/interpolation with interactive spectrum sketching.</div><div class="portal-card-status" id="st_08_sampling_multirate">Not started</div></a><a class="portal-card" href="05_Modulation_Laplace_and_Feedback/09_AM_SSB_FDM_TDM_Communications.html" data-cid="09_modulation_comms" data-skey="pl_elec221_09_modulation_comms"><div class="portal-card-head"><span class="portal-card-title">Module 09: Modulation &amp; Communication Systems</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">12 Questions (20 pts) — Synchronous &amp; asynchronous AM, squarer modulation, SSB, FDM, TDM, and interactive spectrum sketching.</div><div class="portal-card-status" id="st_09_modulation_comms">Not started</div></a><a class="portal-card" href="05_Modulation_Laplace_and_Feedback/10_Laplace_Transform_ROC_Inverse.html" data-cid="10_laplace_roc" data-skey="pl_elec221_10_laplace_roc"><div class="portal-card-head"><span class="portal-card-title">Module 10: Laplace Transform, ROC &amp; Inverse Systems</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">12 Questions (21 pts) — Bilateral Laplace transform, pole-zero plots, ROC deduction, causality/stability, minimum-phase inverse systems, and interactive s-plane sketching.</div><div class="portal-card-status" id="st_10_laplace_roc">Not started</div></a><a class="portal-card" href="05_Modulation_Laplace_and_Feedback/11_Feedback_Control_and_Z_Transform.html" data-cid="11_feedback_z" data-skey="pl_elec221_11_feedback_z"><div class="portal-card-head"><span class="portal-card-title">Module 11: Feedback Systems &amp; The z-Transform</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">10 Questions (15 pts) — Closed-loop feedback transfer functions, gain-bandwidth tradeoffs, stabilizing unstable systems, and z-transform unit-circle stability.</div><div class="portal-card-status" id="st_11_feedback_z">Not started</div></a></div></div></div>
+<div class="pl-card" id="stage_3"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 4: System Design Workshop, Conceptual Mastery &amp; Timed Mock Finals</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Open-ended engineering design, 200-item conceptual trainer, and two 150-min timed comprehensive exams (Hours 35-48)</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="06_Final_Exam_Preparation/12_System_Design_Workshop.html" data-cid="12_design_workshop" data-skey="pl_elec221_12_design_workshop"><div class="portal-card-head"><span class="portal-card-title">Module 12: Open-Ended System Design Workshop</span><span class="portal-type-tag tag-design">Design Workshop</span></div><div class="portal-card-desc">6 Questions (26 pts) — Six multi-part engineering design &amp; interactive sketching problems covering CT-DT-CT channels, FDM/TDM, squarer AM, echo cancellation, feedback amplifiers, and Laplace ROC deduction.</div><div class="portal-card-status" id="st_12_design_workshop">Not started</div></a><a class="portal-card" href="06_Final_Exam_Preparation/13_Final_Mock_Exam_A.html" data-cid="13_mock_final_a" data-skey="pl_elec221_13_mock_final_a"><div class="portal-card-head"><span class="portal-card-title">Final Mock Exam A (Timed 150-Minute Comprehensive)</span><span class="portal-type-tag tag-exam">Timed Exam (150m)</span></div><div class="portal-card-desc">17 Questions (36 pts) — Full cumulative final examination format: 10 conceptual T/F/? items, 4 computation/sketching problems, and 3 open-ended system design problems.</div><div class="portal-card-status" id="st_13_mock_final_a">Not started</div></a><a class="portal-card" href="06_Final_Exam_Preparation/14_Final_Mock_Exam_B.html" data-cid="14_mock_final_b" data-skey="pl_elec221_14_mock_final_b"><div class="portal-card-head"><span class="portal-card-title">Final Mock Exam B (Timed 150-Minute Comprehensive)</span><span class="portal-type-tag tag-exam">Timed Exam (150m)</span></div><div class="portal-card-desc">17 Questions (36 pts) — Second full-length timed cumulative final examination: 10 conceptual T/F/? items, 4 computation/sketching problems, and 3 open-ended design problems.</div><div class="portal-card-status" id="st_14_mock_final_b">Not started</div></a><a class="portal-card" href="TF_200_Master_Trainer.html" data-cid="tf200_trainer" data-skey="pl_elec221_tf200_v1"><div class="portal-card-head"><span class="portal-card-title">200-Question T/F/? Conceptual Trainer</span><span class="portal-type-tag tag-trainer">Drill Bank</span></div><div class="portal-card-desc">200 Conceptual True / False / Insufficient Info statements across all 11 chapters with bilingual rationales.</div><div class="portal-card-status" id="st_tf200_trainer">Open Trainer</div></a></div></div></div>
+  </main>
+
+  <script>
+    function toggleStage(headerEl) {
+      var card = headerEl.closest('.pl-card');
+      if (!card) return;
+      var collapsed = card.classList.toggle('is-collapsed');
+      headerEl.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    function setAllStages(collapse) {
+      document.querySelectorAll('.pl-card[id^="stage_"]').forEach(function (card) {
+        card.classList.toggle('is-collapsed', collapse);
+        var hdr = card.querySelector('.collapsible-header');
+        if (hdr) hdr.setAttribute('aria-expanded', collapse ? 'false' : 'true');
+      });
+    }
+
+    (async function () {
+      var fmtTime = function (iso) {
+        var d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-US', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+        });
+      };
+      var normPath = function (p) {
+        try { p = decodeURIComponent(p); } catch (e) {}
+        return p.replace(/^\.\//, '').replace(/^\//, '').toLowerCase();
+      };
+
+      var metaByHref = new Map();
+      try {
+        var res = await fetch('/courses/manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          var data = await res.json();
+          (data.courses || []).forEach(function (course) {
+            (course.items || []).forEach(function (item) {
+              var key = normPath(item.href || '');
+              if (key) metaByHref.set(key, item);
+            });
+          });
+        }
+      } catch (e) {}
+
+      var now = Date.now();
+      var cards = Array.from(document.querySelectorAll('.portal-card'));
+      var startedCount = 0;
+
+      cards.forEach(function (card) {
+        var cid = card.getAttribute('data-cid');
+        var skey = card.getAttribute('data-skey');
+        var rawHref = card.getAttribute('href') || '';
+        var fullKey = normPath('ELEC221/' + rawHref);
+        var meta = metaByHref.get(fullKey);
+
+        var releaseAt = meta && meta.releaseAt ? meta.releaseAt : null;
+        var retractAt = meta && meta.retractAt ? meta.retractAt : null;
+        var canPreview = Boolean(meta && meta.canPreview);
+        var isUpcoming = Boolean(releaseAt && now < Date.parse(releaseAt));
+        var isClosed = Boolean(retractAt && now >= Date.parse(retractAt));
+
+        if (isClosed && !canPreview) {
+          card.remove();
+          return;
+        }
+
+        var schedText = '';
+        if (isClosed) schedText = 'Closed ' + fmtTime(retractAt);
+        else if (isUpcoming && retractAt) schedText = 'Opens ' + fmtTime(releaseAt) + ' - Closes ' + fmtTime(retractAt);
+        else if (isUpcoming) schedText = 'Opens ' + fmtTime(releaseAt);
+        else if (retractAt) schedText = 'Closes ' + fmtTime(retractAt);
+
+        if (schedText) {
+          var headRow = card.querySelector('.portal-card-head');
+          if (headRow && !headRow.querySelector('.portal-sched-tag')) {
+            var tag = document.createElement('span');
+            tag.className = 'portal-sched-tag' + (isUpcoming ? ' is-upcoming' : '');
+            tag.textContent = schedText;
+            headRow.append(tag);
+          }
+        }
+
+        if (isUpcoming && !canPreview) {
+          card.classList.add('is-locked-upcoming');
+          card.setAttribute('aria-disabled', 'true');
+          card.addEventListener('click', function (ev) { ev.preventDefault(); });
+        }
+
+        try {
+          if (!skey) return;
+          var raw = localStorage.getItem(skey);
+          if (!raw) return;
+          var st = JSON.parse(raw);
+          var el = document.getElementById('st_' + cid);
+          if (!st || !el) return;
+
+          if (Array.isArray(st.questions)) {
+            var done = st.questions.filter(function (q) { return q.status !== 'unanswered'; }).length;
+            var total = st.questions.length;
+            var earned = Math.round(st.questions.reduce(function (a, q) { return a + (Number(q.score) || 0); }, 0) * 10) / 10;
+            if (done > 0) startedCount++;
+            if (st.examSubmitted || (done === total && total > 0)) {
+              el.textContent = 'Completed (' + done + '/' + total + ' items, ' + earned + ' pts)';
+              el.style.background = '#d1e7dd';
+              el.style.color = '#0f5132';
+            } else if (done > 0) {
+              el.textContent = 'In Progress (' + done + '/' + total + ' answered)';
+              el.style.background = '#fff3cd';
+              el.style.color = '#664d03';
+            }
+          }
+        } catch (e) {}
+      });
+
+      var totalMods = cards.length;
+      var pct = totalMods > 0 ? Math.round((startedCount / totalMods) * 100) : 0;
+      var txt = document.getElementById('overall-progress-text');
+      var bar = document.getElementById('overall-progress-bar');
+      if (txt) txt.textContent = 'Overall progress: ' + startedCount + ' / ' + totalMods + ' modules started (' + pct + '%)';
+      if (bar) bar.style.width = pct + '%';
+    })();
+  </script>
+  <script defer src="/js/pl-navbar.js"></script>
+</body>
+</html>

@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 12: Open-Ended System Design Workshop | ParallelLearn</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root {
+  --pl-dark: #212529;
+  --pl-dark-hover: #343a40;
+  --pl-bg: #f8f9fa;
+  --pl-card: #ffffff;
+  --pl-border: #dee2e6;
+  --pl-primary: #0d6efd;
+  --pl-primary-hover: #0b5ed7;
+  --pl-secondary: #6c757d;
+  --pl-success: #198754;
+  --pl-success-bg: #d1e7dd;
+  --pl-danger: #dc3545;
+  --pl-danger-bg: #f8d7da;
+  --pl-warning: #ffc107;
+  --pl-warning-bg: #fff3cd;
+  --pl-purple: #6f42c1;
+  --pl-purple-bg: #ede9fe;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: var(--font-sans); background: var(--pl-bg);
+  color: #212529; line-height: 1.55; font-size: 15px;
+}
+.pl-navbar {
+  background: var(--pl-dark); color: #fff; padding: 0 20px; min-height: 54px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+}
+.pl-nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.pl-brand { font-weight: 600; font-size: 18px; color: #fff; text-decoration: none; }
+.pl-nav-link {
+  color: rgba(255,255,255,0.82); cursor: pointer; padding: 5px 9px; border-radius: 4px;
+  text-decoration: none; background: transparent; border: none; font-family: inherit; font-size: 14px;
+}
+.pl-nav-link:hover, .pl-nav-link.active { color: #fff; background: var(--pl-dark-hover); }
+.pl-nav-right { display: flex; align-items: center; gap: 10px; }
+.timer-pill {
+  font-family: var(--font-mono); font-weight: 700; padding: 4px 10px; border-radius: 4px;
+  background: #343a40; border: 1px solid #495057; color: #fff; font-size: 13.5px;
+}
+.timer-pill.low { background: #842029; border-color: #dc3545; }
+.timer-pill.done { background: #0f5132; border-color: #198754; }
+
+.pl-container { max-width: 1240px; margin: 20px auto 48px; padding: 0 16px; }
+.overview-wrap { max-width: 1020px; margin: 0 auto; }
+.focus-grid { display: grid; grid-template-columns: minmax(0, 1fr) 295px; gap: 20px; align-items: start; }
+@media (max-width: 920px) { .focus-grid { grid-template-columns: 1fr; } }
+
+.pl-card {
+  background: var(--pl-card); border: 1px solid var(--pl-border);
+  border-radius: 6px; overflow: hidden; margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.pl-card-header {
+  padding: 10px 16px; font-weight: 600; font-size: 15px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; }
+.pl-card-header.bg-purple { background: var(--pl-purple); color: #fff; }
+.pl-card-header.bg-light { background: #f1f3f5; color: #212529; border-bottom: 1px solid var(--pl-border); }
+.pl-card-body { padding: 18px 20px; }
+.pl-card-footer {
+  background: #f8f9fa; border-top: 1px solid var(--pl-border);
+  padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; font-size: 14px; font-weight: 500; border-radius: 5px;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit; text-decoration: none;
+  transition: background 0.14s, border-color 0.14s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--pl-primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+.btn-success { background: var(--pl-success); color: #fff; }
+.btn-success:hover:not(:disabled) { background: #157347; }
+.btn-danger { background: var(--pl-danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #bb2d3b; }
+.btn-purple { background: var(--pl-purple); color: #fff; }
+.btn-purple:hover:not(:disabled) { background: #59359a; }
+.btn-outline { background: #fff; color: #495057; border-color: #ced4da; }
+.btn-outline:hover:not(:disabled) { background: #e9ecef; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+.badge { display: inline-block; padding: 3px 8px; font-size: 12px; font-weight: 600; border-radius: 4px; }
+.badge-secondary { background: #e9ecef; color: #495057; }
+.badge-primary { background: #cfe2ff; color: #084298; }
+.badge-success { background: var(--pl-success); color: #fff; }
+.badge-danger { background: var(--pl-danger); color: #fff; }
+.badge-warning { background: var(--pl-warning); color: #000; }
+.badge-purple { background: var(--pl-purple); color: #fff; }
+.badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; }
+
+.pl-table { width: 100%; border-collapse: collapse; }
+.pl-table th, .pl-table td {
+  padding: 9px 12px; border-bottom: 1px solid var(--pl-border);
+  text-align: left; vertical-align: middle; font-size: 14px;
+}
+.pl-table th { background: #f8f9fa; font-size: 13px; color: #495057; font-weight: 600; }
+.pl-table tr:last-child td { border-bottom: none; }
+.pl-table tr:hover td { background: #f8fafc; }
+
+.pl-progress { position: relative; height: 22px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+.pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s; }
+.pl-progress-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #212529;
+}
+.pl-progress-label.on-green { color: #fff; }
+
+.q-stem { font-size: 15.5px; color: #111827; margin-bottom: 14px; }
+.q-stem p { margin: 0 0 10px 0; }
+.q-figure {
+  border: 1px solid var(--pl-border); border-radius: 6px; padding: 10px;
+  background: #fff; margin: 12px 0 16px; text-align: center;
+}
+.q-figure-caption { font-size: 12.5px; color: #6c757d; margin-top: 6px; }
+
+.opt-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+.opt-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+  border: 1.5px solid #ced4da; border-radius: 6px; background: #fff; cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.opt-item:hover:not(.disabled) { border-color: var(--pl-primary); background: #f8fbff; }
+.opt-item.selected { border-color: var(--pl-primary); background: #e7f1ff; }
+.opt-item.opt-correct { border-color: var(--pl-success); background: var(--pl-success-bg); }
+.opt-item.opt-wrong { border-color: var(--pl-danger); background: var(--pl-danger-bg); }
+.opt-item.opt-missed { border-color: var(--pl-success); border-style: dashed; background: #f0fdf4; }
+.opt-item.disabled { cursor: default; }
+.opt-item input { margin-top: 3px; flex-shrink: 0; }
+.opt-body { flex: 1; min-width: 0; }
+
+.tfq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+@media (max-width: 600px) { .tfq-grid { grid-template-columns: 1fr; } }
+.tfq-btn {
+  padding: 11px 12px; border: 1.5px solid #ced4da; border-radius: 6px; background: #fff;
+  cursor: pointer; font-weight: 600; font-size: 14.5px; text-align: center; font-family: inherit;
+}
+.tfq-btn:hover:not(:disabled) { border-color: var(--pl-primary); background: #f8fbff; }
+.tfq-btn.selected { border-color: var(--pl-primary); background: #e7f1ff; color: #084298; }
+.tfq-btn.opt-correct { border-color: var(--pl-success); background: var(--pl-success-bg); color: #0f5132; }
+.tfq-btn.opt-wrong { border-color: var(--pl-danger); background: var(--pl-danger-bg); color: #842029; }
+
+.num-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.num-input {
+  width: 240px; max-width: 100%; padding: 8px 12px; border: 1.5px solid #ced4da;
+  border-radius: 5px; font-family: var(--font-mono); font-size: 14.5px;
+}
+.num-input:focus { outline: none; border-color: var(--pl-primary); box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
+.num-hint { font-size: 12.5px; color: #6c757d; }
+
+.subpart-box {
+  border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; background: #f8fafc;
+}
+.subpart-label { font-weight: 600; margin-bottom: 6px; color: #0f172a; }
+
+.sketch-wrap { border: 1px solid #ced4da; border-radius: 6px; overflow: hidden; background: #fff; margin-top: 10px; }
+.sketch-toolbar {
+  background: #f1f3f5; padding: 8px 12px; border-bottom: 1px solid #dee2e6;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13px;
+}
+.swatch {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #adb5bd; cursor: pointer; padding: 0;
+}
+.swatch.active { box-shadow: 0 0 0 2.5px #212529; }
+.tool-btn {
+  padding: 4px 9px; border: 1px solid #ced4da; border-radius: 4px; background: #fff;
+  font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; color: #212529;
+}
+.tool-btn.active { background: var(--pl-dark); color: #fff; border-color: var(--pl-dark); }
+.sketch-stage { position: relative; width: 100%; aspect-ratio: 840 / 320; background: #fff; overflow: hidden; }
+.sketch-bg { position: absolute; inset: 0; pointer-events: none; }
+.sketch-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  cursor: crosshair; touch-action: none;
+}
+.notes-area {
+  width: 100%; min-height: 76px; margin-top: 10px; padding: 8px 10px;
+  border: 1px solid #ced4da; border-radius: 5px; font-family: inherit; font-size: 14px; resize: vertical;
+}
+
+.rubric-box {
+  margin-top: 12px; padding: 12px 14px; border: 1px solid #d8b4fe;
+  background: #faf5ff; border-radius: 6px;
+}
+.rubric-pts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rubric-pt-btn {
+  padding: 5px 11px; border: 1.5px solid #c084fc; border-radius: 4px; background: #fff;
+  cursor: pointer; font-size: 13px; font-weight: 600; color: #581c87; font-family: inherit;
+}
+.rubric-pt-btn.active { background: var(--pl-purple); color: #fff; border-color: var(--pl-purple); }
+
+.sol-svg-box {
+  border: 1px solid #bfdbfe; border-radius: 6px; background: #fff; padding: 8px; margin-top: 10px; cursor: zoom-in;
+}
+.sol-svg-hint { font-size: 12px; color: #0b5ed7; margin-top: 4px; text-align: right; }
+
+.feedback-card { margin-top: 16px; }
+.fb-banner {
+  padding: 10px 14px; border-radius: 6px; font-weight: 600; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.fb-banner.pass { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #a3cfbb; }
+.fb-banner.fail { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f1aeb5; }
+.fb-banner.partial { background: var(--pl-warning-bg); color: #664d03; border: 1px solid #ffe69c; }
+.fb-banner.saved { background: #cff4fc; color: #055160; border: 1px solid #9eeaf9; }
+
+.explain-block {
+  border: 1px solid #bfdbfe; border-radius: 6px; background: #eff6ff; padding: 14px 16px;
+}
+.explain-section { margin-bottom: 10px; }
+.explain-section:last-child { margin-bottom: 0; }
+.explain-lang-tag {
+  display: inline-block; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; padding: 2px 7px; border-radius: 3px; margin-bottom: 5px;
+  background: #dbeafe; color: #1e40af;
+}
+.explain-cn {
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd; color: #1e293b;
+}
+
+#q-jump-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
+}
+.jump-btn {
+  padding: 6px 4px; border: 1.5px solid #ced4da; border-radius: 4px; background: #fff;
+  font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; color: #495057;
+}
+.jump-btn:hover { border-color: var(--pl-primary); }
+.jump-btn.is-current { outline: 2px solid var(--pl-primary); outline-offset: 1px; }
+.jump-btn.st-pass { background: var(--pl-success); border-color: var(--pl-success); color: #fff; }
+.jump-btn.st-fail { background: var(--pl-danger); border-color: var(--pl-danger); color: #fff; }
+.jump-btn.st-partial { background: var(--pl-warning); border-color: var(--pl-warning); color: #000; }
+.jump-btn.st-saved { background: #cfe2ff; border-color: #9ec5fe; color: #084298; }
+
+.sidebar-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.zoom-modal {
+  display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75);
+  z-index: 2000; align-items: center; justify-content: center; padding: 24px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-modal-inner {
+  background: #fff; border-radius: 8px; max-width: 96vw; max-height: 92vh;
+  overflow: auto; padding: 16px; width: 1040px; box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+.zoom-modal-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  font-weight: 600;
+}
+.info-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+.info-tile {
+  background: #f8f9fa; border: 1px solid var(--pl-border); border-radius: 5px; padding: 10px 12px;
+}
+.info-tile-lbl { font-size: 12px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.03em; }
+.info-tile-val { font-size: 15px; font-weight: 600; color: #212529; margin-top: 2px; }
+.toast-msg {
+  position: fixed; bottom: 20px; right: 20px; background: #212529; color: #fff;
+  padding: 9px 14px; border-radius: 5px; font-size: 13.5px; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s; z-index: 1500;
+}
+.toast-msg.show { opacity: 1; }
+</style>
+</head>
+<body>
+<nav class="pl-navbar">
+  <div class="pl-nav-left">
+    <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+    <a class="pl-nav-link" href="../courseportal.html">ELEC 221</a>
+    <button type="button" class="pl-nav-link" id="nav-overview-btn">Assessments</button>
+    <a class="pl-nav-link" href="../courseportal.html">Course Portal</a>
+    <a class="pl-nav-link" href="../ELEC_221_Final_Formula_Sheet.pdf" target="_blank" rel="noopener">Formula Sheet</a>
+  </div>
+  <div class="pl-nav-right" id="nav-right-slot"></div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+<div id="zoom-modal" class="zoom-modal" role="dialog" aria-modal="true">
+  <div class="zoom-modal-inner">
+    <div class="zoom-modal-head">
+      <span id="zoom-modal-title">Reference Solution</span>
+      <button type="button" class="btn btn-outline btn-sm" id="zoom-close-btn">Close</button>
+    </div>
+    <div id="zoom-modal-body"></div>
+  </div>
+</div>
+<div id="toast-msg" class="toast-msg"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const CONFIG = {"id": "elec221_12_design_workshop", "title": "Module 12: Open-Ended System Design Workshop", "subtitle": "Six multi-part engineering design & interactive sketching problems covering CT-DT-CT channels, FDM/TDM, squarer AM, echo cancellation, feedback amplifiers, and Laplace ROC deduction.", "mode": "practice", "timeLimitMinutes": null, "maxAttempts": null, "answerRelease": "immediate", "trackFirstAttemptRed": false};
+  const STORAGE_KEY = "pl_elec221_12_design_workshop";
+  const QUESTIONS = [{"qid": "m12_d1", "label": "Design 1", "title": "CT Signal Over a Band-Limited Discrete-Time Channel", "topic": "CT-DT-CT Design", "points": 5, "type": "draw", "promptHtml": "<p>You must transmit the continuous-time signal $x(t) = \\sum_{k=1}^{3} \\dfrac{\\sin(100 k t)}{\\pi t}$ through a discrete-time channel that passes only DT frequencies $|\\Omega| \\le \\dfrac{\\pi}{4}$ with unity gain (zero elsewhere).</p><p>Sketch (1) the sender and receiver block diagrams with exact component parameters ($T$, LPF cutoff and gain), and (2) the spectra of $x(t)$ and the DT signal $x_d[n]$ entering the channel. State all assumptions in the notes.</p>", "canvasBgSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Draw Sender/Receiver Block Diagram & Spectra (CT -> DT Channel |Omega| <= pi/4 -> CT)</text><line x1=\"40\" y1=\"42\" x2=\"40\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"42\" x2=\"80\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"42\" x2=\"120\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"42\" x2=\"240\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"42\" x2=\"280\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"42\" x2=\"320\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"42\" x2=\"360\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"42\" x2=\"400\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"42\" x2=\"440\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"42\" x2=\"480\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"520\" y1=\"42\" x2=\"520\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"560\" y1=\"42\" x2=\"560\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"600\" y1=\"42\" x2=\"600\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"640\" y1=\"42\" x2=\"640\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"680\" y1=\"42\" x2=\"680\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"720\" y1=\"42\" x2=\"720\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"760\" y1=\"42\" x2=\"760\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"800\" y1=\"42\" x2=\"800\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"42\" x2=\"820\" y2=\"42\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"82\" x2=\"820\" y2=\"82\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"122\" x2=\"820\" y2=\"122\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"162\" x2=\"820\" y2=\"162\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"202\" x2=\"820\" y2=\"202\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"242\" x2=\"820\" y2=\"242\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"282\" x2=\"820\" y2=\"282\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><rect x=\"20\" y=\"46\" width=\"800\" height=\"258\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" stroke-dasharray=\"5,4\"/></svg>", "solutionSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Reference Solution: CT -> Band-Limited DT Channel (|Omega| <= pi/4) -> CT</text><text x=\"30\" y=\"70\" font-size=\"13\" font-weight=\"700\" fill=\"#dc2626\">Sender (T <= pi/1200 s):</text><line x1=\"30\" y1=\"108\" x2=\"95\" y2=\"108\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-red)\"/><text x=\"42\" y=\"98\" font-size=\"12.5\" font-style=\"italic\" fill=\"#dc2626\">x(t)</text><rect x=\"98\" y=\"84\" width=\"130\" height=\"48\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"163\" y=\"105\" font-size=\"12\" font-weight=\"700\" fill=\"#991b1b\" text-anchor=\"middle\">C/D Converter</text><text x=\"163\" y=\"122\" font-size=\"11\" fill=\"#991b1b\" text-anchor=\"middle\">T = pi/1200 s</text><line x1=\"228\" y1=\"108\" x2=\"310\" y2=\"108\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-red)\"/><text x=\"268\" y=\"98\" font-size=\"12\" fill=\"#dc2626\" text-anchor=\"middle\">xd[n]</text><rect x=\"314\" y=\"84\" width=\"160\" height=\"48\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"394\" y=\"105\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\" text-anchor=\"middle\">DT Channel</text><text x=\"394\" y=\"122\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">|Omega| <= pi/4</text><line x1=\"474\" y1=\"108\" x2=\"555\" y2=\"108\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-red)\"/><text x=\"515\" y=\"98\" font-size=\"12\" fill=\"#dc2626\" text-anchor=\"middle\">yd[n]=xd[n]</text><rect x=\"558\" y=\"84\" width=\"185\" height=\"48\" rx=\"5\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"650\" y=\"104\" font-size=\"12\" font-weight=\"700\" fill=\"#991b1b\" text-anchor=\"middle\">D/C + Ideal LPF</text><text x=\"650\" y=\"121\" font-size=\"11\" fill=\"#991b1b\" text-anchor=\"middle\">Gain T, wc = 300..2100</text><line x1=\"743\" y1=\"108\" x2=\"808\" y2=\"108\" stroke=\"#dc2626\" stroke-width=\"2.2\" marker-end=\"url(#arr-red)\"/><text x=\"790\" y=\"98\" font-size=\"12.5\" font-style=\"italic\" fill=\"#dc2626\">x(t)</text><text x=\"215\" y=\"166\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\" text-anchor=\"middle\">Input Spectrum X(jw): 3-Step Staircase (w_M = 300 rad/s)</text><line x1=\"40\" y1=\"282\" x2=\"390\" y2=\"282\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"215\" y1=\"298\" x2=\"215\" y2=\"175\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"386\" y=\"300\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">w</text><text x=\"223\" y=\"189\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">X(jw)</text><line x1=\"95\" y1=\"278\" x2=\"95\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"95\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-300</text><line x1=\"135\" y1=\"278\" x2=\"135\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"135\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-200</text><line x1=\"175\" y1=\"278\" x2=\"175\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"175\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-100</text><line x1=\"255\" y1=\"278\" x2=\"255\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"255\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">100</text><line x1=\"295\" y1=\"278\" x2=\"295\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"295\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">200</text><line x1=\"335\" y1=\"278\" x2=\"335\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"335\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">300</text><line x1=\"211\" y1=\"252\" x2=\"219\" y2=\"252\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"207\" y=\"256\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">1</text><line x1=\"211\" y1=\"222\" x2=\"219\" y2=\"222\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"207\" y=\"226\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">2</text><line x1=\"211\" y1=\"192\" x2=\"219\" y2=\"192\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"207\" y=\"196\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">3</text><polyline points=\"95,282 95,252 135,252 135,222 175,222 175,192 255,192 255,222 295,222 295,252 335,252 335,282\" fill=\"#dc2626\" fill-opacity=\"0.16\" stroke=\"#dc2626\" stroke-width=\"2.2\"/><text x=\"625\" y=\"166\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\" text-anchor=\"middle\">DT Spectrum Xd(e^jOmega): Fits Inside |Omega| <= pi/4</text><line x1=\"450\" y1=\"282\" x2=\"800\" y2=\"282\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"625\" y1=\"298\" x2=\"625\" y2=\"175\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"796\" y=\"300\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">Omega</text><text x=\"633\" y=\"189\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">Xd</text><line x1=\"505\" y1=\"278\" x2=\"505\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"505\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-pi</text><line x1=\"575\" y1=\"278\" x2=\"575\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"575\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-pi/4</text><line x1=\"675\" y1=\"278\" x2=\"675\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"675\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">pi/4</text><line x1=\"745\" y1=\"278\" x2=\"745\" y2=\"286\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"745\" y=\"300\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">pi</text><line x1=\"621\" y1=\"200\" x2=\"629\" y2=\"200\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"617\" y=\"204\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">3/T</text><polyline points=\"575,282 575,252 592,252 592,222 608,222 608,192 642,192 642,222 658,222 658,252 675,252 675,282\" fill=\"#dc2626\" fill-opacity=\"0.16\" stroke=\"#dc2626\" stroke-width=\"2.2\"/></svg>", "rubricItems": ["Correctly identify $X(j\\omega)$ as a 3-step staircase band-limited to $\\omega_M = 300\\text{ rad/s}$ (height 3 on $[0,100]$, 2 on $[100,200]$, 1 on $[200,300]$) (1 pt)", "Choose sampling period $T$ satisfying $\\omega_M T \\le \\pi/4 \\implies T \\le \\frac{\\pi}{1200}\\text{ s}$ (e.g., $T = \\pi/1200$) (1 pt)", "Sender block diagram: C/D converter with period $T$ mapping $[-300,300]$ cleanly into $[-\\pi/4, \\pi/4]$ (1 pt)", "Receiver block diagram: D/C impulse converter + ideal reconstruction LPF with gain $A = T$ and cutoff $300 < \\omega_c < \\frac{2\\pi}{T} - 300$ (1 pt)", "Clean labeled sketches of both $X(j\\omega)$ and $X_d(e^{j\\Omega})$ with height $3/T$ and stated assumptions (ideal synchronized clocks/filters) (1 pt)"], "explainEn": "Each $\\frac{\\sin(100kt)}{\\pi t}$ transforms to a rectangle of height $1$ on $|\\omega| < 100k$, so $X(j\\omega)$ is a symmetric 3-step staircase with $\\omega_M = 300\\text{ rad/s}$. Under C/D conversion $x_d[n]=x(nT)$, CT frequency $\\omega$ maps to $\\Omega = \\omega T$. Requiring $300T \\le \\pi/4$ gives $T \\le \\pi/1200\\text{ s}$ (4x oversampling relative to Nyquist $\\pi/300$). Since the DT channel passes $|\\Omega| \\le \\pi/4$ undistorted, $y_d[n] = x_d[n]$; a D/C converter + ideal LPF of gain $T$ and cutoff $\\omega_c \\in (300, 2100)\\text{ rad/s}$ recovers $x(t)$ exactly.", "explainCn": "满分 5 步拆解：1) 算 $X(j\\omega)$ 是最高频 $\\omega_M = 300$ 的 3 层阶梯；2) 利用 CT-DT 映射 $\\Omega = \\omega T$，令 $300T \\le \\pi/4 \\implies T \\le \\pi/1200\\text{ s}$；3) 发送端只需 C/D 采样器；4) 接收端用 D/C + 增益为 $T$、截止在 $(300, \\omega_s-300)$ 的理想低通；5) 标出 DT 频谱高度缩放为 $3/T$ 及同步/理想滤波器假设！"}, {"qid": "m12_d2", "label": "Design 2", "title": "4-Channel FDM & TDM Communication System Design", "topic": "FDM / TDM Design", "points": 5, "type": "draw", "promptHtml": "<p>Consider four real CT signals $x_k(t) = \\cos(kt) + \\cos((k+1)t)$ for $k = 1, 2, 3, 4$ (angular frequencies in rad/s). You must transmit all four simultaneously through a channel spanning <strong>$400$–$408\\text{ Hz}$</strong>.</p><p>Draw the complete transmitter/receiver block diagram and frequency allocation chart. In the notes, verify the Hz-vs-rad/s bandwidth budget and explain how you would instead multiplex all four using ONLY a rectangular pulse train generator (TDM).</p>", "canvasBgSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Draw 4-Channel FDM Block Diagram & 400-408 Hz Frequency Allocation Chart</text><line x1=\"40\" y1=\"42\" x2=\"40\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"42\" x2=\"80\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"42\" x2=\"120\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"42\" x2=\"240\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"42\" x2=\"280\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"42\" x2=\"320\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"42\" x2=\"360\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"42\" x2=\"400\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"42\" x2=\"440\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"42\" x2=\"480\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"520\" y1=\"42\" x2=\"520\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"560\" y1=\"42\" x2=\"560\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"600\" y1=\"42\" x2=\"600\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"640\" y1=\"42\" x2=\"640\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"680\" y1=\"42\" x2=\"680\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"720\" y1=\"42\" x2=\"720\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"760\" y1=\"42\" x2=\"760\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"800\" y1=\"42\" x2=\"800\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"42\" x2=\"820\" y2=\"42\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"82\" x2=\"820\" y2=\"82\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"122\" x2=\"820\" y2=\"122\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"162\" x2=\"820\" y2=\"162\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"202\" x2=\"820\" y2=\"202\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"242\" x2=\"820\" y2=\"242\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"282\" x2=\"820\" y2=\"282\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><rect x=\"20\" y=\"46\" width=\"800\" height=\"258\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" stroke-dasharray=\"5,4\"/></svg>", "solutionSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Reference Solution: 4-Channel DSB-FDM Packing into 400-408 Hz</text><rect x=\"35\" y=\"48\" width=\"145\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"107\" y=\"69\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991b1b\" text-anchor=\"middle\">x1(t) * cos(2pi*401t)</text><rect x=\"35\" y=\"92\" width=\"145\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"107\" y=\"113\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991b1b\" text-anchor=\"middle\">x2(t) * cos(2pi*403t)</text><rect x=\"35\" y=\"136\" width=\"145\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"107\" y=\"157\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991b1b\" text-anchor=\"middle\">x3(t) * cos(2pi*405t)</text><rect x=\"35\" y=\"180\" width=\"145\" height=\"32\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"107\" y=\"201\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991b1b\" text-anchor=\"middle\">x4(t) * cos(2pi*407t)</text><circle cx=\"240\" cy=\"130\" r=\"18\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"240\" y=\"136\" font-size=\"18\" font-weight=\"700\" fill=\"#dc2626\" text-anchor=\"middle\">+</text><line x1=\"180\" y1=\"64\" x2=\"225\" y2=\"118\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><line x1=\"180\" y1=\"108\" x2=\"222\" y2=\"126\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><line x1=\"180\" y1=\"152\" x2=\"222\" y2=\"136\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><line x1=\"180\" y1=\"196\" x2=\"225\" y2=\"144\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><line x1=\"258\" y1=\"130\" x2=\"325\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><rect x=\"328\" y=\"102\" width=\"130\" height=\"56\" rx=\"5\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"2\"/><text x=\"393\" y=\"126\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\">Channel</text><text x=\"393\" y=\"144\" font-size=\"11.5\" text-anchor=\"middle\">400 - 408 Hz</text><line x1=\"458\" y1=\"130\" x2=\"510\" y2=\"130\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><rect x=\"514\" y=\"65\" width=\"290\" height=\"130\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"659\" y=\"88\" font-size=\"12.5\" font-weight=\"700\" fill=\"#991b1b\" text-anchor=\"middle\">Receiver Bank (for each k = 1..4)</text><text x=\"659\" y=\"112\" font-size=\"12\" fill=\"#1e293b\" text-anchor=\"middle\">1. Ideal BPF centered at fc,k (width 2 Hz)</text><text x=\"659\" y=\"136\" font-size=\"12\" fill=\"#1e293b\" text-anchor=\"middle\">2. Multiply by cos(2pi * fc,k * t)</text><text x=\"659\" y=\"160\" font-size=\"12\" fill=\"#1e293b\" text-anchor=\"middle\">3. Ideal LPF: cutoff 1 Hz, Gain = 2</text><text x=\"659\" y=\"184\" font-size=\"11.5\" font-weight=\"600\" fill=\"#dc2626\" text-anchor=\"middle\">Output = exact x_k(t)!</text><text x=\"420\" y=\"236\" font-size=\"12\" font-weight=\"700\" fill=\"#0f172a\" text-anchor=\"middle\">Positive-Frequency Allocation (each signal f_M = 5/(2pi) ~ 0.80 Hz < 1 Hz)</text><rect x=\"100\" y=\"248\" width=\"160\" height=\"32\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"180\" y=\"269\" font-size=\"11.5\" font-weight=\"700\" fill=\"#991b1b\" text-anchor=\"middle\">Ch1: 400-402 (fc=401)</text><rect x=\"260\" y=\"248\" width=\"160\" height=\"32\" fill=\"#dbeafe\" stroke=\"#0d6efd\" stroke-width=\"1.8\"/><text x=\"340\" y=\"269\" font-size=\"11.5\" font-weight=\"700\" fill=\"#1e40af\" text-anchor=\"middle\">Ch2: 402-404 (fc=403)</text><rect x=\"420\" y=\"248\" width=\"160\" height=\"32\" fill=\"#dcfce7\" stroke=\"#198754\" stroke-width=\"1.8\"/><text x=\"500\" y=\"269\" font-size=\"11.5\" font-weight=\"700\" fill=\"#166534\" text-anchor=\"middle\">Ch3: 404-406 (fc=405)</text><rect x=\"580\" y=\"248\" width=\"160\" height=\"32\" fill=\"#fef3c7\" stroke=\"#b45309\" stroke-width=\"1.8\"/><text x=\"660\" y=\"269\" font-size=\"11.5\" font-weight=\"700\" fill=\"#78350f\" text-anchor=\"middle\">Ch4: 406-408 (fc=407)</text></svg>", "rubricItems": ["Convert max angular frequency $\\omega_M = 5\\text{ rad/s}$ to $f_M = \\frac{5}{2\\pi} \\approx 0.796\\text{ Hz} < 1\\text{ Hz}$ (1 pt)", "Verify DSB bandwidth budget: 4 channels $\\times 2\\text{ Hz} = 8\\text{ Hz}$ fits inside $400$–$408\\text{ Hz}$ (carriers $401, 403, 405, 407\\text{ Hz}$) (1 pt)", "Transmitter block diagram: 4 multipliers by $\\cos(2\\pi f_{c,k} t)$ summed into channel (1 pt)", "Receiver block diagram: 4 parallel branches, each with ideal BPF (width $2\\text{ Hz}$ around $f_{c,k}$) $\\to$ multiply by $\\cos(2\\pi f_{c,k} t)$ $\\to$ ideal LPF (cutoff $1\\text{ Hz}$, gain $2$) (1 pt)", "TDM alternative in notes: stagger 4 rectangular pulse trains of period $T < \\frac{1}{2 f_M} = \\frac{\\pi}{5}\\text{ s}$ and pulse width $\\Delta < T/4$, sum, and demultiplex via synchronized time-slot gates + LPF (1 pt)"], "explainEn": "Because $\\omega_M = 5\\text{ rad/s}$ equals $f_M = 5/(2\\pi) \\approx 0.796\\text{ Hz}$, each DSB-SC modulated signal fits easily inside a $2\\text{ Hz}$ slot! Assign carriers $f_{c,1}=401, f_{c,2}=403, f_{c,3}=405, f_{c,4}=407\\text{ Hz}$ so the 4 channels occupy $[400,402], [402,404], [404,406], [406,408]\\text{ Hz}$ without overlap. For TDM, sample each signal with staggered narrow pulses ($T < \\pi/5\\text{ s}$, $\\Delta < T/4$), add, and recover with synchronized gating + LPF.", "explainCn": "最容易丢分的坑就是 <strong>rad/s 和 Hz 混用</strong>！$5\\text{ rad/s} \\approx 0.80\\text{ Hz}$，每路 DSB 只需 $1.6\\text{ Hz} < 2\\text{ Hz}$，4 路稳稳塞进 $400$–$408\\text{ Hz}$！接收端先用 BPF 选频道，再乘同频载波 + <strong>增益为 2 的低通</strong> 完美恢复。"}, {"qid": "m12_d3", "label": "Design 3", "title": "Squarer-Based AM Modulator & Spectral Separation", "topic": "Nonlinear AM Design", "points": 4, "type": "draw", "promptHtml": "<p>A band-limited signal $x(t)$ ($|\\omega| \\le \\omega_M$) is added to $c(t) = \\cos(\\omega_c t)$ to form $z(t) = x(t) + \\cos(\\omega_c t)$, passed through a squarer $w(t) = z^2(t)$, and filtered by an ideal bandpass filter with passband $\\omega_\\ell \\le |\\omega| \\le \\omega_h$ and gain $A$ so that the output equals $y(t) = x(t)\\cos(\\omega_c t)$.</p><p>Sketch $W(j\\omega)$ showing all spectral components and overlay the required BPF passband. Write the exact algebraic constraints on $\\omega_c, \\omega_\\ell, \\omega_h, A$ in the notes.</p>", "canvasBgSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Sketch Spectrum W(jw) of (x(t) + cos(wc*t))^2 & Overlay Required BPF Window</text><line x1=\"40\" y1=\"42\" x2=\"40\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"42\" x2=\"80\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"42\" x2=\"120\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"42\" x2=\"240\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"42\" x2=\"280\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"42\" x2=\"320\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"42\" x2=\"360\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"42\" x2=\"400\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"42\" x2=\"440\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"42\" x2=\"480\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"520\" y1=\"42\" x2=\"520\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"560\" y1=\"42\" x2=\"560\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"600\" y1=\"42\" x2=\"600\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"640\" y1=\"42\" x2=\"640\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"680\" y1=\"42\" x2=\"680\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"720\" y1=\"42\" x2=\"720\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"760\" y1=\"42\" x2=\"760\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"800\" y1=\"42\" x2=\"800\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"42\" x2=\"820\" y2=\"42\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"82\" x2=\"820\" y2=\"82\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"122\" x2=\"820\" y2=\"122\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"162\" x2=\"820\" y2=\"162\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"202\" x2=\"820\" y2=\"202\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"242\" x2=\"820\" y2=\"242\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"282\" x2=\"820\" y2=\"282\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><rect x=\"20\" y=\"46\" width=\"800\" height=\"258\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" stroke-dasharray=\"5,4\"/></svg>", "solutionSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Reference Solution: Spectrum W(jw) Before BPF &amp; Filter Window (A = 1/2)</text><line x1=\"40\" y1=\"42\" x2=\"40\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"42\" x2=\"80\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"42\" x2=\"120\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"42\" x2=\"240\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"42\" x2=\"280\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"42\" x2=\"320\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"42\" x2=\"360\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"42\" x2=\"400\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"42\" x2=\"440\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"42\" x2=\"480\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"520\" y1=\"42\" x2=\"520\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"560\" y1=\"42\" x2=\"560\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"600\" y1=\"42\" x2=\"600\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"640\" y1=\"42\" x2=\"640\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"680\" y1=\"42\" x2=\"680\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"720\" y1=\"42\" x2=\"720\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"760\" y1=\"42\" x2=\"760\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"800\" y1=\"42\" x2=\"800\" y2=\"275\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"42\" x2=\"800\" y2=\"42\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"82\" x2=\"800\" y2=\"82\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"122\" x2=\"800\" y2=\"122\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"162\" x2=\"800\" y2=\"162\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"202\" x2=\"800\" y2=\"202\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"242\" x2=\"800\" y2=\"242\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"250\" x2=\"800\" y2=\"250\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"420\" y1=\"275\" x2=\"420\" y2=\"42\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"796\" y=\"268\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">w</text><text x=\"428\" y=\"56\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">W(jw)</text><line x1=\"100\" y1=\"246\" x2=\"100\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"100\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2wc</text><line x1=\"220\" y1=\"246\" x2=\"220\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"220\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-wc-wM</text><line x1=\"260\" y1=\"246\" x2=\"260\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"260\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-wc</text><line x1=\"300\" y1=\"246\" x2=\"300\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"300\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-wc+wM</text><line x1=\"355\" y1=\"246\" x2=\"355\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"355\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2wM</text><line x1=\"485\" y1=\"246\" x2=\"485\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"485\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2wM</text><line x1=\"540\" y1=\"246\" x2=\"540\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"540\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">wc-wM</text><line x1=\"580\" y1=\"246\" x2=\"580\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"580\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">wc</text><line x1=\"620\" y1=\"246\" x2=\"620\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"620\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">wc+wM</text><line x1=\"740\" y1=\"246\" x2=\"740\" y2=\"254\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"740\" y=\"268\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2wc</text><line x1=\"416\" y1=\"130\" x2=\"424\" y2=\"130\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"412\" y=\"134\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">A_peak</text><polygon points=\"355,250 420,165 485,250\" fill=\"#94a3b8\" fill-opacity=\"0.28\" stroke=\"#475569\" stroke-width=\"2\"/><text x=\"420\" y=\"156\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">X*X/(2pi) + pi*delta(w)</text><polygon points=\"220,250 260,150 300,250\" fill=\"#dc2626\" fill-opacity=\"0.22\" stroke=\"#dc2626\" stroke-width=\"2.2\"/><polygon points=\"540,250 580,150 620,250\" fill=\"#dc2626\" fill-opacity=\"0.22\" stroke=\"#dc2626\" stroke-width=\"2.2\"/><text x=\"580\" y=\"140\" font-size=\"11.5\" font-weight=\"700\" fill=\"#dc2626\" text-anchor=\"middle\">Desired AM Term</text><rect x=\"208\" y=\"115\" width=\"104\" height=\"135\" fill=\"none\" stroke=\"#0d6efd\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/><rect x=\"528\" y=\"115\" width=\"104\" height=\"135\" fill=\"none\" stroke=\"#0d6efd\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/><text x=\"580\" y=\"108\" font-size=\"11.5\" font-weight=\"700\" fill=\"#0d6efd\" text-anchor=\"middle\">BPF (Gain A=1/2): [wl, wh]</text><line x1=\"100\" y1=\"250\" x2=\"100\" y2=\"165\" stroke=\"#475569\" stroke-width=\"2.4\" marker-end=\"url(#arr-blk)\"/><line x1=\"740\" y1=\"250\" x2=\"740\" y2=\"165\" stroke=\"#475569\" stroke-width=\"2.4\" marker-end=\"url(#arr-blk)\"/><text x=\"740\" y=\"155\" font-size=\"11\" fill=\"#334155\" text-anchor=\"middle\">0.5pi*delta(w-2wc)</text><text x=\"420\" y=\"302\" font-size=\"12\" font-weight=\"600\" fill=\"#dc2626\" text-anchor=\"middle\">Constraints: wc > 3*wM,  2*wM < wl < wc - wM,  wc + wM < wh < 2*wc,  A = 1/2</text></svg>", "rubricItems": ["Expand $w(t) = x^2(t) + 2x(t)\\cos(\\omega_c t) + \\frac{1}{2} + \\frac{1}{2}\\cos(2\\omega_c t)$ (1 pt)", "Sketch all 4 spectral features: $x^2(t)$ on $[-2\\omega_M, 2\\omega_M]$, DC impulse at $0$, AM lobes on $[\\pm\\omega_c - \\omega_M, \\pm\\omega_c + \\omega_M]$, and carrier impulses at $\\pm 2\\omega_c$ (1 pt)", "Derive separation condition $\\omega_c - \\omega_M > 2\\omega_M \\implies \\omega_c > 3\\omega_M$ (1 pt)", "Specify BPF parameters: $2\\omega_M < \\omega_\\ell < \\omega_c - \\omega_M$, $\\omega_c + \\omega_M < \\omega_h < 2\\omega_c$, and gain $A = 1/2$ (1 pt)"], "explainEn": "Expanding $(x(t)+\\cos\\omega_c t)^2 = x^2(t) + 2x(t)\\cos(\\omega_c t) + \\frac{1}{2} + \\frac{1}{2}\\cos(2\\omega_c t)$ reveals why a simple squarer + BPF acts as an exact AM modulator: the cross term $2x(t)\\cos(\\omega_c t)$ sits centered at $\\pm\\omega_c$ (width $2\\omega_M$), cleanly separated from baseband $x^2(t)$ (width $4\\omega_M$, edges $\\pm 2\\omega_M$) whenever $\\omega_c > 3\\omega_M$. Choosing BPF gain $A = 1/2$ cancels the factor of $2$.", "explainCn": "四项展开一个都不能少：$x^2(t)$ 展宽到 $\\pm 2\\omega_M$、$\\cos^2$ 拆出直流 $\\frac{1}{2}$ 和二倍频 $\\pm 2\\omega_c$ 冲激、交叉项 $2x(t)\\cos(\\omega_c t)$ 位于 $\\pm\\omega_c \\pm \\omega_M$。因此必须满足 $\\omega_c > 3\\omega_M$，且带通增益 <strong>$A = 1/2$</strong>！"}, {"qid": "m12_d4", "label": "Design 4", "title": "Audio Echo Cancellation System & Non-Rational H(s)", "topic": "Echo & Inverse Design", "points": 4, "type": "draw", "promptHtml": "<p>An audio reverberation channel has impulse response $h(t) = \\sum_{k=0}^{\\infty} a^k \\delta(t - kT)$ where $a = e^{-T} < 1$ and $T > 0$ is the echo delay.</p><p>Draw (1) a feedback block diagram that implements this echo channel, and (2) the exact inverse echo-cancelling system $G(j\\omega)$ that recovers $x(t)$ from $y(t) = (h*x)(t)$. Derive $H(j\\omega)$ and $G(j\\omega)$ in your notes.</p>", "canvasBgSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Draw Both the Recursive Echo Channel Block Diagram and the Exact Inverse Echo Canceller</text><line x1=\"40\" y1=\"42\" x2=\"40\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"42\" x2=\"80\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"42\" x2=\"120\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"42\" x2=\"160\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"42\" x2=\"200\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"42\" x2=\"240\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"42\" x2=\"280\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"42\" x2=\"320\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"42\" x2=\"360\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"42\" x2=\"400\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"42\" x2=\"440\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"42\" x2=\"480\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"520\" y1=\"42\" x2=\"520\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"560\" y1=\"42\" x2=\"560\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"600\" y1=\"42\" x2=\"600\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"640\" y1=\"42\" x2=\"640\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"680\" y1=\"42\" x2=\"680\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"720\" y1=\"42\" x2=\"720\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"760\" y1=\"42\" x2=\"760\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"800\" y1=\"42\" x2=\"800\" y2=\"304\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"42\" x2=\"820\" y2=\"42\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"82\" x2=\"820\" y2=\"82\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"122\" x2=\"820\" y2=\"122\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"162\" x2=\"820\" y2=\"162\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"202\" x2=\"820\" y2=\"202\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"242\" x2=\"820\" y2=\"242\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"20\" y1=\"282\" x2=\"820\" y2=\"282\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><rect x=\"20\" y=\"46\" width=\"800\" height=\"258\" fill=\"none\" stroke=\"#cbd5e1\" stroke-width=\"1.2\" stroke-dasharray=\"5,4\"/></svg>", "solutionSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420\" y=\"22\" font-size=\"14\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Reference Solution: Echo Generator (Feedback) &amp; FIR Echo Canceller G(jw)</text><text x=\"40\" y=\"56\" font-size=\"12.5\" font-weight=\"700\" fill=\"#0f172a\">Echo Channel H(jw) = 1 / (1 - e^(-T) e^(-jwT)):</text><line x1=\"40\" y1=\"100\" x2=\"118\" y2=\"100\" stroke=\"#212529\" stroke-width=\"2\" marker-end=\"url(#arr-blk)\"/><text x=\"68\" y=\"90\" font-size=\"12.5\" font-style=\"italic\">x(t)</text><circle cx=\"135\" cy=\"100\" r=\"15\" fill=\"#fff\" stroke=\"#212529\" stroke-width=\"2\"/><text x=\"135\" y=\"105\" font-size=\"16\" font-weight=\"700\" text-anchor=\"middle\">+</text><line x1=\"150\" y1=\"100\" x2=\"365\" y2=\"100\" stroke=\"#212529\" stroke-width=\"2\" marker-end=\"url(#arr-blk)\"/><text x=\"342\" y=\"90\" font-size=\"12.5\" font-style=\"italic\">y(t)</text><polyline points=\"280,100 280,165 245,165\" fill=\"none\" stroke=\"#212529\" stroke-width=\"2\" marker-end=\"url(#arr-blk)\"/><rect x=\"165\" y=\"145\" width=\"76\" height=\"38\" rx=\"4\" fill=\"#e2e8f0\" stroke=\"#334155\" stroke-width=\"1.8\"/><text x=\"203\" y=\"168\" font-size=\"11.5\" font-weight=\"600\" text-anchor=\"middle\">Delay T, *a</text><polyline points=\"165,165 135,165 135,117\" fill=\"none\" stroke=\"#212529\" stroke-width=\"2\" marker-end=\"url(#arr-blk)\"/><text x=\"440\" y=\"56\" font-size=\"12.5\" font-weight=\"700\" fill=\"#dc2626\">Exact Inverse Canceller G(jw) = 1 - a*e^(-jwT):</text><line x1=\"440\" y1=\"100\" x2=\"675\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><text x=\"462\" y=\"90\" font-size=\"12.5\" font-style=\"italic\" fill=\"#dc2626\">y(t)</text><circle cx=\"695\" cy=\"100\" r=\"15\" fill=\"#fff\" stroke=\"#dc2626\" stroke-width=\"2\"/><text x=\"695\" y=\"105\" font-size=\"16\" font-weight=\"700\" fill=\"#dc2626\" text-anchor=\"middle\">+</text><text x=\"706\" y=\"128\" font-size=\"14\" font-weight=\"700\" fill=\"#dc2626\">-</text><line x1=\"710\" y1=\"100\" x2=\"795\" y2=\"100\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><text x=\"772\" y=\"90\" font-size=\"12.5\" font-style=\"italic\" fill=\"#dc2626\">x(t)</text><polyline points=\"500,100 500,165 550,165\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><rect x=\"553\" y=\"145\" width=\"90\" height=\"38\" rx=\"4\" fill=\"#fee2e2\" stroke=\"#dc2626\" stroke-width=\"1.8\"/><text x=\"598\" y=\"168\" font-size=\"11.5\" font-weight=\"600\" fill=\"#991b1b\" text-anchor=\"middle\">Delay T, *a</text><polyline points=\"643,165 695,165 695,117\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\" marker-end=\"url(#arr-red)\"/><rect x=\"40\" y=\"218\" width=\"760\" height=\"78\" rx=\"6\" fill=\"#fef2f2\" stroke=\"#dc2626\" stroke-width=\"1.5\"/><text x=\"420\" y=\"242\" font-size=\"12.5\" font-weight=\"700\" fill=\"#991b1b\" text-anchor=\"middle\">Key Derivation: h(t) = sum_{k=0}^inf a^k delta(t - kT) -> H(jw) = 1 / (1 - a e^(-jwT))</text><text x=\"420\" y=\"266\" font-size=\"12\" fill=\"#1e293b\" text-anchor=\"middle\">Inverse Canceller: G(jw) = 1 / H(jw) = 1 - a e^(-jwT)  ==>  x_hat(t) = y(t) - a y(t - T) (Causal &amp; Stable!)</text><text x=\"420\" y=\"286\" font-size=\"11.5\" fill=\"#475569\" text-anchor=\"middle\">Single-echo H_1(s) = a e^(-sT) + a^3 e^(-3sT): ROC = all s (no finite poles), zeros where e^(-2sT) = -1/a^2</text></svg>", "rubricItems": ["Compute $H(j\\omega) = \\sum_{k=0}^{\\infty} (a e^{-j\\omega T})^k = \\frac{1}{1 - a e^{-j\\omega T}}$ using geometric series ($|a|<1$) (1 pt)", "Draw echo channel as positive feedback loop with delay $T$ and attenuation $a$: $y(t) = x(t) + a y(t-T)$ (1 pt)", "Compute exact inverse $G(j\\omega) = 1/H(j\\omega) = 1 - a e^{-j\\omega T}$ (1 pt)", "Draw inverse echo canceller as feedforward FIR system: $\\hat{x}(t) = y(t) - a y(t-T)$ (causal and BIBO stable!) (1 pt)"], "explainEn": "Using the geometric series formula on page 1 of the formula sheet, $H(j\\omega) = \\frac{1}{1 - a e^{-j\\omega T}}$ because $|a e^{-j\\omega T}| = a < 1$. Its inverse is astonishingly simple: $G(j\\omega) = 1 - a e^{-j\\omega T}$, corresponding to $g(t) = \\delta(t) - a\\delta(t-T)$ — a causal, BIBO-stable single-tap delay-and-subtract canceller!", "explainCn": "无限次衰减回声 $H(j\\omega) = \\frac{1}{1-ae^{-j\\omega T}}$ 的逆系统竟然只需要<strong>一个延时器加一个减法器</strong>：$G(j\\omega) = 1 - ae^{-j\\omega T}$，即 $\\hat{x}(t) = y(t) - a y(t-T)$，既因果又绝对稳定！"}, {"qid": "m12_d5", "label": "Design 5", "title": "Amplifier Negative Feedback: Gain-Bandwidth Tradeoff", "topic": "Feedback Design", "points": 4, "type": "multi_number", "promptHtml": "<p>An amplifier has transfer function $H(s) = \\dfrac{G a}{s + a}$ with $G = 20$ and $a = 50\\text{ rad/s}$. It is placed in a standard negative feedback loop with constant feedback gain $K > 0$, producing closed-loop system $Q(s) = \\dfrac{H(s)}{1 + K H(s)}$.</p><p>Compute: (a) open-loop time constant $\\tau_{\\text{ol}}$, (b) feedback gain $K$ to <strong>quadruple</strong> the $-3\\text{ dB}$ bandwidth (from $50$ to $200\\text{ rad/s}$), (c) new closed-loop DC gain $Q(0)$, and (d) new closed-loop time constant $\\tau_{\\text{cl}}$.</p>", "fields": [{"key": "tol", "labelHtml": "(a) Open-loop time constant $\\tau_{\\text{ol}}$ (s) =", "answer": 0.02, "tolAbs": 0.001, "tolRel": 0.01}, {"key": "K", "labelHtml": "(b) Required feedback gain $K$ =", "answer": 0.15, "tolAbs": 0.005, "tolRel": 0.01}, {"key": "dc", "labelHtml": "(c) Closed-loop DC gain $Q(0)$ =", "answer": 5.0, "tolAbs": 0.05, "tolRel": 0.01}, {"key": "tcl", "labelHtml": "(d) Closed-loop time constant $\\tau_{\\text{cl}}$ (s) =", "answer": 0.005, "tolAbs": 0.0005, "tolRel": 0.02}], "explainEn": "(a) $h(t) = Ga e^{-at}u(t)$ decays to $1/e$ at $\\tau_{\\text{ol}} = 1/a = 1/50 = 0.02\\text{ s}$. (b) $Q(s) = \\frac{Ga}{s + a(1+KG)}$ has bandwidth $a(1+KG)$. Setting $1+KG = 4 \\implies 20K = 3 \\implies K = 0.15$. (c) $Q(0) = \\frac{G}{1+KG} = \\frac{20}{4} = 5$. (d) $\\tau_{\\text{cl}} = \\frac{1}{200} = 0.005\\text{ s}$ (4x faster!).", "explainCn": "增益-带宽权衡满分公式：闭环把极点从 $-a$ 左推到 $-a(1+KG)$，所以带宽扩大 $4\\times$（$1+KG=4 \\implies K=0.15$），时间常数缩小 $4\\times$（从 $0.02\\text{ s}$ 加快到 $0.005\\text{ s}$），代价是 DC 增益缩小 $4\\times$（从 $20$ 降到 $5$）！"}, {"qid": "m12_d6", "label": "Design 6", "title": "Laplace ROC Cascade Deduction & Pole-Zero Sketching", "topic": "Laplace Design", "points": 4, "type": "draw", "promptHtml": "<p>A left-sided input $x(t)$ ($x(t)=0$ for $t>0$) has $X(s) = \\dfrac{s + 4}{s - 1}$. When passed through an LTI system $H(s)$, the output is $y(t) = -\\dfrac{1}{3}e^{t}u(-t) + \\dfrac{2}{3}e^{-2t}u(t)$.</p><p>On the s-plane below, draw the pole-zero plot and shade the ROC of <strong>$H(s)$</strong>. In your notes, derive $Y(s)$, $H(s)$, its ROC, and $h(t)$.</p>", "canvasBgSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"19\" font-size=\"13.5\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Sketch Pole-Zero Plot &amp; ROC of System Function H(s)</text><line x1=\"38\" y1=\"28\" x2=\"38\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"78\" y1=\"28\" x2=\"78\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"118\" y1=\"28\" x2=\"118\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"158\" y1=\"28\" x2=\"158\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"198\" y1=\"28\" x2=\"198\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"238\" y1=\"28\" x2=\"238\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"278\" y1=\"28\" x2=\"278\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"318\" y1=\"28\" x2=\"318\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"358\" y1=\"28\" x2=\"358\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"398\" y1=\"28\" x2=\"398\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"438\" y1=\"28\" x2=\"438\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"478\" y1=\"28\" x2=\"478\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"518\" y1=\"28\" x2=\"518\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"558\" y1=\"28\" x2=\"558\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"598\" y1=\"28\" x2=\"598\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"638\" y1=\"28\" x2=\"638\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"678\" y1=\"28\" x2=\"678\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"718\" y1=\"28\" x2=\"718\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"758\" y1=\"28\" x2=\"758\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"798\" y1=\"28\" x2=\"798\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"28\" x2=\"812\" y2=\"28\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"68\" x2=\"812\" y2=\"68\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"108\" x2=\"812\" y2=\"108\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"148\" x2=\"812\" y2=\"148\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"188\" x2=\"812\" y2=\"188\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"228\" x2=\"812\" y2=\"228\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"268\" x2=\"812\" y2=\"268\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"160.0\" x2=\"812\" y2=\"160.0\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"520.25\" y1=\"292\" x2=\"520.25\" y2=\"28\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"808\" y=\"178.0\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">Re(s)</text><text x=\"528.25\" y=\"42\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">Im(s)</text><line x1=\"44.0\" y1=\"156.0\" x2=\"44.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"44.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-5</text><line x1=\"139.25\" y1=\"156.0\" x2=\"139.25\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"139.25\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-4</text><line x1=\"234.5\" y1=\"156.0\" x2=\"234.5\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"234.5\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-3</text><line x1=\"329.75\" y1=\"156.0\" x2=\"329.75\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"329.75\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2</text><line x1=\"425.0\" y1=\"156.0\" x2=\"425.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"425.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-1</text><line x1=\"615.5\" y1=\"156.0\" x2=\"615.5\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"615.5\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">1</text><line x1=\"710.75\" y1=\"156.0\" x2=\"710.75\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"710.75\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2</text><line x1=\"806.0\" y1=\"156.0\" x2=\"806.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"806.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">3</text><line x1=\"516.25\" y1=\"288.0\" x2=\"524.25\" y2=\"288.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"292.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-3</text><line x1=\"516.25\" y1=\"245.33333333333334\" x2=\"524.25\" y2=\"245.33333333333334\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"249.33333333333334\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-2</text><line x1=\"516.25\" y1=\"202.66666666666666\" x2=\"524.25\" y2=\"202.66666666666666\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"206.66666666666666\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-1</text><line x1=\"516.25\" y1=\"117.33333333333333\" x2=\"524.25\" y2=\"117.33333333333333\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"121.33333333333333\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">1</text><line x1=\"516.25\" y1=\"74.66666666666666\" x2=\"524.25\" y2=\"74.66666666666666\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"78.66666666666666\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">2</text><line x1=\"516.25\" y1=\"32.0\" x2=\"524.25\" y2=\"32.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"36.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">3</text></svg>", "solutionSvg": "<svg viewBox=\"0 0 840 320\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"420.0\" y=\"19\" font-size=\"13.5\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Reference Solution: H(s) = s / ((s + 2)(s + 4)), Poles at -2 &amp; -4, Zero at 0, ROC Re(s) &gt; -2</text><rect x=\"329.8\" y=\"32\" width=\"476.2\" height=\"256\" fill=\"#dc2626\" fill-opacity=\"0.15\"/><line x1=\"329.8\" y1=\"32\" x2=\"329.8\" y2=\"288\" stroke=\"#dc2626\" stroke-width=\"1.8\" stroke-dasharray=\"6,4\"/><line x1=\"38\" y1=\"28\" x2=\"38\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"78\" y1=\"28\" x2=\"78\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"118\" y1=\"28\" x2=\"118\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"158\" y1=\"28\" x2=\"158\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"198\" y1=\"28\" x2=\"198\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"238\" y1=\"28\" x2=\"238\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"278\" y1=\"28\" x2=\"278\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"318\" y1=\"28\" x2=\"318\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"358\" y1=\"28\" x2=\"358\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"398\" y1=\"28\" x2=\"398\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"438\" y1=\"28\" x2=\"438\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"478\" y1=\"28\" x2=\"478\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"518\" y1=\"28\" x2=\"518\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"558\" y1=\"28\" x2=\"558\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"598\" y1=\"28\" x2=\"598\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"638\" y1=\"28\" x2=\"638\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"678\" y1=\"28\" x2=\"678\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"718\" y1=\"28\" x2=\"718\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"758\" y1=\"28\" x2=\"758\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"798\" y1=\"28\" x2=\"798\" y2=\"292\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"28\" x2=\"812\" y2=\"28\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"68\" x2=\"812\" y2=\"68\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"108\" x2=\"812\" y2=\"108\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"148\" x2=\"812\" y2=\"148\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"188\" x2=\"812\" y2=\"188\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"228\" x2=\"812\" y2=\"228\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"268\" x2=\"812\" y2=\"268\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"38\" y1=\"160.0\" x2=\"812\" y2=\"160.0\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"520.25\" y1=\"292\" x2=\"520.25\" y2=\"28\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"808\" y=\"178.0\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">Re(s)</text><text x=\"528.25\" y=\"42\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">Im(s)</text><line x1=\"44.0\" y1=\"156.0\" x2=\"44.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"44.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-5</text><line x1=\"139.25\" y1=\"156.0\" x2=\"139.25\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"139.25\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-4</text><line x1=\"234.5\" y1=\"156.0\" x2=\"234.5\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"234.5\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-3</text><line x1=\"329.75\" y1=\"156.0\" x2=\"329.75\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"329.75\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2</text><line x1=\"425.0\" y1=\"156.0\" x2=\"425.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"425.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-1</text><line x1=\"615.5\" y1=\"156.0\" x2=\"615.5\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"615.5\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">1</text><line x1=\"710.75\" y1=\"156.0\" x2=\"710.75\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"710.75\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2</text><line x1=\"806.0\" y1=\"156.0\" x2=\"806.0\" y2=\"164.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"806.0\" y=\"178.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">3</text><line x1=\"516.25\" y1=\"288.0\" x2=\"524.25\" y2=\"288.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"292.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-3</text><line x1=\"516.25\" y1=\"245.33333333333334\" x2=\"524.25\" y2=\"245.33333333333334\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"249.33333333333334\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-2</text><line x1=\"516.25\" y1=\"202.66666666666666\" x2=\"524.25\" y2=\"202.66666666666666\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"206.66666666666666\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">-1</text><line x1=\"516.25\" y1=\"117.33333333333333\" x2=\"524.25\" y2=\"117.33333333333333\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"121.33333333333333\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">1</text><line x1=\"516.25\" y1=\"74.66666666666666\" x2=\"524.25\" y2=\"74.66666666666666\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"78.66666666666666\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">2</text><line x1=\"516.25\" y1=\"32.0\" x2=\"524.25\" y2=\"32.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"512.25\" y=\"36.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">3</text><line x1=\"323.8\" y1=\"154.0\" x2=\"335.8\" y2=\"166.0\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><line x1=\"323.8\" y1=\"166.0\" x2=\"335.8\" y2=\"154.0\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><text x=\"337.8\" y=\"154.0\" font-size=\"11.5\" font-weight=\"600\" fill=\"#dc2626\">p1=-2</text><line x1=\"133.2\" y1=\"154.0\" x2=\"145.2\" y2=\"166.0\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><line x1=\"133.2\" y1=\"166.0\" x2=\"145.2\" y2=\"154.0\" stroke=\"#dc2626\" stroke-width=\"2.4\"/><text x=\"147.2\" y=\"154.0\" font-size=\"11.5\" font-weight=\"600\" fill=\"#dc2626\">p2=-4</text><circle cx=\"520.2\" cy=\"160.0\" r=\"5.5\" fill=\"#ffffff\" stroke=\"#0d6efd\" stroke-width=\"2.4\"/><text x=\"528.2\" y=\"154.0\" font-size=\"11.5\" font-weight=\"600\" fill=\"#0d6efd\">z=0</text></svg>", "rubricItems": ["Compute $Y(s) = \\frac{1/3}{s-1} + \\frac{2/3}{s+2} = \\frac{s}{(s-1)(s+2)}$ with strip ROC $-2 < \\text{Re}(s) < 1$ (1 pt)", "Divide $H(s) = Y(s)/X(s) = \\frac{s}{(s+2)(s+4)}$ (pole at $s=1$ cancels cleanly!) (1 pt)", "Deduce $\\text{ROC}_H$: $\\text{Re}(s) > -2$ so that $\\text{ROC}_X \\cap \\text{ROC}_H = (-2, 1)$ (causal & stable!) (1 pt)", "Plot poles at $-2, -4$, zero at $0$, shade $\\text{Re}(s) > -2$, and invert $h(t) = (2e^{-4t} - e^{-2t})u(t)$ (1 pt)"], "explainEn": "$Y(s) = \\frac{1/3}{s-1} + \\frac{2/3}{s+2} = \\frac{\\frac{1}{3}(s+2) + \\frac{2}{3}(s-1)}{(s-1)(s+2)} = \\frac{s}{(s-1)(s+2)}$ with ROC $-2 < \\text{Re}(s) < 1$. Dividing by $X(s) = \\frac{s+4}{s-1}$ (ROC $\\text{Re}(s) < 1$) gives $H(s) = \\frac{s}{(s+2)(s+4)} = \\frac{-1}{s+2} + \\frac{2}{s+4}$. To match $\\text{ROC}_Y = \\text{ROC}_X \\cap \\text{ROC}_H$, we require $\\text{ROC}_H: \\text{Re}(s) > -2$, giving $h(t) = (2e^{-4t} - e^{-2t})u(t)$.", "explainCn": "完美验证每一步：$Y(s)=\\frac{1/3}{s-1}+\\frac{2/3}{s+2}=\\frac{s}{(s-1)(s+2)}$（注意 $-\\frac{1}{3}e^t u(-t) \\leftrightarrow +\\frac{1/3}{s-1}$！），除以 $X(s)=\\frac{s+4}{s-1}$ 消掉 $s-1$ 得 $H(s)=\\frac{s}{(s+2)(s+4)} = \\frac{2}{s+4} - \\frac{1}{s+2}$；ROC 必为 $\\text{Re}(s)>-2$，反演得 $h(t)=(2e^{-4t}-e^{-2t})u(t)$！"}];
+
+  let state = loadState();
+  let timerInterval = null;
+  let drawCtx = null;
+  let sketchEl = null;
+  let drawMode = "freehand";
+  let drawColor = "#dc2626";
+  let drawWidth = 2.6;
+  let isDrawing = false;
+  let startPt = null;
+  let preLineImg = null;
+  let undoStack = [];
+
+  function defaultQuestionState(q) {
+    return {
+      qid: q.qid,
+      draft: q.type === "checkbox" ? [] : (q.type === "multi_number" ? {} : ""),
+      submittedAnswer: null,
+      status: "unanswered",
+      firstAttempt: null,
+      score: 0,
+      attemptsUsed: 0,
+      drawingDataUrl: "",
+      notes: "",
+      selfGradePts: null
+    };
+  }
+
+  function loadState() {
+    const fallback = {
+      view: "overview",
+      currentIdx: 0,
+      examStarted: false,
+      examSubmitted: false,
+      startedAt: null,
+      questions: QUESTIONS.map(defaultQuestionState)
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.questions)) return fallback;
+      const byId = new Map(parsed.questions.map(function (item) { return [item.qid, item]; }));
+      fallback.view = parsed.view === "focus" ? "focus" : "overview";
+      fallback.currentIdx = Math.min(Math.max(0, Number(parsed.currentIdx) || 0), QUESTIONS.length - 1);
+      fallback.examStarted = Boolean(parsed.examStarted);
+      fallback.examSubmitted = Boolean(parsed.examSubmitted);
+      fallback.startedAt = parsed.startedAt || null;
+      fallback.questions = QUESTIONS.map(function (q) {
+        const saved = byId.get(q.qid);
+        if (!saved) return defaultQuestionState(q);
+        return Object.assign(defaultQuestionState(q), saved);
+      });
+      return fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast("Local storage limit reached; drawing may be too large.");
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-msg");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function totalMaxPoints() {
+    return QUESTIONS.reduce(function (acc, q) { return acc + (Number(q.points) || 1); }, 0);
+  }
+
+  function totalEarnedPoints() {
+    return state.questions.reduce(function (acc, qs) { return acc + (Number(qs.score) || 0); }, 0);
+  }
+
+  function evalMathExpr(raw) {
+    if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+    const s = String(raw || "").trim().toLowerCase();
+    if (!s) return NaN;
+    if (/^[+-]?\d+(\.\d+)?(e[+-]?\d+)?$/.test(s)) return parseFloat(s);
+    const cleaned = s
+      .replace(/\\pi/g, "pi")
+      .replace(/π/g, "pi")
+      .replace(/\^/g, "**")
+      .replace(/(\d)(pi|sqrt)/g, "$1*$2")
+      .replace(/(pi)(\d)/g, "$1*$2");
+    if (!/^[0-9+\-*/().,\s*a-z]+$/.test(cleaned)) return NaN;
+    const allowedWords = cleaned.match(/[a-z]+/g) || [];
+    const whitelist = { pi: 1, sqrt: 1, abs: 1, sin: 1, cos: 1, tan: 1, atan: 1, log: 1, ln: 1, exp: 1, e: 1 };
+    for (let i = 0; i < allowedWords.length; i++) {
+      if (!whitelist[allowedWords[i]]) return NaN;
+    }
+    try {
+      const fn = new Function(
+        "pi", "e", "sqrt", "abs", "sin", "cos", "tan", "atan", "log", "ln", "exp",
+        "return (" + cleaned + ");"
+      );
+      const val = fn(Math.PI, Math.E, Math.sqrt, Math.abs, Math.sin, Math.cos, Math.tan, Math.atan, Math.log10, Math.log, Math.exp);
+      return typeof val === "number" && Number.isFinite(val) ? val : NaN;
+    } catch (err) {
+      return NaN;
+    }
+  }
+
+  function isNumberClose(userVal, target, tolAbs, tolRel) {
+    if (!Number.isFinite(userVal)) return false;
+    const absTol = typeof tolAbs === "number" ? tolAbs : 0.02;
+    const relTol = typeof tolRel === "number" ? tolRel : 0.02;
+    const diff = Math.abs(userVal - target);
+    return diff <= Math.max(absTol, Math.abs(target) * relTol);
+  }
+
+  function canRevealSolution(qs) {
+    if (CONFIG.answerRelease === "hidden") return false;
+    if (CONFIG.answerRelease === "after_submit_all") return state.examSubmitted;
+    return qs.status === "pass" || qs.status === "fail" || qs.status === "partial";
+  }
+
+  function isQuestionLocked(qs) {
+    if (CONFIG.mode === "exam" && state.examSubmitted) return true;
+    if (CONFIG.maxAttempts && qs.attemptsUsed >= CONFIG.maxAttempts) return true;
+    return false;
+  }
+
+  function gradeSingleQuestion(idx, fromExamSubmit) {
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    if (!fromExamSubmit && isQuestionLocked(qs)) return;
+
+    let earned = 0;
+    let passed = false;
+    let answered = false;
+
+    if (q.type === "mcq" || q.type === "tfq") {
+      const val = String(qs.draft || "");
+      answered = val.length > 0;
+      if (answered) {
+        passed = val === String(q.answer);
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = val;
+      }
+    } else if (q.type === "checkbox") {
+      const arr = Array.isArray(qs.draft) ? qs.draft.slice().sort() : [];
+      answered = arr.length > 0;
+      const expected = (q.answer || []).slice().sort();
+      if (answered || fromExamSubmit) {
+        passed = arr.length === expected.length && arr.every(function (v, i) { return v === expected[i]; });
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = arr;
+      }
+    } else if (q.type === "number") {
+      const val = evalMathExpr(qs.draft);
+      answered = String(qs.draft || "").trim().length > 0;
+      if (answered) {
+        passed = isNumberClose(val, q.answer, q.tolAbs, q.tolRel);
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = String(qs.draft).trim();
+      }
+    } else if (q.type === "multi_number") {
+      const obj = (qs.draft && typeof qs.draft === "object") ? qs.draft : {};
+      const fields = q.fields || [];
+      let correctCount = 0;
+      let anyFilled = false;
+      fields.forEach(function (f) {
+        const raw = obj[f.key];
+        if (String(raw || "").trim().length > 0) anyFilled = true;
+        const val = evalMathExpr(raw);
+        if (isNumberClose(val, f.answer, f.tolAbs, f.tolRel)) correctCount++;
+      });
+      answered = anyFilled;
+      if (answered) {
+        passed = correctCount === fields.length;
+        earned = Math.round((correctCount / fields.length) * q.points * 100) / 100;
+        qs.submittedAnswer = Object.assign({}, obj);
+      }
+    } else if (q.type === "draw") {
+      answered = Boolean(qs.drawingDataUrl || (qs.notes && qs.notes.trim()) || qs.selfGradePts !== null);
+      if (qs.selfGradePts !== null && Number.isFinite(Number(qs.selfGradePts))) {
+        earned = Math.min(q.points, Math.max(0, Number(qs.selfGradePts)));
+        passed = earned >= q.points;
+      } else {
+        earned = 0;
+        passed = false;
+      }
+      qs.submittedAnswer = "submitted";
+    }
+
+    if (!answered && !fromExamSubmit) {
+      showToast("Please enter or select an answer before grading.");
+      return;
+    }
+
+    if (!fromExamSubmit) qs.attemptsUsed = (qs.attemptsUsed || 0) + 1;
+
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted && !fromExamSubmit) {
+      qs.status = "saved";
+      qs.score = earned;
+    } else {
+      qs.score = earned;
+      if (!answered) {
+        qs.status = "fail";
+      } else if (passed) {
+        qs.status = "pass";
+      } else if (earned > 0 && earned < q.points) {
+        qs.status = "partial";
+      } else {
+        qs.status = "fail";
+      }
+      if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === null) {
+        qs.firstAttempt = passed ? "pass" : "fail";
+      }
+    }
+
+    saveState();
+    render();
+    if (!fromExamSubmit) {
+      showToast(CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted ? "Answer saved." : "Graded.");
+    }
+  }
+
+  function handleSaveDraft(idx) {
+    const qs = state.questions[idx];
+    if (isQuestionLocked(qs)) return;
+    if (qs.status === "unanswered") qs.status = "saved";
+    saveState();
+    render();
+    showToast("Draft saved.");
+  }
+
+  function submitFullExam(autoExpired) {
+    if (state.examSubmitted) return;
+    if (!autoExpired) {
+      const ok = window.confirm("Submit entire assessment now? Inputs will be locked and solutions released.");
+      if (!ok) return;
+    }
+    state.examSubmitted = true;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      gradeSingleQuestion(i, true);
+    }
+    stopTimer();
+    saveState();
+    render();
+    showToast(autoExpired ? "Time expired. Assessment submitted." : "Assessment submitted.");
+  }
+
+  function resetAssessment() {
+    const ok = window.confirm("Reset all answers, drawings, and scores for this assessment?");
+    if (!ok) return;
+    stopTimer();
+    state = {
+      view: "overview",
+      currentIdx: 0,
+      examStarted: false,
+      examSubmitted: false,
+      startedAt: null,
+      questions: QUESTIONS.map(defaultQuestionState)
+    };
+    saveState();
+    render();
+    showToast("Assessment reset.");
+  }
+
+  function startExamIfNeeded() {
+    if (CONFIG.mode === "exam" && CONFIG.timeLimitMinutes && !state.examStarted && !state.examSubmitted) {
+      state.examStarted = true;
+      state.startedAt = Date.now();
+      saveState();
+    }
+    updateTimerUI();
+    if (CONFIG.mode === "exam" && CONFIG.timeLimitMinutes && !state.examSubmitted && !timerInterval) {
+      timerInterval = setInterval(updateTimerUI, 1000);
+    }
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function updateTimerUI() {
+    const slot = document.getElementById("nav-right-slot");
+    if (!slot) return;
+    if (!(CONFIG.mode === "exam" && CONFIG.timeLimitMinutes > 0)) {
+      slot.innerHTML = "";
+      return;
+    }
+    let pill = document.getElementById("timer-pill");
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.id = "timer-pill";
+      pill.className = "timer-pill";
+      slot.appendChild(pill);
+    }
+    if (state.examSubmitted) {
+      pill.textContent = "Submitted";
+      pill.className = "timer-pill done";
+      return;
+    }
+    if (!state.startedAt) {
+      pill.textContent = formatSeconds(CONFIG.timeLimitMinutes * 60);
+      pill.className = "timer-pill";
+      return;
+    }
+    const elapsedSec = Math.floor((Date.now() - state.startedAt) / 1000);
+    const remain = Math.max(0, CONFIG.timeLimitMinutes * 60 - elapsedSec);
+    pill.textContent = formatSeconds(remain);
+    pill.className = remain <= 300 ? "timer-pill low" : "timer-pill";
+    if (remain === 0) {
+      submitFullExam(true);
+    }
+  }
+
+  function formatSeconds(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    return h > 0 ? (pad(h) + ":" + pad(m) + ":" + pad(s)) : (pad(m) + ":" + pad(s));
+  }
+
+  function statusBadgeHtml(qs, q) {
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted) {
+      return qs.status === "unanswered"
+        ? '<span class="badge badge-secondary">Not started</span>'
+        : '<span class="badge badge-primary">Saved</span>';
+    }
+    if (qs.status === "pass") return '<span class="badge badge-success">Correct (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "partial") return '<span class="badge badge-warning">Partial (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "fail") return '<span class="badge badge-danger">Incorrect (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "saved") return '<span class="badge badge-primary">Saved</span>';
+    return '<span class="badge badge-secondary">Not started</span>';
+  }
+
+  function jumpButtonClass(qs, idx) {
+    let cls = "jump-btn";
+    if (idx === state.currentIdx) cls += " is-current";
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted) {
+      if (qs.status !== "unanswered") cls += " st-saved";
+      return cls;
+    }
+    if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === "fail") {
+      cls += " st-fail";
+    } else if (qs.status === "pass") {
+      cls += " st-pass";
+    } else if (qs.status === "partial") {
+      cls += " st-partial";
+    } else if (qs.status === "fail") {
+      cls += " st-fail";
+    } else if (qs.status === "saved") {
+      cls += " st-saved";
+    }
+    return cls;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderOverview() {
+    const earned = Math.round(totalEarnedPoints() * 100) / 100;
+    const maxPts = totalMaxPoints();
+    const pct = maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0;
+    const answeredCount = state.questions.filter(function (q) { return q.status !== "unanswered"; }).length;
+    const hideScore = CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted;
+
+    let rowsHtml = QUESTIONS.map(function (q, idx) {
+      const qs = state.questions[idx];
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(q.label) + '</strong></td>' +
+          '<td>' + escapeHtml(q.title) + '</td>' +
+          '<td><span class="badge badge-secondary">' + escapeHtml(q.topic) + '</span></td>' +
+          '<td>' + q.points + '</td>' +
+          '<td>' + statusBadgeHtml(qs, q) + '</td>' +
+          '<td><button type="button" class="btn btn-primary btn-sm open-q-btn" data-idx="' + idx + '">Open</button></td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    const modeLabel = CONFIG.mode === "exam"
+      ? ("Timed Exam (" + CONFIG.timeLimitMinutes + " min)")
+      : "Interactive Practice";
+
+    const submitExamBtn = (CONFIG.mode === "exam" && !state.examSubmitted)
+      ? '<button type="button" class="btn btn-success" id="overview-submit-exam-btn">Submit Exam</button>'
+      : "";
+
+    return (
+      '<div class="overview-wrap">' +
+        '<div class="pl-card">' +
+          '<div class="pl-card-header bg-primary">' +
+            '<span>' + escapeHtml(CONFIG.title) + '</span>' +
+            '<span class="badge badge-light-outline">' + escapeHtml(modeLabel) + '</span>' +
+          '</div>' +
+          '<div class="pl-card-body">' +
+            '<p style="margin-top:0;color:#495057;">' + escapeHtml(CONFIG.subtitle) + '</p>' +
+            '<div class="info-strip">' +
+              '<div class="info-tile"><div class="info-tile-lbl">Questions</div><div class="info-tile-val">' + QUESTIONS.length + ' items (' + maxPts + ' pts)</div></div>' +
+              '<div class="info-tile"><div class="info-tile-lbl">Progress</div><div class="info-tile-val">' + answeredCount + ' / ' + QUESTIONS.length + ' answered</div></div>' +
+              '<div class="info-tile"><div class="info-tile-lbl">Total Score</div><div class="info-tile-val">' + (hideScore ? "Released after submission" : (earned + " / " + maxPts + " (" + pct + "%)")) + '</div></div>' +
+            '</div>' +
+            '<div class="pl-progress" style="margin-bottom:16px;">' +
+              '<div class="pl-progress-fill" style="width:' + (hideScore ? Math.round((answeredCount / QUESTIONS.length) * 100) : pct) + '%;"></div>' +
+              '<div class="pl-progress-label ' + ((hideScore ? (answeredCount / QUESTIONS.length) * 100 : pct) > 50 ? 'on-green' : '') + '">' +
+                (hideScore ? (answeredCount + ' / ' + QUESTIONS.length + ' saved') : (earned + ' / ' + maxPts + ' pts (' + pct + '%)')) +
+              '</div>' +
+            '</div>' +
+            '<div style="overflow-x:auto;">' +
+              '<table class="pl-table">' +
+                '<thead><tr><th>ID</th><th>Title</th><th>Topic</th><th>Points</th><th>Status</th><th>Action</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pl-card-footer">' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary" id="start-first-btn">' + (answeredCount > 0 ? "Continue Assessment" : "Start Assessment") + '</button>' +
+              submitExamBtn +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="reset-all-btn">Reset</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderQuestionBody(q, qs) {
+    const locked = isQuestionLocked(qs);
+    const revealed = canRevealSolution(qs);
+    let htmlOut = '<div class="q-stem">' + q.promptHtml + '</div>';
+    if (q.figureSvg) {
+      htmlOut += '<div class="q-figure">' + q.figureSvg + (q.figureCaption ? '<div class="q-figure-caption">' + escapeHtml(q.figureCaption) + '</div>' : '') + '</div>';
+    }
+
+    if (q.type === "mcq") {
+      htmlOut += '<div class="opt-list">';
+      (q.options || []).forEach(function (opt) {
+        const isSel = String(qs.draft) === String(opt.id);
+        let cls = "opt-item";
+        if (locked) cls += " disabled";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (String(opt.id) === String(q.answer)) cls += isSel ? " opt-correct" : " opt-missed";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += (
+          '<label class="' + cls + '">' +
+            '<input type="radio" name="q_mcq" value="' + escapeHtml(opt.id) + '" ' + (isSel ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + ' />' +
+            '<div class="opt-body"><strong>(' + escapeHtml(opt.id) + ')</strong> ' + opt.html + '</div>' +
+          '</label>'
+        );
+      });
+      htmlOut += '</div>';
+    } else if (q.type === "checkbox") {
+      const selArr = Array.isArray(qs.draft) ? qs.draft : [];
+      const ansSet = new Set(q.answer || []);
+      htmlOut += '<div class="num-hint" style="margin-bottom:6px;">Select all options that apply.</div><div class="opt-list">';
+      (q.options || []).forEach(function (opt) {
+        const isSel = selArr.indexOf(opt.id) !== -1;
+        let cls = "opt-item";
+        if (locked) cls += " disabled";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (ansSet.has(opt.id)) cls += isSel ? " opt-correct" : " opt-missed";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += (
+          '<label class="' + cls + '">' +
+            '<input type="checkbox" class="q-chk" value="' + escapeHtml(opt.id) + '" ' + (isSel ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + ' />' +
+            '<div class="opt-body">' + opt.html + '</div>' +
+          '</label>'
+        );
+      });
+      htmlOut += '</div>';
+    } else if (q.type === "tfq") {
+      const choices = [
+        { id: "T", label: "True (T)" },
+        { id: "F", label: "False (F)" },
+        { id: "?", label: "Insufficient Info (?)" }
+      ];
+      htmlOut += '<div class="tfq-grid">';
+      choices.forEach(function (c) {
+        const isSel = String(qs.draft) === c.id;
+        let cls = "tfq-btn";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (c.id === String(q.answer)) cls += " opt-correct";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += '<button type="button" class="' + cls + '" data-tfq="' + c.id + '" ' + (locked ? 'disabled' : '') + '>' + c.label + '</button>';
+      });
+      htmlOut += '</div>';
+      htmlOut += '<textarea class="notes-area" id="q-notes-input" placeholder="Optional rationale (just like the exam rationale column)..." ' + (locked ? 'disabled' : '') + '>' + escapeHtml(qs.notes || "") + '</textarea>';
+    } else if (q.type === "number") {
+      htmlOut += (
+        '<div class="num-row">' +
+          '<label for="q-num-input"><strong>' + (q.inputLabel || "Answer:") + '</strong></label>' +
+          '<input type="text" id="q-num-input" class="num-input" value="' + escapeHtml(qs.draft || "") + '" placeholder="e.g. 2*pi/3 or 0.707" ' + (locked ? 'disabled' : '') + ' />' +
+          (q.unit ? '<span>' + q.unit + '</span>' : '') +
+        '</div>' +
+        '<div class="num-hint">Supports decimals, fractions (3/4), pi, and sqrt().</div>'
+      );
+    } else if (q.type === "multi_number") {
+      const obj = (qs.draft && typeof qs.draft === "object") ? qs.draft : {};
+      (q.fields || []).forEach(function (f) {
+        const val = obj[f.key] !== undefined ? obj[f.key] : "";
+        htmlOut += (
+          '<div class="subpart-box">' +
+            '<div class="subpart-label">' + f.labelHtml + '</div>' +
+            '<div class="num-row">' +
+              '<input type="text" class="num-input q-multinum" data-key="' + escapeHtml(f.key) + '" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "Enter value or expression") + '" ' + (locked ? 'disabled' : '') + ' />' +
+              (f.unit ? '<span>' + f.unit + '</span>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      });
+      htmlOut += '<div class="num-hint">Supports decimals, fractions (1/sqrt(2)), pi, and sqrt().</div>';
+    } else if (q.type === "draw") {
+      htmlOut += (
+        '<div class="sketch-wrap">' +
+          '<div class="sketch-toolbar">' +
+            '<button type="button" class="swatch active" data-color="#dc2626" style="background:#dc2626;" title="Red"></button>' +
+            '<button type="button" class="swatch" data-color="#0d6efd" style="background:#0d6efd;" title="Blue"></button>' +
+            '<button type="button" class="swatch" data-color="#198754" style="background:#198754;" title="Green"></button>' +
+            '<button type="button" class="swatch" data-color="#111827" style="background:#111827;" title="Black"></button>' +
+            '<button type="button" class="tool-btn active" id="tool-freehand">Freehand</button>' +
+            '<button type="button" class="tool-btn" id="tool-line">Straight Line</button>' +
+            '<button type="button" class="tool-btn" id="tool-eraser">Eraser</button>' +
+            '<button type="button" class="tool-btn" id="tool-undo">Undo</button>' +
+            '<button type="button" class="tool-btn" id="tool-clear">Clear Ink</button>' +
+          '</div>' +
+          '<div class="sketch-stage">' +
+            '<div class="sketch-bg">' + (q.canvasBgSvg || "") + '</div>' +
+            '<canvas id="sketch-canvas" class="sketch-canvas" width="840" height="320"></canvas>' +
+          '</div>' +
+        '</div>' +
+        '<textarea class="notes-area" id="q-notes-input" placeholder="Write key derivations, parameter constraints, ROC inequalities, and assumptions here..." ' + (locked ? 'disabled' : '') + '>' + escapeHtml(qs.notes || "") + '</textarea>'
+      );
+    }
+
+    return htmlOut;
+  }
+
+  function renderFeedback(q, qs) {
+    const revealed = canRevealSolution(qs);
+    if (qs.status === "unanswered") return "";
+
+    if (!revealed) {
+      return (
+        '<div class="pl-card feedback-card"><div class="pl-card-body">' +
+          '<div class="fb-banner saved"><span>Response saved. Solutions and grading release after submitting the full assessment.</span></div>' +
+        '</div></div>'
+      );
+    }
+
+    let bannerCls = "fail";
+    let bannerText = "Incorrect";
+    if (qs.status === "pass") { bannerCls = "pass"; bannerText = "Correct"; }
+    else if (qs.status === "partial") { bannerCls = "partial"; bannerText = "Partially Correct"; }
+    else if (q.type === "draw" && qs.selfGradePts === null) { bannerCls = "saved"; bannerText = "Reference Solution Revealed - Select Self-Grade Score Below"; }
+
+    let solExtra = "";
+    if (q.type === "draw") {
+      if (q.solutionSvg) {
+        solExtra += (
+          '<div class="sol-svg-box" id="open-zoom-sol">' +
+            q.solutionSvg +
+            '<div class="sol-svg-hint">Click diagram to zoom reference solution</div>' +
+          '</div>'
+        );
+      }
+      const checklistHtml = (q.rubricItems || []).map(function (r) { return '<li>' + r + '</li>'; }).join("");
+      let ptBtns = "";
+      const step = q.points <= 3 ? 0.5 : 1;
+      for (let p = 0; p <= q.points + 1e-9; p += step) {
+        const pv = Math.round(p * 10) / 10;
+        const act = qs.selfGradePts !== null && Math.abs(Number(qs.selfGradePts) - pv) < 1e-6 ? " active" : "";
+        ptBtns += '<button type="button" class="rubric-pt-btn' + act + '" data-sg="' + pv + '">' + pv + ' / ' + q.points + ' pts</button>';
+      }
+      solExtra += (
+        '<div class="rubric-box">' +
+          '<strong>Grading Checklist &amp; Self-Assessment</strong>' +
+          '<ul style="margin:6px 0 8px 18px;padding:0;font-size:13.8px;">' + checklistHtml + '</ul>' +
+          '<div class="rubric-pts">' + ptBtns + '</div>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="pl-card feedback-card">' +
+        '<div class="pl-card-header bg-light"><span>Feedback &amp; Solution</span><span>Score: ' + qs.score + ' / ' + q.points + '</span></div>' +
+        '<div class="pl-card-body">' +
+          '<div class="fb-banner ' + bannerCls + '"><span>' + bannerText + '</span><span>' + qs.score + ' / ' + q.points + ' pts</span></div>' +
+          solExtra +
+          '<div class="explain-block" style="margin-top:12px;">' +
+            '<div class="explain-section">' +
+              '<div class="explain-lang-tag">Explanation (EN)</div>' +
+              '<div>' + q.explainEn + '</div>' +
+            '</div>' +
+            '<div class="explain-section explain-cn">' +
+              '<div class="explain-lang-tag">中文精讲与直觉剖析 (CN)</div>' +
+              '<div>' + q.explainCn + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderFocus() {
+    const idx = state.currentIdx;
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    const locked = isQuestionLocked(qs);
+    const earned = Math.round(totalEarnedPoints() * 100) / 100;
+    const maxPts = totalMaxPoints();
+    const pct = maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0;
+    const answeredCount = state.questions.filter(function (x) { return x.status !== "unanswered"; }).length;
+    const hideScore = CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted;
+
+    const headerClass = q.type === "draw" ? "bg-purple" : "bg-primary";
+    const gradeBtnLabel = (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted)
+      ? "Save Answer"
+      : (q.type === "draw" ? "Reveal Reference & Self-Grade" : "Save & Grade");
+
+    const jumpHtml = QUESTIONS.map(function (item, i) {
+      return '<button type="button" class="' + jumpButtonClass(state.questions[i], i) + '" data-jump="' + i + '">' + (i + 1) + '</button>';
+    }).join("");
+
+    const examSubmitSidebar = (CONFIG.mode === "exam" && !state.examSubmitted)
+      ? '<button type="button" class="btn btn-success btn-block" id="sidebar-submit-exam-btn" style="margin-top:10px;">Submit Exam</button>'
+      : "";
+
+    return (
+      '<div class="focus-grid">' +
+        '<div>' +
+          '<div class="pl-card">' +
+            '<div class="pl-card-header ' + headerClass + '">' +
+              '<span>' + escapeHtml(q.label) + ': ' + escapeHtml(q.title) + '</span>' +
+              '<span class="badge badge-light-outline">' + escapeHtml(q.topic) + ' · ' + q.points + ' pts</span>' +
+            '</div>' +
+            '<div class="pl-card-body">' + renderQuestionBody(q, qs) + '</div>' +
+            '<div class="pl-card-footer">' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn ' + (q.type === "draw" ? 'btn-purple' : 'btn-primary') + '" id="btn-grade" ' + (locked ? 'disabled' : '') + '>' + gradeBtnLabel + '</button>' +
+                '<button type="button" class="btn btn-outline" id="btn-save-draft" ' + (locked ? 'disabled' : '') + '>Save Draft</button>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-prev-main" ' + (idx === 0 ? 'disabled' : '') + '>Previous</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-next-main" ' + (idx === QUESTIONS.length - 1 ? 'disabled' : '') + '>Next</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          renderFeedback(q, qs) +
+        '</div>' +
+        '<aside>' +
+          '<div class="pl-card">' +
+            '<div class="pl-card-header bg-light"><span>Assessment Status</span></div>' +
+            '<div class="pl-card-body">' +
+              '<button type="button" class="btn btn-outline btn-block" id="btn-back-overview" style="margin-bottom:12px;">Assessment overview</button>' +
+              '<div style="font-size:13px;color:#495057;margin-bottom:4px;">' + (hideScore ? "Questions Saved" : "Total Score") + '</div>' +
+              '<div class="pl-progress" style="margin-bottom:12px;">' +
+                '<div class="pl-progress-fill" style="width:' + (hideScore ? Math.round((answeredCount / QUESTIONS.length) * 100) : pct) + '%;"></div>' +
+                '<div class="pl-progress-label ' + ((hideScore ? (answeredCount / QUESTIONS.length) * 100 : pct) > 50 ? 'on-green' : '') + '">' +
+                  (hideScore ? (answeredCount + ' / ' + QUESTIONS.length) : (earned + ' / ' + maxPts + ' (' + pct + '%)')) +
+                '</div>' +
+              '</div>' +
+              '<div style="font-size:13.5px;margin-bottom:8px;">Current question: ' + statusBadgeHtml(qs, q) + '</div>' +
+              '<div class="sidebar-nav-row">' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-prev-side" ' + (idx === 0 ? 'disabled' : '') + '>Previous</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-next-side" ' + (idx === QUESTIONS.length - 1 ? 'disabled' : '') + '>Next</button>' +
+              '</div>' +
+              '<div style="font-size:12.5px;color:#6c757d;margin-top:14px;">Question Jump Grid</div>' +
+              '<div id="q-jump-grid">' + jumpHtml + '</div>' +
+              examSubmitSidebar +
+              '<button type="button" class="btn btn-outline btn-sm btn-block" id="sidebar-reset-btn" style="margin-top:12px;">Reset</button>' +
+            '</div>' +
+          '</div>' +
+        '</aside>' +
+      '</div>'
+    );
+  }
+
+  function initSketchpad(qs, locked) {
+    sketchEl = document.getElementById("sketch-canvas");
+    if (!sketchEl) return;
+    drawCtx = sketchEl.getContext("2d");
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+    undoStack = [];
+
+    if (qs.drawingDataUrl) {
+      const img = new Image();
+      img.onload = function () {
+        drawCtx.clearRect(0, 0, sketchEl.width, sketchEl.height);
+        drawCtx.drawImage(img, 0, 0, sketchEl.width, sketchEl.height);
+      };
+      img.src = qs.drawingDataUrl;
+    }
+
+    function getPos(ev) {
+      const rect = sketchEl.getBoundingClientRect();
+      return {
+        x: (ev.clientX - rect.left) * (sketchEl.width / rect.width),
+        y: (ev.clientY - rect.top) * (sketchEl.height / rect.height)
+      };
+    }
+
+    function pushUndo() {
+      try {
+        undoStack.push(drawCtx.getImageData(0, 0, sketchEl.width, sketchEl.height));
+        if (undoStack.length > 25) undoStack.shift();
+      } catch (e) {}
+    }
+
+    function persistSketch() {
+      try {
+        qs.drawingDataUrl = sketchEl.toDataURL("image/png");
+        saveState();
+      } catch (e) {}
+    }
+
+    if (!locked) {
+      sketchEl.addEventListener("pointerdown", function (ev) {
+        ev.preventDefault();
+        sketchEl.setPointerCapture(ev.pointerId);
+        pushUndo();
+        isDrawing = true;
+        startPt = getPos(ev);
+        if (drawMode === "line") {
+          preLineImg = drawCtx.getImageData(0, 0, sketchEl.width, sketchEl.height);
+        } else {
+          drawCtx.beginPath();
+          drawCtx.moveTo(startPt.x, startPt.y);
+        }
+      });
+
+      sketchEl.addEventListener("pointermove", function (ev) {
+        if (!isDrawing) return;
+        const pt = getPos(ev);
+        if (drawMode === "eraser") {
+          drawCtx.globalCompositeOperation = "destination-out";
+          drawCtx.strokeStyle = "rgba(0,0,0,1)";
+          drawCtx.lineWidth = 16;
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        } else if (drawMode === "freehand") {
+          drawCtx.globalCompositeOperation = "source-over";
+          drawCtx.strokeStyle = drawColor;
+          drawCtx.lineWidth = drawWidth;
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        } else if (drawMode === "line" && preLineImg) {
+          drawCtx.putImageData(preLineImg, 0, 0);
+          drawCtx.globalCompositeOperation = "source-over";
+          drawCtx.strokeStyle = drawColor;
+          drawCtx.lineWidth = drawWidth;
+          drawCtx.beginPath();
+          drawCtx.moveTo(startPt.x, startPt.y);
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        }
+      });
+
+      function finishStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        preLineImg = null;
+        drawCtx.globalCompositeOperation = "source-over";
+        persistSketch();
+      }
+      sketchEl.addEventListener("pointerup", finishStroke);
+      sketchEl.addEventListener("pointercancel", finishStroke);
+    }
+
+    document.querySelectorAll(".swatch").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        drawColor = sw.getAttribute("data-color");
+        if (drawMode === "eraser") setTool("freehand");
+        document.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("active"); });
+        sw.classList.add("active");
+      });
+    });
+
+    function setTool(m) {
+      drawMode = m;
+      ["freehand", "line", "eraser"].forEach(function (name) {
+        const b = document.getElementById("tool-" + name);
+        if (b) b.classList.toggle("active", name === m);
+      });
+    }
+
+    const bf = document.getElementById("tool-freehand");
+    const bl = document.getElementById("tool-line");
+    const be = document.getElementById("tool-eraser");
+    const bu = document.getElementById("tool-undo");
+    const bc = document.getElementById("tool-clear");
+    if (bf) bf.addEventListener("click", function () { setTool("freehand"); });
+    if (bl) bl.addEventListener("click", function () { setTool("line"); });
+    if (be) be.addEventListener("click", function () { setTool("eraser"); });
+    if (bu) bu.addEventListener("click", function () {
+      if (locked || !undoStack.length) return;
+      drawCtx.putImageData(undoStack.pop(), 0, 0);
+      persistSketch();
+    });
+    if (bc) bc.addEventListener("click", function () {
+      if (locked) return;
+      pushUndo();
+      drawCtx.clearRect(0, 0, sketchEl.width, sketchEl.height);
+      qs.drawingDataUrl = "";
+      saveState();
+    });
+  }
+
+  function bindEvents() {
+    const navOv = document.getElementById("nav-overview-btn");
+    if (navOv) {
+      navOv.onclick = function () {
+        state.view = "overview";
+        saveState();
+        render();
+      };
+    }
+
+    if (state.view === "overview") {
+      document.querySelectorAll(".open-q-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.currentIdx = Number(btn.getAttribute("data-idx")) || 0;
+          state.view = "focus";
+          startExamIfNeeded();
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      const startBtn = document.getElementById("start-first-btn");
+      if (startBtn) {
+        startBtn.addEventListener("click", function () {
+          state.view = "focus";
+          startExamIfNeeded();
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      const subBtn = document.getElementById("overview-submit-exam-btn");
+      if (subBtn) subBtn.addEventListener("click", function () { submitFullExam(false); });
+      const rstBtn = document.getElementById("reset-all-btn");
+      if (rstBtn) rstBtn.addEventListener("click", resetAssessment);
+      return;
+    }
+
+    const idx = state.currentIdx;
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    const locked = isQuestionLocked(qs);
+
+    document.querySelectorAll('input[name="q_mcq"]').forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        qs.draft = inp.value;
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".q-chk").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        const vals = [];
+        document.querySelectorAll(".q-chk:checked").forEach(function (c) { vals.push(c.value); });
+        qs.draft = vals;
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".tfq-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (locked) return;
+        qs.draft = btn.getAttribute("data-tfq");
+        saveState();
+        render();
+      });
+    });
+
+    const numInp = document.getElementById("q-num-input");
+    if (numInp) {
+      numInp.addEventListener("input", function () {
+        qs.draft = numInp.value;
+        saveState();
+      });
+    }
+
+    document.querySelectorAll(".q-multinum").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        if (!qs.draft || typeof qs.draft !== "object") qs.draft = {};
+        qs.draft[inp.getAttribute("data-key")] = inp.value;
+        saveState();
+      });
+    });
+
+    const notesInp = document.getElementById("q-notes-input");
+    if (notesInp) {
+      notesInp.addEventListener("input", function () {
+        qs.notes = notesInp.value;
+        saveState();
+      });
+    }
+
+    if (q.type === "draw") {
+      initSketchpad(qs, locked);
+    }
+
+    document.querySelectorAll(".rubric-pt-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const pts = Number(btn.getAttribute("data-sg"));
+        qs.selfGradePts = pts;
+        qs.score = pts;
+        qs.status = pts >= q.points ? "pass" : (pts > 0 ? "partial" : "fail");
+        if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === null) {
+          qs.firstAttempt = pts >= q.points ? "pass" : "fail";
+        }
+        saveState();
+        render();
+        showToast("Self-grade score saved.");
+      });
+    });
+
+    const zoomBox = document.getElementById("open-zoom-sol");
+    if (zoomBox && q.solutionSvg) {
+      zoomBox.addEventListener("click", function () {
+        document.getElementById("zoom-modal-title").textContent = q.label + " — Reference Solution";
+        document.getElementById("zoom-modal-body").innerHTML = q.solutionSvg;
+        document.getElementById("zoom-modal").classList.add("open");
+      });
+    }
+
+    const gradeBtn = document.getElementById("btn-grade");
+    if (gradeBtn) gradeBtn.addEventListener("click", function () { gradeSingleQuestion(idx, false); });
+    const draftBtn = document.getElementById("btn-save-draft");
+    if (draftBtn) draftBtn.addEventListener("click", function () { handleSaveDraft(idx); });
+
+    function go(newIdx) {
+      if (newIdx < 0 || newIdx >= QUESTIONS.length) return;
+      state.currentIdx = newIdx;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    ["btn-prev-main", "btn-prev-side"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () { go(idx - 1); });
+    });
+    ["btn-next-main", "btn-next-side"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () { go(idx + 1); });
+    });
+    document.querySelectorAll("[data-jump]").forEach(function (b) {
+      b.addEventListener("click", function () { go(Number(b.getAttribute("data-jump"))); });
+    });
+
+    const backOv = document.getElementById("btn-back-overview");
+    if (backOv) backOv.addEventListener("click", function () { state.view = "overview"; saveState(); render(); });
+    const sideSub = document.getElementById("sidebar-submit-exam-btn");
+    if (sideSub) sideSub.addEventListener("click", function () { submitFullExam(false); });
+    const sideRst = document.getElementById("sidebar-reset-btn");
+    if (sideRst) sideRst.addEventListener("click", resetAssessment);
+  }
+
+  function renderMath() {
+    if (typeof window.renderMathInElement === "function") {
+      try {
+        window.renderMathInElement(document.getElementById("app-root"), {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+  }
+
+  function render() {
+    const root = document.getElementById("app-root");
+    if (!root) return;
+    root.innerHTML = state.view === "overview" ? renderOverview() : renderFocus();
+    bindEvents();
+    updateTimerUI();
+    renderMath();
+  }
+
+  document.getElementById("zoom-close-btn").addEventListener("click", function () {
+    document.getElementById("zoom-modal").classList.remove("open");
+  });
+  document.getElementById("zoom-modal").addEventListener("click", function (ev) {
+    if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove("open");
+  });
+
+  if (CONFIG.mode === "exam" && state.examStarted && !state.examSubmitted) {
+    timerInterval = setInterval(updateTimerUI, 1000);
+  }
+
+  window.addEventListener("load", function () {
+    render();
+  });
+  render();
+})();
+</script>
+<script defer src="/js/pl-navbar.js"></script>
+</body>
+</html>

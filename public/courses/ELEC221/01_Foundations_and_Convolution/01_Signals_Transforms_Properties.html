@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Module 01: Signals, Transformations &amp; System Properties | ParallelLearn</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root {
+  --pl-dark: #212529;
+  --pl-dark-hover: #343a40;
+  --pl-bg: #f8f9fa;
+  --pl-card: #ffffff;
+  --pl-border: #dee2e6;
+  --pl-primary: #0d6efd;
+  --pl-primary-hover: #0b5ed7;
+  --pl-secondary: #6c757d;
+  --pl-success: #198754;
+  --pl-success-bg: #d1e7dd;
+  --pl-danger: #dc3545;
+  --pl-danger-bg: #f8d7da;
+  --pl-warning: #ffc107;
+  --pl-warning-bg: #fff3cd;
+  --pl-purple: #6f42c1;
+  --pl-purple-bg: #ede9fe;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; font-family: var(--font-sans); background: var(--pl-bg);
+  color: #212529; line-height: 1.55; font-size: 15px;
+}
+.pl-navbar {
+  background: var(--pl-dark); color: #fff; padding: 0 20px; min-height: 54px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+}
+.pl-nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.pl-brand { font-weight: 600; font-size: 18px; color: #fff; text-decoration: none; }
+.pl-nav-link {
+  color: rgba(255,255,255,0.82); cursor: pointer; padding: 5px 9px; border-radius: 4px;
+  text-decoration: none; background: transparent; border: none; font-family: inherit; font-size: 14px;
+}
+.pl-nav-link:hover, .pl-nav-link.active { color: #fff; background: var(--pl-dark-hover); }
+.pl-nav-right { display: flex; align-items: center; gap: 10px; }
+.timer-pill {
+  font-family: var(--font-mono); font-weight: 700; padding: 4px 10px; border-radius: 4px;
+  background: #343a40; border: 1px solid #495057; color: #fff; font-size: 13.5px;
+}
+.timer-pill.low { background: #842029; border-color: #dc3545; }
+.timer-pill.done { background: #0f5132; border-color: #198754; }
+
+.pl-container { max-width: 1240px; margin: 20px auto 48px; padding: 0 16px; }
+.overview-wrap { max-width: 1020px; margin: 0 auto; }
+.focus-grid { display: grid; grid-template-columns: minmax(0, 1fr) 295px; gap: 20px; align-items: start; }
+@media (max-width: 920px) { .focus-grid { grid-template-columns: 1fr; } }
+
+.pl-card {
+  background: var(--pl-card); border: 1px solid var(--pl-border);
+  border-radius: 6px; overflow: hidden; margin-bottom: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.pl-card-header {
+  padding: 10px 16px; font-weight: 600; font-size: 15px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.pl-card-header.bg-primary { background: var(--pl-primary); color: #fff; }
+.pl-card-header.bg-purple { background: var(--pl-purple); color: #fff; }
+.pl-card-header.bg-light { background: #f1f3f5; color: #212529; border-bottom: 1px solid var(--pl-border); }
+.pl-card-body { padding: 18px 20px; }
+.pl-card-footer {
+  background: #f8f9fa; border-top: 1px solid var(--pl-border);
+  padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 14px; font-size: 14px; font-weight: 500; border-radius: 5px;
+  border: 1px solid transparent; cursor: pointer; font-family: inherit; text-decoration: none;
+  transition: background 0.14s, border-color 0.14s;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--pl-primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--pl-primary-hover); }
+.btn-success { background: var(--pl-success); color: #fff; }
+.btn-success:hover:not(:disabled) { background: #157347; }
+.btn-danger { background: var(--pl-danger); color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #bb2d3b; }
+.btn-purple { background: var(--pl-purple); color: #fff; }
+.btn-purple:hover:not(:disabled) { background: #59359a; }
+.btn-outline { background: #fff; color: #495057; border-color: #ced4da; }
+.btn-outline:hover:not(:disabled) { background: #e9ecef; }
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+.btn-block { width: 100%; }
+
+.badge { display: inline-block; padding: 3px 8px; font-size: 12px; font-weight: 600; border-radius: 4px; }
+.badge-secondary { background: #e9ecef; color: #495057; }
+.badge-primary { background: #cfe2ff; color: #084298; }
+.badge-success { background: var(--pl-success); color: #fff; }
+.badge-danger { background: var(--pl-danger); color: #fff; }
+.badge-warning { background: var(--pl-warning); color: #000; }
+.badge-purple { background: var(--pl-purple); color: #fff; }
+.badge-light-outline { background: rgba(255,255,255,0.2); color: #fff; }
+
+.pl-table { width: 100%; border-collapse: collapse; }
+.pl-table th, .pl-table td {
+  padding: 9px 12px; border-bottom: 1px solid var(--pl-border);
+  text-align: left; vertical-align: middle; font-size: 14px;
+}
+.pl-table th { background: #f8f9fa; font-size: 13px; color: #495057; font-weight: 600; }
+.pl-table tr:last-child td { border-bottom: none; }
+.pl-table tr:hover td { background: #f8fafc; }
+
+.pl-progress { position: relative; height: 22px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+.pl-progress-fill { height: 100%; background: var(--pl-success); transition: width 0.25s; }
+.pl-progress-label {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: #212529;
+}
+.pl-progress-label.on-green { color: #fff; }
+
+.q-stem { font-size: 15.5px; color: #111827; margin-bottom: 14px; }
+.q-stem p { margin: 0 0 10px 0; }
+.q-figure {
+  border: 1px solid var(--pl-border); border-radius: 6px; padding: 10px;
+  background: #fff; margin: 12px 0 16px; text-align: center;
+}
+.q-figure-caption { font-size: 12.5px; color: #6c757d; margin-top: 6px; }
+
+.opt-list { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+.opt-item {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+  border: 1.5px solid #ced4da; border-radius: 6px; background: #fff; cursor: pointer;
+  transition: border-color 0.14s, background 0.14s;
+}
+.opt-item:hover:not(.disabled) { border-color: var(--pl-primary); background: #f8fbff; }
+.opt-item.selected { border-color: var(--pl-primary); background: #e7f1ff; }
+.opt-item.opt-correct { border-color: var(--pl-success); background: var(--pl-success-bg); }
+.opt-item.opt-wrong { border-color: var(--pl-danger); background: var(--pl-danger-bg); }
+.opt-item.opt-missed { border-color: var(--pl-success); border-style: dashed; background: #f0fdf4; }
+.opt-item.disabled { cursor: default; }
+.opt-item input { margin-top: 3px; flex-shrink: 0; }
+.opt-body { flex: 1; min-width: 0; }
+
+.tfq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+@media (max-width: 600px) { .tfq-grid { grid-template-columns: 1fr; } }
+.tfq-btn {
+  padding: 11px 12px; border: 1.5px solid #ced4da; border-radius: 6px; background: #fff;
+  cursor: pointer; font-weight: 600; font-size: 14.5px; text-align: center; font-family: inherit;
+}
+.tfq-btn:hover:not(:disabled) { border-color: var(--pl-primary); background: #f8fbff; }
+.tfq-btn.selected { border-color: var(--pl-primary); background: #e7f1ff; color: #084298; }
+.tfq-btn.opt-correct { border-color: var(--pl-success); background: var(--pl-success-bg); color: #0f5132; }
+.tfq-btn.opt-wrong { border-color: var(--pl-danger); background: var(--pl-danger-bg); color: #842029; }
+
+.num-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+.num-input {
+  width: 240px; max-width: 100%; padding: 8px 12px; border: 1.5px solid #ced4da;
+  border-radius: 5px; font-family: var(--font-mono); font-size: 14.5px;
+}
+.num-input:focus { outline: none; border-color: var(--pl-primary); box-shadow: 0 0 0 3px rgba(13,110,253,0.15); }
+.num-hint { font-size: 12.5px; color: #6c757d; }
+
+.subpart-box {
+  border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; background: #f8fafc;
+}
+.subpart-label { font-weight: 600; margin-bottom: 6px; color: #0f172a; }
+
+.sketch-wrap { border: 1px solid #ced4da; border-radius: 6px; overflow: hidden; background: #fff; margin-top: 10px; }
+.sketch-toolbar {
+  background: #f1f3f5; padding: 8px 12px; border-bottom: 1px solid #dee2e6;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13px;
+}
+.swatch {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #adb5bd; cursor: pointer; padding: 0;
+}
+.swatch.active { box-shadow: 0 0 0 2.5px #212529; }
+.tool-btn {
+  padding: 4px 9px; border: 1px solid #ced4da; border-radius: 4px; background: #fff;
+  font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; color: #212529;
+}
+.tool-btn.active { background: var(--pl-dark); color: #fff; border-color: var(--pl-dark); }
+.sketch-stage { position: relative; width: 100%; aspect-ratio: 840 / 320; background: #fff; overflow: hidden; }
+.sketch-bg { position: absolute; inset: 0; pointer-events: none; }
+.sketch-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  cursor: crosshair; touch-action: none;
+}
+.notes-area {
+  width: 100%; min-height: 76px; margin-top: 10px; padding: 8px 10px;
+  border: 1px solid #ced4da; border-radius: 5px; font-family: inherit; font-size: 14px; resize: vertical;
+}
+
+.rubric-box {
+  margin-top: 12px; padding: 12px 14px; border: 1px solid #d8b4fe;
+  background: #faf5ff; border-radius: 6px;
+}
+.rubric-pts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rubric-pt-btn {
+  padding: 5px 11px; border: 1.5px solid #c084fc; border-radius: 4px; background: #fff;
+  cursor: pointer; font-size: 13px; font-weight: 600; color: #581c87; font-family: inherit;
+}
+.rubric-pt-btn.active { background: var(--pl-purple); color: #fff; border-color: var(--pl-purple); }
+
+.sol-svg-box {
+  border: 1px solid #bfdbfe; border-radius: 6px; background: #fff; padding: 8px; margin-top: 10px; cursor: zoom-in;
+}
+.sol-svg-hint { font-size: 12px; color: #0b5ed7; margin-top: 4px; text-align: right; }
+
+.feedback-card { margin-top: 16px; }
+.fb-banner {
+  padding: 10px 14px; border-radius: 6px; font-weight: 600; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.fb-banner.pass { background: var(--pl-success-bg); color: #0f5132; border: 1px solid #a3cfbb; }
+.fb-banner.fail { background: var(--pl-danger-bg); color: #842029; border: 1px solid #f1aeb5; }
+.fb-banner.partial { background: var(--pl-warning-bg); color: #664d03; border: 1px solid #ffe69c; }
+.fb-banner.saved { background: #cff4fc; color: #055160; border: 1px solid #9eeaf9; }
+
+.explain-block {
+  border: 1px solid #bfdbfe; border-radius: 6px; background: #eff6ff; padding: 14px 16px;
+}
+.explain-section { margin-bottom: 10px; }
+.explain-section:last-child { margin-bottom: 0; }
+.explain-lang-tag {
+  display: inline-block; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; padding: 2px 7px; border-radius: 3px; margin-bottom: 5px;
+  background: #dbeafe; color: #1e40af;
+}
+.explain-cn {
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed #93c5fd; color: #1e293b;
+}
+
+#q-jump-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
+}
+.jump-btn {
+  padding: 6px 4px; border: 1.5px solid #ced4da; border-radius: 4px; background: #fff;
+  font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; color: #495057;
+}
+.jump-btn:hover { border-color: var(--pl-primary); }
+.jump-btn.is-current { outline: 2px solid var(--pl-primary); outline-offset: 1px; }
+.jump-btn.st-pass { background: var(--pl-success); border-color: var(--pl-success); color: #fff; }
+.jump-btn.st-fail { background: var(--pl-danger); border-color: var(--pl-danger); color: #fff; }
+.jump-btn.st-partial { background: var(--pl-warning); border-color: var(--pl-warning); color: #000; }
+.jump-btn.st-saved { background: #cfe2ff; border-color: #9ec5fe; color: #084298; }
+
+.sidebar-nav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.zoom-modal {
+  display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75);
+  z-index: 2000; align-items: center; justify-content: center; padding: 24px;
+}
+.zoom-modal.open { display: flex; }
+.zoom-modal-inner {
+  background: #fff; border-radius: 8px; max-width: 96vw; max-height: 92vh;
+  overflow: auto; padding: 16px; width: 1040px; box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+}
+.zoom-modal-head {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  font-weight: 600;
+}
+.info-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+.info-tile {
+  background: #f8f9fa; border: 1px solid var(--pl-border); border-radius: 5px; padding: 10px 12px;
+}
+.info-tile-lbl { font-size: 12px; color: #6c757d; text-transform: uppercase; letter-spacing: 0.03em; }
+.info-tile-val { font-size: 15px; font-weight: 600; color: #212529; margin-top: 2px; }
+.toast-msg {
+  position: fixed; bottom: 20px; right: 20px; background: #212529; color: #fff;
+  padding: 9px 14px; border-radius: 5px; font-size: 13.5px; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s; z-index: 1500;
+}
+.toast-msg.show { opacity: 1; }
+</style>
+</head>
+<body>
+<nav class="pl-navbar">
+  <div class="pl-nav-left">
+    <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+    <a class="pl-nav-link" href="../courseportal.html">ELEC 221</a>
+    <button type="button" class="pl-nav-link" id="nav-overview-btn">Assessments</button>
+    <a class="pl-nav-link" href="../courseportal.html">Course Portal</a>
+    <a class="pl-nav-link" href="../ELEC_221_Final_Formula_Sheet.pdf" target="_blank" rel="noopener">Formula Sheet</a>
+  </div>
+  <div class="pl-nav-right" id="nav-right-slot"></div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+<div id="zoom-modal" class="zoom-modal" role="dialog" aria-modal="true">
+  <div class="zoom-modal-inner">
+    <div class="zoom-modal-head">
+      <span id="zoom-modal-title">Reference Solution</span>
+      <button type="button" class="btn btn-outline btn-sm" id="zoom-close-btn">Close</button>
+    </div>
+    <div id="zoom-modal-body"></div>
+  </div>
+</div>
+<div id="toast-msg" class="toast-msg"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const CONFIG = {"id": "elec221_01_signals_properties", "title": "Module 01: Signals, Transformations & System Properties", "subtitle": "Complex numbers, independent-variable transformations, energy/power signals, and the six core system properties.", "mode": "practice", "timeLimitMinutes": null, "maxAttempts": null, "answerRelease": "immediate", "trackFirstAttemptRed": true};
+  const STORAGE_KEY = "pl_elec221_01_signals_properties";
+  const QUESTIONS = [{"qid": "m1_q1", "label": "Q1.1", "title": "Complex Number: Rectangular to Polar", "topic": "Complex Numbers", "points": 2, "type": "multi_number", "promptHtml": "<p>Convert the complex number $z = -3 + 3\\sqrt{3}\\,j$ into polar form $z = r e^{j\\theta}$, where $r > 0$ and $\\theta \\in [0, 2\\pi)$.</p>", "fields": [{"key": "r", "labelHtml": "Magnitude $r =$", "answer": 6.0, "tolAbs": 0.02, "tolRel": 0.01}, {"key": "theta", "labelHtml": "Angle $\\theta$ (rad, e.g. <code>2*pi/3</code>) =", "answer": 2.0943951, "tolAbs": 0.02, "tolRel": 0.01}], "explainEn": "$r = \\sqrt{(-3)^2 + (3\\sqrt{3})^2} = \\sqrt{9 + 27} = 6$. Since $\\text{Re}(z) < 0$ and $\\text{Im}(z) > 0$, $z$ lies in Quadrant II with reference angle $\\arctan(\\sqrt{3}) = \\pi/3$, so $\\theta = \\pi - \\pi/3 = 2\\pi/3 \\approx 2.094$ rad.", "explainCn": "模长 $r = \\sqrt{(-3)^2 + (3\\sqrt{3})^2} = 6$。实部为负、虚部为正，落在第二象限，参考角 $\\arctan(\\sqrt{3}) = \\pi/3$，因此辐角 $\\theta = \\pi - \\pi/3 = 2\\pi/3$。注意画在复平面上判象限，千万别直接套 $\\arctan(b/a)$ 落到第四象限！"}, {"qid": "m1_q2", "label": "Q1.2", "title": "Complex Conjugate in Polar Form", "topic": "Complex Numbers", "points": 2, "type": "multi_number", "promptHtml": "<p>Let $z = 4 - 4j$. Express its complex conjugate $z^* = r e^{j\\theta}$ with $\\theta \\in [0, 2\\pi)$.</p>", "fields": [{"key": "r", "labelHtml": "Magnitude $r$ (e.g. <code>4*sqrt(2)</code>) =", "answer": 5.6568542, "tolAbs": 0.02, "tolRel": 0.01}, {"key": "theta", "labelHtml": "Angle $\\theta$ (rad) =", "answer": 0.7853982, "tolAbs": 0.02, "tolRel": 0.01}], "explainEn": "The complex conjugate is $z^* = 4 + 4j$ (Quadrant I). Thus $r = \\sqrt{16 + 16} = 4\\sqrt{2} \\approx 5.657$ and $\\theta = \\pi/4 \\approx 0.7854$ rad.", "explainCn": "共轭只需把虚部取反：$z^* = 4 + 4j$（第一象限），模长不变为 $4\\sqrt{2}$，角度为 $\\pi/4$。极坐标下求共轭等价于把角度取反：$(re^{j\\theta})^* = re^{-j\\theta}$。"}, {"qid": "m1_q3", "label": "Q1.3", "title": "Independent Variable Transformation Endpoints", "topic": "Signal Transformations", "points": 2, "type": "multi_number", "promptHtml": "<p>Consider the continuous-time signal $x(t)$ shown below (nonzero strictly on $(-1, 3)$). Find the new support interval $(t_{\\text{start}}, t_{\\text{end}})$ where $y(t) = x(2t - 1)$ is nonzero.</p>", "figureSvg": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"260.0\" y=\"18\" font-size=\"13.5\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Original Signal x(t)</text><line x1=\"40\" y1=\"26\" x2=\"40\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"26\" x2=\"80\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"26\" x2=\"120\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"26\" x2=\"160\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"26\" x2=\"200\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"26\" x2=\"240\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"26\" x2=\"280\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"26\" x2=\"320\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"26\" x2=\"360\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"26\" x2=\"400\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"26\" x2=\"440\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"26\" x2=\"480\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"26\" x2=\"500\" y2=\"26\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"66\" x2=\"500\" y2=\"66\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"106\" x2=\"500\" y2=\"106\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"146\" x2=\"500\" y2=\"146\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"151.66666666666669\" x2=\"500\" y2=\"151.66666666666669\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"245.33333333333331\" y1=\"180\" x2=\"245.33333333333331\" y2=\"26\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"496\" y=\"169.66666666666669\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">t</text><text x=\"253.33333333333331\" y=\"40\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">x(t)</text><line x1=\"97.33333333333333\" y1=\"147.66666666666669\" x2=\"97.33333333333333\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"97.33333333333333\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-3</text><line x1=\"146.66666666666666\" y1=\"147.66666666666669\" x2=\"146.66666666666666\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"146.66666666666666\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2</text><line x1=\"196.0\" y1=\"147.66666666666669\" x2=\"196.0\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"196.0\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-1</text><line x1=\"294.6666666666667\" y1=\"147.66666666666669\" x2=\"294.6666666666667\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"294.6666666666667\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">1</text><line x1=\"344.0\" y1=\"147.66666666666669\" x2=\"344.0\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"344.0\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2</text><line x1=\"393.3333333333333\" y1=\"147.66666666666669\" x2=\"393.3333333333333\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"393.3333333333333\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">3</text><line x1=\"442.66666666666663\" y1=\"147.66666666666669\" x2=\"442.66666666666663\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"442.66666666666663\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">4</text><line x1=\"241.33333333333331\" y1=\"103.0\" x2=\"249.33333333333331\" y2=\"103.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"237.33333333333331\" y=\"107.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">1</text><line x1=\"241.33333333333331\" y1=\"54.33333333333333\" x2=\"249.33333333333331\" y2=\"54.33333333333333\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"237.33333333333331\" y=\"58.33333333333333\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">2</text><polygon points=\"97.3,151.7 97.3,151.7 196.0,151.7 245.3,54.3 344.0,54.3 393.3,151.7 442.7,151.7 442.7,151.7\" fill=\"#0d6efd\" fill-opacity=\"0.14\"/><polyline points=\"97.3,151.7 196.0,151.7 245.3,54.3 344.0,54.3 393.3,151.7 442.7,151.7\" fill=\"none\" stroke=\"#0d6efd\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/></svg>", "figureCaption": "Original piecewise-linear signal x(t) supported on [-1, 3].", "fields": [{"key": "t1", "labelHtml": "Left boundary $t_{\\text{start}} =$", "answer": 0.0, "tolAbs": 0.01, "tolRel": 0.01}, {"key": "t2", "labelHtml": "Right boundary $t_{\\text{end}} =$", "answer": 2.0, "tolAbs": 0.01, "tolRel": 0.01}], "explainEn": "Set the transformed argument equal to the original boundary points: $2t - 1 = -1 \\Rightarrow t = 0$ and $2t - 1 = 3 \\Rightarrow t = 2$. Alternatively, shift right by 1 to $[0, 4]$, then compress horizontally by factor 2 to $[0, 2]$.", "explainCn": "零出错万能法：直接令括号里的表达式等于原端点！$2t-1=-1 \\Rightarrow t=0$，$2t-1=3 \\Rightarrow t=2$。也可以按口诀“先平移后缩放”：右移 1 变成 $[0,4]$，再横向压缩 2 倍变成 $[0,2]$。"}, {"qid": "m1_q4", "label": "Q1.4", "title": "Time Reversal Combined with Shift & Scaling", "topic": "Signal Transformations", "points": 2, "type": "multi_number", "promptHtml": "<p>Using the same signal $x(t)$ (nonzero on $(-1, 3)$, with flat top of height $2$ on $[0, 2]$), find the interval $[t_a, t_b]$ where $w(t) = x(-0.5t + 1)$ equals $2$.</p>", "figureSvg": "<svg viewBox=\"0 0 520 210\" xmlns=\"http://www.w3.org/2000/svg\" style=\"width:100%;height:auto;display:block;background:#ffffff;\"><defs><marker id=\"arr-blk\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#212529\"/></marker><marker id=\"arr-blu\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#0d6efd\"/></marker><marker id=\"arr-red\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\"><path d=\"M 0 1 L 10 5 L 0 9 z\" fill=\"#dc2626\"/></marker></defs><text x=\"260.0\" y=\"18\" font-size=\"13.5\" font-weight=\"700\" font-family=\"system-ui,sans-serif\" fill=\"#0f172a\" text-anchor=\"middle\">Original Signal x(t)</text><line x1=\"40\" y1=\"26\" x2=\"40\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"80\" y1=\"26\" x2=\"80\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"120\" y1=\"26\" x2=\"120\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"160\" y1=\"26\" x2=\"160\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"200\" y1=\"26\" x2=\"200\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"240\" y1=\"26\" x2=\"240\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"280\" y1=\"26\" x2=\"280\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"320\" y1=\"26\" x2=\"320\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"360\" y1=\"26\" x2=\"360\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"400\" y1=\"26\" x2=\"400\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"440\" y1=\"26\" x2=\"440\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"480\" y1=\"26\" x2=\"480\" y2=\"180\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"26\" x2=\"500\" y2=\"26\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"66\" x2=\"500\" y2=\"66\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"106\" x2=\"500\" y2=\"106\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"146\" x2=\"500\" y2=\"146\" stroke=\"#f1f5f9\" stroke-width=\"1\"/><line x1=\"40\" y1=\"151.66666666666669\" x2=\"500\" y2=\"151.66666666666669\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><line x1=\"245.33333333333331\" y1=\"180\" x2=\"245.33333333333331\" y2=\"26\" stroke=\"#212529\" stroke-width=\"1.8\" marker-end=\"url(#arr-blk)\"/><text x=\"496\" y=\"169.66666666666669\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" text-anchor=\"end\" font-style=\"italic\">t</text><text x=\"253.33333333333331\" y=\"40\" font-size=\"13\" font-family=\"system-ui,sans-serif\" fill=\"#212529\" font-style=\"italic\">x(t)</text><line x1=\"97.33333333333333\" y1=\"147.66666666666669\" x2=\"97.33333333333333\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"97.33333333333333\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-3</text><line x1=\"146.66666666666666\" y1=\"147.66666666666669\" x2=\"146.66666666666666\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"146.66666666666666\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-2</text><line x1=\"196.0\" y1=\"147.66666666666669\" x2=\"196.0\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"196.0\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">-1</text><line x1=\"294.6666666666667\" y1=\"147.66666666666669\" x2=\"294.6666666666667\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"294.6666666666667\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">1</text><line x1=\"344.0\" y1=\"147.66666666666669\" x2=\"344.0\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"344.0\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">2</text><line x1=\"393.3333333333333\" y1=\"147.66666666666669\" x2=\"393.3333333333333\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"393.3333333333333\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">3</text><line x1=\"442.66666666666663\" y1=\"147.66666666666669\" x2=\"442.66666666666663\" y2=\"155.66666666666669\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"442.66666666666663\" y=\"169.66666666666669\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"middle\">4</text><line x1=\"241.33333333333331\" y1=\"103.0\" x2=\"249.33333333333331\" y2=\"103.0\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"237.33333333333331\" y=\"107.0\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">1</text><line x1=\"241.33333333333331\" y1=\"54.33333333333333\" x2=\"249.33333333333331\" y2=\"54.33333333333333\" stroke=\"#495057\" stroke-width=\"1.4\"/><text x=\"237.33333333333331\" y=\"58.33333333333333\" font-size=\"11.5\" font-family=\"system-ui,sans-serif\" fill=\"#495057\" text-anchor=\"end\">2</text><polygon points=\"97.3,151.7 97.3,151.7 196.0,151.7 245.3,54.3 344.0,54.3 393.3,151.7 442.7,151.7 442.7,151.7\" fill=\"#0d6efd\" fill-opacity=\"0.14\"/><polyline points=\"97.3,151.7 196.0,151.7 245.3,54.3 344.0,54.3 393.3,151.7 442.7,151.7\" fill=\"none\" stroke=\"#0d6efd\" stroke-width=\"2.6\" stroke-linejoin=\"round\"/></svg>", "fields": [{"key": "ta", "labelHtml": "Lower bound $t_a =$", "answer": -2.0, "tolAbs": 0.01, "tolRel": 0.01}, {"key": "tb", "labelHtml": "Upper bound $t_b =$", "answer": 2.0, "tolAbs": 0.01, "tolRel": 0.01}], "explainEn": "Solve $0 \\le -0.5t + 1 \\le 2$: subtract 1 gives $-1 \\le -0.5t \\le 1$; divide by $-0.5$ (flipping inequalities) gives $-2 \\le t \\le 2$.", "explainCn": "遇到负号缩放最容易翻车，直接解不等式最快最稳：$0 \\le -0.5t + 1 \\le 2 \\implies -1 \\le -0.5t \\le 1 \\implies -2 \\le t \\le 2$。绝对不会弄反平移方向！"}, {"qid": "m1_q5", "label": "Q1.5", "title": "System Properties: Time Scaling with Shift", "topic": "System Properties", "points": 2, "type": "checkbox", "promptHtml": "<p>Consider the discrete-time system $y[n] = x[3n + 2]$. Which of the following properties does this system satisfy?</p>", "options": [{"id": "mem", "html": "Memoryless"}, {"id": "causal", "html": "Causal"}, {"id": "stable", "html": "BIBO Stable"}, {"id": "inv", "html": "Invertible"}, {"id": "lin", "html": "Linear"}, {"id": "ti", "html": "Time-Invariant"}], "answer": ["stable", "lin"], "explainEn": "<strong>BIBO Stable</strong>: if $|x[n]| \\le B$, then $|y[n]| = |x[3n+2]| \\le B$. <strong>Linear</strong>: scaling and superposition hold. <strong>Not memoryless/causal</strong>: $y[0] = x[2]$ depends on future input. <strong>Not invertible</strong>: samples not of the form $3n+2$ (like $x[0], x[1]$) are discarded. <strong>Not time-invariant</strong>: shifting input by $n_0$ gives $x[3n+2-n_0]$, whereas shifting output gives $x[3(n-n_0)+2] = x[3n+2-3n_0]$.", "explainCn": "经典必考题型：1) 稳定：输入有界则输出必有界；2) 线性：满足叠加与齐次；3) 非因果/有记忆：$y[0]=x[2]$ 用到了未来值；4) 不可逆：丢弃了 $x[0], x[1]$ 等样本无法还原；5) 非时不变：自变量缩放系数 $3 \\ne 1$ 必然破坏时不变性！"}, {"qid": "m1_q6", "label": "Q1.6", "title": "System Properties: Time-Varying Multiplier", "topic": "System Properties", "points": 2, "type": "checkbox", "promptHtml": "<p>Consider the system $y[n] = n^2 x[n]$. Check all properties that apply.</p>", "options": [{"id": "mem", "html": "Memoryless"}, {"id": "causal", "html": "Causal"}, {"id": "stable", "html": "BIBO Stable"}, {"id": "inv", "html": "Invertible"}, {"id": "lin", "html": "Linear"}, {"id": "ti", "html": "Time-Invariant"}], "answer": ["mem", "causal", "lin"], "explainEn": "<strong>Memoryless &amp; Causal</strong>: $y[n]$ depends only on $x[n]$ at the same instant $n$. <strong>Linear</strong>: $n^2(a x_1[n] + b x_2[n]) = a y_1[n] + b y_2[n]$. <strong>Unstable</strong>: bounded input $x[n]=1$ yields unbounded $y[n]=n^2 \\to \\infty$. <strong>Not invertible</strong>: $y[0] = 0$ regardless of $x[0]$. <strong>Not time-invariant</strong>: explicit factor $n^2$ depends on time index $n$.", "explainCn": "1) 无记忆且因果：只依赖当前时刻 $n$；2) 线性：系数 $n^2$ 只和 $n$ 有关、不依赖输入 $x$；3) 不稳定：输入常数 $1$，输出 $n^2$ 趋于无穷；4) 不可逆：$n=0$ 时把 $x[0]$ 乘成 $0$，信息永久丢失；5) 非时不变：系数随时间 $n$ 变化。"}, {"qid": "m1_q7", "label": "Q1.7", "title": "Affine System Linearity Trap", "topic": "System Properties", "points": 1, "type": "mcq", "promptHtml": "<p>Is the continuous-time system $y(t) = 4x(t - 2) + 5$ linear and/or time-invariant?</p>", "options": [{"id": "a", "html": "Both linear and time-invariant (LTI)"}, {"id": "b", "html": "Time-invariant, but NOT linear"}, {"id": "c", "html": "Linear, but NOT time-invariant"}, {"id": "d", "html": "Neither linear nor time-invariant"}], "answer": "b", "explainEn": "For zero input $x(t)=0$, the output is $y(t)=5 \\neq 0$, violating the zero-in/zero-out requirement of linearity. However, delaying $x(t)$ by $t_0$ yields $4x(t-t_0-2)+5 = y(t-t_0)$, so it IS time-invariant.", "explainCn": "线性系统必须满足“零输入必得零输出”！当 $x(t)=0$ 时输出为 $5 \\ne 0$，所以<strong>不是线性系统</strong>（它是仿射系统 Affine）。但常数项 $+5$ 不随时间变，平移输入恰好等于平移输出，因此<strong>是时不变的</strong>。"}, {"qid": "m1_q8", "label": "Q1.8", "title": "Even-Odd Decomposition Energy Check", "topic": "Signals & Energy", "points": 2, "type": "number", "promptHtml": "<p>Consider $x(t) = 3e^{-2t}u(t)$. Compute the total signal energy $E_\\infty = \\int_{-\\infty}^{\\infty} |x(t)|^2\\,dt$.</p>", "inputLabel": "$E_\\infty =$", "answer": 2.25, "tolAbs": 0.01, "tolRel": 0.01, "explainEn": "$E_\\infty = \\int_0^\\infty 9 e^{-4t}\\,dt = 9 \\left[-\\frac{1}{4}e^{-4t}\\right]_0^\\infty = \\frac{9}{4} = 2.25$.", "explainCn": "能量信号积分：$E_\\infty = \\int_0^\\infty (3e^{-2t})^2 dt = 9 \\int_0^\\infty e^{-4t} dt = \\frac{9}{4} = 2.25$。注意平方时指数变成 $-4t$，幅度变成 $3^2 = 9$。"}, {"qid": "m1_q9", "label": "Q1.9", "title": "Time-Reversal System LTI Check", "topic": "System Properties", "points": 1, "type": "tfq", "promptHtml": "<p><strong>Statement:</strong> The system with input-output relationship $y(t) = x(2t - 5)$ is an LTI system.</p>", "answer": "F", "explainEn": "<strong>False.</strong> Although it is linear, time scaling by a factor of $2$ breaks time-invariance: shifting the input to $x(t-t_0)$ gives $x(2t - 5 - t_0)$, whereas shifting the output gives $y(t-t_0) = x(2t - 2t_0 - 5) \\neq x(2t - 5 - t_0)$.", "explainCn": "<strong>False。</strong> 只要自变量 $t$ 前面的系数不是 $+1$（哪怕只是 $2t$ 或 $-t$），系统就<strong>一定不是时不变的</strong>！输入延时 $t_0$ 与输出延时 $t_0$ 差了一个系数倍。"}, {"qid": "m1_q10", "label": "Q1.10", "title": "Energy vs Power Signal Classification", "topic": "Signals & Energy", "points": 1, "type": "mcq", "promptHtml": "<p>Which of the following signals has finite nonzero average power ($0 < P_\\infty < \\infty$) and infinite total energy ($E_\\infty = \\infty$)?</p>", "options": [{"id": "a", "html": "$x_1(t) = e^{-3t}u(t)$"}, {"id": "b", "html": "$x_2(t) = 4\\cos(5t - \\pi/6)$"}, {"id": "c", "html": "$x_3(t) = t\\,u(t)$"}, {"id": "d", "html": "$x_4(t) = u(t) - u(t-4)$"}], "answer": "b", "explainEn": "$x_1(t)$ and $x_4(t)$ decay or have finite duration, so they are energy signals ($E_\\infty < \\infty, P_\\infty = 0$). $x_3(t)$ grows unbounded so both $E_\\infty$ and $P_\\infty$ are infinite. Periodic sinusoid $x_2(t)$ has $E_\\infty = \\infty$ and $P_\\infty = 4^2/2 = 8$.", "explainCn": "衰减信号 $x_1$ 和有限时长脉冲 $x_4$ 是能量信号（平均功率为 0）；增长信号 $x_3$ 既非能量也非功率信号；周期余弦 $4\\cos(5t-\\pi/6)$ 是典型功率信号，平均功率为 $A^2/2 = 8$。"}];
+
+  let state = loadState();
+  let timerInterval = null;
+  let drawCtx = null;
+  let sketchEl = null;
+  let drawMode = "freehand";
+  let drawColor = "#dc2626";
+  let drawWidth = 2.6;
+  let isDrawing = false;
+  let startPt = null;
+  let preLineImg = null;
+  let undoStack = [];
+
+  function defaultQuestionState(q) {
+    return {
+      qid: q.qid,
+      draft: q.type === "checkbox" ? [] : (q.type === "multi_number" ? {} : ""),
+      submittedAnswer: null,
+      status: "unanswered",
+      firstAttempt: null,
+      score: 0,
+      attemptsUsed: 0,
+      drawingDataUrl: "",
+      notes: "",
+      selfGradePts: null
+    };
+  }
+
+  function loadState() {
+    const fallback = {
+      view: "overview",
+      currentIdx: 0,
+      examStarted: false,
+      examSubmitted: false,
+      startedAt: null,
+      questions: QUESTIONS.map(defaultQuestionState)
+    };
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.questions)) return fallback;
+      const byId = new Map(parsed.questions.map(function (item) { return [item.qid, item]; }));
+      fallback.view = parsed.view === "focus" ? "focus" : "overview";
+      fallback.currentIdx = Math.min(Math.max(0, Number(parsed.currentIdx) || 0), QUESTIONS.length - 1);
+      fallback.examStarted = Boolean(parsed.examStarted);
+      fallback.examSubmitted = Boolean(parsed.examSubmitted);
+      fallback.startedAt = parsed.startedAt || null;
+      fallback.questions = QUESTIONS.map(function (q) {
+        const saved = byId.get(q.qid);
+        if (!saved) return defaultQuestionState(q);
+        return Object.assign(defaultQuestionState(q), saved);
+      });
+      return fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast("Local storage limit reached; drawing may be too large.");
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast-msg");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2200);
+  }
+
+  function totalMaxPoints() {
+    return QUESTIONS.reduce(function (acc, q) { return acc + (Number(q.points) || 1); }, 0);
+  }
+
+  function totalEarnedPoints() {
+    return state.questions.reduce(function (acc, qs) { return acc + (Number(qs.score) || 0); }, 0);
+  }
+
+  function evalMathExpr(raw) {
+    if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+    const s = String(raw || "").trim().toLowerCase();
+    if (!s) return NaN;
+    if (/^[+-]?\d+(\.\d+)?(e[+-]?\d+)?$/.test(s)) return parseFloat(s);
+    const cleaned = s
+      .replace(/\\pi/g, "pi")
+      .replace(/π/g, "pi")
+      .replace(/\^/g, "**")
+      .replace(/(\d)(pi|sqrt)/g, "$1*$2")
+      .replace(/(pi)(\d)/g, "$1*$2");
+    if (!/^[0-9+\-*/().,\s*a-z]+$/.test(cleaned)) return NaN;
+    const allowedWords = cleaned.match(/[a-z]+/g) || [];
+    const whitelist = { pi: 1, sqrt: 1, abs: 1, sin: 1, cos: 1, tan: 1, atan: 1, log: 1, ln: 1, exp: 1, e: 1 };
+    for (let i = 0; i < allowedWords.length; i++) {
+      if (!whitelist[allowedWords[i]]) return NaN;
+    }
+    try {
+      const fn = new Function(
+        "pi", "e", "sqrt", "abs", "sin", "cos", "tan", "atan", "log", "ln", "exp",
+        "return (" + cleaned + ");"
+      );
+      const val = fn(Math.PI, Math.E, Math.sqrt, Math.abs, Math.sin, Math.cos, Math.tan, Math.atan, Math.log10, Math.log, Math.exp);
+      return typeof val === "number" && Number.isFinite(val) ? val : NaN;
+    } catch (err) {
+      return NaN;
+    }
+  }
+
+  function isNumberClose(userVal, target, tolAbs, tolRel) {
+    if (!Number.isFinite(userVal)) return false;
+    const absTol = typeof tolAbs === "number" ? tolAbs : 0.02;
+    const relTol = typeof tolRel === "number" ? tolRel : 0.02;
+    const diff = Math.abs(userVal - target);
+    return diff <= Math.max(absTol, Math.abs(target) * relTol);
+  }
+
+  function canRevealSolution(qs) {
+    if (CONFIG.answerRelease === "hidden") return false;
+    if (CONFIG.answerRelease === "after_submit_all") return state.examSubmitted;
+    return qs.status === "pass" || qs.status === "fail" || qs.status === "partial";
+  }
+
+  function isQuestionLocked(qs) {
+    if (CONFIG.mode === "exam" && state.examSubmitted) return true;
+    if (CONFIG.maxAttempts && qs.attemptsUsed >= CONFIG.maxAttempts) return true;
+    return false;
+  }
+
+  function gradeSingleQuestion(idx, fromExamSubmit) {
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    if (!fromExamSubmit && isQuestionLocked(qs)) return;
+
+    let earned = 0;
+    let passed = false;
+    let answered = false;
+
+    if (q.type === "mcq" || q.type === "tfq") {
+      const val = String(qs.draft || "");
+      answered = val.length > 0;
+      if (answered) {
+        passed = val === String(q.answer);
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = val;
+      }
+    } else if (q.type === "checkbox") {
+      const arr = Array.isArray(qs.draft) ? qs.draft.slice().sort() : [];
+      answered = arr.length > 0;
+      const expected = (q.answer || []).slice().sort();
+      if (answered || fromExamSubmit) {
+        passed = arr.length === expected.length && arr.every(function (v, i) { return v === expected[i]; });
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = arr;
+      }
+    } else if (q.type === "number") {
+      const val = evalMathExpr(qs.draft);
+      answered = String(qs.draft || "").trim().length > 0;
+      if (answered) {
+        passed = isNumberClose(val, q.answer, q.tolAbs, q.tolRel);
+        earned = passed ? q.points : 0;
+        qs.submittedAnswer = String(qs.draft).trim();
+      }
+    } else if (q.type === "multi_number") {
+      const obj = (qs.draft && typeof qs.draft === "object") ? qs.draft : {};
+      const fields = q.fields || [];
+      let correctCount = 0;
+      let anyFilled = false;
+      fields.forEach(function (f) {
+        const raw = obj[f.key];
+        if (String(raw || "").trim().length > 0) anyFilled = true;
+        const val = evalMathExpr(raw);
+        if (isNumberClose(val, f.answer, f.tolAbs, f.tolRel)) correctCount++;
+      });
+      answered = anyFilled;
+      if (answered) {
+        passed = correctCount === fields.length;
+        earned = Math.round((correctCount / fields.length) * q.points * 100) / 100;
+        qs.submittedAnswer = Object.assign({}, obj);
+      }
+    } else if (q.type === "draw") {
+      answered = Boolean(qs.drawingDataUrl || (qs.notes && qs.notes.trim()) || qs.selfGradePts !== null);
+      if (qs.selfGradePts !== null && Number.isFinite(Number(qs.selfGradePts))) {
+        earned = Math.min(q.points, Math.max(0, Number(qs.selfGradePts)));
+        passed = earned >= q.points;
+      } else {
+        earned = 0;
+        passed = false;
+      }
+      qs.submittedAnswer = "submitted";
+    }
+
+    if (!answered && !fromExamSubmit) {
+      showToast("Please enter or select an answer before grading.");
+      return;
+    }
+
+    if (!fromExamSubmit) qs.attemptsUsed = (qs.attemptsUsed || 0) + 1;
+
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted && !fromExamSubmit) {
+      qs.status = "saved";
+      qs.score = earned;
+    } else {
+      qs.score = earned;
+      if (!answered) {
+        qs.status = "fail";
+      } else if (passed) {
+        qs.status = "pass";
+      } else if (earned > 0 && earned < q.points) {
+        qs.status = "partial";
+      } else {
+        qs.status = "fail";
+      }
+      if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === null) {
+        qs.firstAttempt = passed ? "pass" : "fail";
+      }
+    }
+
+    saveState();
+    render();
+    if (!fromExamSubmit) {
+      showToast(CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted ? "Answer saved." : "Graded.");
+    }
+  }
+
+  function handleSaveDraft(idx) {
+    const qs = state.questions[idx];
+    if (isQuestionLocked(qs)) return;
+    if (qs.status === "unanswered") qs.status = "saved";
+    saveState();
+    render();
+    showToast("Draft saved.");
+  }
+
+  function submitFullExam(autoExpired) {
+    if (state.examSubmitted) return;
+    if (!autoExpired) {
+      const ok = window.confirm("Submit entire assessment now? Inputs will be locked and solutions released.");
+      if (!ok) return;
+    }
+    state.examSubmitted = true;
+    for (let i = 0; i < QUESTIONS.length; i++) {
+      gradeSingleQuestion(i, true);
+    }
+    stopTimer();
+    saveState();
+    render();
+    showToast(autoExpired ? "Time expired. Assessment submitted." : "Assessment submitted.");
+  }
+
+  function resetAssessment() {
+    const ok = window.confirm("Reset all answers, drawings, and scores for this assessment?");
+    if (!ok) return;
+    stopTimer();
+    state = {
+      view: "overview",
+      currentIdx: 0,
+      examStarted: false,
+      examSubmitted: false,
+      startedAt: null,
+      questions: QUESTIONS.map(defaultQuestionState)
+    };
+    saveState();
+    render();
+    showToast("Assessment reset.");
+  }
+
+  function startExamIfNeeded() {
+    if (CONFIG.mode === "exam" && CONFIG.timeLimitMinutes && !state.examStarted && !state.examSubmitted) {
+      state.examStarted = true;
+      state.startedAt = Date.now();
+      saveState();
+    }
+    updateTimerUI();
+    if (CONFIG.mode === "exam" && CONFIG.timeLimitMinutes && !state.examSubmitted && !timerInterval) {
+      timerInterval = setInterval(updateTimerUI, 1000);
+    }
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function updateTimerUI() {
+    const slot = document.getElementById("nav-right-slot");
+    if (!slot) return;
+    if (!(CONFIG.mode === "exam" && CONFIG.timeLimitMinutes > 0)) {
+      slot.innerHTML = "";
+      return;
+    }
+    let pill = document.getElementById("timer-pill");
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.id = "timer-pill";
+      pill.className = "timer-pill";
+      slot.appendChild(pill);
+    }
+    if (state.examSubmitted) {
+      pill.textContent = "Submitted";
+      pill.className = "timer-pill done";
+      return;
+    }
+    if (!state.startedAt) {
+      pill.textContent = formatSeconds(CONFIG.timeLimitMinutes * 60);
+      pill.className = "timer-pill";
+      return;
+    }
+    const elapsedSec = Math.floor((Date.now() - state.startedAt) / 1000);
+    const remain = Math.max(0, CONFIG.timeLimitMinutes * 60 - elapsedSec);
+    pill.textContent = formatSeconds(remain);
+    pill.className = remain <= 300 ? "timer-pill low" : "timer-pill";
+    if (remain === 0) {
+      submitFullExam(true);
+    }
+  }
+
+  function formatSeconds(sec) {
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    const pad = function (n) { return String(n).padStart(2, "0"); };
+    return h > 0 ? (pad(h) + ":" + pad(m) + ":" + pad(s)) : (pad(m) + ":" + pad(s));
+  }
+
+  function statusBadgeHtml(qs, q) {
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted) {
+      return qs.status === "unanswered"
+        ? '<span class="badge badge-secondary">Not started</span>'
+        : '<span class="badge badge-primary">Saved</span>';
+    }
+    if (qs.status === "pass") return '<span class="badge badge-success">Correct (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "partial") return '<span class="badge badge-warning">Partial (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "fail") return '<span class="badge badge-danger">Incorrect (' + qs.score + '/' + q.points + ')</span>';
+    if (qs.status === "saved") return '<span class="badge badge-primary">Saved</span>';
+    return '<span class="badge badge-secondary">Not started</span>';
+  }
+
+  function jumpButtonClass(qs, idx) {
+    let cls = "jump-btn";
+    if (idx === state.currentIdx) cls += " is-current";
+    if (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted) {
+      if (qs.status !== "unanswered") cls += " st-saved";
+      return cls;
+    }
+    if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === "fail") {
+      cls += " st-fail";
+    } else if (qs.status === "pass") {
+      cls += " st-pass";
+    } else if (qs.status === "partial") {
+      cls += " st-partial";
+    } else if (qs.status === "fail") {
+      cls += " st-fail";
+    } else if (qs.status === "saved") {
+      cls += " st-saved";
+    }
+    return cls;
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderOverview() {
+    const earned = Math.round(totalEarnedPoints() * 100) / 100;
+    const maxPts = totalMaxPoints();
+    const pct = maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0;
+    const answeredCount = state.questions.filter(function (q) { return q.status !== "unanswered"; }).length;
+    const hideScore = CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted;
+
+    let rowsHtml = QUESTIONS.map(function (q, idx) {
+      const qs = state.questions[idx];
+      return (
+        '<tr>' +
+          '<td><strong>' + escapeHtml(q.label) + '</strong></td>' +
+          '<td>' + escapeHtml(q.title) + '</td>' +
+          '<td><span class="badge badge-secondary">' + escapeHtml(q.topic) + '</span></td>' +
+          '<td>' + q.points + '</td>' +
+          '<td>' + statusBadgeHtml(qs, q) + '</td>' +
+          '<td><button type="button" class="btn btn-primary btn-sm open-q-btn" data-idx="' + idx + '">Open</button></td>' +
+        '</tr>'
+      );
+    }).join("");
+
+    const modeLabel = CONFIG.mode === "exam"
+      ? ("Timed Exam (" + CONFIG.timeLimitMinutes + " min)")
+      : "Interactive Practice";
+
+    const submitExamBtn = (CONFIG.mode === "exam" && !state.examSubmitted)
+      ? '<button type="button" class="btn btn-success" id="overview-submit-exam-btn">Submit Exam</button>'
+      : "";
+
+    return (
+      '<div class="overview-wrap">' +
+        '<div class="pl-card">' +
+          '<div class="pl-card-header bg-primary">' +
+            '<span>' + escapeHtml(CONFIG.title) + '</span>' +
+            '<span class="badge badge-light-outline">' + escapeHtml(modeLabel) + '</span>' +
+          '</div>' +
+          '<div class="pl-card-body">' +
+            '<p style="margin-top:0;color:#495057;">' + escapeHtml(CONFIG.subtitle) + '</p>' +
+            '<div class="info-strip">' +
+              '<div class="info-tile"><div class="info-tile-lbl">Questions</div><div class="info-tile-val">' + QUESTIONS.length + ' items (' + maxPts + ' pts)</div></div>' +
+              '<div class="info-tile"><div class="info-tile-lbl">Progress</div><div class="info-tile-val">' + answeredCount + ' / ' + QUESTIONS.length + ' answered</div></div>' +
+              '<div class="info-tile"><div class="info-tile-lbl">Total Score</div><div class="info-tile-val">' + (hideScore ? "Released after submission" : (earned + " / " + maxPts + " (" + pct + "%)")) + '</div></div>' +
+            '</div>' +
+            '<div class="pl-progress" style="margin-bottom:16px;">' +
+              '<div class="pl-progress-fill" style="width:' + (hideScore ? Math.round((answeredCount / QUESTIONS.length) * 100) : pct) + '%;"></div>' +
+              '<div class="pl-progress-label ' + ((hideScore ? (answeredCount / QUESTIONS.length) * 100 : pct) > 50 ? 'on-green' : '') + '">' +
+                (hideScore ? (answeredCount + ' / ' + QUESTIONS.length + ' saved') : (earned + ' / ' + maxPts + ' pts (' + pct + '%)')) +
+              '</div>' +
+            '</div>' +
+            '<div style="overflow-x:auto;">' +
+              '<table class="pl-table">' +
+                '<thead><tr><th>ID</th><th>Title</th><th>Topic</th><th>Points</th><th>Status</th><th>Action</th></tr></thead>' +
+                '<tbody>' + rowsHtml + '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+          '<div class="pl-card-footer">' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-primary" id="start-first-btn">' + (answeredCount > 0 ? "Continue Assessment" : "Start Assessment") + '</button>' +
+              submitExamBtn +
+            '</div>' +
+            '<button type="button" class="btn btn-outline btn-sm" id="reset-all-btn">Reset</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderQuestionBody(q, qs) {
+    const locked = isQuestionLocked(qs);
+    const revealed = canRevealSolution(qs);
+    let htmlOut = '<div class="q-stem">' + q.promptHtml + '</div>';
+    if (q.figureSvg) {
+      htmlOut += '<div class="q-figure">' + q.figureSvg + (q.figureCaption ? '<div class="q-figure-caption">' + escapeHtml(q.figureCaption) + '</div>' : '') + '</div>';
+    }
+
+    if (q.type === "mcq") {
+      htmlOut += '<div class="opt-list">';
+      (q.options || []).forEach(function (opt) {
+        const isSel = String(qs.draft) === String(opt.id);
+        let cls = "opt-item";
+        if (locked) cls += " disabled";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (String(opt.id) === String(q.answer)) cls += isSel ? " opt-correct" : " opt-missed";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += (
+          '<label class="' + cls + '">' +
+            '<input type="radio" name="q_mcq" value="' + escapeHtml(opt.id) + '" ' + (isSel ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + ' />' +
+            '<div class="opt-body"><strong>(' + escapeHtml(opt.id) + ')</strong> ' + opt.html + '</div>' +
+          '</label>'
+        );
+      });
+      htmlOut += '</div>';
+    } else if (q.type === "checkbox") {
+      const selArr = Array.isArray(qs.draft) ? qs.draft : [];
+      const ansSet = new Set(q.answer || []);
+      htmlOut += '<div class="num-hint" style="margin-bottom:6px;">Select all options that apply.</div><div class="opt-list">';
+      (q.options || []).forEach(function (opt) {
+        const isSel = selArr.indexOf(opt.id) !== -1;
+        let cls = "opt-item";
+        if (locked) cls += " disabled";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (ansSet.has(opt.id)) cls += isSel ? " opt-correct" : " opt-missed";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += (
+          '<label class="' + cls + '">' +
+            '<input type="checkbox" class="q-chk" value="' + escapeHtml(opt.id) + '" ' + (isSel ? 'checked' : '') + ' ' + (locked ? 'disabled' : '') + ' />' +
+            '<div class="opt-body">' + opt.html + '</div>' +
+          '</label>'
+        );
+      });
+      htmlOut += '</div>';
+    } else if (q.type === "tfq") {
+      const choices = [
+        { id: "T", label: "True (T)" },
+        { id: "F", label: "False (F)" },
+        { id: "?", label: "Insufficient Info (?)" }
+      ];
+      htmlOut += '<div class="tfq-grid">';
+      choices.forEach(function (c) {
+        const isSel = String(qs.draft) === c.id;
+        let cls = "tfq-btn";
+        if (isSel) cls += " selected";
+        if (revealed) {
+          if (c.id === String(q.answer)) cls += " opt-correct";
+          else if (isSel) cls += " opt-wrong";
+        }
+        htmlOut += '<button type="button" class="' + cls + '" data-tfq="' + c.id + '" ' + (locked ? 'disabled' : '') + '>' + c.label + '</button>';
+      });
+      htmlOut += '</div>';
+      htmlOut += '<textarea class="notes-area" id="q-notes-input" placeholder="Optional rationale (just like the exam rationale column)..." ' + (locked ? 'disabled' : '') + '>' + escapeHtml(qs.notes || "") + '</textarea>';
+    } else if (q.type === "number") {
+      htmlOut += (
+        '<div class="num-row">' +
+          '<label for="q-num-input"><strong>' + (q.inputLabel || "Answer:") + '</strong></label>' +
+          '<input type="text" id="q-num-input" class="num-input" value="' + escapeHtml(qs.draft || "") + '" placeholder="e.g. 2*pi/3 or 0.707" ' + (locked ? 'disabled' : '') + ' />' +
+          (q.unit ? '<span>' + q.unit + '</span>' : '') +
+        '</div>' +
+        '<div class="num-hint">Supports decimals, fractions (3/4), pi, and sqrt().</div>'
+      );
+    } else if (q.type === "multi_number") {
+      const obj = (qs.draft && typeof qs.draft === "object") ? qs.draft : {};
+      (q.fields || []).forEach(function (f) {
+        const val = obj[f.key] !== undefined ? obj[f.key] : "";
+        htmlOut += (
+          '<div class="subpart-box">' +
+            '<div class="subpart-label">' + f.labelHtml + '</div>' +
+            '<div class="num-row">' +
+              '<input type="text" class="num-input q-multinum" data-key="' + escapeHtml(f.key) + '" value="' + escapeHtml(val) + '" placeholder="' + escapeHtml(f.placeholder || "Enter value or expression") + '" ' + (locked ? 'disabled' : '') + ' />' +
+              (f.unit ? '<span>' + f.unit + '</span>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      });
+      htmlOut += '<div class="num-hint">Supports decimals, fractions (1/sqrt(2)), pi, and sqrt().</div>';
+    } else if (q.type === "draw") {
+      htmlOut += (
+        '<div class="sketch-wrap">' +
+          '<div class="sketch-toolbar">' +
+            '<button type="button" class="swatch active" data-color="#dc2626" style="background:#dc2626;" title="Red"></button>' +
+            '<button type="button" class="swatch" data-color="#0d6efd" style="background:#0d6efd;" title="Blue"></button>' +
+            '<button type="button" class="swatch" data-color="#198754" style="background:#198754;" title="Green"></button>' +
+            '<button type="button" class="swatch" data-color="#111827" style="background:#111827;" title="Black"></button>' +
+            '<button type="button" class="tool-btn active" id="tool-freehand">Freehand</button>' +
+            '<button type="button" class="tool-btn" id="tool-line">Straight Line</button>' +
+            '<button type="button" class="tool-btn" id="tool-eraser">Eraser</button>' +
+            '<button type="button" class="tool-btn" id="tool-undo">Undo</button>' +
+            '<button type="button" class="tool-btn" id="tool-clear">Clear Ink</button>' +
+          '</div>' +
+          '<div class="sketch-stage">' +
+            '<div class="sketch-bg">' + (q.canvasBgSvg || "") + '</div>' +
+            '<canvas id="sketch-canvas" class="sketch-canvas" width="840" height="320"></canvas>' +
+          '</div>' +
+        '</div>' +
+        '<textarea class="notes-area" id="q-notes-input" placeholder="Write key derivations, parameter constraints, ROC inequalities, and assumptions here..." ' + (locked ? 'disabled' : '') + '>' + escapeHtml(qs.notes || "") + '</textarea>'
+      );
+    }
+
+    return htmlOut;
+  }
+
+  function renderFeedback(q, qs) {
+    const revealed = canRevealSolution(qs);
+    if (qs.status === "unanswered") return "";
+
+    if (!revealed) {
+      return (
+        '<div class="pl-card feedback-card"><div class="pl-card-body">' +
+          '<div class="fb-banner saved"><span>Response saved. Solutions and grading release after submitting the full assessment.</span></div>' +
+        '</div></div>'
+      );
+    }
+
+    let bannerCls = "fail";
+    let bannerText = "Incorrect";
+    if (qs.status === "pass") { bannerCls = "pass"; bannerText = "Correct"; }
+    else if (qs.status === "partial") { bannerCls = "partial"; bannerText = "Partially Correct"; }
+    else if (q.type === "draw" && qs.selfGradePts === null) { bannerCls = "saved"; bannerText = "Reference Solution Revealed - Select Self-Grade Score Below"; }
+
+    let solExtra = "";
+    if (q.type === "draw") {
+      if (q.solutionSvg) {
+        solExtra += (
+          '<div class="sol-svg-box" id="open-zoom-sol">' +
+            q.solutionSvg +
+            '<div class="sol-svg-hint">Click diagram to zoom reference solution</div>' +
+          '</div>'
+        );
+      }
+      const checklistHtml = (q.rubricItems || []).map(function (r) { return '<li>' + r + '</li>'; }).join("");
+      let ptBtns = "";
+      const step = q.points <= 3 ? 0.5 : 1;
+      for (let p = 0; p <= q.points + 1e-9; p += step) {
+        const pv = Math.round(p * 10) / 10;
+        const act = qs.selfGradePts !== null && Math.abs(Number(qs.selfGradePts) - pv) < 1e-6 ? " active" : "";
+        ptBtns += '<button type="button" class="rubric-pt-btn' + act + '" data-sg="' + pv + '">' + pv + ' / ' + q.points + ' pts</button>';
+      }
+      solExtra += (
+        '<div class="rubric-box">' +
+          '<strong>Grading Checklist &amp; Self-Assessment</strong>' +
+          '<ul style="margin:6px 0 8px 18px;padding:0;font-size:13.8px;">' + checklistHtml + '</ul>' +
+          '<div class="rubric-pts">' + ptBtns + '</div>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<div class="pl-card feedback-card">' +
+        '<div class="pl-card-header bg-light"><span>Feedback &amp; Solution</span><span>Score: ' + qs.score + ' / ' + q.points + '</span></div>' +
+        '<div class="pl-card-body">' +
+          '<div class="fb-banner ' + bannerCls + '"><span>' + bannerText + '</span><span>' + qs.score + ' / ' + q.points + ' pts</span></div>' +
+          solExtra +
+          '<div class="explain-block" style="margin-top:12px;">' +
+            '<div class="explain-section">' +
+              '<div class="explain-lang-tag">Explanation (EN)</div>' +
+              '<div>' + q.explainEn + '</div>' +
+            '</div>' +
+            '<div class="explain-section explain-cn">' +
+              '<div class="explain-lang-tag">中文精讲与直觉剖析 (CN)</div>' +
+              '<div>' + q.explainCn + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderFocus() {
+    const idx = state.currentIdx;
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    const locked = isQuestionLocked(qs);
+    const earned = Math.round(totalEarnedPoints() * 100) / 100;
+    const maxPts = totalMaxPoints();
+    const pct = maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0;
+    const answeredCount = state.questions.filter(function (x) { return x.status !== "unanswered"; }).length;
+    const hideScore = CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted;
+
+    const headerClass = q.type === "draw" ? "bg-purple" : "bg-primary";
+    const gradeBtnLabel = (CONFIG.answerRelease === "after_submit_all" && !state.examSubmitted)
+      ? "Save Answer"
+      : (q.type === "draw" ? "Reveal Reference & Self-Grade" : "Save & Grade");
+
+    const jumpHtml = QUESTIONS.map(function (item, i) {
+      return '<button type="button" class="' + jumpButtonClass(state.questions[i], i) + '" data-jump="' + i + '">' + (i + 1) + '</button>';
+    }).join("");
+
+    const examSubmitSidebar = (CONFIG.mode === "exam" && !state.examSubmitted)
+      ? '<button type="button" class="btn btn-success btn-block" id="sidebar-submit-exam-btn" style="margin-top:10px;">Submit Exam</button>'
+      : "";
+
+    return (
+      '<div class="focus-grid">' +
+        '<div>' +
+          '<div class="pl-card">' +
+            '<div class="pl-card-header ' + headerClass + '">' +
+              '<span>' + escapeHtml(q.label) + ': ' + escapeHtml(q.title) + '</span>' +
+              '<span class="badge badge-light-outline">' + escapeHtml(q.topic) + ' · ' + q.points + ' pts</span>' +
+            '</div>' +
+            '<div class="pl-card-body">' + renderQuestionBody(q, qs) + '</div>' +
+            '<div class="pl-card-footer">' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn ' + (q.type === "draw" ? 'btn-purple' : 'btn-primary') + '" id="btn-grade" ' + (locked ? 'disabled' : '') + '>' + gradeBtnLabel + '</button>' +
+                '<button type="button" class="btn btn-outline" id="btn-save-draft" ' + (locked ? 'disabled' : '') + '>Save Draft</button>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-prev-main" ' + (idx === 0 ? 'disabled' : '') + '>Previous</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-next-main" ' + (idx === QUESTIONS.length - 1 ? 'disabled' : '') + '>Next</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          renderFeedback(q, qs) +
+        '</div>' +
+        '<aside>' +
+          '<div class="pl-card">' +
+            '<div class="pl-card-header bg-light"><span>Assessment Status</span></div>' +
+            '<div class="pl-card-body">' +
+              '<button type="button" class="btn btn-outline btn-block" id="btn-back-overview" style="margin-bottom:12px;">Assessment overview</button>' +
+              '<div style="font-size:13px;color:#495057;margin-bottom:4px;">' + (hideScore ? "Questions Saved" : "Total Score") + '</div>' +
+              '<div class="pl-progress" style="margin-bottom:12px;">' +
+                '<div class="pl-progress-fill" style="width:' + (hideScore ? Math.round((answeredCount / QUESTIONS.length) * 100) : pct) + '%;"></div>' +
+                '<div class="pl-progress-label ' + ((hideScore ? (answeredCount / QUESTIONS.length) * 100 : pct) > 50 ? 'on-green' : '') + '">' +
+                  (hideScore ? (answeredCount + ' / ' + QUESTIONS.length) : (earned + ' / ' + maxPts + ' (' + pct + '%)')) +
+                '</div>' +
+              '</div>' +
+              '<div style="font-size:13.5px;margin-bottom:8px;">Current question: ' + statusBadgeHtml(qs, q) + '</div>' +
+              '<div class="sidebar-nav-row">' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-prev-side" ' + (idx === 0 ? 'disabled' : '') + '>Previous</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="btn-next-side" ' + (idx === QUESTIONS.length - 1 ? 'disabled' : '') + '>Next</button>' +
+              '</div>' +
+              '<div style="font-size:12.5px;color:#6c757d;margin-top:14px;">Question Jump Grid</div>' +
+              '<div id="q-jump-grid">' + jumpHtml + '</div>' +
+              examSubmitSidebar +
+              '<button type="button" class="btn btn-outline btn-sm btn-block" id="sidebar-reset-btn" style="margin-top:12px;">Reset</button>' +
+            '</div>' +
+          '</div>' +
+        '</aside>' +
+      '</div>'
+    );
+  }
+
+  function initSketchpad(qs, locked) {
+    sketchEl = document.getElementById("sketch-canvas");
+    if (!sketchEl) return;
+    drawCtx = sketchEl.getContext("2d");
+    drawCtx.lineCap = "round";
+    drawCtx.lineJoin = "round";
+    undoStack = [];
+
+    if (qs.drawingDataUrl) {
+      const img = new Image();
+      img.onload = function () {
+        drawCtx.clearRect(0, 0, sketchEl.width, sketchEl.height);
+        drawCtx.drawImage(img, 0, 0, sketchEl.width, sketchEl.height);
+      };
+      img.src = qs.drawingDataUrl;
+    }
+
+    function getPos(ev) {
+      const rect = sketchEl.getBoundingClientRect();
+      return {
+        x: (ev.clientX - rect.left) * (sketchEl.width / rect.width),
+        y: (ev.clientY - rect.top) * (sketchEl.height / rect.height)
+      };
+    }
+
+    function pushUndo() {
+      try {
+        undoStack.push(drawCtx.getImageData(0, 0, sketchEl.width, sketchEl.height));
+        if (undoStack.length > 25) undoStack.shift();
+      } catch (e) {}
+    }
+
+    function persistSketch() {
+      try {
+        qs.drawingDataUrl = sketchEl.toDataURL("image/png");
+        saveState();
+      } catch (e) {}
+    }
+
+    if (!locked) {
+      sketchEl.addEventListener("pointerdown", function (ev) {
+        ev.preventDefault();
+        sketchEl.setPointerCapture(ev.pointerId);
+        pushUndo();
+        isDrawing = true;
+        startPt = getPos(ev);
+        if (drawMode === "line") {
+          preLineImg = drawCtx.getImageData(0, 0, sketchEl.width, sketchEl.height);
+        } else {
+          drawCtx.beginPath();
+          drawCtx.moveTo(startPt.x, startPt.y);
+        }
+      });
+
+      sketchEl.addEventListener("pointermove", function (ev) {
+        if (!isDrawing) return;
+        const pt = getPos(ev);
+        if (drawMode === "eraser") {
+          drawCtx.globalCompositeOperation = "destination-out";
+          drawCtx.strokeStyle = "rgba(0,0,0,1)";
+          drawCtx.lineWidth = 16;
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        } else if (drawMode === "freehand") {
+          drawCtx.globalCompositeOperation = "source-over";
+          drawCtx.strokeStyle = drawColor;
+          drawCtx.lineWidth = drawWidth;
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        } else if (drawMode === "line" && preLineImg) {
+          drawCtx.putImageData(preLineImg, 0, 0);
+          drawCtx.globalCompositeOperation = "source-over";
+          drawCtx.strokeStyle = drawColor;
+          drawCtx.lineWidth = drawWidth;
+          drawCtx.beginPath();
+          drawCtx.moveTo(startPt.x, startPt.y);
+          drawCtx.lineTo(pt.x, pt.y);
+          drawCtx.stroke();
+        }
+      });
+
+      function finishStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        preLineImg = null;
+        drawCtx.globalCompositeOperation = "source-over";
+        persistSketch();
+      }
+      sketchEl.addEventListener("pointerup", finishStroke);
+      sketchEl.addEventListener("pointercancel", finishStroke);
+    }
+
+    document.querySelectorAll(".swatch").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        drawColor = sw.getAttribute("data-color");
+        if (drawMode === "eraser") setTool("freehand");
+        document.querySelectorAll(".swatch").forEach(function (s) { s.classList.remove("active"); });
+        sw.classList.add("active");
+      });
+    });
+
+    function setTool(m) {
+      drawMode = m;
+      ["freehand", "line", "eraser"].forEach(function (name) {
+        const b = document.getElementById("tool-" + name);
+        if (b) b.classList.toggle("active", name === m);
+      });
+    }
+
+    const bf = document.getElementById("tool-freehand");
+    const bl = document.getElementById("tool-line");
+    const be = document.getElementById("tool-eraser");
+    const bu = document.getElementById("tool-undo");
+    const bc = document.getElementById("tool-clear");
+    if (bf) bf.addEventListener("click", function () { setTool("freehand"); });
+    if (bl) bl.addEventListener("click", function () { setTool("line"); });
+    if (be) be.addEventListener("click", function () { setTool("eraser"); });
+    if (bu) bu.addEventListener("click", function () {
+      if (locked || !undoStack.length) return;
+      drawCtx.putImageData(undoStack.pop(), 0, 0);
+      persistSketch();
+    });
+    if (bc) bc.addEventListener("click", function () {
+      if (locked) return;
+      pushUndo();
+      drawCtx.clearRect(0, 0, sketchEl.width, sketchEl.height);
+      qs.drawingDataUrl = "";
+      saveState();
+    });
+  }
+
+  function bindEvents() {
+    const navOv = document.getElementById("nav-overview-btn");
+    if (navOv) {
+      navOv.onclick = function () {
+        state.view = "overview";
+        saveState();
+        render();
+      };
+    }
+
+    if (state.view === "overview") {
+      document.querySelectorAll(".open-q-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.currentIdx = Number(btn.getAttribute("data-idx")) || 0;
+          state.view = "focus";
+          startExamIfNeeded();
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      const startBtn = document.getElementById("start-first-btn");
+      if (startBtn) {
+        startBtn.addEventListener("click", function () {
+          state.view = "focus";
+          startExamIfNeeded();
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+      const subBtn = document.getElementById("overview-submit-exam-btn");
+      if (subBtn) subBtn.addEventListener("click", function () { submitFullExam(false); });
+      const rstBtn = document.getElementById("reset-all-btn");
+      if (rstBtn) rstBtn.addEventListener("click", resetAssessment);
+      return;
+    }
+
+    const idx = state.currentIdx;
+    const q = QUESTIONS[idx];
+    const qs = state.questions[idx];
+    const locked = isQuestionLocked(qs);
+
+    document.querySelectorAll('input[name="q_mcq"]').forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        qs.draft = inp.value;
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".q-chk").forEach(function (inp) {
+      inp.addEventListener("change", function () {
+        const vals = [];
+        document.querySelectorAll(".q-chk:checked").forEach(function (c) { vals.push(c.value); });
+        qs.draft = vals;
+        saveState();
+        render();
+      });
+    });
+
+    document.querySelectorAll(".tfq-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (locked) return;
+        qs.draft = btn.getAttribute("data-tfq");
+        saveState();
+        render();
+      });
+    });
+
+    const numInp = document.getElementById("q-num-input");
+    if (numInp) {
+      numInp.addEventListener("input", function () {
+        qs.draft = numInp.value;
+        saveState();
+      });
+    }
+
+    document.querySelectorAll(".q-multinum").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        if (!qs.draft || typeof qs.draft !== "object") qs.draft = {};
+        qs.draft[inp.getAttribute("data-key")] = inp.value;
+        saveState();
+      });
+    });
+
+    const notesInp = document.getElementById("q-notes-input");
+    if (notesInp) {
+      notesInp.addEventListener("input", function () {
+        qs.notes = notesInp.value;
+        saveState();
+      });
+    }
+
+    if (q.type === "draw") {
+      initSketchpad(qs, locked);
+    }
+
+    document.querySelectorAll(".rubric-pt-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const pts = Number(btn.getAttribute("data-sg"));
+        qs.selfGradePts = pts;
+        qs.score = pts;
+        qs.status = pts >= q.points ? "pass" : (pts > 0 ? "partial" : "fail");
+        if (CONFIG.trackFirstAttemptRed && qs.firstAttempt === null) {
+          qs.firstAttempt = pts >= q.points ? "pass" : "fail";
+        }
+        saveState();
+        render();
+        showToast("Self-grade score saved.");
+      });
+    });
+
+    const zoomBox = document.getElementById("open-zoom-sol");
+    if (zoomBox && q.solutionSvg) {
+      zoomBox.addEventListener("click", function () {
+        document.getElementById("zoom-modal-title").textContent = q.label + " — Reference Solution";
+        document.getElementById("zoom-modal-body").innerHTML = q.solutionSvg;
+        document.getElementById("zoom-modal").classList.add("open");
+      });
+    }
+
+    const gradeBtn = document.getElementById("btn-grade");
+    if (gradeBtn) gradeBtn.addEventListener("click", function () { gradeSingleQuestion(idx, false); });
+    const draftBtn = document.getElementById("btn-save-draft");
+    if (draftBtn) draftBtn.addEventListener("click", function () { handleSaveDraft(idx); });
+
+    function go(newIdx) {
+      if (newIdx < 0 || newIdx >= QUESTIONS.length) return;
+      state.currentIdx = newIdx;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    ["btn-prev-main", "btn-prev-side"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () { go(idx - 1); });
+    });
+    ["btn-next-main", "btn-next-side"].forEach(function (id) {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", function () { go(idx + 1); });
+    });
+    document.querySelectorAll("[data-jump]").forEach(function (b) {
+      b.addEventListener("click", function () { go(Number(b.getAttribute("data-jump"))); });
+    });
+
+    const backOv = document.getElementById("btn-back-overview");
+    if (backOv) backOv.addEventListener("click", function () { state.view = "overview"; saveState(); render(); });
+    const sideSub = document.getElementById("sidebar-submit-exam-btn");
+    if (sideSub) sideSub.addEventListener("click", function () { submitFullExam(false); });
+    const sideRst = document.getElementById("sidebar-reset-btn");
+    if (sideRst) sideRst.addEventListener("click", resetAssessment);
+  }
+
+  function renderMath() {
+    if (typeof window.renderMathInElement === "function") {
+      try {
+        window.renderMathInElement(document.getElementById("app-root"), {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "$", right: "$", display: false },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+  }
+
+  function render() {
+    const root = document.getElementById("app-root");
+    if (!root) return;
+    root.innerHTML = state.view === "overview" ? renderOverview() : renderFocus();
+    bindEvents();
+    updateTimerUI();
+    renderMath();
+  }
+
+  document.getElementById("zoom-close-btn").addEventListener("click", function () {
+    document.getElementById("zoom-modal").classList.remove("open");
+  });
+  document.getElementById("zoom-modal").addEventListener("click", function (ev) {
+    if (ev.target === ev.currentTarget) ev.currentTarget.classList.remove("open");
+  });
+
+  if (CONFIG.mode === "exam" && state.examStarted && !state.examSubmitted) {
+    timerInterval = setInterval(updateTimerUI, 1000);
+  }
+
+  window.addEventListener("load", function () {
+    render();
+  });
+  render();
+})();
+</script>
+<script defer src="/js/pl-navbar.js"></script>
+</body>
+</html>
