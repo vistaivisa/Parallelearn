@@ -362,11 +362,11 @@
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
-      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
+      <a class="pl-brand" href="/dashboard.html">Parallelearn</a>
+      <a class="pl-nav-link" href="/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
       <span class="pl-course-badge">CHEM 233, 2026W</span>
       <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
-      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html">← Course Portal</a>
+      <a class="pl-nav-link" href="/courses/CHEM233/courseportal.html">← Course Portal</a>
     </div>
     <div class="pl-nav-right">
       <span id="nav-mode-pill" class="mode-pill"></span>
@@ -387,7 +387,7 @@
         <div class="overview-actions">
           <button id="btn-start-resume" class="btn btn-primary" onclick="openQuestion(0)">▶ Start / Resume</button>
           <button id="btn-overview-grade-all" class="btn btn-success hidden" onclick="manualGradeAllModeB()">✓ Submit &amp; Grade All</button>
-          <button id="btn-overview-reset" class="btn btn-outline-secondary" onclick="resetAssessment()">↻ Reset</button>
+          <button id="btn-overview-reset" class="btn btn-outline-secondary" onclick="resetAssessment()">Reset</button>
         </div>
       </div>
 
@@ -455,7 +455,7 @@
                 <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
                 <button id="btn-finish-exam" class="btn btn-danger hidden" onclick="finishAndSubmitExam()">Finish &amp; Submit Exam</button>
                 <button id="btn-grade-all-b" class="btn btn-success hidden" onclick="manualGradeAllModeB()">✓ Submit &amp; Grade All</button>
-                <button id="btn-sidebar-reset" class="btn btn-secondary hidden" onclick="resetAssessment()">↻ Reset &amp; Retake</button>
+                <button id="btn-sidebar-reset" class="btn btn-secondary hidden" onclick="resetAssessment()">Reset &amp; Retake</button>
               </div>
               <div class="meta-row">
                 <span class="meta-key">Mode</span>
@@ -810,10 +810,10 @@
 
       const resetBtn = document.getElementById("btn-overview-reset");
       if (isModeA) {
-        resetBtn.textContent = "↻ Reset & Retake Exam";
+        resetBtn.textContent = "Reset & Retake Exam";
         resetBtn.classList.toggle("hidden", !state.locked);
       } else {
-        resetBtn.textContent = "↻ Reset All Practice";
+        resetBtn.textContent = "Reset All Practice";
         resetBtn.classList.remove("hidden");
       }
 
@@ -952,7 +952,7 @@
       document.getElementById("btn-finish-exam").classList.toggle("hidden", !isModeA || state.locked);
       document.getElementById("btn-grade-all-b").classList.toggle("hidden", isModeA);
       document.getElementById("btn-sidebar-reset").classList.toggle("hidden", isModeA ? !state.locked : false);
-      document.getElementById("btn-sidebar-reset").textContent = isModeA ? "↻ Reset & Retake Exam" : "↻ Reset All Practice";
+      document.getElementById("btn-sidebar-reset").textContent = isModeA ? "Reset & Retake Exam" : "Reset All Practice";
 
       document.getElementById("btn-prev").disabled = idx === 0;
       document.getElementById("btn-next").disabled = idx === QUESTIONS.length - 1;

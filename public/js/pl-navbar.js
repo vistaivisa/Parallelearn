@@ -8,7 +8,7 @@
   const DASHBOARD_URL = '/dashboard.html';
   const ADMIN_URL = '/admin.html';
   const LOGIN_URL = '/index.html';
-  const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_)/i;
+  const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_|elec201_)/i;
   const WATERMARK_KEY = '__pl_sync_watermark__';
   const RELOAD_GUARD_KEY = '__pl_sync_reloaded_ts__';
   let rawSetItem = Storage.prototype.setItem;

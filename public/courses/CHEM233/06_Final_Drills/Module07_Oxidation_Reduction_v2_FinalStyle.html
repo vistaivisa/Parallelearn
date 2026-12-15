@@ -102,9 +102,6 @@
       <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
       <a class="pl-nav-link" href="../courseportal.html">← Course Portal</a>
     </div>
-    <div class="pl-nav-right">
-      <div class="timer-pill">★ Final-Style v2 (SVG) · 48 Qs</div>
-    </div>
   </nav>
 
   <main class="pl-container">
@@ -136,7 +133,7 @@
         <div class="overview-actions">
           <button class="btn btn-primary" onclick="openFirstFiltered()">▶ Start / Resume</button>
           <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
-          <button class="btn btn-outline-secondary" onclick="resetAssessment()">↻ Reset All Practice</button>
+          <button class="btn btn-outline-secondary" onclick="resetAssessment()">Reset All Practice</button>
         </div>
       </div>
       <div class="filter-bar" id="category-filters"></div>
@@ -187,8 +184,8 @@
               <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.85rem;">
                 <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
                 <button class="btn btn-success" onclick="manualGradeAll()">✓ Submit &amp; Grade All</button>
-                <button class="btn btn-outline-secondary btn-sm" onclick="jumpNextWrong()">⚡ Next Wrong / Unanswered</button>
-                <button class="btn btn-secondary btn-sm" onclick="resetAssessment()">↻ Reset All Practice</button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="jumpNextWrong()">Next Wrong / Unanswered</button>
+                <button class="btn btn-secondary btn-sm" onclick="resetAssessment()">Reset All Practice</button>
               </div>
               <div class="meta-row"><span class="meta-key">Total Score</span><span id="side-score" class="meta-val">0 / 0 (0%)</span></div>
               <div class="pl-progress"><div id="side-progress-bar" class="pl-progress-bar" style="width:0%;"></div></div>
@@ -388,5 +385,6 @@
     }
     renderAll();
   </script>
+<script defer src="/js/pl-navbar.js"></script>
 </body>
 </html>

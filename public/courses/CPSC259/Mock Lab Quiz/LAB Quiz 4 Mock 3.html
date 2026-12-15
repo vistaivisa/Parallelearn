@@ -641,11 +641,11 @@
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
     <div class="pl-nav-left">
-      <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-      <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/Mock%20Lab%20Quiz.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
+      <button class="pl-brand" id="nav-home" type="button" onclick="location.href='/dashboard.html'">Parallelearn</button>
+      <a class="pl-nav-course" href="/courses/CPSC259/Mock%20Lab%20Quiz.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
       <ul class="pl-nav-links">
         <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-          <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/Mock%20Lab%20Quiz.html" style="text-decoration:none;">← Course Portal</a></li>
+          <li><a class="pl-nav-btn" href="/courses/CPSC259/Mock%20Lab%20Quiz.html" style="text-decoration:none;">← Course Portal</a></li>
         <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
         <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button">Mock Test 3</button></li>
       </ul>
@@ -1534,7 +1534,7 @@ BinaryNode* FindMin(BinaryNode* root) {
           <h2>Mock Test 3 — Final Score: ${fmtPts(stats.earned)} / ${TOTAL_MAX_POINTS} (${stats.pct}%)</h2>
           <p>The exam is now locked. Click any question below to inspect your attempts and comprehensive solutions.</p>
         </div>
-        ${!isLockedTokenMode ? `<button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">↻ Reset &amp; Retake Mock Test 3</button>` : ''}
+        ${!isLockedTokenMode ? `<button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">Reset &amp; Retake Mock Test 3</button>` : ''}
       </div>` : '';
 
     const rowsHtml = QUESTIONS.map((q, idx) => {
@@ -1588,7 +1588,7 @@ BinaryNode* FindMin(BinaryNode* root) {
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
             ${(!state.started && !state.finished) ? `<button class="btn btn-header-light" data-open-q="0" type="button">▶ Start Mock Test 3</button>` : ''}
             ${(state.started && !state.finished) ? `<button class="btn btn-header-light" id="btn-finish-exam" type="button">✓ Finish &amp; Submit Exam</button>` : ''}
-            ${!isLockedTokenMode ? `<button class="btn btn-header-light" id="btn-reset-exam" type="button">↻ Reset Exam</button>` : ''}
+            ${!isLockedTokenMode ? `<button class="btn btn-header-light" id="btn-reset-exam" type="button">Reset Exam</button>` : ''}
           </div>
         </div>
         <div class="table-responsive">

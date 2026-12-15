@@ -167,10 +167,10 @@
 <body>
   <nav class="pl-navbar">
     <div class="pl-nav-left">
-      <a class="pl-brand" href="https://parallelearn.pages.dev/dashboard">Parallelearn</a>
-      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
+      <a class="pl-brand" href="/dashboard.html">Parallelearn</a>
+      <a class="pl-nav-link" href="/courses/CHEM233/courseportal.html" style="color:rgba(255,255,255,0.92);font-weight:600;">CHEM 233, 2026W</a>
       <a id="nav-assessments" class="pl-nav-link active" onclick="switchView('overview')">Assessments</a>
-      <a class="pl-nav-link" href="https://parallelearn.pages.dev/courses/CHEM233/courseportal.html">← Course Portal</a>
+      <a class="pl-nav-link" href="/courses/CHEM233/courseportal.html">← Course Portal</a>
     </div>
     <div class="pl-nav-right">
       <div id="timer-pill" class="timer-pill">⏱ 60:00</div>
@@ -184,7 +184,7 @@
         <h1 class="overview-title" id="assessment-title"></h1>
         <div class="overview-actions">
           <button id="btn-overview-finish" class="btn btn-danger btn-sm" onclick="finishAndSubmitExam()">Finish &amp; Submit Exam</button>
-          <button id="btn-overview-reset" class="btn btn-outline-secondary btn-sm hidden" onclick="resetAssessment()">↻ Reset &amp; Retake</button>
+          <button id="btn-overview-reset" class="btn btn-outline-secondary btn-sm hidden" onclick="resetAssessment()">Reset &amp; Retake</button>
         </div>
       </div>
 
@@ -250,7 +250,7 @@
               <div style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.8rem;">
                 <button class="btn btn-outline-secondary" onclick="switchView('overview')">← Assessment overview</button>
                 <button id="btn-finish-exam" class="btn btn-danger" onclick="finishAndSubmitExam()">Finish &amp; Submit Exam</button>
-                <button id="btn-sidebar-reset" class="btn btn-secondary hidden" onclick="resetAssessment()">↻ Reset &amp; Retake</button>
+                <button id="btn-sidebar-reset" class="btn btn-secondary hidden" onclick="resetAssessment()">Reset &amp; Retake</button>
               </div>
               <div class="meta-row"><span class="meta-key">Time Remaining</span><span id="side-timer" class="meta-val">60:00</span></div>
               <div class="meta-row"><span class="meta-key">Answered</span><span id="side-answered" class="meta-val">0 / 0</span></div>
@@ -636,7 +636,7 @@
           <div class="sketch-wrap">
             <div class="sketch-toolbar">
               <div class="sketch-tools-left">
-                <strong style="font-size:0.86rem;">✏️ Drawing Pad:</strong>
+                <strong style="font-size:0.86rem;">Drawing Pad:</strong>
                 <span class="color-dot active" style="background:#212529;" title="Black" onclick="setPenColor('#212529', this)"></span>
                 <span class="color-dot" style="background:#0d6efd;" title="Blue" onclick="setPenColor('#0d6efd', this)"></span>
                 <span class="color-dot" style="background:#dc3545;" title="Red" onclick="setPenColor('#dc3545', this)"></span>

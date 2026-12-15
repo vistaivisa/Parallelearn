@@ -645,11 +645,11 @@
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
     <div class="pl-nav-left">
-      <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-      <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/Mock%20Lab%20Quiz.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
+      <button class="pl-brand" id="nav-home" type="button" onclick="location.href='/dashboard.html'">Parallelearn</button>
+      <a class="pl-nav-course" href="/courses/CPSC259/Mock%20Lab%20Quiz.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
       <ul class="pl-nav-links">
         <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-          <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/Mock%20Lab%20Quiz.html" style="text-decoration:none;">← Course Portal</a></li>
+          <li><a class="pl-nav-btn" href="/courses/CPSC259/Mock%20Lab%20Quiz.html" style="text-decoration:none;">← Course Portal</a></li>
         <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
         <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button">Mock Test 2</button></li>
       </ul>
@@ -1534,7 +1534,7 @@ void DoubleTree(BinaryNode* nd) {
     const summaryHtml = state.finished ? `
       <div class="summary-banner">
         <h2>Final Score: ${fmtPts(stats.earned)} / ${TOTAL_MAX_POINTS} (${stats.pct}%)</h2>
-        <button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">↻ Reset</button>
+        <button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">Reset</button>
       </div>` : '';
 
     const rowsHtml = ordered.map((q, idx) => {
@@ -1565,7 +1565,7 @@ void DoubleTree(BinaryNode* nd) {
           ${(!state.started && !state.finished) ? `<button class="btn btn-primary btn-lg" data-open-q="0" type="button">Start Exam</button>` : ''}
           ${(state.started && !state.finished) ? `<button class="btn btn-primary" data-open-q="${state.focusIdx}" type="button">Continue Exam</button>` : ''}
           ${(state.started && !state.finished) ? `<button class="btn btn-outline-danger" id="btn-finish-exam" type="button">Finish &amp; Submit</button>` : ''}
-          ${(state.started || state.finished) ? `<button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">↻ Reset</button>` : ''}
+          ${(state.started || state.finished) ? `<button class="btn btn-outline-danger btn-sm" id="btn-reset-exam" type="button">Reset</button>` : ''}
         </div>
       </div>
 

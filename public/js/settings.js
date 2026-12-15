@@ -1,6 +1,6 @@
 import { apiFetch, renderRoleBadge, escapeHtml } from './api.js';
 
-const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_)/i;
+const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_|elec201_)/i;
 const UNDO_SESSION_KEY = 'pl_settings_undo_snapshot_v1';
 
 const bannerEl = document.getElementById('status-banner');

@@ -574,9 +574,9 @@
     <span class="stat-pill" id="timer-pill">⏱ 00:00</span>
   </div>
   <div class="top-actions">
-    <button class="btn btn-dark" id="btn-ref" title="CHEM 233 Reagent Boxes & Rules">📘 Reagent Boxes</button>
-    <button class="btn btn-dark" id="btn-mode">⚡ Mode: Instant Drill</button>
-    <button class="btn btn-dark" id="btn-view">📄 View: Single Card</button>
+    <button class="btn btn-dark" id="btn-ref" title="CHEM 233 Reagent Boxes & Rules">Reagent Boxes</button>
+    <button class="btn btn-dark" id="btn-mode">Mode: Instant Drill</button>
+    <button class="btn btn-dark" id="btn-view">View: Single Card</button>
     <button class="btn btn-dark" id="btn-reset">↺ Reset</button>
   </div>
 </header>
@@ -629,8 +629,8 @@
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button class="btn" id="btn-prev">← Prev</button>
         <button class="btn" id="btn-next">Next →</button>
-        <button class="btn" id="btn-rand">🎲 Random Unanswered</button>
-        <button class="btn btn-amber" id="btn-grade-exam" style="display:none;">📝 Grade Exam Mode</button>
+        <button class="btn" id="btn-rand">Random Unanswered</button>
+        <button class="btn btn-amber" id="btn-grade-exam" style="display:none;">Grade Exam Mode</button>
       </div>
     </div>
 
@@ -1106,11 +1106,11 @@ function renderAll() {
   container.innerHTML = "";
 
   const modeBtn = document.getElementById("btn-mode");
-  modeBtn.textContent = state.mode === "instant" ? "⚡ Mode: Instant Drill" : "📝 Mode: Timed Exam";
+  modeBtn.textContent = state.mode === "instant" ? "Mode: Instant Drill" : "📝 Mode: Timed Exam";
   modeBtn.classList.toggle("active", state.mode === "exam");
 
   const viewBtn = document.getElementById("btn-view");
-  viewBtn.textContent = state.view === "single" ? "📄 View: Single Card" : "📚 View: List";
+  viewBtn.textContent = state.view === "single" ? "View: Single Card" : "📚 View: List";
 
   document.getElementById("btn-grade-exam").style.display = state.mode === "exam" ? "inline-flex" : "none";
 

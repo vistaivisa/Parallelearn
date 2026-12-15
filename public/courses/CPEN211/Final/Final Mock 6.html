@@ -203,11 +203,11 @@
 
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
-    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPEN 211, 2026W1</a>
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='/dashboard.html'">Parallelearn</button>
+    <a class="pl-nav-course" href="/courses/CPEN211/courseportal.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPEN 211, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html" style="text-decoration:none;">← Course Portal</a></li>
+        <li><a class="pl-nav-btn" href="/courses/CPEN211/courseportal.html" style="text-decoration:none;">← Course Portal</a></li>
       <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>
@@ -940,7 +940,7 @@ endmodule`,
           </div>
           <div style="display:flex;gap:0.45rem;">
             <button class="btn btn-outline-light btn-sm" id="btn-timer-toggle" type="button">${state.timerRunning ? '⏸ Pause Timer' : '▶ Start 120:00 Timer'}</button>
-            <button class="btn btn-outline-light btn-sm" id="btn-reset-exam" type="button">↻ Reset Exam</button>
+            <button class="btn btn-outline-light btn-sm" id="btn-reset-exam" type="button">Reset Exam</button>
           </div>
         </div>
         <div class="overview-summary">

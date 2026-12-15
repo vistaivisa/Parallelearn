@@ -693,11 +693,11 @@
 
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
-    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html">CPEN 211, 2026W1</a>
+    <button class="pl-brand" id="nav-home" type="button" onclick="location.href='/dashboard.html'">Parallelearn</button>
+    <a class="pl-nav-course" href="/courses/CPEN211/courseportal.html">CPEN 211, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-      <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPEN211/courseportal.html">← Course Portal</a></li>
+      <li><a class="pl-nav-btn" href="/courses/CPEN211/courseportal.html">← Course Portal</a></li>
       <li class="pl-nav-sep" id="nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>
@@ -1938,7 +1938,7 @@
     return `<div class="sketch-wrap">
       <div class="sketch-toolbar">
         <div class="sketch-tools-left">
-          <strong style="font-size:0.86rem;">✏️ Drawing Pad:</strong>
+          <strong style="font-size:0.86rem;">Drawing Pad:</strong>
           ${dots}
           <button type="button" class="btn btn-outline-secondary btn-sm ${sketchTool === 'pen' ? 'btn-active-tool' : ''}" id="tool-pen">Freehand</button>
           <button type="button" class="btn btn-outline-secondary btn-sm ${sketchTool === 'line' ? 'btn-active-tool' : ''}" id="tool-line">Straight Wire</button>
@@ -2056,7 +2056,7 @@
     const solSvgHtml = q.solSvg ? `
       <div style="font-weight:700;font-size:0.88rem;color:#b91c1c;margin-bottom:0.3rem;">Reference Red-Pen Solution Diagram (click to zoom):</div>
       <div class="sol-svg-wrap" id="sol-zoom-trigger" title="Click to zoom diagram">
-        <span class="sol-zoom-tag">🔍 Click to Zoom</span>
+        <span class="sol-zoom-tag">Click to Zoom</span>
         ${q.solSvg}
       </div>` : '';
 
@@ -2068,7 +2068,7 @@
 
     const rubricHtml = !isAutoOnly ? `
       <div class="rubric-box">
-        <div class="rubric-title">📋 TA Grading Checklist — Self-Grade Your ${q.type === 'short-answer' ? 'Response' : 'Drawing'} (${q.type === 'draw-ctrl' ? (q.points / 2) + ' drawing pts' : q.points + ' pts'})</div>
+        <div class="rubric-title">TA Grading Checklist — Self-Grade Your ${q.type === 'short-answer' ? 'Response' : 'Drawing'} (${q.type === 'draw-ctrl' ? (q.points / 2) + ' drawing pts' : q.points + ' pts'})</div>
         <ul class="rubric-checklist">${q.rubricChecklist.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
         <div class="rubric-btns">
           <span style="font-size:0.82rem;font-weight:600;color:#664d03;">Assign score:</span>

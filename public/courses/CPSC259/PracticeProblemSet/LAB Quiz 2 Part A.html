@@ -670,11 +670,11 @@
 
 <nav class="pl-navbar" aria-label="Global navigation">
   <div class="pl-navbar-inner">
-    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='https://parallelearn.pages.dev/dashboard'">Parallelearn</button>
-    <a class="pl-nav-course" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
+    <button class="pl-brand" id="nav-home" type="button"onclick="location.href='/dashboard.html'">Parallelearn</button>
+    <a class="pl-nav-course" href="/courses/CPSC259/PracticeProblemSet.html" style="color:rgba(255,255,255,0.9);text-decoration:none;">CPSC 259, 2026W1</a>
     <ul class="pl-nav-links">
       <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
-        <li><a class="pl-nav-btn" href="https://parallelearn.pages.dev/courses/CPSC259/PracticeProblemSet.html" style="text-decoration:none;">← Course Portal</a></li>
+        <li><a class="pl-nav-btn" href="/courses/CPSC259/PracticeProblemSet.html" style="text-decoration:none;">← Course Portal</a></li>
       <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
       <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
     </ul>
@@ -1630,7 +1630,7 @@
       const badge = a.key === 'all' ? `<span class="badge badge-topic-pill">All 4 Topics</span>` : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
       return `<tr><td><button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}<span class="assess-sub">${esc(a.desc)}</span></td><td>${st.total}</td><td>${renderProgressBar(st.pct)}</td><td style="text-align:right;"><button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${st.answered > 0 ? 'Continue' : 'Start'}</button></td></tr>`;
     }).join('');
-    return `<div class="welcome-wrap"><div class="welcome-intro"><h1>LAB Quiz 2 Part A</h1><p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p></div><div class="pl-card"><div class="pl-card-header bg-primary"><h2>Assessments</h2><button class="btn btn-header-light" id="btn-reset-all" type="button">↻ Reset</button></div><div class="table-responsive"><table class="pl-table"><thead><tr><th style="width:52%;">Assessment</th><th style="width:14%;">Questions</th><th style="width:20%;">Score</th><th style="width:14%;text-align:right;">Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div></div>`;
+    return `<div class="welcome-wrap"><div class="welcome-intro"><h1>LAB Quiz 2 Part A</h1><p>Select a topic or comprehensive practice set below. Every question generates randomized parameters and a unique 6-digit Question ID.</p></div><div class="pl-card"><div class="pl-card-header bg-primary"><h2>Assessments</h2><button class="btn btn-header-light" id="btn-reset-all" type="button">Reset</button></div><div class="table-responsive"><table class="pl-table"><thead><tr><th style="width:52%;">Assessment</th><th style="width:14%;">Questions</th><th style="width:20%;">Score</th><th style="width:14%;text-align:right;">Action</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div></div>`;
   }
   function renderQuiz() {
     const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];

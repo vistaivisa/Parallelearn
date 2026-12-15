@@ -1,4 +1,4 @@
-const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_)/i;
+const ALLOWED_KEY_RE = /^(parallelLearn:|pl:|pl_|elec201_)/i;
 const MAX_KEYS = 300;
 const MAX_ITEM_BYTES = 750 * 1024; // Safely under Cloudflare D1 1 MB row limit
 
