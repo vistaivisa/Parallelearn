@@ -177,6 +177,31 @@
         border-top: 1px solid #dee2e6;
       }
       .pl-gb-hidden { display: none !important; }
+      .pl-imp-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding: 0.45rem 1rem;
+        background: #fff3cd;
+        color: #664d03;
+        border-bottom: 1px solid #ffda6a;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 0.86rem;
+        z-index: 1250;
+      }
+      .pl-imp-btn {
+        padding: 0.22rem 0.7rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #fff;
+        background: #212529;
+        border: 0;
+        border-radius: 0.3rem;
+        cursor: pointer;
+      }
+      .pl-imp-btn:hover { background: #343a40; }
     `;
     document.head.appendChild(style);
   }
@@ -308,6 +333,56 @@
   }
 
   let isSignedIn = false;
+  let isImpersonating = false;
+
+  async function stopImpersonating() {
+    try {
+      const res = await fetch('/api/auth/stop-impersonating', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      if (res.ok) {
+        location.href = ADMIN_URL;
+        return;
+      }
+    } catch (_) {}
+    alert('Failed to return to admin account.');
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function mountImpersonationBanner(user, impBy) {
+    if (document.getElementById('pl-imp-banner')) return;
+    const banner = document.createElement('div');
+    banner.id = 'pl-imp-banner';
+    banner.className = 'pl-imp-banner';
+    const label = user.full_name ? `${user.full_name} (${user.username})` : user.username;
+    banner.innerHTML = `
+      <div>
+        <strong>View as User:</strong> ${escapeHtml(label)} · ${escapeHtml(user.email || '')} · role: <strong>${escapeHtml(user.role || 'user')}</strong>
+        <span style="opacity:0.85;">(Cloud progress sync paused in preview mode)</span>
+      </div>
+      <button type="button" class="pl-imp-btn" id="pl-imp-return">Return to Admin</button>
+    `;
+    document.body.insertBefore(banner, document.body.firstChild);
+    banner.querySelector('#pl-imp-return').addEventListener('click', stopImpersonating);
+
+    // Also add quick Return to Admin button inside dropdown menu
+    const menu = document.getElementById('pl-user-menu');
+    if (menu && !document.getElementById('pl-gb-return-admin')) {
+      const btn = document.createElement('button');
+      btn.id = 'pl-gb-return-admin';
+      btn.type = 'button';
+      btn.className = 'pl-user-menu-item';
+      btn.style.fontWeight = '600';
+      btn.style.color = '#b45309';
+      btn.textContent = 'Return to Admin';
+      btn.addEventListener('click', stopImpersonating);
+      menu.insertBefore(btn, menu.firstChild);
+    }
+  }
 
   async function bindAuthAndLogout() {
     const logoutBtn = document.getElementById('pl-gb-logout');
@@ -352,6 +427,14 @@
       }
       if (adminEl && user.role === 'admin') {
         adminEl.classList.remove('pl-gb-hidden');
+      }
+
+      if (data.impersonatedBy) {
+        isImpersonating = true;
+        mountImpersonationBanner(user, data.impersonatedBy);
+        // Do NOT sync localStorage to/from cloud while previewing as a student
+        checkReleaseNotifications(user);
+        return;
       }
 
       // Incremental auto-download on every login / page load / refresh
@@ -618,7 +701,7 @@
     let syncTimer = null;
 
     async function flushPending() {
-      if (!isSignedIn || !pendingKeys.size) return;
+      if (!isSignedIn || isImpersonating || !pendingKeys.size) return;
       const items = {};
       for (const k of pendingKeys) {
         const v = localStorage.getItem(k);

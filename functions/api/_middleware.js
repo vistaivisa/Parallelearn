@@ -44,7 +44,20 @@ export async function onRequest(context) {
   if (!user) {
     return Response.json({ error: 'User not found.' }, { status: 401 });
   }
-  if (user.is_banned === 1) {
+
+  let impersonator = null;
+  if (payload.impBy) {
+    const impAdmin = await env.DB.prepare(
+      'SELECT id, username, full_name, email, role, is_banned FROM users WHERE id = ?'
+    ).bind(payload.impBy).first();
+    if (!impAdmin || impAdmin.role !== 'admin' || impAdmin.is_banned === 1) {
+      return Response.json({ error: 'Impersonation session invalid or expired.' }, { status: 401 });
+    }
+    impersonator = impAdmin;
+  }
+
+  // Allow admin to stop impersonating even if previewing a banned account
+  if (user.is_banned === 1 && !(impersonator && (url.pathname === '/api/auth/stop-impersonating' || url.pathname === '/api/auth/me'))) {
     return Response.json(
       { error: 'Your account has been banned. Please contact an administrator.' },
       {
@@ -60,5 +73,6 @@ export async function onRequest(context) {
   }
 
   context.data.user = user;
+  context.data.impersonator = impersonator;
   return next();
 }

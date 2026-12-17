@@ -482,7 +482,13 @@ async function loadUsers() {
         </select>
       </td>
       <td>${u.is_banned ? '<span class="badge bg-danger">Banned</span>' : '<span class="badge bg-success">Active</span>'}</td>
-      <td class="text-end">
+      <td class="text-end text-nowrap">
+        <button class="btn btn-sm btn-outline-primary me-1"
+                data-impersonate-uid="${u.id}"
+                data-impersonate-name="${escapeHtml(u.full_name || u.username)}"
+                ${u.is_banned ? 'disabled title="Banned account"' : ''}>
+          View as
+        </button>
         <button class="btn btn-sm ${u.is_banned ? 'btn-outline-success' : 'btn-outline-danger'}"
                 data-ban-uid="${u.id}" data-next-ban="${u.is_banned ? 0 : 1}">
           ${u.is_banned ? 'Unban' : 'Ban'}
@@ -920,6 +926,22 @@ document.getElementById('admin-user-list').addEventListener('change', async e =>
 });
 
 document.getElementById('admin-user-list').addEventListener('click', async e => {
+  const impUid = Number(e.target.dataset.impersonateUid);
+  if (impUid) {
+    const label = e.target.dataset.impersonateName || `User #${impUid}`;
+    if (!confirm(`Switch to "View as ${label}" mode? You can return to Admin anytime from the top banner.`)) return;
+    try {
+      await apiFetch('/api/admin/impersonate', {
+        method: 'POST',
+        body: { user_id: impUid },
+      });
+      location.href = '/dashboard.html';
+    } catch (err) {
+      alert(err.message);
+    }
+    return;
+  }
+
   const remTagUid = Number(e.target.dataset.remTagUid);
   if (remTagUid && e.target.dataset.remTag) {
     try {
