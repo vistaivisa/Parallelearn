@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 5 Supplement: Hash Tables &amp; Recurrences — CPSC 259 | Parallelearn</title>
+<style>
+  :root {
+    --pl-dark: #212529;
+    --pl-dark-hover: #2c3136;
+    --pl-primary: #0d6efd;
+    --pl-primary-hover: #0b5ed7;
+    --pl-secondary: #6c757d;
+    --pl-secondary-hover: #5c636a;
+    --pl-info: #0dcaf0;
+    --pl-info-dark: #087990;
+    --pl-success: #198754;
+    --pl-danger: #dc3545;
+    --pl-bg: #f8f9fa;
+    --pl-card: #ffffff;
+    --pl-border: #dee2e6;
+    --pl-text: #212529;
+    --pl-muted: #6c757d;
+    --code-bg: #1e293b;
+    --code-fg: #e2e8f0;
+    --radius: 0.375rem;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    background: var(--pl-bg);
+    color: var(--pl-text);
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* Parallelearn Top Dark Navbar */
+  .pl-navbar {
+    background-color: var(--pl-dark);
+    color: #fff;
+    padding: 0 1rem;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  .pl-navbar-inner {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.45rem 0;
+  }
+  .pl-brand {
+    color: #fff;
+    font-size: 1.18rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+    letter-spacing: -0.01em;
+  }
+  .pl-brand:hover { color: #e9ecef; }
+  .pl-nav-course {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+  .pl-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pl-nav-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.92rem;
+    cursor: pointer;
+    padding: 0.25rem 0.4rem;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .pl-nav-btn:hover { color: #fff; }
+  .pl-nav-btn.active {
+    color: #fff;
+    font-weight: 600;
+  }
+  .pl-nav-sep {
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  /* Main Container */
+  .pl-container {
+    max-width: 1200px;
+    margin: 1.5rem auto 3rem auto;
+    padding: 0 1rem;
+  }
+
+  /* Generic Parallelearn Card */
+  .pl-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+  .pl-card-header {
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .pl-card-header h1,
+  .pl-card-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .pl-card-header.bg-primary {
+    background: var(--pl-primary);
+    color: #fff;
+    border-bottom-color: var(--pl-primary);
+  }
+  .pl-card-header.bg-secondary {
+    background: var(--pl-secondary);
+    color: #fff;
+    border-bottom-color: var(--pl-secondary);
+  }
+  .pl-card-header.bg-success {
+    background: var(--pl-success);
+    color: #fff;
+    border-bottom-color: var(--pl-success);
+  }
+  .pl-card-header.bg-danger {
+    background: var(--pl-danger);
+    color: #fff;
+    border-bottom-color: var(--pl-danger);
+  }
+  .pl-card-body {
+    padding: 1.1rem 1.25rem;
+  }
+  .pl-card-footer {
+    background: #f8f9fa;
+    border-top: 1px solid var(--pl-border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.42rem 0.85rem;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    line-height: 1.4;
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    padding: 0.25rem 0.6rem;
+    font-size: 0.82rem;
+  }
+  .btn-primary {
+    background: var(--pl-primary);
+    border-color: var(--pl-primary);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--pl-primary-hover);
+    border-color: var(--pl-primary-hover);
+  }
+  .btn-info {
+    background: var(--pl-info);
+    border-color: var(--pl-info);
+    color: #000;
+  }
+  .btn-info:hover:not(:disabled) {
+    background: #31d2f2;
+    border-color: #25cff2;
+  }
+  .btn-header-light {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    padding: 0.22rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .btn-header-light:hover {
+    background: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .pl-card-footer .btn { font-size: 0.95rem; font-weight: 400; padding: 0.38rem 0.8rem; }
+  .pl-card-footer .footer-left { gap: 0.45rem; }
+  .btn-note { font-size: 0.85rem; font-style: italic; margin-left: 0.35rem; opacity: 0.9; }
+  .mcq-opt.locked { cursor: default; }
+  .mcq-opt.locked:not(.selected):hover { background: #fff; border-color: var(--pl-border); }
+  .fill-input[readonly] { background: #e9ecef; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 0.2em 0.55em;
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    border-radius: 0.3rem;
+    vertical-align: middle;
+  }
+  .badge-topic-light {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-weight: 500;
+  }
+  .badge-topic-pill {
+    background: #e9ecef;
+    color: #495057;
+    font-weight: 500;
+    font-size: 0.74rem;
+    margin-left: 0.4rem;
+  }
+  .badge-success { background: var(--pl-success); color: #fff; }
+  .badge-danger { background: var(--pl-danger); color: #fff; }
+  .badge-info { background: var(--pl-info); color: #000; }
+  .badge-secondary { background: var(--pl-secondary); color: #fff; }
+
+  /* Progress Bar */
+  .pl-progress {
+    position: relative;
+    height: 22px;
+    background: #fff;
+    border: 1px solid var(--pl-success);
+    border-radius: 0.25rem;
+    overflow: hidden;
+    min-width: 90px;
+    max-width: 190px;
+  }
+  .pl-progress-fill {
+    height: 100%;
+    background: var(--pl-success);
+    transition: width 0.25s ease;
+  }
+  .pl-progress-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #212529;
+  }
+  .pl-progress-label.on-green {
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Welcome Page */
+  .welcome-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .welcome-intro {
+    margin-bottom: 1.15rem;
+  }
+  .welcome-intro h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--pl-text);
+  }
+  .welcome-intro p {
+    margin: 0;
+    color: var(--pl-muted);
+    font-size: 0.92rem;
+  }
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+  }
+  .pl-table th,
+  .pl-table td {
+    padding: 0.72rem 0.9rem;
+    border-bottom: 1px solid var(--pl-border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .pl-table thead th {
+    background: #f8f9fa;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid var(--pl-border);
+  }
+  .pl-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .pl-table tbody tr:hover {
+    background: #f8f9fa;
+  }
+  .assess-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--pl-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .assess-link:hover {
+    text-decoration: underline;
+    color: var(--pl-primary-hover);
+  }
+  .assess-sub {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--pl-muted);
+    margin-top: 2px;
+  }
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  /* Focus Mode Two-Column Layout (72% / 28%) */
+  .pl-quiz-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 72%) minmax(260px, 28%);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .pl-main-col, .pl-side-col { min-width: 0; }
+
+  /* Sidebar Tables */
+  .side-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .side-table td {
+    padding: 0.48rem 0.85rem;
+    border-top: 1px solid var(--pl-border);
+    vertical-align: middle;
+  }
+  .side-table tr:first-child td { border-top: none; }
+  .side-table td:first-child { color: #495057; white-space: nowrap; width: 40%; }
+  .side-overview-wrap {
+    padding: 0.85rem;
+    display: flex;
+    justify-content: center;
+    border-bottom: 1px solid var(--pl-border);
+  }
+  .mono-id {
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--pl-dark);
+  }
+  .variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  /* Sidebar Navigation */
+  .side-nav-btns {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .side-nav-btns .btn { flex: 1 1 auto; min-width: 115px; }
+  .q-jump-card {
+    background: var(--pl-card);
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    padding: 0.75rem;
+  }
+  .q-jump-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--pl-muted);
+    margin: 0 0 0.5rem 0;
+  }
+  .q-jump-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+    gap: 5px;
+  }
+  .jump-btn {
+    height: 30px;
+    border-radius: 4px;
+    border: 1px solid var(--pl-border);
+    background: #f8f9fa;
+    color: #495057;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .jump-btn:hover { border-color: var(--pl-primary); color: var(--pl-primary); }
+  .jump-btn.correct { background: #d1e7dd; border-color: var(--pl-success); color: #0f5132; }
+  .jump-btn.wrong { background: #f8d7da; border-color: var(--pl-danger); color: #842029; }
+  .jump-btn.current { box-shadow: 0 0 0 2px var(--pl-primary); border-color: var(--pl-primary); font-weight: 700; }
+
+  /* Question Content Elements */
+  .var-details {
+    margin-bottom: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--pl-muted);
+  }
+  .var-details summary {
+    cursor: pointer;
+    color: var(--pl-info-dark);
+    font-weight: 600;
+    user-select: none;
+  }
+  .var-chips {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .var-chip {
+    background: #f1f5f9;
+    border: 1px solid var(--pl-border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    color: #212529;
+  }
+
+  .q-prompt { font-size: 0.97rem; margin-bottom: 1rem; }
+  .q-prompt p { margin: 0 0 0.65rem 0; }
+
+  pre.code-block {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 6px;
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    font-size: 0.86rem;
+    line-height: 1.48;
+    margin: 0.65rem 0 0.85rem 0;
+  }
+  code.inline {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88em;
+    color: #0f172a;
+  }
+  .kw { color: #93c5fd; font-weight: 600; }
+  .ty { color: #67e8f9; }
+  .cm { color: #94a3b8; font-style: italic; }
+
+  /* Styled Hash Tables & Helper Tables */
+  .ht-table-wrap {
+    margin: 0.7rem 0 0.9rem 0;
+    overflow-x: auto;
+  }
+  .ht-table {
+    border-collapse: collapse;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.88rem;
+    min-width: 240px;
+    border: 1px solid #ced4da;
+  }
+  .ht-table th, .ht-table td {
+    border: 1px solid #ced4da;
+    padding: 0.32rem 0.75rem;
+    text-align: center;
+  }
+  .ht-table th {
+    background: #e9ecef;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 600;
+    color: #343a40;
+  }
+  .ht-table td.idx-col {
+    background: #f8f9fa;
+    color: #495057;
+    font-weight: 600;
+    width: 72px;
+  }
+  .ht-table td.empty-cell {
+    color: #adb5bd;
+    font-style: italic;
+  }
+  .ht-table.compact th, .ht-table.compact td {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.82rem;
+  }
+
+  .svg-wrap {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 6px;
+    padding: 12px;
+    margin: 0.65rem 0 0.85rem 0;
+    display: flex;
+    justify-content: center;
+    overflow-x: auto;
+  }
+  .svg-wrap svg { max-width: 100%; height: auto; }
+
+  /* Answer Inputs */
+  .answer-area { margin-top: 0.9rem; }
+  .mcq-list { display: flex; flex-direction: column; gap: 0.45rem; }
+  .mcq-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--pl-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    background: #fff;
+    transition: background-color 0.12s, border-color 0.12s;
+  }
+  .mcq-opt:hover { background: #f8f9fa; border-color: #adb5bd; }
+  .mcq-opt.selected { background: #e7f1ff; border-color: var(--pl-primary); }
+  .mcq-opt input[type="radio"] {
+    margin-top: 0.25rem;
+    accent-color: var(--pl-primary);
+    flex-shrink: 0;
+  }
+  .mcq-key { font-weight: 600; color: #495057; margin-right: 0.25rem; flex-shrink: 0; }
+
+  .fill-input {
+    width: 100%;
+    max-width: 420px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    font-family: Consolas, "Courier New", monospace;
+    border: 1px solid #ced4da;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .fill-input:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.2);
+  }
+  .input-hint { font-size: 0.8rem; color: var(--pl-muted); margin-top: 0.35rem; }
+
+  .footer-left, .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .variant-note { font-size: 0.78rem; font-style: italic; color: var(--pl-muted); }
+
+  /* Grading / Solution Panel */
+  .expected-ans {
+    background: #f8f9fa;
+    border: 1px solid var(--pl-border);
+    border-radius: 5px;
+    padding: 0.55rem 0.8rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.92rem;
+  }
+  .explain-en { margin: 0 0 0.65rem 0; font-size: 0.93rem; }
+  .explain-cn {
+    margin: 0;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--pl-border);
+    color: #495057;
+    font-size: 0.89rem;
+  }
+
+  @media (max-width: 900px) {
+    .pl-quiz-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="pl-navbar" aria-label="Global navigation">
+  <div class="pl-navbar-inner">
+    <button class="pl-brand" id="nav-home" type="button">Parallelearn</button>
+    <span class="pl-nav-course">CPSC 259, 2026W1</span>
+    <ul class="pl-nav-links">
+      <li><button class="pl-nav-btn active" id="nav-assessments" type="button">Assessments</button></li>
+      <li id="nav-crumb-sep" class="pl-nav-sep" style="display:none;">/</li>
+      <li id="nav-crumb-wrap" style="display:none;"><button class="pl-nav-btn active" id="nav-crumb" type="button"></button></li>
+    </ul>
+  </div>
+</nav>
+
+<main class="pl-container" id="app-root"></main>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================================
+     UTILITIES, HASHING SIMULATORS, BST SVG & EXPRESSION TREE HELPERS
+     ========================================================================= */
+  const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const uniqueInts = (count, min, max) => {
+    const set = new Set();
+    while (set.size < count) set.add(randInt(min, max));
+    return Array.from(set);
+  };
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  function highlightC(code) {
+    let s = esc(code);
+    s = s.replace(/(\/\/[^\n]*)/g, '<span class="cm">$1</span>');
+    s = s.replace(/\b(int|void|char|return|if|else|while|for)\b/g, (m) => {
+      if (['int', 'void', 'char'].includes(m)) return `<span class="ty">${m}</span>`;
+      return `<span class="kw">${m}</span>`;
+    });
+    return `<pre class="code-block">${s}</pre>`;
+  }
+
+  // Render a vertical Index / Value hash table
+  function renderHashTableHTML(slots, title = '') {
+    const rows = slots.map((v, i) => `<tr><td class="idx-col">${i}</td><td class="${v === null ? 'empty-cell' : ''}">${v === null ? '' : esc(v)}</td></tr>`).join('');
+    return `<div class="ht-table-wrap">${title ? `<div style="font-size:0.82rem;color:#495057;margin-bottom:4px;">${title}</div>` : ''}<table class="ht-table"><thead><tr><th>Index</th><th>Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  // Render a horizontal Index / Value hash table for compact display
+  function renderHorizontalHashTableHTML(slots) {
+    const idxRow = slots.map((_, i) => `<th>${i}</th>`).join('');
+    const valRow = slots.map(v => `<td class="${v === null ? 'empty-cell' : ''}">${v === null ? '&mdash;' : esc(v)}</td>`).join('');
+    return `<div class="ht-table-wrap"><table class="ht-table compact"><thead><tr><th>Index</th>${idxRow}</tr></thead><tbody><tr><td class="idx-col">Value</td>${valRow}</tr></tbody></table></div>`;
+  }
+
+  // Render powers of 2 helper table (matching Test 5 Q4 & Q7)
+  function renderPowersOfTwoTable() {
+    let hdr = '', vals = '';
+    for (let p = 0; p <= 10; p++) {
+      hdr += `<th>2<sup>${p}</sup></th>`;
+      vals += `<td>${Math.pow(2, p)}</td>`;
+    }
+    return `<p style="font-size:0.86rem;color:#495057;margin-top:0.5rem;">You may find the first few powers of two helpful:</p><div class="ht-table-wrap"><table class="ht-table compact"><thead><tr>${hdr}</tr></thead><tbody><tr>${vals}</tr></tbody></table></div>`;
+  }
+
+  // Linear Probing simulator
+  function simLinearProbing(keys, m) {
+    const table = new Array(m).fill(null);
+    const trace = [];
+    for (const k of keys) {
+      let idx = ((k % m) + m) % m;
+      let probes = 1;
+      while (table[idx] !== null) {
+        idx = (idx + 1) % m;
+        probes++;
+        if (probes > m) return { ok: false, table, trace };
+      }
+      table[idx] = k;
+      trace.push({ key: k, finalIdx: idx, probes });
+    }
+    return { ok: true, table, trace };
+  }
+
+  // Quadratic Probing simulator: (h(k) + i^2) mod m
+  function simQuadraticProbing(keys, m) {
+    const table = new Array(m).fill(null);
+    const trace = [];
+    for (const k of keys) {
+      const h = ((k % m) + m) % m;
+      let placed = false;
+      for (let i = 0; i < m; i++) {
+        const idx = (h + i * i) % m;
+        if (table[idx] === null) {
+          table[idx] = k;
+          trace.push({ key: k, finalIdx: idx, probes: i + 1 });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) return { ok: false, table, trace };
+    }
+    return { ok: true, table, trace };
+  }
+
+  // Double Hashing simulator: (h1(k) + i * h2(k)) mod m
+  function simDoubleHashing(keys, m, h1Fn, h2Fn) {
+    const table = new Array(m).fill(null);
+    const trace = [];
+    for (const k of keys) {
+      const h1 = h1Fn(k);
+      const h2 = h2Fn(k);
+      let placed = false;
+      for (let i = 0; i < m; i++) {
+        const idx = (h1 + i * h2) % m;
+        if (table[idx] === null) {
+          table[idx] = k;
+          trace.push({ key: k, finalIdx: idx, probes: i + 1, h1, h2 });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) return { ok: false, table, trace };
+    }
+    return { ok: true, table, trace };
+  }
+
+  function arraysEqual(a, b) {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+
+  // Render a small BST as inline SVG with fixed layout coordinates
+  function renderBSTSVG(nodes, edges) {
+    const width = 460, height = 270;
+    let edgeSvg = '', nodeSvg = '';
+    for (const [u, v] of edges) {
+      const nu = nodes[u], nv = nodes[v];
+      edgeSvg += `<line x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}" stroke="#475569" stroke-width="1.8"/>`;
+    }
+    for (const key of Object.keys(nodes)) {
+      const n = nodes[key];
+      const isX = n.label === 'X';
+      nodeSvg += `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${isX ? '#fef3c7' : '#ffffff'}" stroke="${isX ? '#d97706' : '#0f172a'}" stroke-width="${isX ? '2.6' : '1.8'}"/>`;
+      nodeSvg += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" font-family="Consolas,monospace" font-size="13" font-weight="700" fill="${isX ? '#b45309' : '#0f172a'}">${esc(n.label)}</text>`;
+    }
+    return `<div class="svg-wrap"><svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Binary Search Tree Diagram">${edgeSvg}${nodeSvg}</svg></div>`;
+  }
+
+  /* =========================================================================
+     26 PARAMETRIC QUESTION TEMPLATES (4 TOPICS)
+     ========================================================================= */
+  const TEMPLATES = [
+    // =========================================================================
+    // TOPIC 1: HASH TABLES — LINEAR & QUADRATIC PROBING (8 TEMPLATES)
+    // =========================================================================
+    {
+      id: 'LP-01', topic: 'hash_lp', type: 'mcq',
+      generate() {
+        const m = 11;
+        // Generate 7 distinct keys in 10..89 with at least 2 collisions
+        let keys, sim;
+        for (let tries = 0; tries < 60; tries++) {
+          keys = uniqueInts(7, 12, 88);
+          sim = simLinearProbing(keys, m);
+          const collisions = sim.trace.filter(t => t.probes > 1).length;
+          if (sim.ok && collisions >= 2 && collisions <= 4) break;
+        }
+        const finalTable = sim.table;
+
+        // Collect distinct valid and invalid permutations by sampling
+        const validOrders = new Map();
+        const invalidOrders = new Map();
+        validOrders.set(keys.join(', '), keys);
+
+        for (let t = 0; t < 400 && (validOrders.size < 3 || invalidOrders.size < 4); t++) {
+          const perm = shuffle(keys);
+          const sig = perm.join(', ');
+          if (validOrders.has(sig) || invalidOrders.has(sig)) continue;
+          const res = simLinearProbing(perm, m);
+          if (res.ok && arraysEqual(res.table, finalTable)) validOrders.set(sig, perm);
+          else invalidOrders.set(sig, perm);
+        }
+
+        const validList = Array.from(validOrders.keys());
+        const invalidList = Array.from(invalidOrders.keys());
+        const multiCorrect = validList.length >= 2 && Math.random() < 0.4;
+        const multiLabel = 'More than one of these insertion orders are correct';
+
+        let options, answer, explainEn, explainCn;
+        if (multiCorrect && invalidList.length >= 1) {
+          options = shuffle([validList[0], validList[1], invalidList[0], multiLabel]);
+          answer = multiLabel;
+          explainEn = `Both <code class="inline">${validList[0]}</code> and <code class="inline">${validList[1]}</code> produce the exact table above under linear probing (independent chains or non-colliding keys can be inserted in different relative orders).`;
+          explainCn = `选项中的 <code class="inline">${validList[0]}</code> 与 <code class="inline">${validList[1]}</code> 经线性探测模拟后均可得到完全一致的终态哈希表，因此不止一种插入顺序合法。`;
+        } else {
+          // Ensure 1 valid + 2 invalid + multiLabel
+          const d1 = invalidList[0] || keys.slice().reverse().join(', ');
+          const d2 = invalidList[1] || shuffle(keys).join(', ');
+          options = shuffle([validList[0], d1, d2, multiLabel]);
+          answer = validList[0];
+          explainEn = `Only <code class="inline">${validList[0]}</code> places every colliding key into its exact displaced slot in the table above. Any key displaced from <code class="inline">k mod 11</code> must be inserted <em>after</em> the keys occupying the slots between <code class="inline">k mod 11</code> and its final index.`;
+          explainCn = `只有 <code class="inline">${validList[0]}</code> 满足所有冲突键的先后依赖关系：凡是被线性探测向后挤走的键，必须在占据其理想位置及中间槽位的键之后插入。`;
+        }
+
+        return {
+          vars: { table_size: m, keys_inserted: 7 },
+          prompt: `<p>A hash table of length <code class="inline">11</code> uses open addressing with hash function <code class="inline">h(k) = k mod 11</code> and <strong>linear probing</strong>.</p>${renderHashTableHTML(finalTable)}<p>Above is the state of the hash table after inserting 7 values. Which of the following gives a <strong>correct order</strong> in which the values might have been inserted into the hash table?</p>`,
+          options,
+          answer,
+          explainEn,
+          explainCn
+        };
+      }
+    },
+    {
+      id: 'LP-02', topic: 'hash_lp', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = pick([7, 11, 13]);
+        const count = pick([5, 6]);
+        let keys, sim;
+        for (let tries = 0; tries < 80; tries++) {
+          keys = uniqueInts(count, 5, 85);
+          sim = simLinearProbing(keys, m);
+          if (sim.ok && sim.trace[count - 1].probes >= 2) break;
+        }
+        const last = sim.trace[count - 1];
+        return {
+          vars: { m, keys: keys.join(', ') },
+          prompt: `<p>A 0-indexed hash table of size <code class="inline">m = ${m}</code> uses <code class="inline">h(k) = k mod ${m}</code> with <strong>linear probing</strong>.</p><p>Insert the following keys in order: <code class="inline">${keys.join(', ')}</code>.</p><p>What index does the last key (<code class="inline">${last.key}</code>) occupy?</p>`,
+          answer: String(last.finalIdx),
+          hint: `Enter an integer index (0..${m - 1})`,
+          explainEn: `Initial hash for ${last.key} is <code class="inline">${last.key} mod ${m} = ${last.key % m}</code>. After probing ${last.probes} slot(s), it lands at index <strong>${last.finalIdx}</strong>.${renderHorizontalHashTableHTML(sim.table)}`,
+          explainCn: `${last.key} 的初始哈希位置为 <code class="inline">${last.key} mod ${m} = ${last.key % m}</code>，经线性探测共检查 ${last.probes} 次后落于索引 <strong>${last.finalIdx}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'LP-03', topic: 'hash_lp', type: 'fill', answerMode: 'sequence',
+      generate() {
+        const m = pick([7, 9]);
+        let keys, sim;
+        for (let tries = 0; tries < 60; tries++) {
+          keys = uniqueInts(5, 3, 55);
+          sim = simLinearProbing(keys, m);
+          if (sim.ok && sim.trace.some(t => t.probes >= 2)) break;
+        }
+        const printed = sim.table.filter(v => v !== null);
+        return {
+          vars: { m, insert_order: keys.join(', ') },
+          prompt: `<p>Insert the 5 keys <code class="inline">${keys.join(', ')}</code> in order into an initially empty 0-indexed hash table of size <code class="inline">m = ${m}</code> using <code class="inline">h(k) = k mod ${m}</code> and <strong>linear probing</strong>.</p><p>If we print the stored values in <strong>increasing index order</strong> (ignoring empty slots), what sequence is printed? (Enter space-separated integers)</p>`,
+          answer: printed.join(' '),
+          hint: 'Space-separated integers',
+          explainEn: `Final table layout:${renderHorizontalHashTableHTML(sim.table)}Reading non-empty entries from index 0 to ${m - 1} gives <code class="inline"><strong>${printed.join(' ')}</strong></code>.`,
+          explainCn: `完成线性探测插入后，从索引 0 到 ${m - 1} 跳过空槽依次读取，得到 <code class="inline"><strong>${printed.join(' ')}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'LP-04', topic: 'hash_lp', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = 11;
+        let keys, sim, target, probes, isPresent;
+        for (let tries = 0; tries < 60; tries++) {
+          keys = uniqueInts(6, 10, 80);
+          sim = simLinearProbing(keys, m);
+          if (!sim.ok) continue;
+          isPresent = Math.random() < 0.45;
+          if (isPresent) {
+            const collided = sim.trace.find(t => t.probes >= 2);
+            if (!collided) continue;
+            target = collided.key;
+            probes = collided.probes;
+            break;
+          } else {
+            // Pick an absent key whose initial hash hits an occupied cluster of length >= 2
+            const occIdx = sim.table.findIndex(v => v !== null);
+            target = occIdx + 11 * randInt(2, 7);
+            if (keys.includes(target)) continue;
+            let idx = target % m, cnt = 1;
+            while (sim.table[idx] !== null) {
+              idx = (idx + 1) % m;
+              cnt++;
+            }
+            if (cnt >= 2) { probes = cnt; break; }
+          }
+        }
+        return {
+          vars: { m, search_key: target, present: isPresent },
+          prompt: `<p>Consider the 0-indexed hash table of size <code class="inline">11</code> below, built with <code class="inline">h(k) = k mod 11</code> and <strong>linear probing</strong> (no deletions have occurred):</p>${renderHorizontalHashTableHTML(sim.table)}<p>How many <strong>total probes</strong> (slot inspections, including the initial probe at <code class="inline">h(${target})</code> and the stopping slot) are performed when searching for <code class="inline">k = ${target}</code>?</p>`,
+          answer: String(probes),
+          hint: 'Enter an integer',
+          explainEn: `Search starts at <code class="inline">h(${target}) = ${target % m}</code> and steps +1 mod 11 until it ${isPresent ? `finds ${target}` : `hits an empty slot`}. Total slots inspected = <strong>${probes}</strong>.`,
+          explainCn: `查找从 <code class="inline">h(${target}) = ${target % m}</code> 开始按步长 +1 探测，直到${isPresent ? `找到 ${target}` : `遇到第一个空槽确认不存在`}，共检查 <strong>${probes}</strong> 个槽位。`
+        };
+      }
+    },
+    {
+      id: 'LP-05', topic: 'hash_lp', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = 11;
+        let keys, sim;
+        for (let tries = 0; tries < 100; tries++) {
+          const base = randInt(1, 9);
+          // Force collisions around base mod 11
+          keys = [base + 11, base + 22, randInt(1, 50), base + 33, base + 44];
+          if (new Set(keys).size < 5) continue;
+          sim = simQuadraticProbing(keys, m);
+          if (sim.ok && sim.trace[4].probes >= 3) break;
+        }
+        const last = sim.trace[4];
+        const h = last.key % m;
+        return {
+          vars: { m, keys: keys.join(', ') },
+          prompt: `<p>A 0-indexed hash table of size <code class="inline">m = 11</code> uses <code class="inline">h(k) = k mod 11</code> and <strong>quadratic probing</strong>: <code class="inline">(h(k) + i<sup>2</sup>) mod 11</code> for <code class="inline">i = 0, 1, 2, ...</code></p><p>Insert the keys <code class="inline">${keys.join(', ')}</code> in order. What index does the last key (<code class="inline">${last.key}</code>) occupy?</p>`,
+          answer: String(last.finalIdx),
+          hint: 'Enter an integer index (0..10)',
+          explainEn: `For ${last.key}, <code class="inline">h(${last.key}) = ${h}</code>. Probing <code class="inline">(${h} + 0<sup>2</sup>), (${h} + 1<sup>2</sup>), (${h} + 2<sup>2</sup>), ... mod 11</code> finds an empty slot on probe #${last.probes} at index <strong>${last.finalIdx}</strong>.${renderHorizontalHashTableHTML(sim.table)}`,
+          explainCn: `${last.key} 的初始位置为 ${h}，按平方探测序列 <code class="inline">(${h} + i²) mod 11</code>（i = 0, 1, 2, ...）依次探测，第 ${last.probes} 次落于索引 <strong>${last.finalIdx}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'LP-06', topic: 'hash_lp', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = pick([10, 12, 16, 20]);
+        const thresh = pick([0.7, 0.75]);
+        const curN = randInt(2, Math.floor(m * thresh) - 2);
+        let added = 0;
+        while ((curN + added) / m <= thresh) added++;
+        return {
+          vars: { table_size_m: m, current_elements: curN, threshold: thresh },
+          prompt: `<p>An open-addressing hash table currently has capacity <code class="inline">m = ${m}</code> and stores <code class="inline">n = ${curN}</code> elements. It automatically rehashes as soon as the load factor <code class="inline">&alpha; = n / m</code> becomes <strong>strictly greater than ${thresh}</strong>.</p><p>How many <strong>more</strong> distinct insertions are needed to trigger the next rehash?</p>`,
+          answer: String(added),
+          hint: 'Enter a positive integer',
+          explainEn: `We need the smallest integer <code class="inline">x</code> such that <code class="inline">(${curN} + x) / ${m} &gt; ${thresh}</code> &rArr; <code class="inline">${curN} + x &gt; ${(m * thresh).toFixed(2)}</code> &rArr; <code class="inline">x = <strong>${added}</strong></code>.`,
+          explainCn: `当插入后元素总数满足 <code class="inline">(${curN} + x) / ${m} &gt; ${thresh}</code> 时触发扩容重哈希，解得最小整数 <code class="inline">x = <strong>${added}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'LP-07', topic: 'hash_lp', type: 'mcq',
+      generate() {
+        const ans = 'It can break future searches by creating an empty gap in the middle of a probe chain, causing search() to stop early and falsely report a later key as absent.';
+        const dist = [
+          'It immediately causes a division-by-zero error in the hash function.',
+          'It converts linear probing into separate chaining.',
+          'It doubles the load factor of the hash table.'
+        ];
+        return {
+          vars: { concept: 'lazy_deletion' },
+          prompt: `<p>In an open-addressing hash table (e.g., linear probing), why do we mark a deleted slot with a special <strong>DELETED (tombstone)</strong> marker instead of simply resetting it to <strong>EMPTY</strong>?</p>`,
+          options: shuffle([ans, ...dist]),
+          answer: ans,
+          explainEn: `Because <code class="inline">search(k)</code> stops when it encounters an EMPTY slot, erasing a key to EMPTY would cut off any keys that previously collided with it and were placed further down the probe sequence.`,
+          explainCn: `开放定址法查找遇到 EMPTY 就会提前终止；若直接清空被删槽位，会截断原本排在其后的冲突探测链，导致后续元素“查不到”。因此必须用墓碑标记（DELETED）维持探测链不断裂。`
+        };
+      }
+    },
+    {
+      id: 'LP-08', topic: 'hash_lp', type: 'mcq',
+      generate() {
+        const bank = [
+          {
+            q: 'Which collision-resolution strategy suffers most severely from <strong>primary clustering</strong> (long contiguous runs of occupied slots that grow faster as they get longer)?',
+            ans: 'Linear probing',
+            dist: ['Quadratic probing', 'Double hashing', 'Separate chaining'],
+            en: 'Linear probing steps by +1, so any key hashing anywhere inside a contiguous block appends to the end of that same block (primary clustering).',
+            cn: '线性探测步长恒为 +1，任意落入连续占用区间的键都会堆积到区间末尾，导致最严重的一次聚集（Primary Clustering）。'
+          },
+          {
+            q: 'What is the <strong>worst-case</strong> time complexity of <code class="inline">search(k)</code> in a hash table with <code class="inline">n</code> keys (for both separate chaining and open addressing) if a pathological hash function maps all keys to the same slot?',
+            ans: 'Θ(n)',
+            dist: ['Θ(1)', 'Θ(log n)', 'Θ(n log n)'],
+            en: 'If all n keys collide into the same bucket or probe chain, searching must inspect all n keys in Θ(n) worst-case time.',
+            cn: '最坏情况下所有 n 个键全部发生哈希冲突，无论是拉链法还是开放定址法，查找时间都会退化为 Θ(n)。'
+          }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { scenario: bank.indexOf(ch) + 1 },
+          prompt: `<p>${ch.q}</p>`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en,
+          explainCn: ch.cn
+        };
+      }
+    },
+
+    // =========================================================================
+    // TOPIC 2: HASH TABLES — DOUBLE HASHING (6 TEMPLATES)
+    // =========================================================================
+    {
+      id: 'DH-01', topic: 'hash_dh', type: 'mcq',
+      generate() {
+        // Directly modeled on CPSC 259 Test 5 Q8
+        const m = 9;
+        const h1Fn = k => k % 3;
+        const h2Fn = k => 3 - (k % 3);
+        let keys, sim;
+        for (let tries = 0; tries < 80; tries++) {
+          keys = shuffle([0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 6);
+          sim = simDoubleHashing(keys, m, h1Fn, h2Fn);
+          if (sim.ok && sim.trace.filter(t => t.probes > 1).length >= 2) break;
+        }
+        const correctSeq = sim.table.filter(v => v !== null).join(' ');
+        const noneLabel = 'None of the above';
+
+        // Build plausible distractors (input order, sorted order, linear probing order)
+        const lpSim = simLinearProbing(keys.map(k => k), m);
+        const candDist = new Set();
+        candDist.add(keys.join(' '));
+        candDist.add(keys.slice().sort((a, b) => a - b).join(' '));
+        // Linear probing using h1(k)
+        const lpH1 = new Array(m).fill(null);
+        for (const k of keys) {
+          let idx = h1Fn(k);
+          while (lpH1[idx] !== null) idx = (idx + 1) % m;
+          lpH1[idx] = k;
+        }
+        candDist.add(lpH1.filter(v => v !== null).join(' '));
+        candDist.add(shuffle(keys).join(' '));
+        candDist.add(shuffle(keys).join(' '));
+        candDist.delete(correctSeq);
+        const dists = Array.from(candDist);
+
+        const isNone = Math.random() < 0.25 && dists.length >= 4;
+        const options = isNone
+          ? [...shuffle(dists.slice(0, 4)), noneLabel]
+          : [...shuffle([correctSeq, dists[0], dists[1], dists[2]]), noneLabel];
+        const answer = isNone ? noneLabel : correctSeq;
+
+        let lookupRows = '';
+        for (let k = 0; k <= 7; k++) {
+          lookupRows += `<tr><td class="idx-col">${k}</td><td>${h1Fn(k)}</td><td>${h2Fn(k)}</td></tr>`;
+        }
+        const lookupHtml = `<div class="ht-table-wrap"><table class="ht-table compact"><thead><tr><th>k</th><th>h<sub>1</sub>(k)</th><th>h<sub>2</sub>(k)</th></tr></thead><tbody>${lookupRows}</tbody></table></div>`;
+
+        return {
+          vars: { table_size: m, insert_order: keys.join(' ') },
+          prompt: `<p><em>(Test 5 Q8 Style)</em> Suppose we are given two hash functions, <code class="inline">h<sub>1</sub>(k)</code> and <code class="inline">h<sub>2</sub>(k)</code>, defined for keys <code class="inline">0..7</code> as follows:</p>${lookupHtml}<p>We use <code class="inline">h<sub>1</sub>(k)</code> as the primary hash function and resolve collisions using <strong>double hashing</strong> with <code class="inline">h<sub>2</sub>(k)</code> (probing <code class="inline">(h<sub>1</sub>(k) + i · h<sub>2</sub>(k)) mod 9</code>) in a 0-indexed hash table of <code class="inline">size = 9</code>.</p><p>Suppose we insert the values in this order: <code class="inline">${keys.join(' ')}</code>. If we print the stored values by <strong>increasing index</strong> (ignoring empty entries), what order is printed?</p>`,
+          options,
+          answer,
+          explainEn: `Tracing each insertion gives table:${renderHorizontalHashTableHTML(sim.table)}Reading non-empty slots in increasing index order yields <code class="inline"><strong>${correctSeq}</strong></code>${isNone ? ' (which is not listed among the first four choices, so <strong>None of the above</strong> is correct)' : ''}.`,
+          explainCn: `按双哈希公式 <code class="inline">(h₁(k) + i·h₂(k)) mod 9</code> 逐个插入后，按索引从小到大跳过空槽输出为 <code class="inline"><strong>${correctSeq}</strong></code>${isNone ? '，前四个选项均不匹配，故选 None of the above' : ''}。`
+        };
+      }
+    },
+    {
+      id: 'DH-02', topic: 'hash_dh', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = 11;
+        const h1 = k => k % 11;
+        const h2 = k => 7 - (k % 7);
+        let keys, sim;
+        for (let tries = 0; tries < 100; tries++) {
+          const base = randInt(1, 9);
+          keys = [base + 11, base + 22, randInt(10, 60), base + 33, base + 44];
+          if (new Set(keys).size < 5) continue;
+          sim = simDoubleHashing(keys, m, h1, h2);
+          if (sim.ok && sim.trace[4].probes >= 2) break;
+        }
+        const last = sim.trace[4];
+        return {
+          vars: { m, keys: keys.join(', ') },
+          prompt: `<p>A 0-indexed hash table of size <code class="inline">m = 11</code> uses <strong>double hashing</strong> with <code class="inline">h<sub>1</sub>(k) = k mod 11</code> and <code class="inline">h<sub>2</sub>(k) = 7 - (k mod 7)</code>.</p><p>Insert <code class="inline">${keys.join(', ')}</code> in order. What index does the last key (<code class="inline">${last.key}</code>) occupy?</p>`,
+          answer: String(last.finalIdx),
+          hint: 'Enter an integer index (0..10)',
+          explainEn: `For ${last.key}: <code class="inline">h<sub>1</sub> = ${last.h1}</code>, <code class="inline">h<sub>2</sub> = ${last.h2}</code>. Probing <code class="inline">(${last.h1} + i·${last.h2}) mod 11</code> lands at index <strong>${last.finalIdx}</strong> on probe #${last.probes}.${renderHorizontalHashTableHTML(sim.table)}`,
+          explainCn: `${last.key} 的 <code class="inline">h₁=${last.h1}, h₂=${last.h2}</code>，按步长 ${last.h2} 探测 ${last.probes} 次后落于索引 <strong>${last.finalIdx}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'DH-03', topic: 'hash_dh', type: 'fill', answerMode: 'number',
+      generate() {
+        const m = 11;
+        const h1 = k => k % 11;
+        const h2 = k => 5 - (k % 5);
+        let keys, sim;
+        for (let tries = 0; tries < 100; tries++) {
+          const base = randInt(1, 9);
+          keys = [base + 11, base + 22, base + 33, randInt(10, 70), base + 44];
+          if (new Set(keys).size < 5) continue;
+          sim = simDoubleHashing(keys, m, h1, h2);
+          if (sim.ok && sim.trace[4].probes >= 2) break;
+        }
+        const last = sim.trace[4];
+        return {
+          vars: { m, keys: keys.join(', ') },
+          prompt: `<p>A 0-indexed hash table of size <code class="inline">m = 11</code> uses <strong>double hashing</strong> with <code class="inline">h<sub>1</sub>(k) = k mod 11</code> and <code class="inline">h<sub>2</sub>(k) = 5 - (k mod 5)</code>.</p><p>Insert <code class="inline">${keys.join(', ')}</code> in order. How many <strong>total probes</strong> (including the initial probe at <code class="inline">i = 0</code>) are required to insert the last key (<code class="inline">${last.key}</code>)?</p>`,
+          answer: String(last.probes),
+          hint: 'Enter an integer >= 1',
+          explainEn: `For ${last.key}: <code class="inline">h<sub>1</sub> = ${last.h1}</code>, <code class="inline">h<sub>2</sub> = ${last.h2}</code>. It takes <strong>${last.probes}</strong> probe(s) to find the empty slot at index ${last.finalIdx}.${renderHorizontalHashTableHTML(sim.table)}`,
+          explainCn: `${last.key} 的 <code class="inline">h₁=${last.h1}, h₂=${last.h2}</code>，共需 <strong>${last.probes}</strong> 次探测（含首次探测）才能在索引 ${last.finalIdx} 处插入。`
+        };
+      }
+    },
+    {
+      id: 'DH-04', topic: 'hash_dh', type: 'mcq',
+      generate() {
+        const ans = 'h₂(k) must never evaluate to 0, and gcd(h₂(k), m) = 1 guarantees the probe sequence visits all m slots before repeating.';
+        const dist = [
+          'h₂(k) must always return an even number to avoid primary clustering.',
+          'h₂(k) must equal h₁(k) for all keys k.',
+          'Table size m must be a multiple of h₂(k) so that probes stay in bounds.'
+        ];
+        return {
+          vars: { concept: 'h2_requirement' },
+          prompt: `<p>In double hashing with probe sequence <code class="inline">(h<sub>1</sub>(k) + i · h<sub>2</sub>(k)) mod m</code>, what is the critical mathematical requirement on the secondary hash function <code class="inline">h<sub>2</sub>(k)</code>?</p>`,
+          options: shuffle([ans, ...dist]),
+          answer: ans,
+          explainEn: `If <code class="inline">h<sub>2</sub>(k) = 0</code>, probing loops forever on <code class="inline">h<sub>1</sub>(k)</code>. Making <code class="inline">gcd(h<sub>2</sub>(k), m) = 1</code> (e.g., prime <code class="inline">m</code> with <code class="inline">1 &le; h<sub>2</sub>(k) &lt; m</code>) ensures every slot in the table is reachable.`,
+          explainCn: `若 h₂(k) = 0 会导致原地死循环；要求 h₂(k) 与表长 m 互质（例如 m 取质数且 1 ≤ h₂(k) < m），才能保证探测序列遍历整个哈希表的所有 m 个槽位。`
+        };
+      }
+    },
+    {
+      id: 'DH-05', topic: 'hash_dh', type: 'fill', answerMode: 'sequence',
+      generate() {
+        const m = 7;
+        const h1 = k => k % 7;
+        const h2 = k => 5 - (k % 5);
+        let keys, sim;
+        for (let tries = 0; tries < 80; tries++) {
+          keys = uniqueInts(5, 4, 48);
+          sim = simDoubleHashing(keys, m, h1, h2);
+          if (sim.ok && sim.trace.filter(t => t.probes >= 2).length >= 2) break;
+        }
+        const seq = sim.table.filter(v => v !== null);
+        return {
+          vars: { m, insert_order: keys.join(', ') },
+          prompt: `<p>Insert <code class="inline">${keys.join(', ')}</code> in order into a 0-indexed hash table of size <code class="inline">m = 7</code> using <strong>double hashing</strong> with <code class="inline">h<sub>1</sub>(k) = k mod 7</code> and <code class="inline">h<sub>2</sub>(k) = 5 - (k mod 5)</code>.</p><p>Enter the stored values printed in <strong>increasing index order</strong> (ignoring empty slots, space-separated):</p>`,
+          answer: seq.join(' '),
+          hint: 'Space-separated integers',
+          explainEn: `Final table:${renderHorizontalHashTableHTML(sim.table)}Printed in increasing index order: <code class="inline"><strong>${seq.join(' ')}</strong></code>.`,
+          explainCn: `双哈希插入完成后，跳过空槽按索引升序读取为 <code class="inline"><strong>${seq.join(' ')}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'DH-06', topic: 'hash_dh', type: 'mcq',
+      generate() {
+        const ans = 'Double hashing, because two keys with the same h₁(k) generally have different step sizes h₂(k) and therefore follow different probe sequences.';
+        const dist = [
+          'Linear probing, because its step size of 1 visits every slot.',
+          'Quadratic probing, because all keys with the same h₁(k) follow identical probe offsets +1, +4, +9, ...',
+          'None of them; all open-addressing methods suffer from both primary and secondary clustering.'
+        ];
+        return {
+          vars: { concept: 'clustering_comparison' },
+          prompt: `<p>Among open-addressing collision resolution methods, which one eliminates <strong>both primary clustering and secondary clustering</strong>?</p>`,
+          options: shuffle([ans, ...dist]),
+          answer: ans,
+          explainEn: `Linear probing has primary clustering; quadratic probing eliminates primary clustering but still has secondary clustering (keys with the same <code class="inline">h<sub>1</sub>(k)</code> follow the same probe path). Double hashing uses a key-dependent step <code class="inline">h<sub>2</sub>(k)</code>, eliminating both.`,
+          explainCn: `线性探测存在一次聚集；平方探测消除了不同初始哈希值的聚集，但相同初始哈希值的键仍走相同路径（二次聚集）；双哈希由第二个哈希函数决定步长，同时消除一次与二次聚集。`
+        };
+      }
+    },
+
+    // =========================================================================
+    // TOPIC 3: RECURRENCE RELATIONS — MODELING & CLOSED-FORM (8 TEMPLATES)
+    // =========================================================================
+    {
+      id: 'RR-01', topic: 'recurrences', type: 'mcq',
+      generate() {
+        const c = randInt(2, 9);
+        const d = randInt(1, 5);
+        const ans = `T(n) = ${c} log₂(n) + ${d}`;
+        const dist = [
+          `T(n) = ${c}n + ${d}`,
+          `T(n) = ${c}(n/2) + ${d}`,
+          'None of the above'
+        ];
+        return {
+          vars: { c, d },
+          prompt: `<p><em>(Test 5 Q1 Style)</em> Let <code class="inline">T(n) = T(n / 2) + ${c}</code> with base case <code class="inline">T(1) = ${d}</code>. Assume <code class="inline">n</code> is a power of 2.</p><p>What is a <strong>closed-form solution</strong> to this recurrence?</p>`,
+          options: [...shuffle([ans, dist[0], dist[1]]), dist[2]],
+          answer: ans,
+          explainEn: `Unrolling <code class="inline">k = log<sub>2</sub>(n)</code> times: <code class="inline">T(n) = T(n/2<sup>k</sup>) + k·${c} = T(1) + ${c} log<sub>2</sub>(n) = <strong>${c} log<sub>2</sub>(n) + ${d}</strong></code>.`,
+          explainCn: `展开 <code class="inline">k = log₂(n)</code> 次直至 <code class="inline">n/2ᵏ = 1</code>，得 <code class="inline">T(n) = T(1) + ${c}·log₂(n) = <strong>${c} log₂(n) + ${d}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'RR-02', topic: 'recurrences', type: 'mcq',
+      generate() {
+        const a = pick([2, 3, 4]);
+        const b = pick([2, 3, 4]);
+        const noneCorrect = Math.random() < 0.5;
+        const correctEq = `S(n) = ${a}S(n/${b}) + 2n`;
+        const wrong1 = `S(n) = ${a}n`;
+        const wrong2 = `S(n/${b}) = S(n) + n`;
+        const wrong3 = `S(n/${b}) = n`;
+        const noneLabel = 'None of the above';
+
+        const options = noneCorrect
+          ? [...shuffle([wrong1, wrong2, wrong3]), noneLabel]
+          : [...shuffle([correctEq, wrong1, wrong2]), noneLabel];
+        const answer = noneCorrect ? noneLabel : correctEq;
+
+        return {
+          vars: { subproblems_a: a, shrink_factor_b: b, include_correct: !noneCorrect },
+          prompt: `<p><em>(Test 5 Q9 Style)</em> Which recursive definition best describes an algorithm in which each step divides the problem into <strong>${a}</strong> subproblems of <strong>1/${b}</strong> the size, where dividing and merging each take time proportional to the size of the problem (<code class="inline">n</code>)?</p>`,
+          options,
+          answer,
+          explainEn: `Dividing into ${a} subproblems of size <code class="inline">n/${b}</code> plus linear divide/merge work gives <code class="inline">S(n) = ${a}S(n/${b}) + c·n</code> (e.g. <code class="inline">+ 2n</code>). ${noneCorrect ? 'None of the three algebraic options match this form, so <strong>None of the above</strong> is correct.' : `Thus <code class="inline"><strong>${correctEq}</strong></code> is correct.`}`,
+          explainCn: `每步拆分为 ${a} 个规模为 n/${b} 的子问题，加上线性拆合代价，标准递推式应为 <code class="inline">S(n) = ${a}S(n/${b}) + c·n</code>。${noneCorrect ? '前三个选项形式均错误，故应选 None of the above。' : `故正确选项为 <code class="inline"><strong>${correctEq}</strong></code>。`}`
+        };
+      }
+    },
+    {
+      id: 'RR-03', topic: 'recurrences', type: 'mcq',
+      generate() {
+        const cases = [
+          { a: 2, b: 2, ans: 'Θ(n log n)', reason: 'a = b = 2 ⇒ n^(log_2 2) = n, balanced across log₂(n) levels ⇒ Θ(n log n).' },
+          { a: 4, b: 4, ans: 'Θ(n log n)', reason: 'a = b = 4 ⇒ n^(log_4 4) = n, balanced across log₄(n) levels ⇒ Θ(n log n).' },
+          { a: 4, b: 2, ans: 'Θ(n²)', reason: 'a = 4, b = 2 ⇒ n^(log_2 4) = n² dominates linear work n ⇒ Θ(n²).' },
+          { a: 1, b: 2, ans: 'Θ(n)', reason: 'a = 1, b = 2 ⇒ geometric series n + n/2 + n/4 + ... = 2n ∈ Θ(n).' }
+        ];
+        const ch = pick(cases);
+        const allBounds = ['Θ(log n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n²)'];
+        return {
+          vars: { a: ch.a, b: ch.b },
+          prompt: `<p>What is the tight asymptotic bound (<code class="inline">&Theta;</code>) for the recurrence <code class="inline">T(n) = ${ch.a === 1 ? '' : ch.a}T(n / ${ch.b}) + n</code> (with <code class="inline">T(1) = 1</code>)?</p>`,
+          options: shuffle(allBounds),
+          answer: ch.ans,
+          explainEn: ch.reason,
+          explainCn: `由主定理（Master Theorem）或递归树每层求和可得紧确渐近界为 <strong>${ch.ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'RR-04', topic: 'recurrences', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = pick([1, 2, 3]);
+        const c = randInt(2, 6);
+        const d = randInt(1, 4);
+        const n = pick([8, 16]);
+        function evalT(x) { return x <= 1 ? d : a * evalT(x / 2) + c; }
+        const ans = evalT(n);
+        return {
+          vars: { a, c, d, n },
+          prompt: `<p>Given the recurrence <code class="inline">T(n) = ${a === 1 ? '' : a + ' · '}T(n / 2) + ${c}</code> with base case <code class="inline">T(1) = ${d}</code>, compute the exact value of <code class="inline">T(${n})</code>.</p>`,
+          answer: String(ans),
+          hint: 'Enter an integer',
+          explainEn: `Evaluating bottom-up from <code class="inline">T(1) = ${d}</code>: T(2) = ${evalT(2)}, T(4) = ${evalT(4)}, T(8) = ${evalT(8)}${n === 16 ? `, T(16) = ${evalT(16)}` : ''}. Exact answer: <strong>${ans}</strong>.`,
+          explainCn: `自底向上递推：T(1)=${d}, T(2)=${evalT(2)}, T(4)=${evalT(4)}, T(8)=${evalT(8)}${n === 16 ? `, T(16)=${evalT(16)}` : ''}，最终结果为 <strong>${ans}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'RR-05', topic: 'recurrences', type: 'mcq',
+      generate() {
+        const bank = [
+          { rec: 'T(n) = T(n - 1) + 4,  T(1) = 1', ans: 'Θ(n)', en: 'Subtracts 1 per call with O(1) work per level across n levels ⇒ Θ(n).', cn: '每次规模减 1、每层常数代价，共 n 层，总计 Θ(n)。' },
+          { rec: 'T(n) = T(n - 1) + n,  T(1) = 1', ans: 'Θ(n²)', en: 'Sums 1 + 2 + ... + n = n(n+1)/2 ∈ Θ(n²).', cn: '展开为等差数列 1 + 2 + ... + n = n(n+1)/2 ∈ Θ(n²)。' },
+          { rec: 'T(n) = 2T(n - 1) + 1,  T(1) = 1', ans: 'Θ(2ⁿ)', en: 'Each call branches into 2 calls of size n-1, giving 2ⁿ - 1 ∈ Θ(2ⁿ).', cn: '每层分支数翻倍、共 n 层，封闭解为 2ⁿ - 1 ∈ Θ(2ⁿ)。' }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { recurrence: ch.rec },
+          prompt: `<p>What is the tight asymptotic complexity of the recurrence <code class="inline">${ch.rec}</code>?</p>`,
+          options: shuffle(['Θ(log n)', 'Θ(n)', 'Θ(n²)', 'Θ(2ⁿ)']),
+          answer: ch.ans,
+          explainEn: ch.en,
+          explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'RR-06', topic: 'recurrences', type: 'fill', answerMode: 'number',
+      generate() {
+        const a = pick([2, 3]);
+        const k = randInt(3, 5);
+        const n = Math.pow(2, k);
+        const leaves = Math.pow(a, k);
+        return {
+          vars: { a, k, n },
+          prompt: `<p>Consider the recursion tree for <code class="inline">T(n) = ${a}T(n / 2) + n</code> with input size <code class="inline">n = 2<sup>${k}</sup> = ${n}</code> (base case at size 1).</p><p>How many <strong>leaf subproblems</strong> (base cases of size 1) exist at the bottom level of the recursion tree?</p>`,
+          answer: String(leaves),
+          hint: 'Enter an integer',
+          explainEn: `The tree has depth <code class="inline">k = log<sub>2</sub>(${n}) = ${k}</code> and branching factor <code class="inline">a = ${a}</code>, so the bottom level has <code class="inline">${a}<sup>${k}</sup> = <strong>${leaves}</strong></code> leaves.`,
+          explainCn: `递归树深度为 <code class="inline">log₂(${n}) = ${k}</code>，每层分支因子为 ${a}，故最底层叶子子问题数为 <code class="inline">${a}<sup>${k}</sup> = <strong>${leaves}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'RR-07', topic: 'recurrences', type: 'mcq',
+      generate() {
+        const bank = [
+          {
+            code: `int f(int arr[], int lo, int hi, int key) {\n    if (lo > hi) return -1;\n    int mid = lo + (hi - lo) / 2;\n    if (arr[mid] == key) return mid;\n    if (key < arr[mid]) return f(arr, lo, mid - 1, key);\n    return f(arr, mid + 1, hi, key);\n}`,
+            ans: 'T(n) = T(n/2) + c',
+            dist: ['T(n) = 2T(n/2) + c', 'T(n) = T(n/2) + n', 'T(n) = T(n - 1) + c'],
+            en: 'Binary search makes only ONE recursive call on half the range with O(1) work per call.',
+            cn: '二分查找每次只递归进入一半区间且本层仅做常数次比较，故为 T(n) = T(n/2) + c。'
+          },
+          {
+            code: `int sumRange(int arr[], int lo, int hi) {\n    if (lo == hi) return arr[lo];\n    int mid = (lo + hi) / 2;\n    return sumRange(arr, lo, mid) + sumRange(arr, mid + 1, hi);\n}`,
+            ans: 'T(n) = 2T(n/2) + c',
+            dist: ['T(n) = T(n/2) + c', 'T(n) = 2T(n/2) + n', 'T(n) = T(n - 1) + n'],
+            en: 'Makes TWO recursive calls of half the size and combines them with a single O(1) addition.',
+            cn: '将数组一分为二并递归调用两次，合并仅做一次加法（常数时间），故为 T(n) = 2T(n/2) + c。'
+          },
+          {
+            code: `void work(int n) {\n    if (n <= 1) return;\n    for (int i = 0; i < n; i++) { /* O(1) */ }\n    work(n / 2);\n    work(n / 2);\n}`,
+            ans: 'T(n) = 2T(n/2) + c·n',
+            dist: ['T(n) = 2T(n/2) + c', 'T(n) = T(n/2) + c·n', 'T(n) = T(n - 1) + c·n'],
+            en: 'Runs a linear Θ(n) loop plus TWO recursive calls on size n/2 (just like Merge Sort).',
+            cn: '本层执行线性循环 Θ(n) 并产生两个规模为 n/2 的递归调用，递推式为 T(n) = 2T(n/2) + c·n。'
+          }
+        ];
+        const ch = pick(bank);
+        return {
+          vars: { snippet: bank.indexOf(ch) + 1 },
+          prompt: `<p>Which recurrence relation best models the worst-case running time <code class="inline">T(n)</code> of the C function below?</p>${highlightC(ch.code)}`,
+          options: shuffle([ch.ans, ...ch.dist]),
+          answer: ch.ans,
+          explainEn: ch.en,
+          explainCn: ch.cn
+        };
+      }
+    },
+    {
+      id: 'RR-08', topic: 'recurrences', type: 'fill', answerMode: 'number',
+      generate() {
+        const c = randInt(1, 5);
+        const n = pick([8, 16]);
+        function evalM(x) { return x <= 1 ? c : 2 * evalM(x / 2) + x; }
+        const ans = evalM(n);
+        return {
+          vars: { c, n },
+          prompt: `<p>Given <code class="inline">T(n) = 2T(n / 2) + n</code> with base case <code class="inline">T(1) = ${c}</code>, compute the exact value of <code class="inline">T(${n})</code>.</p>`,
+          answer: String(ans),
+          hint: 'Enter an integer',
+          explainEn: `Closed form is <code class="inline">T(n) = n log<sub>2</sub>(n) + ${c}n</code>. For <code class="inline">n = ${n}</code>: <code class="inline">${n}·${Math.log2(n)} + ${c}·${n} = <strong>${ans}</strong></code>.`,
+          explainCn: `该递推式封闭解为 <code class="inline">T(n) = n·log₂(n) + ${c}n</code>，代入 <code class="inline">n = ${n}</code> 得 <strong>${ans}</strong>。`
+        };
+      }
+    },
+
+    // =========================================================================
+    // TOPIC 4: TEST 5 BONUS — TREES & BST HIGH-YIELD (4 TEMPLATES)
+    // =========================================================================
+    {
+      id: 'TB-01', topic: 'trees_bonus', type: 'fill', answerMode: 'number',
+      generate() {
+        let N;
+        do { N = randInt(130, 500); } while ((N & (N + 1)) === 0); // avoid 2^k - 1
+        const fullLevelsNodes = Math.pow(2, Math.floor(Math.log2(N))) - 1;
+        const deepestLeaves = N - fullLevelsNodes;
+        return {
+          vars: { N },
+          prompt: `<p><em>(Test 5 Q7 Style)</em> Fill in the blank with the correct integer:</p><p>A <strong>complete binary tree</strong> with <code class="inline">${N}</code> nodes has <strong>_____</strong> leaves on the <strong>deepest level</strong>.</p>${renderPowersOfTwoTable()}`,
+          answer: String(deepestLeaves),
+          hint: 'Enter an integer',
+          explainEn: `All levels above the deepest level form a perfect binary tree of <code class="inline">2<sup>⌊log<sub>2</sub>(${N})⌋</sup> - 1 = ${fullLevelsNodes}</code> nodes. The remaining nodes sit on the deepest level: <code class="inline">${N} - ${fullLevelsNodes} = <strong>${deepestLeaves}</strong></code>.`,
+          explainCn: `除最底层外，上方满二叉树共有 <code class="inline">2<sup>⌊log₂(${N})⌋</sup> - 1 = ${fullLevelsNodes}</code> 个节点，故最底层叶子数为 <code class="inline">${N} - ${fullLevelsNodes} = <strong>${deepestLeaves}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'TB-02', topic: 'trees_bonus', type: 'fill', answerMode: 'number',
+      generate() {
+        const h = randInt(4, 9);
+        const N = Math.pow(2, h + 1) - 1;
+        return {
+          vars: { N, height_h: h },
+          prompt: `<p><em>(Test 5 Q4 Style)</em> Fill in the blank with the correct integer (using edge-based height where a single root has height <code class="inline">0</code>):</p><p>A <strong>perfect binary tree</strong> with <code class="inline">${N}</code> nodes has height <strong>_____</strong>.</p>${renderPowersOfTwoTable()}`,
+          answer: String(h),
+          hint: 'Enter an integer',
+          explainEn: `A perfect binary tree of edge-height <code class="inline">h</code> has <code class="inline">N = 2<sup>h+1</sup> - 1</code> nodes. Since <code class="inline">${N} + 1 = ${N + 1} = 2<sup>${h + 1}</sup></code>, we get <code class="inline">h = ${h + 1} - 1 = <strong>${h}</strong></code>.`,
+          explainCn: `以边数计高度（单根高度为 0）时，满二叉树节点数为 <code class="inline">N = 2<sup>h+1</sup> - 1</code>。因 <code class="inline">${N} + 1 = 2<sup>${h + 1}</sup></code>，故高度 <code class="inline">h = <strong>${h}</strong></code>。`
+        };
+      }
+    },
+    {
+      id: 'TB-03', topic: 'trees_bonus', type: 'fill', answerMode: 'sequence',
+      generate() {
+        // Generate 9 strictly increasing distinct integers to populate a fixed 9-node BST shape
+        // In-order indices:
+        // 0: LL, 1: L, 2: LR_L, 3: X (LR), 4: LR_R, 5: Root, 6: RL, 7: R, 8: RR
+        // Actually let's make X have a right subtree (LR_R) and left parent L, so min = L + 1, max = LR_R - 1!
+        const vals = [];
+        let cur = randInt(12, 25);
+        for (let i = 0; i < 9; i++) {
+          cur += randInt(6, 18);
+          vals.push(cur);
+        }
+        // In-order mapping:
+        // LL=0, L=1, X=2 (no left child, right child is X_R=4 with X_R_L=3), Root=5, RL=6, R=7, RR=8
+        // Then X must be strictly greater than L (vals[1]) and strictly less than X_R_L (vals[3])!
+        const minX = vals[1] + 1;
+        const maxX = vals[3] - 1;
+
+        const nodes = {
+          root: { x: 230, y: 34, label: String(vals[5]) },
+          L:    { x: 120, y: 92, label: String(vals[1]) },
+          R:    { x: 340, y: 92, label: String(vals[7]) },
+          LL:   { x: 60,  y: 152, label: String(vals[0]) },
+          X:    { x: 175, y: 152, label: 'X' },
+          RL:   { x: 290, y: 152, label: String(vals[6]) },
+          RR:   { x: 395, y: 152, label: String(vals[8]) },
+          XR:   { x: 225, y: 206, label: String(vals[4]) },
+          XRL:  { x: 185, y: 248, label: String(vals[3]) }
+        };
+        const edges = [
+          ['root', 'L'], ['root', 'R'],
+          ['L', 'LL'], ['L', 'X'],
+          ['R', 'RL'], ['R', 'RR'],
+          ['X', 'XR'], ['XR', 'XRL']
+        ];
+
+        return {
+          vars: { inorder_pred: vals[1], inorder_succ: vals[3] },
+          prompt: `<p><em>(Test 5 Q5 Style)</em> The Binary Search Tree below has an unknown integer key <code class="inline">X</code>. Assume all keys are distinct integers.</p>${renderBSTSVG(nodes, edges)}<p>Enter the <strong>minimum</strong> and <strong>maximum</strong> possible integer values of <code class="inline">X</code> separated by a space (format: <code class="inline">min max</code>):</p>`,
+          answer: `${minX} ${maxX}`,
+          hint: 'Two space-separated integers: min max',
+          explainEn: `By the BST invariant, <code class="inline">X</code> is in the right subtree of <code class="inline">${vals[1]}</code> (so <code class="inline">X &gt; ${vals[1]}</code> &rArr; min = <strong>${minX}</strong>) and every node in <code class="inline">X</code>'s right subtree must be larger than <code class="inline">X</code> (the smallest is <code class="inline">${vals[3]}</code>, so <code class="inline">X &lt; ${vals[3]}</code> &rArr; max = <strong>${maxX}</strong>).`,
+          explainCn: `由 BST 性质，X 位于 ${vals[1]} 的右子树中，故最小值至少为 ${vals[1]} + 1 = <strong>${minX}</strong>；同时 X 必须严格小于其右子树中的最小节点 ${vals[3]}，故最大值至多为 ${vals[3]} - 1 = <strong>${maxX}</strong>。`
+        };
+      }
+    },
+    {
+      id: 'TB-04', topic: 'trees_bonus', type: 'mcq',
+      generate() {
+        // Generate a small binary expression tree:
+        // root(op0) -> left(op1 -> leaf0, leaf1), right(op2 -> leaf2, op3 -> leaf3, leaf4)
+        const ops = [pick(['*', '+']), pick(['+', '*']), pick(['*', '+']), pick(['+', '*'])];
+        const leaves = uniqueInts(5, 2, 9);
+        const tree = {
+          v: ops[0],
+          l: { v: ops[1], l: { v: String(leaves[0]), l: null, r: null }, r: { v: String(leaves[1]), l: null, r: null } },
+          r: { v: ops[2], l: { v: String(leaves[2]), l: null, r: null }, r: { v: ops[3], l: { v: String(leaves[3]), l: null, r: null }, r: { v: String(leaves[4]), l: null, r: null } } }
+        };
+
+        const pre = [], ino = [], post = [], lvl = [];
+        (function dfs(n) {
+          if (!n) return;
+          pre.push(n.v);
+          dfs(n.l);
+          ino.push(n.v);
+          dfs(n.r);
+          post.push(n.v);
+        })(tree);
+        const q = [tree];
+        while (q.length) {
+          const cur = q.shift();
+          lvl.push(cur.v);
+          if (cur.l) q.push(cur.l);
+          if (cur.r) q.push(cur.r);
+        }
+
+        const ans = lvl.join(' ');
+        const distSet = new Set([ino.join(' '), post.join(' '), lvl.slice().reverse().join(' ')]);
+        distSet.delete(ans);
+        const dists = Array.from(distSet).slice(0, 3);
+
+        return {
+          vars: { preorder: pre.join(' ') },
+          prompt: `<p><em>(Test 5 Q2 Style)</em> Consider the following <strong>preorder</strong> traversal of a binary expression tree:</p><pre class="code-block">${pre.join(' ')}</pre><p>Assume that integers are leaf nodes, and <code class="inline">+</code> and <code class="inline">*</code> nodes each have exactly two children. What is the corresponding <strong>level-order</strong> traversal for this tree?</p>`,
+          options: shuffle([ans, ...dists]),
+          answer: ans,
+          explainEn: `Reconstructing the tree from preorder gives Level 0: <code class="inline">${ops[0]}</code>, Level 1: <code class="inline">${ops[1]} ${ops[2]}</code>, Level 2: <code class="inline">${leaves[0]} ${leaves[1]} ${leaves[2]} ${ops[3]}</code>, Level 3: <code class="inline">${leaves[3]} ${leaves[4]}</code>. Concatenating levels gives <code class="inline"><strong>${ans}</strong></code>.`,
+          explainCn: `由前序序列还原二叉树后，逐层从左到右读取：第 0 层 ${ops[0]}，第 1 层 ${ops[1]} ${ops[2]}，第 2 层 ${leaves[0]} ${leaves[1]} ${leaves[2]} ${ops[3]}，第 3 层 ${leaves[3]} ${leaves[4]}，层序遍历为 <code class="inline"><strong>${ans}</strong></code>。`
+        };
+      }
+    }
+  ];
+
+  /* =========================================================================
+     ASSESSMENT DEFINITIONS, STATE MANAGEMENT & PERSISTENCE
+     ========================================================================= */
+  const ASSESSMENTS = [
+    { key: 'all', title: 'Test 5 Supplement — All Topics', shortTitle: 'All Topics', desc: 'All 26 parametric questions covering Hash Tables, Recurrences & Test 5 Bonus Trees' },
+    { key: 'hash_lp', title: 'Hash Tables: Linear & Quadratic Probing', shortTitle: 'Linear & Quad Probing', desc: 'Reverse-engineering insertion order, forward traces, probe counts, load factor & tombstones' },
+    { key: 'hash_dh', title: 'Hash Tables: Double Hashing', shortTitle: 'Double Hashing', desc: 'Test 5 Q8 lookup-table traces, wrap-around indexing, probe counts & h₂(k) rules' },
+    { key: 'recurrences', title: 'Recurrence Relations: Modeling & Closed-Form', shortTitle: 'Recurrences', desc: 'Closed-form solutions, divide-and-conquer modeling, Master Theorem & exact evaluation' },
+    { key: 'trees_bonus', title: 'Test 5 Bonus: Trees & BST High-Yield', shortTitle: 'Trees & BST Bonus', desc: 'Deepest-level leaves, perfect tree height, BST unknown X bounds & expression tree level-order' }
+  ];
+
+  const state = {
+    view: 'welcome',
+    assessmentKey: 'all',
+    focusIdx: 0,
+    instances: {}
+  };
+
+  function getActiveIds() {
+    const used = new Set();
+    for (const k of Object.keys(state.instances)) {
+      if (state.instances[k] && state.instances[k].questionId) used.add(state.instances[k].questionId);
+    }
+    return used;
+  }
+
+  function genQuestionId() {
+    const used = getActiveIds();
+    let qid;
+    do { qid = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(qid));
+    return qid;
+  }
+
+  function initQuestion(tpl, resetHistory = false) {
+    const prev = state.instances[tpl.id];
+    const history = (!resetHistory && prev) ? prev.history.slice() : [];
+    if (!resetHistory && prev && prev.status !== null) history.push(prev.status === 'ok' ? '100%' : '0%');
+    state.instances[tpl.id] = {
+      questionId: genQuestionId(),
+      data: tpl.generate(),
+      userAns: '',
+      status: null,
+      revealed: false,
+      saved: false,
+      firstStatus: (!resetHistory && prev && prev.firstStatus != null) ? prev.firstStatus : null,
+      history
+    };
+  }
+
+  const STORAGE_KEY = 'parallelLearn:cpsc259:test5-supplement:v1';
+  const TEMPLATE_SIG = TEMPLATES.map(t => t.id).join('|');
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        sig: TEMPLATE_SIG,
+        view: state.view,
+        assessmentKey: state.assessmentKey,
+        focusIdx: state.focusIdx,
+        instances: state.instances
+      }));
+    } catch (e) {}
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || saved.sig !== TEMPLATE_SIG || !saved.instances) return false;
+      for (const t of TEMPLATES) {
+        const inst = saved.instances[t.id];
+        if (!inst || !inst.data || typeof inst.questionId !== 'string' || !Array.isArray(inst.history)) return false;
+      }
+      state.instances = saved.instances;
+      if (saved.view === 'welcome' || saved.view === 'quiz') state.view = saved.view;
+      if (ASSESSMENTS.some(a => a.key === saved.assessmentKey)) state.assessmentKey = saved.assessmentKey;
+      if (Number.isInteger(saved.focusIdx) && saved.focusIdx >= 0) state.focusIdx = saved.focusIdx;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function clearSavedState() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  }
+
+  if (!loadState()) TEMPLATES.forEach(t => initQuestion(t, true));
+
+  function getTemplatesForAssessment(key) {
+    return key === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.topic === key);
+  }
+
+  function getAssessmentStats(key) {
+    const list = getTemplatesForAssessment(key);
+    let answered = 0, correct = 0;
+    for (const t of list) {
+      const inst = state.instances[t.id];
+      if (inst && inst.firstStatus != null) {
+        answered++;
+        if (inst.firstStatus === 'ok') correct++;
+      }
+    }
+    const total = list.length;
+    return { total, answered, correct, pct: total ? Math.round((correct / total) * 100) : 0 };
+  }
+
+  function topicLabel(t) {
+    return {
+      hash_lp: 'Linear & Quad Probing',
+      hash_dh: 'Double Hashing',
+      recurrences: 'Recurrences',
+      trees_bonus: 'Trees & BST Bonus'
+    }[t] || t;
+  }
+
+  function normalizeAns(raw, mode) {
+    const s = String(raw || '').trim();
+    if (mode === 'number') {
+      if (s === '') return '';
+      const n = Number(s);
+      return Number.isFinite(n) ? String(n) : s;
+    }
+    if (mode === 'sequence') {
+      return s.replace(/[\[\],;]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+    return s.replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
+  function renderProgressBar(pct) {
+    const labelClass = pct >= 55 ? 'pl-progress-label on-green' : 'pl-progress-label';
+    return `<div class="pl-progress" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="pl-progress-fill" style="width:${pct}%;"></div>
+      <div class="${labelClass}">${pct}%</div>
+    </div>`;
+  }
+
+  function updateNavbar() {
+    const navAssess = document.getElementById('nav-assessments');
+    const sep = document.getElementById('nav-crumb-sep');
+    const crumbWrap = document.getElementById('nav-crumb-wrap');
+    const crumb = document.getElementById('nav-crumb');
+    if (state.view === 'welcome') {
+      navAssess.classList.add('active');
+      sep.style.display = 'none';
+      crumbWrap.style.display = 'none';
+    } else {
+      navAssess.classList.remove('active');
+      const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey);
+      crumb.textContent = meta ? meta.shortTitle : 'Practice';
+      sep.style.display = '';
+      crumbWrap.style.display = '';
+    }
+  }
+
+  function renderWelcome() {
+    const rowsHtml = ASSESSMENTS.map(a => {
+      const st = getAssessmentStats(a.key);
+      const btnText = st.answered > 0 ? 'Continue' : 'Start';
+      const badge = a.key === 'all'
+        ? `<span class="badge badge-topic-pill">All 4 Topics</span>`
+        : `<span class="badge badge-topic-pill">${esc(a.shortTitle)}</span>`;
+      return `<tr>
+        <td>
+          <button class="assess-link" data-start="${a.key}" type="button">${esc(a.title)}</button>${badge}
+          <span class="assess-sub">${esc(a.desc)}</span>
+        </td>
+        <td>${st.total}</td>
+        <td>${renderProgressBar(st.pct)}</td>
+        <td style="text-align:right;">
+          <button class="btn btn-primary btn-sm" data-start="${a.key}" type="button">${btnText}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="welcome-wrap">
+      <div class="welcome-intro">
+        <h1>Test 5 Supplement: Hash Tables &amp; Recurrences</h1>
+        <p>Targeted CPSC 259 Test 5 practice covering Hash Tables (Linear/Quadratic Probing &amp; Double Hashing), Recurrence Relations, and High-Yield Tree/BST questions. Every question generates randomized parameters and a unique 6-digit Question ID.</p>
+      </div>
+      <div class="pl-card">
+        <div class="pl-card-header bg-primary">
+          <h2>Assessments</h2>
+          <button class="btn btn-header-light" id="btn-reset-all" type="button">Reset</button>
+        </div>
+        <div class="table-responsive">
+          <table class="pl-table" aria-label="Assessments">
+            <thead>
+              <tr>
+                <th style="width:52%;">Assessment</th>
+                <th style="width:14%;">Questions</th>
+                <th style="width:20%;">Score</th>
+                <th style="width:14%;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function renderQuiz() {
+    const meta = ASSESSMENTS.find(a => a.key === state.assessmentKey) || ASSESSMENTS[0];
+    const list = getTemplatesForAssessment(state.assessmentKey);
+    if (state.focusIdx >= list.length) state.focusIdx = list.length - 1;
+    if (state.focusIdx < 0) state.focusIdx = 0;
+
+    const tpl = list[state.focusIdx];
+    const inst = state.instances[tpl.id];
+    const d = inst.data;
+    const stats = getAssessmentStats(state.assessmentKey);
+    const locked = inst.status !== null;
+
+    const varChips = Object.entries(d.vars || {})
+      .map(([k, v]) => `<span class="var-chip">${esc(k)} = ${esc(v)}</span>`)
+      .join('');
+
+    let answerHtml = '';
+    if (tpl.type === 'mcq') {
+      answerHtml = `<div class="mcq-list" role="radiogroup" aria-label="Multiple choice options">` + d.options.map((opt, idx) => {
+        const letter = String.fromCharCode(97 + idx);
+        const checked = inst.userAns === opt ? 'checked' : '';
+        const selClass = inst.userAns === opt ? 'selected' : '';
+        return `<label class="mcq-opt ${selClass} ${locked ? 'locked' : ''}">
+          <input type="radio" name="q_${tpl.id}" value="${idx}" ${checked} ${locked ? 'disabled' : ''}>
+          <span class="mcq-key">(${letter})</span>
+          <div><span>${esc(opt)}</span></div>
+        </label>`;
+      }).join('') + `</div>`;
+    } else {
+      answerHtml = `<div>
+        <input type="text" class="fill-input" id="inp_${tpl.id}" value="${esc(inst.userAns)}" placeholder="Enter your answer..." autocomplete="off" ${locked ? 'readonly' : ''}>
+        <div class="input-hint">${d.hint || 'Press Enter or click Save & Grade'}</div>
+      </div>`;
+    }
+
+    let gradingCardHtml = '';
+    if (inst.status !== null || inst.revealed) {
+      let hdrClass = 'bg-secondary', hdrTitle = 'Solution';
+      if (inst.status === 'ok') { hdrClass = 'bg-success'; hdrTitle = 'Correct!'; }
+      else if (inst.status === 'err') { hdrClass = 'bg-danger'; hdrTitle = 'Incorrect'; }
+      gradingCardHtml = `<div class="pl-card">
+        <div class="pl-card-header ${hdrClass}"><h2>${hdrTitle}</h2></div>
+        <div class="pl-card-body">
+          <div class="expected-ans"><strong>Expected Answer:</strong> <code class="inline">${esc(d.answer)}</code></div>
+          <p class="explain-en">${d.explainEn}</p>
+          <p class="explain-cn"><strong>中文解析：</strong>${d.explainCn}</p>
+        </div>
+      </div>`;
+    }
+
+    const histBadges = inst.history.map(h => `<span class="badge ${h === '100%' ? 'badge-success' : 'badge-danger'}">${h}</span>`).join('');
+    let currentBadge = `<span class="badge badge-info">Open</span>`;
+    if (inst.status === 'ok') currentBadge = `<span class="badge badge-success">100%</span>`;
+    else if (inst.status === 'err') currentBadge = `<span class="badge badge-danger">0%</span>`;
+
+    const statusLabel = inst.status === 'ok'
+      ? `<span class="badge badge-success">correct</span>`
+      : (inst.status === 'err' ? `<span class="badge badge-danger">incorrect</span>` : (inst.saved ? `<span class="badge badge-secondary">saved</span>` : `<span class="badge badge-secondary">unanswered</span>`));
+
+    const jumpBtns = list.map((t, i) => {
+      const st = state.instances[t.id].firstStatus;
+      const cls = ['jump-btn', i === state.focusIdx ? 'current' : '', st === 'ok' ? 'correct' : (st === 'err' ? 'wrong' : '')].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-jump="${i}" type="button" title="Question #${state.instances[t.id].questionId}">${i + 1}</button>`;
+    }).join('');
+
+    return `<div class="pl-quiz-grid">
+      <div class="pl-main-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-primary">
+            <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <h1>Question #${inst.questionId}</h1>
+              <span class="badge badge-topic-light">${esc(topicLabel(tpl.topic))}</span>
+            </div>
+          </div>
+          <div class="pl-card-body">
+            <details class="var-details">
+              <summary>Current Variant Parameters</summary>
+              <div class="var-chips">${varChips}</div>
+            </details>
+            <div class="q-prompt">${d.prompt}</div>
+            <div class="answer-area">${answerHtml}</div>
+          </div>
+          <div class="pl-card-footer">
+            <div class="footer-left">
+              <button class="btn btn-primary" data-action="check" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save &amp; Grade <em class="btn-note">Single attempt</em></button>
+              <button class="btn btn-info" data-action="save" data-id="${tpl.id}" type="button" ${locked ? 'disabled' : ''}>Save only</button>
+              ${(inst.saved && !locked) ? '<span class="variant-note" id="saved-note">Answer saved (not graded)</span>' : ''}
+            </div>
+            <div class="footer-right">
+              ${locked ? `<button class="btn btn-primary" data-action="regen" data-id="${tpl.id}" type="button">Try a new variant</button>` : ''}
+            </div>
+          </div>
+        </div>
+        ${gradingCardHtml}
+      </div>
+
+      <aside class="pl-side-col">
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary"><h2>${esc(meta.shortTitle)}</h2></div>
+          <div class="side-overview-wrap"><button class="btn btn-info btn-sm" id="btn-overview" type="button">Assessment overview</button></div>
+          <table class="side-table" aria-label="Assessment score"><tbody>
+            <tr><td>Answered:</td><td><strong>${stats.answered} / ${stats.total}</strong></td></tr>
+            <tr><td>Score:</td><td>${renderProgressBar(stats.pct)}</td></tr>
+          </tbody></table>
+        </div>
+        <div class="pl-card">
+          <div class="pl-card-header bg-secondary"><h2>Question #${inst.questionId}</h2></div>
+          <table class="side-table" aria-label="Question status"><tbody>
+            <tr><td>Question ID:</td><td><span class="mono-id">${inst.questionId}</span></td></tr>
+            <tr><td colspan="2"><div style="color:#495057;">All variants:</div><div class="variants-list">${histBadges}${currentBadge}</div></td></tr>
+            <tr><td>Status:</td><td>${statusLabel}</td></tr>
+          </tbody></table>
+        </div>
+        <div class="side-nav-btns">
+          <button class="btn btn-primary btn-sm" id="btn-prev" type="button" ${state.focusIdx === 0 ? 'disabled' : ''}>Previous question</button>
+          <button class="btn btn-primary btn-sm" id="btn-next" type="button" ${state.focusIdx === list.length - 1 ? 'disabled' : ''}>Next question</button>
+        </div>
+        <div class="q-jump-card">
+          <div class="q-jump-title">Questions (${state.focusIdx + 1} / ${list.length})</div>
+          <div class="q-jump-grid">${jumpBtns}</div>
+        </div>
+      </aside>
+    </div>`;
+  }
+
+  function render() {
+    updateNavbar();
+    document.getElementById('app-root').innerHTML = state.view === 'welcome' ? renderWelcome() : renderQuiz();
+    saveState();
+  }
+
+  function checkQuestion(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      const val = inst.data.options[Number(checked.value)];
+      inst.userAns = val;
+      inst.status = (val === inst.data.answer) ? 'ok' : 'err';
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp) return;
+      inst.userAns = inp.value;
+      if (inst.userAns.trim() === '') return;
+      inst.status = (normalizeAns(inst.userAns, tpl.answerMode) === normalizeAns(inst.data.answer, tpl.answerMode)) ? 'ok' : 'err';
+    }
+    if (inst.firstStatus == null) inst.firstStatus = inst.status;
+    inst.saved = false;
+    render();
+  }
+
+  function saveOnly(id) {
+    const tpl = TEMPLATES.find(t => t.id === id);
+    const inst = state.instances[id];
+    if (!tpl || !inst || inst.status !== null) return;
+    if (tpl.type === 'mcq') {
+      const checked = document.querySelector(`input[name="q_${id}"]:checked`);
+      if (!checked) return;
+      inst.userAns = inst.data.options[Number(checked.value)];
+    } else {
+      const inp = document.getElementById(`inp_${id}`);
+      if (!inp || inp.value.trim() === '') return;
+      inst.userAns = inp.value;
+    }
+    inst.saved = true;
+    render();
+  }
+
+  function goWelcome() { state.view = 'welcome'; render(); }
+  document.getElementById('nav-home').addEventListener('click', goWelcome);
+  document.getElementById('nav-assessments').addEventListener('click', goWelcome);
+
+  document.getElementById('app-root').addEventListener('click', (e) => {
+    const startBtn = e.target.closest('[data-start]');
+    if (startBtn) { state.assessmentKey = startBtn.dataset.start; state.focusIdx = 0; state.view = 'quiz'; render(); return; }
+    if (e.target.closest('#btn-reset-all')) { clearSavedState(); TEMPLATES.forEach(t => initQuestion(t, true)); render(); return; }
+    if (e.target.closest('#btn-overview')) { goWelcome(); return; }
+    if (e.target.closest('#btn-prev')) { if (state.focusIdx > 0) { state.focusIdx--; render(); } return; }
+    if (e.target.closest('#btn-next')) {
+      const list = getTemplatesForAssessment(state.assessmentKey);
+      if (state.focusIdx < list.length - 1) { state.focusIdx++; render(); }
+      return;
+    }
+    const jumpBtn = e.target.closest('[data-jump]');
+    if (jumpBtn) { state.focusIdx = Number(jumpBtn.dataset.jump); render(); return; }
+    const actBtn = e.target.closest('button[data-action]');
+    if (actBtn) {
+      const action = actBtn.dataset.action, id = actBtn.dataset.id;
+      if (action === 'check') checkQuestion(id);
+      else if (action === 'save') saveOnly(id);
+      else if (action === 'regen') {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (tpl && state.instances[id].status !== null) { initQuestion(tpl, false); render(); }
+      }
+      return;
+    }
+    const opt = e.target.closest('.mcq-opt');
+    if (opt) {
+      const radio = opt.querySelector('input[type="radio"]');
+      if (radio) {
+        const id = radio.name.replace(/^q_/, '');
+        if (state.instances[id].status !== null) return;
+        radio.checked = true;
+        state.instances[id].userAns = state.instances[id].data.options[Number(radio.value)];
+        state.instances[id].saved = false;
+        const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+        opt.parentElement.querySelectorAll('.mcq-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        saveState();
+      }
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('fill-input')) return;
+    const id = e.target.id.replace(/^inp_/, '');
+    if (state.instances[id]) {
+      state.instances[id].userAns = e.target.value;
+      state.instances[id].saved = false;
+      const sn = document.getElementById('saved-note'); if (sn) sn.remove();
+      saveState();
+    }
+  });
+
+  document.getElementById('app-root').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.classList.contains('fill-input')) {
+      const id = e.target.id.replace(/^inp_/, '');
+      checkQuestion(id);
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

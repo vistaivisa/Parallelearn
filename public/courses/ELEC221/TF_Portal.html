@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELEC 221 — T/F/? Specialized Training Portal | ParallelLearn</title>
+  <link rel="stylesheet" href="./tf_trainer.css" />
+</head>
+<body>
+  <nav class="pl-navbar">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+      <a class="pl-nav-link active" id="p-nav-tf" href="./TF_Portal.html">T/F/? Portal</a>
+      <a class="pl-nav-link" id="p-nav-course" href="./courseportal.html">ELEC 221 Course Portal</a>
+      <a class="pl-nav-link" id="p-nav-classic200" href="./TF_200_Master_Trainer.html">Classic 200 Bank</a>
+      <a class="pl-nav-link" id="p-nav-formula" href="./ELEC_221_Final_Formula_Sheet.pdf" target="_blank" rel="noopener">Formula Sheet</a>
+    </div>
+    <div class="pl-nav-right">
+      <div class="lang-switch-group" role="group" aria-label="Language Switch">
+        <button type="button" class="lang-switch-btn" data-lang="en">EN English</button>
+        <button type="button" class="lang-switch-btn" data-lang="zh">中文精講</button>
+        <button type="button" class="lang-switch-btn" data-lang="bi">雙語 Bilingual</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero-card">
+      <div style="flex:1;min-width:280px;">
+        <h1 class="hero-title" id="p-hero-title">ELEC 221 — T / F / ? 概念辨析專項訓練大廳</h1>
+        <p class="hero-sub" id="p-hero-sub"></p>
+        <div style="margin-top:0.85rem;max-width:560px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;opacity:0.92;">
+            <span id="p-prog-label">Overall Mastery Progress</span>
+            <span id="p-prog-pct">0%</span>
+          </div>
+          <div class="mod-progress-track" style="background:rgba(255,255,255,0.22);height:8px;">
+            <div class="mod-progress-fill" id="p-prog-bar" style="background:#4ade80;"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill"><span class="stat-val" id="p-stat-total">0 / 0</span><span class="stat-lbl" id="p-lbl-total"></span></div>
+        <div class="stat-pill"><span class="stat-val" id="p-stat-acc">0%</span><span class="stat-lbl" id="p-lbl-acc"></span></div>
+        <div class="stat-pill"><span class="stat-val" id="p-stat-mistakes">0</span><span class="stat-lbl" id="p-lbl-mistakes"></span></div>
+        <div class="stat-pill"><span class="stat-val" id="p-stat-mods">0 / 8</span><span class="stat-lbl" id="p-lbl-mods"></span></div>
+      </div>
+    </div>
+
+    <!-- Section 1: Exam Simulators & Cross-Module Modes -->
+    <section class="portal-section">
+      <div class="portal-section-header">
+        <div>
+          <h2 class="portal-section-title" id="sec1-title"></h2>
+          <div class="portal-section-sub" id="sec1-sub"></div>
+        </div>
+      </div>
+      <div class="portal-section-body">
+        <div class="portal-cards-grid" id="exam-modes-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: 8 Specialized Modules (85+ Questions Each) -->
+    <section class="portal-section">
+      <div class="portal-section-header">
+        <div>
+          <h2 class="portal-section-title" id="sec2-title"></h2>
+          <div class="portal-section-sub" id="sec2-sub"></div>
+        </div>
+      </div>
+      <div class="portal-section-body">
+        <div class="portal-cards-grid" id="modules-grid"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Final Q1.1 Exam DNA & Trap Playbook -->
+    <section class="portal-section">
+      <div class="portal-section-header">
+        <div>
+          <h2 class="portal-section-title" id="sec3-title"></h2>
+          <div class="portal-section-sub" id="sec3-sub"></div>
+        </div>
+      </div>
+      <div class="portal-section-body">
+        <div class="playbook-grid" id="playbook-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./modules/mod1_signals_systems.js"></script>
+  <script src="./modules/mod2_lti_convolution.js"></script>
+  <script src="./modules/mod3_fourier_series_filters.js"></script>
+  <script src="./modules/mod4_ctft_bode_ode.js"></script>
+  <script src="./modules/mod5_dtft_lccde.js"></script>
+  <script src="./modules/mod6_sampling_aliasing_rate.js"></script>
+  <script src="./modules/mod7_modulation_comms.js"></script>
+  <script src="./modules/mod8_laplace_z_feedback.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const STATE_KEY = 'pl_elec221_tf_portal_v2';
+      const LANG_KEY = 'pl_elec221_tf_lang_v2';
+
+      const MOD_FILES = {
+        mod1: './07_TF_Modular_Drills/01_Signals_and_System_Properties.html',
+        mod2: './07_TF_Modular_Drills/02_LTI_Systems_and_Convolution.html',
+        mod3: './07_TF_Modular_Drills/03_CTFS_DTFS_and_Basic_Filters.html',
+        mod4: './07_TF_Modular_Drills/04_CTFT_Bode_Plots_and_ODEs.html',
+        mod5: './07_TF_Modular_Drills/05_DTFT_and_Difference_Equations.html',
+        mod6: './07_TF_Modular_Drills/06_Sampling_Aliasing_and_Multirate.html',
+        mod7: './07_TF_Modular_Drills/07_Modulation_AM_SSB_FDM_TDM.html',
+        mod8: './07_TF_Modular_Drills/08_Laplace_z_Transform_and_Feedback.html'
+      };
+
+      const MOD_DESCS = {
+        mod1: {
+          en: 'Time shift/scaling/reversal order traps, CT vs DT periodicity, energy/power signals, and counterexample tests for the 6 system properties (linearity, TI, causality, BIBO stability, memoryless, invertibility).',
+          zh: '時移/尺度/翻轉順序陷阱、連續與離散週期性判別（缺 pi 陷阱）、能量與功率信號，以及六大系統性質（線性、時不變、因果、BIBO 穩定、無記憶、可逆）的反例構造與單組輸入條件不足 (?) 辨析。'
+        },
+        mod2: {
+          en: 'DT convolution sum & CT convolution integral support bounds, visual decoy impulse responses like e^{-(t+1)}u(t-1), LTI causality/stability/invertibility from h, and complex exponential eigenfunctions.',
+          zh: '離散卷積和與連續卷積積分的非零區間邊界、指數視覺誘餌因果性判別（如 e^{-(t+1)}u(t-1)）、由脈衝響應 h 判斷無記憶/因果/穩定/可逆，以及複指數特徵函數性質。'
+        },
+        mod3: {
+          en: 'Periodic vs aperiodic Fourier series eligibility, Dirichlet & Gibbs phenomenon, even/odd/real-symmetry shortcuts, Parseval power theorem, DTFS finite-N periodicity, and RC / FIR / IIR filters.',
+          zh: '傅立葉級數展開前提（非週期信號不可展開）、Dirichlet 與 Gibbs 現象、奇偶對稱與求導後的奇偶翻轉、Parseval 功率定理、DTFS 有限項週期性，以及 RC 濾波器與 FIR/IIR 離散濾波器。'
+        },
+        mod4: {
+          en: 'CTFT properties & duality, linear phase vs all-pass phase-shift traps (half-true compound statements), Bode asymptotes, 1st-order time constant, and 2nd-order unfactored polynomial damping regimes.',
+          zh: 'CTFT 性質鏈與時頻對偶、線性相位與全通濾波器半真半假複合命題陷阱、Bode 圖漸近線、一階時間常數，以及二階未因式分解分母的過阻尼/欠阻尼震盪判別。'
+        },
+        mod5: {
+          en: 'Universal 2pi-periodicity of DTFT spectra, DT high-frequency (near pi) vs low-frequency intuition, Parseval & convolution/windowing in DTFT, LCCDE frequency response, and h[Mn] / h[n/L] transformations.',
+          zh: 'DTFT 頻譜恆以 2pi 為週期的鐵律、離散高頻（靠近 pi）與低頻直覺、DTFT 卷積與乘窗性質、差分方程 (LCCDE) 頻率響應與穩定性邊界條件。'
+        },
+        mod6: {
+          en: 'Nyquist theorem ("band-limited to" vs "containing" ?-traps), aliasing fold-back & phase inversion, CT-to-DT-to-CT effective CT filter conditions, and universal vs conditional DT downsampling/upsampling aliasing.',
+          zh: 'Nyquist 採樣定理（「限帶於」vs「包含某頻率」的 ? 陷阱）、混叠摺疊頻率與正弦反相、連續信號離散處理等價 LTI 條件，以及抽取/內插在任意整數倍下的必混叠與條件不足 (?) 對比。'
+        },
+        mod7: {
+          en: 'Synchronous vs envelope AM demodulation constraints, carrier phase/frequency offset effects, squaring modulator + BPF feasibility, SSB bandwidth halving, and same-band FDM / TDM / I-Q multiplexing.',
+          zh: '同步解調（相位誤差 cos phi 衰減）與包絡檢波（直流偏置與過調變失真）、平方非線性調變可行性、單邊帶 (SSB) 頻寬減半，以及同頻段多信號透過 FDM / TDM / 正交載波同信道傳輸。'
+        },
+        mod8: {
+          en: 'Bilateral Laplace & z-transform ROC geometry, pole-ROC causality & BIBO stability (jw-axis vs |z|=1), minimum-phase causal-stable inverse systems, feedback stabilization, and gain-bandwidth tradeoffs.',
+          zh: '雙邊拉普拉斯與 z 變換 ROC 幾何鐵律（只給代數式不給 ROC 的 ? 陷阱）、虛軸與單位圓穩定性對照、最小相位可逆系統零極點條件、負回授穩定化不穩定系統，以及增益—頻寬積權衡。'
+        }
+      };
+
+      const PORTAL_TEXT = {
+        en: {
+          navTf: 'T/F/? Portal',
+          navCourse: 'ELEC 221 Course Portal',
+          navFormula: 'Formula Sheet (PDF)',
+          heroTitle: 'ELEC 221 — T / F / ? Conceptual Mastery Specialized Portal',
+          heroSub: 'Dedicated modular drill hub engineered strictly around Prof. Olivia Di Matteo\'s Final Q1.1 (10/36 pts) & Midterm conceptual logic. Every item includes comprehensive, step-by-step mathematical derivations and counterexample walkthroughs.',
+          progLabel: 'Cross-Module Completion Progress',
+          lblTotal: 'Total Answered',
+          lblAcc: 'Overall Accuracy',
+          lblMistakes: 'Mistakes Logged',
+          lblMods: 'Modules Started',
+          sec1Title: 'Stage A: Final Exam Simulators & Cross-Module Mixed Modes',
+          sec1Sub: 'Simulate the real 11-question Final Q1.1 section or drill high-yield mixed sets across all 11 chapters',
+          sec2Title: 'Stage B: 8 Specialized Topic Modules (85+ Questions per Module)',
+          sec2Sub: 'Categorized by chapter and granular subtopics — master every boundary condition, visual decoy, and "?" trap systematically',
+          sec3Title: 'Stage C: Prof. Di Matteo Final Q1.1 Exam DNA & 6 Core Trap Archetypes',
+          sec3Sub: 'Remember: On the written Final Exam, T / F / ? receives 0 points without a valid mathematical justification or counterexample',
+          btnOpenMode: 'Launch Mode',
+          btnStartMod: 'Practice Module',
+          btnModMistakes: 'Mistakes',
+          statusNotStarted: 'Not started',
+          statusDone: 'Answered',
+          statusAcc: 'Acc',
+          modes: [
+            {
+              title: 'Final Q1.1 Realistic 11-Question Draw',
+              tag: 'Exam Simulator',
+              tagBg: '#fee2e2',
+              tagColor: '#991b1b',
+              desc: 'Draws a weighted 11-question Final Q1.1 set (~4 Part 1 + ~7 Part 2 items) supporting both instant step-by-step grading and deferred full-paper submission (10 pts + 1 bonus pt).',
+              href: './TF_Modular_Master.html?preset=final11'
+            },
+            {
+              title: 'Curated 200 High-Frequency Exam Gauntlet',
+              tag: '200 Core Items',
+              tagBg: '#ede9fe',
+              tagColor: '#5b21b6',
+              desc: 'Hand-filtered 200 highest-probability Final & Midterm statements balanced evenly across all 8 modules (~25 items per module) for rapid pre-exam review.',
+              href: './TF_Modular_Master.html?preset=top200'
+            },
+            {
+              title: 'Complete Multi-Module Megabank & Search',
+              tag: 'Full Bank',
+              tagBg: '#dbeafe',
+              tagColor: '#1e40af',
+              desc: 'Access the entire 680+ question bank in one unified interface with cross-module filtering by Module, Subtopic, Exam Level (Final Real / Final Sim / Midterm Sim), and Keyword.',
+              href: './TF_Modular_Master.html?preset=all'
+            },
+            {
+              title: 'Cross-Module Mistake Notebook & Bookmarks',
+              tag: 'Targeted Review',
+              tagBg: '#fef3c7',
+              tagColor: '#92400e',
+              desc: 'Automatically collects every missed question across all 8 modules so you can re-drill weak spots and verify every counterexample before exam day.',
+              href: './TF_Modular_Master.html?preset=mistakes'
+            },
+            {
+              title: 'Original Classic 200-Question T/F/? Trainer',
+              tag: 'Preserved Bank',
+              tagBg: '#dcfce7',
+              tagColor: '#166534',
+              desc: 'Your original preserved 200-question trainer (65 textbook/past-exam items + 135 mixed gauntlet items) with all saved progress intact.',
+              href: './TF_200_Master_Trainer.html'
+            }
+          ],
+          playbook: [
+            {
+              h: '1. True Universal Bound vs. Missing Parameter ("?")',
+              p: 'Downsampling |w| <= 2pi/3 ALWAYS aliases for every integer N_D >= 2 (Answer: T, not ?!). By contrast, downsampling |w| <= pi/3 without specifying N_D is genuinely "?" (safe for N_D=2,3; aliases for N_D >= 4).'
+            },
+            {
+              h: '2. "Band-Limited To" vs. "Containing Frequency"',
+              p: 'Saying a band-limited signal "contains w = 200pi" only gives a lower bound w_M >= 200pi, never the maximum frequency w_M. Without w_M, Nyquist reconstruction is ALWAYS Insufficient Information (?).'
+            },
+            {
+              h: '3. Visual & Algebraic Decoys (Factor & Plot First!)',
+              p: 'Never eyeball! In h(t) = e^{-(t+1)}u(t-1), the step u(t-1) forces h(t)=0 for t<1, so it IS causal (T). In H(s) = (2s-3)/(s^2+5s+6), factor (s+2)(s+3): real poles mean overdamped (zeta > 1), NO oscillation (F).'
+            },
+            {
+              h: '4. Missing-Pi Discrete-Time Periodicity Trap',
+              p: 'x[n] = sin(2n/3) + cos(4n/5) lacks pi! Since w_0/(2pi) = 1/(3pi) is irrational, no integer period N > 0 exists. Always check whether w_0/(2pi) is rational before computing an LCM.'
+            },
+            {
+              h: '5. Half-True Compound Statements',
+              p: 'If Part A is True ("|H(jw)| = 2 is an all-pass filter") AND Part B is False ("that applies a frequency shift" — LTI systems cannot create new frequencies!), the entire statement is strictly FALSE (F).'
+            },
+            {
+              h: '6. Algebraic H(s) / H(z) Without ROC Specified',
+              p: 'An algebraic rational expression H(s) = 1/(s+2) or H(z) = z/(z-0.5) alone does NOT determine causality or BIBO stability unless either the ROC or causality/right-sidedness is explicitly stated -> Answer: ?.'
+            }
+          ]
+        },
+        zh: {
+          navTf: 'T/F/? 專項大廳',
+          navCourse: 'ELEC 221 課程主頁',
+          navFormula: '官方公式表 (PDF)',
+          heroTitle: 'ELEC 221 — T / F / ? 概念辨析專項訓練大廳 (Portal)',
+          heroSub: '專為攻克 Olivia Di Matteo 教授期末考第一大題 Q1.1（佔全卷 10/36 分，沒寫理由 0 分）打造：8 大知識模組（每模組 85+ 題，總計 680+ 題），按小知識點精細拆解，每題均配備零跳步、超詳細的白話底層邏輯與英文考場標準寫法。',
+          progLabel: '全題庫總體掌握進度',
+          lblTotal: '累計已作答',
+          lblAcc: '總體正確率',
+          lblMistakes: '錯題本待複習',
+          lblMods: '已啟動模組',
+          sec1Title: '第一區：Final 考場全真抽卷與跨模組綜合特訓',
+          sec1Sub: '一鍵抽取 11 題 Final Q1.1 模擬卷、精選 200 道高頻必考題，或進入錯題複習本集中消滅盲區',
+          sec2Title: '第二區：8 大核心知識模組分項突破（每模組 85+ 題 · 支援小知識點篩選）',
+          sec2Sub: '嚴格按章節與小考點分類擴充，從信號性質、卷積、傅立葉、採樣混叠、調變通訊到拉普拉斯 ROC 與回授系統逐一擊破',
+          sec3Title: '第三區：ELEC 221 Final Q1.1 六大出題陷阱基因與秒殺心法',
+          sec3Sub: '考場鐵律：期末筆試 T / F / ? 必須附上 1~2 句數學推導或具體反例才給分，光猜對字母得 0 分！',
+          btnOpenMode: '進入訓練',
+          btnStartMod: '進入模組專項',
+          btnModMistakes: '本模組錯題',
+          statusNotStarted: '尚未開始',
+          statusDone: '已答',
+          statusAcc: '正確率',
+          modes: [
+            {
+              title: 'Final Q1.1 全真 11 題模擬抽卷',
+              tag: '考場全真模擬',
+              tagBg: '#fee2e2',
+              tagColor: '#991b1b',
+              desc: '嚴格按照 2024 Final 比例隨機抽取 11 題（約 4 題期中範圍 + 7 題期末後段範圍），支援「逐題看超詳細解析」與「考場整卷交卷計分（10分+1分Bonus）」雙模式。',
+              href: './TF_Modular_Master.html?preset=final11'
+            },
+            {
+              title: '高頻精選 200 題考前衝刺大雜燴',
+              tag: '精選 200 題',
+              tagBg: '#ede9fe',
+              tagColor: '#5b21b6',
+              desc: '從 8 大模組中均勻篩選出最貼近 Final 與 Midterm 真題陷阱的 200 道黃金母題（每模組約 25 題），適合考前快速掃描所有高危考點。',
+              href: './TF_Modular_Master.html?preset=top200'
+            },
+            {
+              title: '全庫 680+ 題跨模組總檢索與篩選器',
+              tag: '完整總題庫',
+              tagBg: '#dbeafe',
+              tagColor: '#1e40af',
+              desc: '在單一介面自由組合篩選：8 大模組 × 數十個小知識點 × 仿真層級（Final 真題 / Final 仿真 / Midterm 仿真）× 關鍵字搜尋。',
+              href: './TF_Modular_Master.html?preset=all'
+            },
+            {
+              title: '跨模組錯題複習本與重點收藏夾',
+              tag: '弱點精準打擊',
+              tagBg: '#fef3c7',
+              tagColor: '#92400e',
+              desc: '自動彙整你在所有 8 個模組中答錯的每一道題目與個人筆記，支援一鍵重做，確保考前把每一個「以為是 T 其實是 ?」的陷阱徹底搞懂。',
+              href: './TF_Modular_Master.html?preset=mistakes'
+            },
+            {
+              title: '原版 200 題經典 T/F/? 訓練營（完整保留）',
+              tag: '原版保留題庫',
+              tagBg: '#dcfce7',
+              tagColor: '#166534',
+              desc: '完整保留原先的 200 題版本（65 題課本與真題分類 + 135 題大雜燴）及獨立作答紀錄，隨時可切換回顧。',
+              href: './TF_200_Master_Trainer.html'
+            }
+          ],
+          playbook: [
+            {
+              h: '1. 真假「缺條件 (?)」對決：極值恆成立 vs 真缺參數',
+              p: '頻寬受限於 |w| <= 2pi/3 的離散信號做降採樣，雖沒給倍率 N_D，但對任何非平凡整數 N_D >= 2 都有 2pi/3 > pi/2 >= pi/N_D，必定混叠（選 T，絕不是 ?）！反之若改為 |w| <= pi/3 沒給 N_D，因 N_D=2 不混叠、N_D=4 混叠，才是真正的條件不足 (?)！'
+            },
+            {
+              h: '2. 「包含某頻率」不等於「最高截止頻率 w_M」',
+              p: '2024 Final 真題：某限帶信號「包含 (containing) w = 200pi」，只代表最高頻率 w_M >= 200pi，完全沒封頂！不知道真正的 w_M 就無法驗證 w_s > 2w_M，答案必為 ?。'
+            },
+            {
+              h: '3. 視覺與代數誘餌：先看階躍區間、先做因式分解',
+              p: '看到 h(t) = e^{-(t+1)}u(t-1) 別被指數 (t+1) 騙了，決定生死的開關是 u(t-1)，t < 1 時恆為 0，故 t < 0 必為 0，完全因果 (T)！看到二階分母 s^2+5s+6 先分解成 (s+2)(s+3)，兩實數極點代表過阻尼 (zeta > 1)，步階響應絕不震盪 (F)！'
+            },
+            {
+              h: '4. 離散時間「偷拔掉 pi」的偽週期陷阱',
+              p: 'x[n] = sin(2n/3) + cos(4n/5) 看似分母最小公倍數是 15，但括號裡沒有 pi！因為 w_0/(2pi) = 1/(3pi) 是無理數，此離散序列根本不是週期信號（選 F）。'
+            },
+            {
+              h: '5. 「前半句對、後半句偷換概念」的複合命題',
+              p: '例如 H(jw) = -2j (w>0), 2j (w<=0)：「是全通濾波器」（對，增益恆為 2）且「產生頻率搬移 frequency shift」（大錯！LTI 系統絕不可能無中生有改變頻率，只是相移 -+90 度），整句必判 F！'
+            },
+            {
+              h: '6. 只給代數式 H(s) / H(z) 卻沒給 ROC 或因果性',
+              p: '單憑 H(s) = 1/(s+2) 無法判斷系統是否穩定或因果！若 ROC 為 Re{s} > -2 則因果且穩定；若 ROC 為 Re{s} < -2 則反因果且不穩定。沒給 ROC 且沒說因果，一律判 ?。'
+            }
+          ]
+        },
+        bi: {
+          navTf: 'T/F/? 專項大廳 Portal',
+          navCourse: '課程主頁 Course Portal',
+          navFormula: '公式表 Formula Sheet',
+          heroTitle: 'ELEC 221 — T / F / ? 專項訓練大廳 | Conceptual Mastery Portal',
+          heroSub: '對標 Prof. Olivia Di Matteo Final Q1.1 出題邏輯：8 大專項模組（每模組 85+ 題，共 680+ 題）· 小知識點分類篩選 · 中英模式自由切換 · 零跳步超詳細底層推導與考場滿分理由。',
+          progLabel: '全題庫掌握進度 Overall Mastery',
+          lblTotal: '已作答 Answered',
+          lblAcc: '正確率 Accuracy',
+          lblMistakes: '錯題數 Mistakes',
+          lblMods: '已啟動 Modules',
+          sec1Title: 'Stage A: 全真考場模擬與跨模組特訓 (Exam Simulators & Mixed Modes)',
+          sec1Sub: '11 題 Final Q1.1 全真抽卷 · 200 題高頻精選大雜燴 · 全庫多維篩選 · 跨模組錯題本',
+          sec2Title: 'Stage B: 8 大知識模組專項突破 (8 Specialized Modules · 85+ Questions Each)',
+          sec2Sub: '點擊任一模組即可按「小知識點 (Subtopics)」與「Final / Midterm 仿真層級」精準刷題',
+          sec3Title: 'Stage C: Final Q1.1 六大核心陷阱與滿分答題鐵律 (Exam Trap Playbook)',
+          sec3Sub: '考場鐵律：Final 筆試 T/F/? 必須寫出 1~2 句公式依據或具體反例才得分 (No justification = 0 pts)',
+          btnOpenMode: '進入 Launch',
+          btnStartMod: '專項練習 Practice',
+          btnModMistakes: '錯題 Mistakes',
+          statusNotStarted: '未開始 Not started',
+          statusDone: '已答',
+          statusAcc: '正確率',
+          modes: null,
+          playbook: null
+        }
+      };
+
+      function getSavedState() {
+        try {
+          return JSON.parse(localStorage.getItem(STATE_KEY) || '{}') || {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function renderPortal() {
+        let lang = localStorage.getItem(LANG_KEY) || 'bi';
+        if (!['en', 'zh', 'bi'].includes(lang)) lang = 'bi';
+
+        document.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+          btn.onclick = () => {
+            localStorage.setItem(LANG_KEY, btn.dataset.lang);
+            renderPortal();
+          };
+        });
+
+        const modules = (window.ELEC221_MODULES || []).slice().sort((a, b) => (a.number || 0) - (b.number || 0));
+        const saved = getSavedState();
+        const answers = saved.answers || {};
+
+        let totalQs = 0;
+        let totalDone = 0;
+        let totalCorrect = 0;
+        let modsStarted = 0;
+
+        modules.forEach((m) => {
+          const qs = m.questions || [];
+          totalQs += qs.length;
+          let mDone = 0;
+          qs.forEach((q) => {
+            if (answers[q.id]) {
+              mDone++;
+              totalDone++;
+              if (answers[q.id] === q.ans) totalCorrect++;
+            }
+          });
+          if (mDone > 0) modsStarted++;
+        });
+
+        const totalMistakes = totalDone - totalCorrect;
+        const overallAcc = totalDone > 0 ? Math.round((totalCorrect / totalDone) * 100) : 0;
+        const overallPct = totalQs > 0 ? Math.round((totalDone / totalQs) * 100) : 0;
+
+        const t = PORTAL_TEXT[lang];
+        const tModeSource = lang === 'en' ? PORTAL_TEXT.en : PORTAL_TEXT.zh;
+
+        document.getElementById('p-nav-tf').textContent = t.navTf;
+        document.getElementById('p-nav-course').textContent = t.navCourse;
+        document.getElementById('p-nav-formula').textContent = t.navFormula;
+        document.getElementById('p-hero-title').textContent = `${t.heroTitle} (${totalQs} Qs)`;
+        document.getElementById('p-hero-sub').textContent = t.heroSub;
+        document.getElementById('p-prog-label').textContent = `${t.progLabel}: ${totalDone} / ${totalQs}`;
+        document.getElementById('p-prog-pct').textContent = `${overallPct}%`;
+        document.getElementById('p-prog-bar').style.width = `${overallPct}%`;
+
+        document.getElementById('p-stat-total').textContent = `${totalDone} / ${totalQs}`;
+        document.getElementById('p-stat-acc').textContent = `${overallAcc}%`;
+        document.getElementById('p-stat-mistakes').textContent = String(totalMistakes);
+        document.getElementById('p-stat-mods').textContent = `${modsStarted} / ${modules.length}`;
+
+        document.getElementById('p-lbl-total').textContent = t.lblTotal;
+        document.getElementById('p-lbl-acc').textContent = t.lblAcc;
+        document.getElementById('p-lbl-mistakes').textContent = t.lblMistakes;
+        document.getElementById('p-lbl-mods').textContent = t.lblMods;
+
+        document.getElementById('sec1-title').textContent = t.sec1Title;
+        document.getElementById('sec1-sub').textContent = t.sec1Sub;
+        document.getElementById('sec2-title').textContent = t.sec2Title;
+        document.getElementById('sec2-sub').textContent = t.sec2Sub;
+        document.getElementById('sec3-title').textContent = t.sec3Title;
+        document.getElementById('sec3-sub').textContent = t.sec3Sub;
+
+        // Render Section 1: Exam & Mixed Modes
+        const modesGrid = document.getElementById('exam-modes-grid');
+        modesGrid.innerHTML = '';
+        tModeSource.modes.forEach((md, idx) => {
+          const enMd = PORTAL_TEXT.en.modes[idx];
+          const cardTitle = lang === 'bi' ? `${md.title} | ${enMd.title}` : md.title;
+          const card = document.createElement('div');
+          card.className = 'mod-card';
+          card.innerHTML = `
+            <div>
+              <div class="mod-card-top">
+                <h3 class="mod-card-title">${cardTitle}</h3>
+                <span class="badge" style="background:${md.tagBg};color:${md.tagColor};white-space:nowrap;">${md.tag}</span>
+              </div>
+              <p class="mod-card-desc">${md.desc}</p>
+            </div>
+            <div class="mod-card-footer">
+              <span class="mod-stat-text">${idx === 3 ? (totalMistakes + ' items') : (idx === 0 ? '11 items / set' : (idx === 1 || idx === 4) ? '200 items' : totalQs + ' items')}</span>
+              <a class="btn btn-sm btn-accent" href="${md.href}">${t.btnOpenMode} →</a>
+            </div>
+          `;
+          modesGrid.appendChild(card);
+        });
+
+        // Render Section 2: 8 Specialized Modules
+        const modGrid = document.getElementById('modules-grid');
+        modGrid.innerHTML = '';
+        modules.forEach((m) => {
+          const qs = m.questions || [];
+          let mDone = 0;
+          let mOk = 0;
+          const subSet = [];
+          const seenSub = new Set();
+          let qMarkCount = 0;
+
+          qs.forEach((q) => {
+            if (q.ans === '?') qMarkCount++;
+            if (q.subtopic && !seenSub.has(q.subtopic)) {
+              seenSub.add(q.subtopic);
+              subSet.push(q.subtopic);
+            }
+            if (answers[q.id]) {
+              mDone++;
+              if (answers[q.id] === q.ans) mOk++;
+            }
+          });
+
+          const mMistakes = mDone - mOk;
+          const mPct = qs.length > 0 ? Math.round((mDone / qs.length) * 100) : 0;
+          const mAcc = mDone > 0 ? Math.round((mOk / mDone) * 100) : 0;
+
+          const cleanZh = String(m.title || '').replace(/^模組[一二三四五六七八九十\d]+[：:\s]*/, '');
+          const cleanEn = String(m.titleEn || '').replace(/^Module\s*\d+[：:\s]*/i, '');
+          const titleStr = lang === 'en'
+            ? `Module ${m.number}: ${cleanEn}`
+            : lang === 'zh'
+              ? `模組 ${m.number}：${cleanZh}`
+              : `模組 ${m.number}：${cleanZh} (${cleanEn})`;
+
+          const descObj = MOD_DESCS[m.id] || { en: '', zh: '' };
+          const descStr = lang === 'en' ? descObj.en : descObj.zh;
+          const modHref = MOD_FILES[m.id] || `./TF_Modular_Master.html?mod=${m.id}`;
+
+          const statusText = mDone === 0
+            ? t.statusNotStarted
+            : `${t.statusDone} ${mDone}/${qs.length} · ${t.statusAcc} ${mAcc}%`;
+
+          const chipsHtml = subSet.slice(0, 6).map((s) => `<span class="subtopic-chip">${s}</span>`).join('');
+
+          const card = document.createElement('div');
+          card.className = 'mod-card';
+          card.innerHTML = `
+            <div>
+              <div class="mod-card-top">
+                <h3 class="mod-card-title">${titleStr}</h3>
+                <span class="badge badge-mod" style="white-space:nowrap;">${m.chapters} · ${qs.length} Qs</span>
+              </div>
+              <p class="mod-card-desc">${descStr}</p>
+              <div class="subtopic-chips">${chipsHtml}</div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--muted);margin-bottom:0.3rem;">
+                <span>${statusText}</span>
+                <span>"?" Traps: ${qMarkCount}</span>
+              </div>
+              <div class="mod-progress-track">
+                <div class="mod-progress-fill" style="width:${mPct}%;"></div>
+              </div>
+              <div class="mod-card-footer" style="margin-top:0.55rem;">
+                ${mMistakes > 0
+                  ? `<a class="btn btn-sm btn-danger" href="${modHref}?preset=mistakes">${t.btnModMistakes} (${mMistakes})</a>`
+                  : `<span class="mod-stat-text">${mPct}%</span>`}
+                <a class="btn btn-sm active" href="${modHref}">${t.btnStartMod} →</a>
+              </div>
+            </div>
+          `;
+          modGrid.appendChild(card);
+        });
+
+        // Render Section 3: Playbook
+        const pbGrid = document.getElementById('playbook-grid');
+        pbGrid.innerHTML = '';
+        const pbSource = lang === 'en' ? PORTAL_TEXT.en.playbook : PORTAL_TEXT.zh.playbook;
+        pbSource.forEach((item) => {
+          const div = document.createElement('div');
+          div.className = 'playbook-item';
+          div.innerHTML = `<h4>${item.h}</h4><p>${item.p}</p>`;
+          pbGrid.appendChild(div);
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', renderPortal);
+    })();
+  </script>
+  <script defer src="/js/pl-navbar.js"></script>
+</body>
+</html>
