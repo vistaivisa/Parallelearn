@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBC CPSC 259 — Final Exam Simulator (PrairieLearn Style)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --pl-blue: #007bff;
+      --pl-blue-dark: #0056b3;
+      --pl-navy: #002145;
+      --pl-slate: #5c6670;
+      --pl-green: #198754;
+      --pl-red: #dc3545;
+      --pl-amber: #d97706;
+      --pl-border: #dee2e6;
+      --pl-bg: #f4f6f9;
+    }
+    body {
+      background-color: var(--pl-bg);
+      color: #212529;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    .pl-card {
+      background: #ffffff;
+      border: 1px solid var(--pl-border);
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+    .pl-header-blue {
+      background-color: var(--pl-blue);
+      color: #ffffff;
+    }
+    .pl-header-slate {
+      background-color: #6c757d;
+      color: #ffffff;
+    }
+    .pl-option {
+      border: 1px solid #dee2e6;
+      border-radius: 5px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .pl-option:hover {
+      background-color: #f8fafc;
+      border-color: #adb5bd;
+    }
+    .pl-option-selected {
+      background-color: #e8f1ff;
+      border-color: #0d6efd;
+    }
+    .pl-option-correct {
+      background-color: #e8f7ee;
+      border-color: #198754;
+    }
+    .pl-option-wrong {
+      background-color: #fdecec;
+      border-color: #dc3545;
+    }
+    .code-editor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      tab-size: 4;
+      line-height: 1.5;
+    }
+    .mono-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #f1f3f5;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .nav-btn-active {
+      background-color: #e8f1ff;
+      border: 2px solid #0d6efd !important;
+      color: #004085;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top PrairieLearn-style Navigation Bar -->
+  <header class="bg-[#002145] text-white border-b border-slate-700 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-bold tracking-tight text-base sm:text-lg">PrairieLearn</span>
+        <span class="text-slate-400">|</span>
+        <span class="text-sm font-medium text-sky-200">UBC CPSC 259 (2026W1)</span>
+        <span class="hidden md:inline-block text-xs bg-white/10 text-slate-100 px-2.5 py-0.5 rounded-full">
+          Final Exam Full Mock · 16 MCQ/Short + 2 C Coding
+        </span>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5 bg-slate-800/90 border border-slate-600 px-3 py-1 rounded">
+          <span class="text-slate-300">Timer:</span>
+          <span id="timer-display" class="font-mono font-bold text-amber-300">130:00</span>
+        </div>
+        <button id="timer-toggle-btn" onclick="toggleTimer()" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white font-medium transition">
+          Start
+        </button>
+        <button onclick="resetTimer()" class="px-2.5 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1">
+    <!-- Assessment Overview Modal/Panel (Collapsible) -->
+    <section id="overview-panel" class="hidden mb-5 pl-card">
+      <div class="pl-header-slate px-4 py-2.5 flex items-center justify-between">
+        <h2 class="font-bold text-sm sm:text-base">Assessment Overview — CPSC 259 Final Exam (18 Questions)</h2>
+        <button onclick="toggleOverview()" class="text-xs bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded text-white">
+          Close Overview
+        </button>
+      </div>
+      <div class="p-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4 text-xs sm:text-sm">
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <div class="text-slate-500 font-medium">Exam Scope (Strictly Verified)</div>
+            <div class="mt-1 text-slate-800 font-semibold">Post-Quiz 4 Heavy + Linked Lists &amp; Perfect Subtrees</div>
+            <div class="text-xs text-slate-500 mt-0.5">No C strings or Quiz 1–2 content assessed.</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <div class="text-slate-500 font-medium">UBC CPSC 259 Conventions</div>
+            <div class="mt-1 text-slate-800 font-semibold">Empty Tree Height = 0 · Single Node = 1</div>
+            <div class="text-xs text-slate-500 mt-0.5">0-indexed Binary Heap primary; Root depth = 0.</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded p-3">
+            <div class="text-slate-500 font-medium">Current Exam Performance</div>
+            <div id="overview-score-summary" class="mt-1 text-slate-800 font-semibold">0 / 18 Graded · 0% Total</div>
+            <div class="mt-1.5 flex gap-2">
+              <button onclick="gradeAllSaved()" class="text-xs px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium">
+                Grade All Answered
+              </button>
+              <button onclick="resetAllProgress()" class="text-xs px-2.5 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium">
+                Reset Exam
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <th class="py-2 px-3">#</th>
+                <th class="py-2 px-3">Question ID</th>
+                <th class="py-2 px-3">Topic</th>
+                <th class="py-2 px-3">Type</th>
+                <th class="py-2 px-3">Status</th>
+                <th class="py-2 px-3 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody id="overview-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-Column PrairieLearn Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Left Main Column (8 cols) -->
+      <div class="lg:col-span-8 space-y-4">
+        <!-- Question Card -->
+        <div class="pl-card">
+          <div class="pl-header-blue px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <h1 id="q-header-title" class="font-bold text-base sm:text-lg">Question #259001</h1>
+              <span id="q-topic-badge" class="text-xs font-medium bg-white/20 border border-white/30 px-2.5 py-0.5 rounded">
+                Trees &amp; BST
+              </span>
+              <span id="q-type-badge" class="text-xs font-medium bg-slate-900/25 px-2 py-0.5 rounded">
+                Short Answer
+              </span>
+            </div>
+            <span id="q-points-badge" class="text-xs font-semibold bg-white/15 px-2.5 py-0.5 rounded">
+              Weight: 1 pt
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-5">
+            <!-- Collapsible Current Variant Parameters -->
+            <div class="mb-3">
+              <button onclick="toggleVariantParams()" class="text-xs font-semibold text-sky-700 hover:text-sky-900 flex items-center gap-1">
+                <span id="variant-arrow">&#9656;</span>
+                <span>Current Variant Parameters</span>
+              </button>
+              <div id="variant-params-box" class="hidden mt-2 p-2.5 bg-slate-50 border border-slate-200 rounded text-xs font-mono text-slate-700"></div>
+            </div>
+
+            <!-- Question Prompt -->
+            <div id="q-prompt" class="text-sm sm:text-base leading-relaxed text-slate-900 mb-4"></div>
+
+            <!-- Interactive Answer Area -->
+            <div id="q-input-area" class="mb-5"></div>
+
+            <!-- Action Bar -->
+            <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-save-grade" onclick="handleSaveAndGrade()" class="px-4 py-2 rounded bg-[#007bff] hover:bg-[#0069d9] text-white text-sm font-medium transition shadow-sm">
+                  Save &amp; Grade
+                </button>
+                <button id="btn-save-only" onclick="handleSaveOnly()" class="px-4 py-2 rounded bg-[#5bc0de] hover:bg-[#46b8da] text-white text-sm font-medium transition shadow-sm">
+                  Save only
+                </button>
+                <span id="save-toast" class="text-xs text-slate-500 ml-1"></span>
+              </div>
+              <button onclick="handleTryNewVariant()" class="px-4 py-2 rounded bg-[#0d6efd] hover:bg-[#0b5ed7] text-white text-sm font-medium transition shadow-sm">
+                Try a new variant
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Card (Rendered after Save & Grade) -->
+        <div id="feedback-card" class="hidden pl-card">
+          <div id="feedback-header" class="px-4 py-2.5 font-bold text-white flex items-center justify-between">
+            <span id="feedback-title">Correct!</span>
+            <span id="feedback-score-pill" class="text-xs bg-white/20 px-2.5 py-0.5 rounded">100%</span>
+          </div>
+          <div class="p-4 sm:p-5 space-y-3 text-sm">
+            <div class="bg-slate-50 border border-slate-200 rounded p-3">
+              <span class="font-bold text-slate-800 mr-1.5">Expected Answer:</span>
+              <span id="feedback-expected" class="font-mono text-xs sm:text-sm text-slate-900"></span>
+            </div>
+            <div id="feedback-rubric" class="hidden space-y-1.5"></div>
+            <div id="feedback-en" class="text-slate-800 leading-relaxed"></div>
+            <div class="pt-2 border-t border-slate-100 text-slate-800 leading-relaxed">
+              <span class="font-bold text-slate-900">中文解析：</span>
+              <span id="feedback-zh"></span>
+            </div>
+            <div id="feedback-ref-code-wrap" class="hidden pt-2 border-t border-slate-200">
+              <button onclick="toggleRefCode()" id="btn-toggle-ref" class="text-xs font-semibold text-sky-700 hover:underline mb-2">
+                Show Complete Annotated C Reference Solution
+              </button>
+              <pre id="feedback-ref-code" class="hidden bg-slate-900 text-slate-100 p-3.5 rounded text-xs overflow-x-auto code-editor"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar Column (4 cols) -->
+      <aside class="lg:col-span-4 space-y-4">
+        <!-- Assessment Overview Card -->
+        <div class="pl-card">
+          <div id="sidebar-topic-header" class="pl-header-slate px-4 py-2.5 font-bold text-base">
+            Trees &amp; BST
+          </div>
+          <div class="p-4 space-y-3 text-sm">
+            <div class="text-center">
+              <button onclick="toggleOverview()" class="px-4 py-1.5 rounded bg-[#17a2b8] hover:bg-[#138496] text-white text-xs sm:text-sm font-medium transition shadow-sm">
+                Assessment overview
+              </button>
+            </div>
+            <div class="border-t border-slate-200 pt-3 flex items-center justify-between">
+              <span class="text-slate-600">Answered:</span>
+              <span id="sidebar-answered" class="font-bold text-slate-900">0 / 18</span>
+            </div>
+            <div class="border-t border-slate-100 pt-2.5 flex items-center justify-between gap-3">
+              <span class="text-slate-600">Score:</span>
+              <div class="flex-1 max-w-[170px] bg-slate-100 border border-emerald-600/50 rounded h-6 relative overflow-hidden">
+                <div id="sidebar-score-bar" class="bg-emerald-500/80 h-full transition-all duration-300" style="width: 0%;"></div>
+                <span id="sidebar-score-text" class="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-800">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Status Card -->
+        <div class="pl-card">
+          <div id="sidebar-q-header" class="pl-header-slate px-4 py-2.5 font-bold text-base">
+            Question #259001
+          </div>
+          <div class="p-4 space-y-2.5 text-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-600">Question ID:</span>
+              <span id="sidebar-qid" class="font-bold text-slate-900">259001</span>
+            </div>
+            <div class="border-t border-slate-100 pt-2.5">
+              <div class="text-slate-600 mb-1.5">All variants:</div>
+              <div id="sidebar-variants-pills" class="flex flex-wrap gap-1.5">
+                <span class="text-xs text-slate-400 italic">No attempts yet</span>
+              </div>
+            </div>
+            <div class="border-t border-slate-100 pt-2.5 flex items-center justify-between">
+              <span class="text-slate-600">Status:</span>
+              <span id="sidebar-status-badge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                unanswered
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Previous / Next Navigation -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="py-2 px-3 rounded bg-[#0d6efd] hover:bg-[#0b5ed7] disabled:bg-sky-300 disabled:cursor-not-allowed text-white text-sm font-medium transition">
+            Previous question
+          </button>
+          <button id="btn-next-q" onclick="navigateQuestion(1)" class="py-2 px-3 rounded bg-[#0d6efd] hover:bg-[#0b5ed7] disabled:bg-sky-300 disabled:cursor-not-allowed text-white text-sm font-medium transition">
+            Next question
+          </button>
+        </div>
+
+        <!-- Question Grid Card -->
+        <div class="pl-card p-4">
+          <div class="flex items-center justify-between mb-3">
+            <span id="sidebar-grid-label" class="text-xs font-bold uppercase tracking-wider text-slate-600">
+              QUESTIONS (1 / 18)
+            </span>
+            <span class="text-[11px] text-slate-400">Q1–16 Obj · Q17–18 C</span>
+          </div>
+          <div id="question-grid" class="grid grid-cols-6 gap-1.5"></div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>Correct</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Partial</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>Incorrect</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-200 inline-block"></span>Saved</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "ubc_cpsc259_pl_final_v1";
+
+    // 18 Authentic UBC CPSC 259 Final Exam Questions (2 Variants Each)
+    // Strictly aligned with Discord blueprint:
+    // Q1-Q16: Short Answer & MCQ (Post-Quiz 4 heavy: Trees/BST, Heaps/PQ, Sorting/Recurrences, Hash Tables; NO strings / Quiz 1-2)
+    // Q17-Q18: Long Answer C Programming (Linked Lists; Perfect Binary Subtrees)
+    const QUESTIONS = [
+      // ===================== TREES & BST (Q1 - Q4) =====================
+      {
+        index: 1,
+        qid: "259101",
+        topic: "Trees & BST",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "n = 25, convention = { empty_height: 0, single_node_height: 1 }",
+            prompt: "A <strong>complete binary tree</strong> contains exactly <strong>n = 25</strong> nodes. Following UBC CPSC 259 conventions (empty tree height = 0, single-node tree height = 1), how many nodes reside on the <strong>lowest (deepest) level</strong> of the tree?",
+            placeholder: "Enter an integer (e.g., 10)",
+            answer: "10",
+            accept: ["10"],
+            en: "The height of a complete binary tree with n = 25 nodes is h = floor(log2(25)) + 1 = 4 + 1 = 5. Levels 1 through 4 are completely filled and contain 2^4 - 1 = 15 nodes. Therefore, the lowest level (level 5) contains 25 - 15 = 10 nodes.",
+            zh: "按 UBC CPSC 259 约定（空树高度 0，单节点高度 1），n = 25 个节点的完全二叉树高度为 h = floor(log2(25)) + 1 = 5。前 4 层满载共有 2^4 - 1 = 15 个节点，因此最底层（第 5 层）有 25 - 15 = 10 个节点。"
+          },
+          {
+            params: "n = 53, convention = { empty_height: 0, single_node_height: 1 }",
+            prompt: "A <strong>complete binary tree</strong> contains exactly <strong>n = 53</strong> nodes. Under UBC CPSC 259 conventions, how many <strong>leaf nodes</strong> (nodes with zero children) does this tree have?",
+            placeholder: "Enter an integer (e.g., 27)",
+            answer: "27",
+            accept: ["27"],
+            en: "In any complete binary tree of n nodes, the number of internal nodes is floor(n/2) = 26, so the number of leaf nodes is ceil(n/2) = 53 - 26 = 27. Equivalently, level 6 holds 53 - 31 = 22 leaves, occupying 11 parents on level 5, leaving 16 - 11 = 5 leaves on level 5 (22 + 5 = 27).",
+            zh: "在任意 n 节点的完全二叉树中，内部节点数为 floor(n/2) = 26，因此叶子节点数恒为 ceil(n/2) = 27。也可分层验证：第 6 层有 53 - 31 = 22 个叶子，占用第 5 层 11 个父节点，第 5 层剩余 16 - 11 = 5 个叶子，共 22 + 5 = 27 个。"
+          }
+        ]
+      },
+      {
+        index: 2,
+        qid: "259102",
+        topic: "Trees & BST",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "k = 3 (full ternary tree), height h = 6",
+            prompt: "In UBC CPSC 259, a <strong>full k-ary tree</strong> is a tree where every internal node has exactly k children. What is the <strong>minimum</strong> number of nodes in a full <strong>3-ary (ternary)</strong> tree of height <strong>h = 6</strong> (single-node height = 1)?",
+            placeholder: "Enter an integer",
+            answer: "16",
+            accept: ["16"],
+            en: "For a full k-ary tree of height h, the minimum node count occurs when exactly one node at each level 1..(h-1) expands into k children: N_min = k(h - 1) + 1 = 3(6 - 1) + 1 = 16.",
+            zh: "高度为 h 的满 k 叉树（每个内部节点恰好有 k 个孩子）最少节点公式为 k(h - 1) + 1。代入 k = 3, h = 6，得 3 × 5 + 1 = 16。"
+          },
+          {
+            params: "k = 4 (full 4-ary tree), height h = 4",
+            prompt: "What is the <strong>maximum</strong> number of nodes in a <strong>full 4-ary tree</strong> of height <strong>h = 4</strong> (where empty tree height = 0 and single-node height = 1)?",
+            placeholder: "Enter an integer",
+            answer: "85",
+            accept: ["85"],
+            en: "The maximum number of nodes in a k-ary tree of height h is the geometric sum (k^h - 1)/(k - 1). For k = 4 and h = 4: (4^4 - 1) / (4 - 1) = 255 / 3 = 85 (1 + 4 + 16 + 64 = 85).",
+            zh: "高度为 h 的满 k 叉树最多节点公式为 (k^h - 1)/(k - 1)。代入 k = 4, h = 4，得 (256 - 1)/3 = 85（即 1 + 4 + 16 + 64）。"
+          }
+        ]
+      },
+      {
+        index: 3,
+        qid: "259103",
+        topic: "Trees & BST",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "insert_order = [40, 20, 60, 10, 30, 50, 70, 25, 35], delete = 20, rule = in-order successor",
+            prompt: "Keys <span class='mono-inline'>[40, 20, 60, 10, 30, 50, 70, 25, 35]</span> are inserted sequentially into an initially empty BST. Next, key <strong>20</strong> is deleted using the <strong>in-order successor</strong> replacement rule. What is the <strong>pre-order</strong> traversal of the resulting BST?",
+            options: [
+              "40, 25, 10, 30, 35, 60, 50, 70",
+              "40, 30, 10, 25, 35, 60, 50, 70",
+              "40, 10, 30, 25, 35, 60, 50, 70",
+              "40, 25, 10, 35, 30, 60, 50, 70"
+            ],
+            answerIndex: 0,
+            en: "Node 20 has two children (10 and 30). Its in-order successor is the minimum key in its right subtree (rooted at 30), which is 25. Replacing 20 with 25 and deleting leaf 25 leaves 30 with right child 35, yielding pre-order: 40, 25, 10, 30, 35, 60, 50, 70.",
+            zh: "节点 20 有两个孩子（左 10，右 30），其右子树中的最小节点（中序后继）是 25。用 25 替换 20 并删去原叶节点 25 后，30 只剩右孩子 35，前序遍历为 40, 25, 10, 30, 35, 60, 50, 70。"
+          },
+          {
+            params: "insert_order = [40, 20, 60, 10, 30, 50, 70, 25, 35], delete = 40, rule = in-order predecessor",
+            prompt: "Keys <span class='mono-inline'>[40, 20, 60, 10, 30, 50, 70, 25, 35]</span> are inserted sequentially into an initially empty BST. Next, the root <strong>40</strong> is deleted using the <strong>in-order predecessor</strong> replacement rule. What is the <strong>pre-order</strong> traversal of the resulting BST?",
+            options: [
+              "35, 20, 10, 30, 25, 60, 50, 70",
+              "30, 20, 10, 25, 35, 60, 50, 70",
+              "50, 20, 10, 30, 25, 35, 60, 70",
+              "35, 20, 10, 25, 30, 60, 50, 70"
+            ],
+            answerIndex: 0,
+            en: "The in-order predecessor of root 40 is the maximum key in its left subtree (rooted at 20), which is leaf 35. Replacing 40 with 35 and removing leaf 35 yields pre-order: 35, 20, 10, 30, 25, 60, 50, 70.",
+            zh: "根节点 40 的中序前驱是左子树（根为 20）中的最大节点，即叶节点 35。用 35 替换 40 并删去叶节点 35 后，前序遍历为 35, 20, 10, 30, 25, 60, 50, 70。"
+          }
+        ]
+      },
+      {
+        index: 4,
+        qid: "259104",
+        topic: "Trees & BST",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "pre = [A, B, D, E, C, F], in = [D, B, E, A, C, F]",
+            prompt: "A binary tree with distinct keys has:<br/>• <strong>Pre-order:</strong> <span class='mono-inline'>A, B, D, E, C, F</span><br/>• <strong>In-order:</strong> <span class='mono-inline'>D, B, E, A, C, F</span><br/>What is its <strong>Post-order</strong> traversal?",
+            options: [
+              "D, E, B, F, C, A",
+              "D, B, E, F, C, A",
+              "D, E, B, C, F, A",
+              "E, D, B, F, C, A"
+            ],
+            answerIndex: 0,
+            en: "Pre-order identifies root A. In-order splits into left subtree [D, B, E] (root B, left D, right E) and right subtree [C, F] (root C, right F). Post-order (Left, Right, Root) visits D, E, B, then F, C, then A.",
+            zh: "由前序确定根为 A；中序将其分为左子树 [D, B, E]（根 B，左 D 右 E）和右子树 [C, F]（根 C，右 F）。后序遍历（左-右-根）为 D, E, B, F, C, A。"
+          },
+          {
+            params: "pre = [8, 4, 2, 6, 12, 10, 14], in = [2, 4, 6, 8, 10, 12, 14]",
+            prompt: "A binary tree has:<br/>• <strong>Pre-order:</strong> <span class='mono-inline'>8, 4, 2, 6, 12, 10, 14</span><br/>• <strong>In-order:</strong> <span class='mono-inline'>2, 4, 6, 8, 10, 12, 14</span><br/>What is its <strong>Post-order</strong> traversal?",
+            options: [
+              "2, 6, 4, 10, 14, 12, 8",
+              "2, 4, 6, 10, 12, 14, 8",
+              "6, 2, 4, 14, 10, 12, 8",
+              "2, 6, 4, 14, 10, 12, 8"
+            ],
+            answerIndex: 0,
+            en: "Root is 8; left subtree is 4(2, 6) with post-order 2, 6, 4; right subtree is 12(10, 14) with post-order 10, 14, 12. Combining with root 8 gives 2, 6, 4, 10, 14, 12, 8.",
+            zh: "根为 8，左子树为 4(2,6) 后序得 2,6,4；右子树为 12(10,14) 后序得 10,14,12；最后访问根 8，得到 2, 6, 4, 10, 14, 12, 8。"
+          }
+        ]
+      },
+
+      // ===================== BINARY HEAPS & PQ (Q5 - Q8) =====================
+      {
+        index: 5,
+        qid: "259201",
+        topic: "Heaps & PQ",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "comparison = [Unbalanced BST, Binary Heap], metric = worst-case PQ ops",
+            prompt: "Why is an <strong>unbalanced BST</strong> inferior to a <strong>Binary Heap</strong> for worst-case Priority Queue operations?",
+            options: [
+              "A BST cannot support duplicate keys.",
+              "A Binary Heap supports O(log n) arbitrary key search while a BST does not.",
+              "A BST uses less memory per element than an array-based Binary Heap.",
+              "An unbalanced BST can degenerate to height Θ(n), making insert and removeMax O(n) worst-case, whereas a Binary Heap stays strictly complete with height Θ(log n)."
+            ],
+            answerIndex: 3,
+            en: "A Binary Heap enforces the complete binary tree structural invariant, guaranteeing Θ(log n) height without rotations, whereas an unbalanced BST can degenerate into a skewed chain of height Θ(n).",
+            zh: "未平衡 BST 最坏会退化为高度 Θ(n) 的单链，导致 insert 和 removeMax 退化为 O(n)；而二叉堆强制保持完全二叉树结构，高度恒为 Θ(log n)。"
+          },
+          {
+            params: "target_ops = { insert: Θ(1) worst-case, deleteMin: Θ(n) worst-case }",
+            prompt: "Which Priority Queue implementation achieves <strong>Θ(1) worst-case</strong> <span class='mono-inline'>insert</span> and <strong>Θ(n) worst-case</strong> <span class='mono-inline'>deleteMin</span>?",
+            options: [
+              "An unsorted singly-linked list (inserting at head)",
+              "A sorted singly-linked list (ascending from head)",
+              "A 0-indexed Binary Min-Heap",
+              "A sorted dynamic array"
+            ],
+            answerIndex: 0,
+            en: "Inserting at the head of an unsorted linked list takes Θ(1) worst-case time, while deleteMin must linearly scan all n nodes to locate the minimum, taking Θ(n) time.",
+            zh: "无序单链表在表头插入只需 Θ(1) 最坏时间，而 deleteMin 需要遍历全部 n 个节点寻找最小值，耗时 Θ(n)。"
+          }
+        ]
+      },
+      {
+        index: 6,
+        qid: "259202",
+        topic: "Heaps & PQ",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "indexing = 0-indexed, n = 29, target = last internal node index",
+            prompt: "In a <strong>0-indexed</strong> Binary Heap stored in an array of length <strong>n = 29</strong>, what is the array index of the <strong>last internal (non-leaf) node</strong> where Floyd's bottom-up <span class='mono-inline'>buildHeap</span> starts calling <span class='mono-inline'>percolateDown</span>?",
+            placeholder: "Enter an integer index",
+            answer: "13",
+            accept: ["13"],
+            en: "In a 0-indexed heap of size n, the last element is at index n - 1 = 28, and its parent is floor((28 - 1) / 2) = floor(n / 2) - 1 = 14 - 1 = 13. Node 13 has children at 27 and 28, whereas node 14 has left child 29 (out of bounds).",
+            zh: "0-indexed 二叉堆的最后一个内部节点（即最后一个元素 n-1 的父节点）下标为 floor(n/2) - 1 = floor(29/2) - 1 = 13（其左右孩子分别为 27 和 28）。"
+          },
+          {
+            params: "indexing = 0-indexed, child_index = 19, target = parent index",
+            prompt: "In a <strong>0-indexed</strong> Binary Heap array, a node is stored at index <strong>i = 19</strong>. What is the array index of its <strong>parent</strong>?",
+            placeholder: "Enter an integer index",
+            answer: "9",
+            accept: ["9"],
+            en: "In a 0-indexed binary heap, parent(i) = floor((i - 1) / 2) = floor(18 / 2) = 9. Verification: left(9) = 2(9) + 1 = 19.",
+            zh: "0-indexed 二叉堆的父节点下标公式为 floor((i - 1) / 2) = floor(18 / 2) = 9（验证：左孩子 2×9 + 1 = 19）。"
+          }
+        ]
+      },
+      {
+        index: 7,
+        qid: "259203",
+        topic: "Heaps & PQ",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "array = [4, 10, 3, 5, 1, 8, 7], heap_type = Max-Heap, method = Floyd buildHeap",
+            prompt: "Given the 0-indexed array <span class='mono-inline'>[4, 10, 3, 5, 1, 8, 7]</span>, apply Floyd's bottom-up <span class='mono-inline'>buildHeap</span> to convert it into a <strong>Max-Heap</strong>. Enter the final array as comma-separated integers (e.g., <span class='mono-inline'>10, 5, 8, ...</span>).",
+            placeholder: "e.g., 10, 5, 8, 4, 1, 3, 7",
+            answer: "10, 5, 8, 4, 1, 3, 7",
+            accept: ["10,5,8,4,1,3,7"],
+            normalizeArray: true,
+            en: "Start at last internal node i = floor(7/2) - 1 = 2: (1) i=2 (val 3): swap with max child 8 → [4, 10, 8, 5, 1, 3, 7]. (2) i=1 (val 10): already >= children 5, 1. (3) i=0 (val 4): swap with 10, then swap 4 with 5 → [10, 5, 8, 4, 1, 3, 7].",
+            zh: "从最后内部节点 i = 2 开始下滤：(1) i=2 的 3 与右/左大孩子 8 交换；(2) i=1 的 10 已满足最大堆；(3) i=0 的 4 先与 10 交换，再与 5 交换，最终得到 [10, 5, 8, 4, 1, 3, 7]。"
+          },
+          {
+            params: "array = [9, 5, 6, 2, 3, 7, 1], heap_type = Min-Heap, method = Floyd buildHeap",
+            prompt: "Given the 0-indexed array <span class='mono-inline'>[9, 5, 6, 2, 3, 7, 1]</span>, apply Floyd's bottom-up <span class='mono-inline'>buildHeap</span> to convert it into a <strong>Min-Heap</strong>. Enter the final array as comma-separated integers.",
+            placeholder: "e.g., 1, 2, 6, 5, 3, 7, 9",
+            answer: "1, 2, 6, 5, 3, 7, 9",
+            accept: ["1,2,6,5,3,7,9"],
+            normalizeArray: true,
+            en: "Start at i = 2: (1) i=2 (val 6): swap with min child 1 → [9, 5, 1, 2, 3, 7, 6]. (2) i=1 (val 5): swap with min child 2 → [9, 2, 1, 5, 3, 7, 6]. (3) i=0 (val 9): swap with 1, then swap 9 with 6 → [1, 2, 6, 5, 3, 7, 9].",
+            zh: "从 i = 2 开始下滤建最小堆：(1) 6 与 1 交换；(2) 5 与 2 交换；(3) 根 9 先与 1 交换，再与 6 交换，最终得到 [1, 2, 6, 5, 3, 7, 9]。"
+          }
+        ]
+      },
+      {
+        index: 8,
+        qid: "259204",
+        topic: "Heaps & PQ",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "input = unsorted array (size n), ops = buildMinHeap + findMax",
+            prompt: "Given an unsorted array of <strong>n</strong> integers, what is the tightest worst-case time complexity to first build a <strong>Min-Heap</strong> using Floyd's algorithm and then <strong>find the maximum element</strong> in that Min-Heap?",
+            options: [
+              "Θ(n)",
+              "Θ(n log n)",
+              "Θ(log n)",
+              "Θ(n^2)"
+            ],
+            answerIndex: 0,
+            en: "Floyd's bottom-up buildHeap runs in Θ(n) worst-case time. In a Min-Heap, the maximum element is guaranteed to be a leaf, requiring a linear scan over ceil(n/2) leaves in Θ(n) time. Total: Θ(n) + Θ(n) = Θ(n).",
+            zh: "Floyd 自底向上建堆最坏为 Θ(n)；在最小堆中最大值必在叶子节点中，需线性扫描全部 ceil(n/2) 个叶子耗时 Θ(n)。总时间仍为 Θ(n)。"
+          },
+          {
+            params: "input = unsorted array (size n), task = extract k smallest in sorted order",
+            prompt: "Given an unsorted array of <strong>n</strong> distinct integers, you build a Min-Heap via Floyd's algorithm and call <span class='mono-inline'>deleteMin()</span> exactly <strong>k</strong> times (1 ≤ k ≤ n) to output the k smallest elements in sorted order. What is the tightest worst-case time complexity?",
+            options: [
+              "Θ(n + k log n)",
+              "Θ(n log n + k)",
+              "Θ(k + n log k)",
+              "Θ(n log k)"
+            ],
+            answerIndex: 0,
+            en: "Building the Min-Heap takes Θ(n) time, and each of the k calls to deleteMin takes O(log n) time (with tight worst-case Θ(log n) per call for k = o(n) or overall Θ(n + k log n)).",
+            zh: "Floyd 建堆耗时 Θ(n)，随后执行 k 次 deleteMin 每次需 O(log n)，因此总最坏时间复杂度紧确界为 Θ(n + k log n)。"
+          }
+        ]
+      },
+
+      // ===================== SORTING & RECURRENCES (Q9 - Q12) =====================
+      {
+        index: 9,
+        qid: "259301",
+        topic: "Sorting",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "partitioned_array = [3, 1, 4, 6, 9, 7, 10, 12]",
+            prompt: "After a single partition pass of Quicksort on an array of distinct integers, the array is <span class='mono-inline'>[3, 1, 4, 6, 9, 7, 10, 12]</span>. How many elements in this array could have been the <strong>pivot</strong>?",
+            placeholder: "Enter an integer count",
+            answer: "4",
+            accept: ["4"],
+            en: "An element A[p] is a valid pivot iff max(A[0..p-1]) <= A[p] <= min(A[p+1..n-1]). Checking each element: 4 (max left 3, min right 6), 6 (max left 4, min right 7), 10 (max left 9, min right 12), and 12 (max left 10). Total = 4.",
+            zh: "元素 A[p] 能作为合法 pivot 当且仅当其左侧最大值 ≤ A[p] ≤ 右侧最小值。逐一检验满足条件的元素为 4、6、10、12，共 4 个。"
+          },
+          {
+            params: "partitioned_array = [2, 5, 4, 7, 8, 11, 9]",
+            prompt: "After a single partition pass of Quicksort on an array of distinct integers, the array is <span class='mono-inline'>[2, 5, 4, 7, 8, 11, 9]</span>. How many elements in this array could have been the <strong>pivot</strong>?",
+            placeholder: "Enter an integer count",
+            answer: "3",
+            accept: ["3"],
+            en: "Checking max(left) <= A[p] <= min(right): 2 (min right 4), 7 (max left 5, min right 8), and 8 (max left 7, min right 9) satisfy the condition. 5 > 4 and 11 > 9 disqualify 5, 4, 11, 9. Total = 3.",
+            zh: "满足“左侧全小于等于自己、右侧全大于等于自己”的元素只有 2、7、8，共 3 个（5 与 4 逆序，11 与 9 逆序，均排除）。"
+          }
+        ]
+      },
+      {
+        index: 10,
+        qid: "259302",
+        topic: "Sorting",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "properties = { stable: true, adaptive_best_case: Θ(n), extra_space: O(1) }",
+            prompt: "Which sorting algorithm covered in UBC CPSC 259 is <strong>stable</strong>, <strong>in-place (O(1) auxiliary space)</strong>, and achieves <strong>Θ(n) best-case</strong> runtime on an already-sorted array?",
+            options: [
+              "Insertion Sort",
+              "Selection Sort",
+              "Mergesort",
+              "Heapsort"
+            ],
+            answerIndex: 0,
+            en: "Insertion Sort shifts elements only when A[j] > key (preserving stability), operates in-place with O(1) space, and makes only n - 1 comparisons (Θ(n)) on an already-sorted array. Selection Sort is always Θ(n^2) and unstable; Mergesort uses Θ(n) extra space; Heapsort is unstable.",
+            zh: "插入排序（Insertion Sort）同时满足稳定、原地 O(1) 辅助空间，且在数组已有序时仅需 n - 1 次比较，达到 Θ(n) 最佳复杂度。"
+          },
+          {
+            params: "algorithms = [Mergesort, Heapsort, Quicksort]",
+            prompt: "Which statement comparing standard CPSC 259 implementations of <strong>Mergesort</strong>, <strong>Heapsort</strong>, and <strong>Quicksort</strong> is <strong>TRUE</strong>?",
+            options: [
+              "Heapsort guarantees Θ(n log n) worst-case time with O(1) auxiliary space, but is not stable.",
+              "Quicksort guarantees Θ(n log n) worst-case time whenever the first element is chosen as pivot.",
+              "Mergesort sorts arrays in-place with O(1) auxiliary space and is unstable.",
+              "Selection Sort is adaptive and runs in Θ(n) time on already-sorted input."
+            ],
+            answerIndex: 0,
+            en: "Heapsort builds a heap in-place in Θ(n) and performs n - 1 extractMax operations in Θ(n log n) with O(1) extra space, but long-distance swaps break stability. First-element Quicksort degrades to Θ(n^2) on sorted input, and standard Mergesort uses Θ(n) auxiliary space and is stable.",
+            zh: "堆排序（Heapsort）最坏时间严格保证 Θ(n log n) 且原地 O(1) 空间，但由于长距离交换而不稳定。首元素快排在有序输入下退化为 Θ(n^2)，标准归并排序稳定但需要 Θ(n) 额外空间。"
+          }
+        ]
+      },
+      {
+        index: 11,
+        qid: "259303",
+        topic: "Recurrences",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "T(n) = 4T(n/2) + Θ(n^2), T(1) = c",
+            prompt: "Using the <strong>Master Theorem</strong>, what is the tight asymptotic bound for the recurrence <span class='mono-inline'>T(n) = 4T(n/2) + Θ(n^2)</span> with <span class='mono-inline'>T(1) = c</span>?",
+            options: [
+              "Θ(n^2 log n)",
+              "Θ(n^2)",
+              "Θ(n log n)",
+              "Θ(n^4)"
+            ],
+            answerIndex: 0,
+            en: "Here a = 4, b = 2, and d = 2. Since log_b(a) = log_2(4) = 2 = d, Master Theorem Case 2 applies (equal work per level across log_2(n) levels), giving T(n) = Θ(n^d log n) = Θ(n^2 log n).",
+            zh: "参数 a = 4, b = 2, d = 2。由于 log_2(4) = 2 = d，属于主定理第二种情况（每层工作量相等），故 T(n) = Θ(n^2 log n)。"
+          },
+          {
+            params: "T(n) = 8T(n/2) + Θ(n^2), T(1) = c",
+            prompt: "Using the <strong>Master Theorem</strong>, what is the tight asymptotic bound for the recurrence <span class='mono-inline'>T(n) = 8T(n/2) + Θ(n^2)</span> with <span class='mono-inline'>T(1) = c</span>?",
+            options: [
+              "Θ(n^3)",
+              "Θ(n^2 log n)",
+              "Θ(n^2)",
+              "Θ(n^3 log n)"
+            ],
+            answerIndex: 0,
+            en: "Here a = 8, b = 2, and d = 2. Since log_b(a) = log_2(8) = 3 > d, Master Theorem Case 3 (leaf-dominated) applies, giving T(n) = Θ(n^(log_2 8)) = Θ(n^3).",
+            zh: "参数 a = 8, b = 2, d = 2。由于 log_2(8) = 3 > d，叶子层占主导（主定理第三种情况），故 T(n) = Θ(n^3)。"
+          }
+        ]
+      },
+      {
+        index: 12,
+        qid: "259304",
+        topic: "Recurrences",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "T(n) = T(n - 1) + 2n, T(1) = 2",
+            prompt: "Using <strong>repeated substitution (unrolling)</strong>, what is the exact closed-form solution for <span class='mono-inline'>T(n) = T(n - 1) + 2n</span> for n > 1, with base case <span class='mono-inline'>T(1) = 2</span>?",
+            options: [
+              "n^2 + n",
+              "n^2 - n + 2",
+              "2n^2",
+              "n(n - 1) / 2"
+            ],
+            answerIndex: 0,
+            en: "Unrolling k = n - 1 steps: T(n) = 2n + 2(n-1) + ... + 2(2) + T(1) = 2 * sum_{i=1}^{n} i = 2 * [n(n+1)/2] = n^2 + n. Base check: T(1) = 1 + 1 = 2; T(2) = 2 + 4 = 6 = 4 + 2.",
+            zh: "展开递归式得 T(n) = 2n + 2(n-1) + ... + 4 + 2 = 2 × n(n+1)/2 = n^2 + n。代入 n=1, 2 检验完全吻合。"
+          },
+          {
+            params: "T(n) = 2T(n - 1) + 1, T(1) = 1",
+            prompt: "Using <strong>repeated substitution (unrolling)</strong>, what is the exact closed-form solution for <span class='mono-inline'>T(n) = 2T(n - 1) + 1</span> for n > 1, with base case <span class='mono-inline'>T(1) = 1</span>?",
+            options: [
+              "2^n - 1",
+              "2^(n-1) + 1",
+              "2^n + 1",
+              "n · 2^(n-1)"
+            ],
+            answerIndex: 0,
+            en: "Unrolling: T(n) = 1 + 2 + 4 + ... + 2^(n-2) + 2^(n-1)T(1) = sum_{i=0}^{n-1} 2^i = 2^n - 1 (the exact Tower of Hanoi move count).",
+            zh: "反复代入展开为等比级数 1 + 2 + 4 + ... + 2^(n-1) = 2^n - 1（汉诺塔递推式）。"
+          }
+        ]
+      },
+
+      // ===================== HASH TABLES (Q13 - Q16) =====================
+      {
+        index: 13,
+        qid: "259401",
+        topic: "Hash Tables",
+        type: "short",
+        weight: 1,
+        variants: [
+          {
+            params: "m = 7, h(k) = k mod 7, strategy = Quadratic Probing (h(k) + i^2) mod 7, keys = [10, 17, 24, 31]",
+            prompt: "An initially empty hash table of size <strong>m = 7</strong> uses <span class='mono-inline'>h(k) = k mod 7</span> and <strong>Quadratic Probing</strong> <span class='mono-inline'>h_i(k) = (h(k) + i^2) mod 7</span>. Keys <span class='mono-inline'>10, 17, 24, 31</span> are inserted in that order. At which slot index is <strong>31</strong> stored?",
+            placeholder: "Enter slot index (0-6)",
+            answer: "5",
+            accept: ["5"],
+            en: "All four keys hash to 3 mod 7: 10 → slot 3 (i=0); 17 → (3+1) mod 7 = 4 (i=1); 24 → (3+4) mod 7 = 0 (i=2); 31 → (3+9) mod 7 = 12 mod 7 = 5 (i=3).",
+            zh: "四个键对 7 取模均为 3：10 存 3；17 探查 (3+1)=4；24 探查 (3+4) mod 7 = 0；31 探查 (3+9) mod 7 = 5。"
+          },
+          {
+            params: "m = 11, h(k) = k mod 11, strategy = Linear Probing (h(k) + i) mod 11, keys = [20, 31, 9, 42, 10]",
+            prompt: "An initially empty hash table of size <strong>m = 11</strong> uses <span class='mono-inline'>h(k) = k mod 11</span> and <strong>Linear Probing</strong> <span class='mono-inline'>h_i(k) = (h(k) + i) mod 11</span>. Keys <span class='mono-inline'>20, 31, 9, 42, 10</span> are inserted in that order. At which slot index is <strong>10</strong> stored?",
+            placeholder: "Enter slot index (0-10)",
+            answer: "2",
+            accept: ["2"],
+            en: "20 → 9; 31 (h=9) → 10; 9 (h=9) → wraps to 0; 42 (h=9) → 1; 10 (h=10) probes 10 (occ), 0 (occ), 1 (occ), lands at slot 2.",
+            zh: "20 存 9；31(h=9) 存 10；9(h=9) 回绕存 0；42(h=9) 存 1；最后 10(h=10) 依次跳过 10、0、1，落入槽位 2。"
+          }
+        ]
+      },
+      {
+        index: 14,
+        qid: "259402",
+        topic: "Hash Tables",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "m = 10, h1(k) = k mod 10, h2(k) = 1 + (k mod 7)",
+            prompt: "A hash table of size <strong>m = 10</strong> uses <strong>Double Hashing</strong> with <span class='mono-inline'>h1(k) = k mod 10</span> and <span class='mono-inline'>h2(k) = 1 + (k mod 7)</span>. For which key does the probe sequence <strong>fail to visit all 10 slots</strong>?",
+            options: [
+              "k = 11",
+              "k = 7",
+              "k = 9",
+              "k = 13"
+            ],
+            answerIndex: 0,
+            en: "Double hashing visits all m slots iff gcd(m, h2(k)) = 1. For k = 11, h2(11) = 1 + (11 mod 7) = 5, and gcd(10, 5) = 5 > 1, so it cycles through only 10/5 = 2 slots (1 and 6). For k = 7, 9, 13, h2 is 1, 3, 7 respectively, all coprime to 10.",
+            zh: "双散列能遍历全部 m 个槽位当且仅当 gcd(m, h2(k)) = 1。当 k = 11 时，h2(11) = 1 + 4 = 5，gcd(10, 5) = 5 > 1，只能死循环访问 2 个槽位。"
+          },
+          {
+            params: "strategy = Quadratic Probing, guarantee = insertion always succeeds",
+            prompt: "In an Open Addressing hash table using <strong>Quadratic Probing</strong>, which pair of conditions <strong>mathematically guarantees</strong> that an empty slot will always be found for a new insertion?",
+            options: [
+              "Table size m is prime AND load factor λ < 0.5",
+              "Table size m is a power of 2 AND load factor λ < 0.75",
+              "Table size m is prime AND load factor λ < 1.0",
+              "Table size m is even AND load factor λ ≤ 0.5"
+            ],
+            answerIndex: 0,
+            en: "By the quadratic residue theorem taught in Unit 12, when m is prime, the first floor(m/2) + 1 quadratic probes (h(k) + i^2) mod m are all distinct. Thus if the table is strictly less than half full (λ < 0.5), an empty slot is guaranteed.",
+            zh: "根据 Unit 12 定理：当表长 m 为质数时，前 floor(m/2)+1 次二次探查槽位互不相同；因此只要负载因子 λ < 0.5，就一定能找到空槽。"
+          }
+        ]
+      },
+      {
+        index: 15,
+        qid: "259403",
+        topic: "Hash Tables",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "collision_resolution = Open Addressing, operation = delete()",
+            prompt: "Why must an <strong>Open Addressing</strong> hash table use <strong>lazy deletion (<span class='mono-inline'>TOMBSTONE</span>)</strong> instead of simply marking a deleted slot as <span class='mono-inline'>EMPTY</span>?",
+            options: [
+              "Marking a deleted slot EMPTY can break probe chains for keys inserted later, causing search() to return false negatives.",
+              "Marking a deleted slot EMPTY causes a C segmentation fault when calling free().",
+              "TOMBSTONE slots reduce the load factor λ below 0.5 automatically.",
+              "Separate Chaining requires TOMBSTONEs, whereas Open Addressing only uses them for speed."
+            ],
+            answerIndex: 0,
+            en: "search() stops when it encounters an EMPTY slot. If an intermediate slot along a probe sequence is reset to EMPTY upon deletion, keys stored further down that probe chain become unreachable.",
+            zh: "开放寻址法的 search() 遇到 EMPTY 会立刻终止。若删除元素直接设为 EMPTY，会截断后续冲突元素的探查链，导致原本存在的元素查找失败。"
+          },
+          {
+            params: "current_m = 11, strategy = Quadratic Probing, trigger = λ >= 0.5",
+            prompt: "A Quadratic Probing hash table has prime size <strong>m = 11</strong> and triggers dynamic <strong>rehashing</strong> when λ ≥ 0.5. Under UBC CPSC 259 conventions (<span class='mono-inline'>nextPrime(2m)</span>), what is the new table size and how are existing entries migrated?",
+            options: [
+              "New size m' = 23; all active keys are re-inserted using k mod 23, and all TOMBSTONEs are discarded.",
+              "New size m' = 22; existing slots are copied verbatim to indices 0..10 using memcpy().",
+              "New size m' = 23; existing slots (including TOMBSTONEs) are copied to the same indices 0..10.",
+              "New size m' = 19; only keys that collided are rehashed."
+            ],
+            answerIndex: 0,
+            en: "2m = 22, so nextPrime(22) = 23. Because the modulus changes from 11 to 23, every active key must be rehashed and re-inserted into the new table; TOMBSTONEs are dropped so they no longer pollute probe chains.",
+            zh: "2 × 11 = 22，下一个质数为 23。表长改变后散列函数变为 k mod 23，所有有效键必须重新散列插入，同时清除所有 TOMBSTONE 墓碑标记。"
+          }
+        ]
+      },
+      {
+        index: 16,
+        qid: "259404",
+        topic: "Hash Tables",
+        type: "mcq",
+        weight: 1,
+        variants: [
+          {
+            params: "m = 10, n = 5 (λ = 0.5), Linear Probing, Layout 1 = {0,2,4,6,8} vs Layout 2 = {0,1,2,3,4}",
+            prompt: "Consider a Linear Probing hash table of size <strong>m = 10</strong> with <strong>n = 5</strong> keys (λ = 0.5) and uniform initial hashing:<br/>• <strong>Layout 1:</strong> Occupied at <span class='mono-inline'>{0, 2, 4, 6, 8}</span><br/>• <strong>Layout 2:</strong> Occupied at <span class='mono-inline'>{0, 1, 2, 3, 4}</span><br/>What is the <strong>expected number of probes for an unsuccessful search</strong> in Layout 1 vs. Layout 2?",
+            options: [
+              "1.5 probes (Layout 1) vs. 2.5 probes (Layout 2)",
+              "1.5 probes (Layout 1) vs. 1.5 probes (Layout 2)",
+              "2.0 probes (Layout 1) vs. 3.0 probes (Layout 2)",
+              "1.0 probes (Layout 1) vs. 2.0 probes (Layout 2)"
+            ],
+            answerIndex: 0,
+            en: "In Layout 1, 5 empty slots take 1 probe and 5 occupied slots take 2 probes: (5*1 + 5*2)/10 = 1.5. In Layout 2, slots 5..9 take 1 probe each (sum 5), while slots 4,3,2,1,0 take 2,3,4,5,6 probes (sum 20): 25/10 = 2.5. This illustrates primary clustering.",
+            zh: "布局 1 中 5 个空槽各 1 次探查、5 个占槽各 2 次，期望 = (5+10)/10 = 1.5；布局 2 中槽 5..9 各 1 次，槽 4..0 分别为 2,3,4,5,6 次，期望 = 25/10 = 2.5。同样 λ=0.5，一次聚集使性能明显下降。"
+          },
+          {
+            params: "topic = Primary vs Secondary Clustering",
+            prompt: "Which statement accurately distinguishes <strong>Primary Clustering</strong> from <strong>Secondary Clustering</strong>?",
+            options: [
+              "Primary clustering (Linear Probing) merges keys with different initial hashes into long contiguous blocks; Secondary clustering (Quadratic Probing) only causes keys with the same initial hash to follow identical probe sequences.",
+              "Secondary clustering is strictly worse than primary clustering because quadratic jumps wrap around faster.",
+              "Primary clustering only occurs in Separate Chaining when linked lists exceed length 5.",
+              "Double Hashing eliminates both collisions and load factor limits (allowing λ > 1)."
+            ],
+            answerIndex: 0,
+            en: "In Linear Probing, any key hashing anywhere inside a contiguous run extends that run (primary clustering). Quadratic Probing prevents different initial hashes from merging into the same probe path, leaving only secondary clustering for identical h(k).",
+            zh: "一次聚集（线性探查）使不同初始哈希值的键合并成连续长块；二次聚集（二次探查）仅让初始哈希值相同的键走相同探查路径。开放寻址（含双散列）负载因子始终不能超过 1。"
+          }
+        ]
+      },
+
+      // ===================== LONG ANSWER C PROGRAMMING (Q17 - Q18) =====================
+      {
+        index: 17,
+        qid: "259501",
+        topic: "Coding: Linked Lists",
+        type: "code",
+        weight: 4,
+        variants: [
+          {
+            params: "style = C99 Singly Linked List (in-place), inspiration = LC 143 Reorder List (CPSC 259 adapted)",
+            prompt: `
+              <p class="mb-2"><strong>Programming Question 1 (Linked Lists — In-Place Interleaving):</strong></p>
+              <p class="mb-2">Given the head of a singly linked list <span class="mono-inline">L0 → L1 → L2 → ... → L(n-1)</span>, implement <span class="mono-inline">ReorderAlternating</span> to reorder the list <strong>in-place</strong> into:</p>
+              <p class="mb-2 font-mono text-xs sm:text-sm bg-slate-100 px-3 py-1.5 rounded">L0 → L(n-1) → L1 → L(n-2) → L2 → L(n-3) → ...</p>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-700">
+                <li><strong>Strict Constraints:</strong> <span class="mono-inline">O(n)</span> time, <span class="mono-inline">O(1)</span> auxiliary space.</li>
+                <li>You must <strong>NOT</strong> call <span class="mono-inline">malloc</span>, <span class="mono-inline">calloc</span>, or <span class="mono-inline">free</span>, and you must <strong>NOT</strong> overwrite <span class="mono-inline">node-&gt;data</span> — rewire <span class="mono-inline">next</span> pointers only.</li>
+                <li>Handle edge cases cleanly: empty list (<span class="mono-inline">NULL</span>), 1-node list, and even/odd lengths.</li>
+              </ul>
+            `,
+            starterCode: `struct Node {
+    int data;
+    struct Node* next;
+};
+
+void ReorderAlternating(struct Node* head) {
+    // Instructions: 1) Guard NULL / single-node list
+    //       2) Find midpoint with slow/fast pointers & split
+    //       3) Reverse the second half in-place
+    //       4) Interleave first and reversed second halves
+    
+}`,
+            expectedSummary: "3-phase O(n) time, O(1) space pointer manipulation: (1) Slow/Fast split + slow->next = NULL, (2) Iterative in-place reverse of second half, (3) Alternating pointer merge.",
+            checks: [
+              {
+                name: "Edge-case guard (NULL or 1-node list)",
+                test: (code) => /if\s*\([^)]*head\s*==\s*NULL|if\s*\([^)]*!head/.test(code) && /head->next/.test(code)
+              },
+              {
+                name: "No dynamic allocation (malloc/calloc/free) & no data overwriting",
+                test: (code) => !/\b(malloc|calloc|realloc|free)\b/.test(code) && !/->\s*data\s*=/.test(code)
+              },
+              {
+                name: "Slow/Fast midpoint split & list disconnection (->next = NULL)",
+                test: (code) => /->next->next/.test(code) && /->next\s*=\s*NULL/.test(code)
+              },
+              {
+                name: "In-place iterative reversal of second half",
+                test: (code) => /while\s*\(/.test(code) && /\bprev\b|\breversed\b|\brhead\b/i.test(code)
+              },
+              {
+                name: "Alternating pointer interleaving loop",
+                test: (code) => (code.match(/while\s*\(/g) || []).length >= 3
+              }
+            ],
+            en: "The canonical CPSC 259 O(n)-time, O(1)-space solution splits the list at its midpoint using slow/fast pointers (disconnecting with slow->next = NULL to prevent cycles), reverses the second half iteratively with (prev, curr, next), and interleaves nodes from both halves by saving both next pointers before rewiring.",
+            zh: "标准 O(n) 时间、O(1) 空间三步法：(1) 快慢指针找中点并设 slow->next = NULL 断开前半段防止成环；(2) 三指针原地反转后半段；(3) 保存两个 next 临时指针后交替拼接两段链表，全程不修改 data、不使用 malloc/free。",
+            refCode: `void ReorderAlternating(struct Node* head) {
+    if (head == NULL || head->next == NULL) {
+        return;
+    }
+
+    // 1. Find midpoint using slow/fast pointers
+    struct Node* slow = head;
+    struct Node* fast = head->next;
+    while (fast != NULL && fast->next != NULL) {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+
+    // Disconnect first half from second half
+    struct Node* second = slow->next;
+    slow->next = NULL;
+
+    // 2. Reverse the second half in-place
+    struct Node* prev = NULL;
+    struct Node* curr = second;
+    while (curr != NULL) {
+        struct Node* nxt = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+
+    // 3. Interleave first half (head) and reversed second half (prev)
+    struct Node* first = head;
+    second = prev;
+    while (second != NULL) {
+        struct Node* tmp1 = first->next;
+        struct Node* tmp2 = second->next;
+        first->next = second;
+        second->next = tmp1;
+        first = tmp1;
+        second = tmp2;
+    }
+}`
+          },
+          {
+            params: "style = C99 Singly Linked List (in-place), inspiration = LC 21 Merge Two Sorted Lists (CPSC 259 adapted)",
+            prompt: `
+              <p class="mb-2"><strong>Programming Question 1 (Linked Lists — In-Place Sorted Merge):</strong></p>
+              <p class="mb-2">Implement <span class="mono-inline">MergeSortedInPlace</span> to merge two ascending-sorted singly linked lists <span class="mono-inline">list1</span> and <span class="mono-inline">list2</span> into a single ascending-sorted list and return its head.</p>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-700">
+                <li><strong>Strict Constraints:</strong> <span class="mono-inline">O(n + m)</span> time, <span class="mono-inline">O(1)</span> auxiliary space.</li>
+                <li>Do <strong>NOT</strong> call <span class="mono-inline">malloc</span>/<span class="mono-inline">calloc</span>/<span class="mono-inline">free</span> and do <strong>NOT</strong> modify <span class="mono-inline">node-&gt;data</span>.</li>
+                <li>Must handle one or both input lists being <span class="mono-inline">NULL</span>.</li>
+              </ul>
+            `,
+            starterCode: `struct Node {
+    int data;
+    struct Node* next;
+};
+
+struct Node* MergeSortedInPlace(struct Node* list1, struct Node* list2) {
+    // Instructions: Use a stack-allocated dummy sentinel node and tail pointer
+    //       to splice nodes from list1 and list2 in O(n + m) time, O(1) space.
+    
+    return NULL;
+}`,
+            expectedSummary: "Stack-allocated sentinel struct Node dummy + tail pointer splicing smaller head each step, then attaching remaining non-NULL tail.",
+            checks: [
+              {
+                name: "No dynamic allocation (malloc/calloc/free) & no data overwriting",
+                test: (code) => !/\b(malloc|calloc|realloc|free)\b/.test(code) && !/->\s*data\s*=/.test(code)
+              },
+              {
+                name: "Sentinel dummy node or explicit NULL input handling",
+                test: (code) => /struct\s+Node\s+\w+\s*;/.test(code) || /list1\s*==\s*NULL|!list1/.test(code)
+              },
+              {
+                name: "Main comparison loop while (list1 && list2)",
+                test: (code) => /while\s*\([^)]*list1[^)]*&&[^)]*list2/.test(code)
+              },
+              {
+                name: "Compares list1->data and list2->data to splice pointers",
+                test: (code) => /list1->data\s*<=?\s*list2->data|list2->data\s*>=?\s*list1->data/.test(code)
+              },
+              {
+                name: "Attaches leftover tail and returns merged head",
+                test: (code) => /return\s+/.test(code) && (/\?/.test(code) || (code.match(/if\s*\(/g) || []).length >= 2)
+              }
+            ],
+            en: "Allocating a stack-local sentinel `struct Node dummy;` avoids heap allocation while eliminating special-case head logic. Advance `tail` by splicing whichever of `list1` or `list2` has the smaller `data`, then attach the remaining non-NULL list in O(1) and return `dummy.next`.",
+            zh: "在栈上声明哨兵节点 `struct Node dummy;`（零堆内存分配）并维护 `tail` 指针，循环比较 `list1->data <= list2->data` 拼接较小节点，循环结束后直接把未耗尽的残余链表接到 `tail->next`，最后返回 `dummy.next`。",
+            refCode: `struct Node* MergeSortedInPlace(struct Node* list1, struct Node* list2) {
+    struct Node dummy;
+    dummy.next = NULL;
+    struct Node* tail = &dummy;
+
+    while (list1 != NULL && list2 != NULL) {
+        if (list1->data <= list2->data) {
+            tail->next = list1;
+            list1 = list1->next;
+        } else {
+            tail->next = list2;
+            list2 = list2->next;
+        }
+        tail = tail->next;
+    }
+
+    tail->next = (list1 != NULL) ? list1 : list2;
+    return dummy.next;
+}`
+          }
+        ]
+      },
+      {
+        index: 18,
+        qid: "259502",
+        topic: "Coding: Perfect Subtrees",
+        type: "code",
+        weight: 4,
+        variants: [
+          {
+            params: "style = C99 Binary Tree Post-Order Recursion, inspiration = LC 3319 Perfect Binary Subtrees",
+            prompt: `
+              <p class="mb-2"><strong>Programming Question 2 (Perfect Binary Subtrees — Bottom-Up C Recursion):</strong></p>
+              <p class="mb-2">A binary tree is <strong>perfect</strong> if all internal nodes have two children and all leaves are at the same depth (equivalently, a height-<span class="mono-inline">h</span> tree has exactly <span class="mono-inline">2^h - 1</span> nodes under UBC CPSC 259 conventions: empty tree height = 0, leaf height = 1).</p>
+              <p class="mb-2">Implement <span class="mono-inline">LargestPerfectSubtreeSize</span> in <strong>O(n)</strong> time to return the <strong>number of nodes</strong> in the largest perfect binary subtree anywhere in <span class="mono-inline">root</span> (return <span class="mono-inline">0</span> if <span class="mono-inline">root == NULL</span>). You may write a <span class="mono-inline">static</span> helper function.</p>
+            `,
+            starterCode: `struct BinaryNode {
+    int data;
+    struct BinaryNode* left;
+    struct BinaryNode* right;
+};
+
+// Optional helper: return height if subtree is perfect, or -1 if imperfect
+static int PerfectHeightHelper(struct BinaryNode* node, int* maxSize) {
+    // Instructions: Base case NULL -> return 0
+    //       Post-order recurse left & right
+    //       If both perfect and equal height, compute size = (1 << h) - 1, update *maxSize
+    return -1;
+}
+
+int LargestPerfectSubtreeSize(struct BinaryNode* root) {
+    int maxSize = 0;
+    PerfectHeightHelper(root, &maxSize);
+    return maxSize;
+}`,
+            expectedSummary: "Single-pass O(n) post-order helper returning height h (0 for NULL) when subtree is perfect, or -1 if imperfect; updates *maxSize = max(*maxSize, (1 << h) - 1) whenever leftH != -1 && leftH == rightH.",
+            checks: [
+              {
+                name: "Empty subtree base case returning 0 (UBC height convention)",
+                test: (code) => /if\s*\([^)]*(node|root)\s*==\s*NULL|if\s*\([^)]*!(node|root)/.test(code) && /return\s+0\s*;/.test(code)
+              },
+              {
+                name: "Post-order recursive calls on both left and right children",
+                test: (code) => /->left/.test(code) && /->right/.test(code)
+              },
+              {
+                name: "Checks both subtrees are perfect (!= -1) and have equal height",
+                test: (code) => /==/.test(code) && /-1/.test(code)
+              },
+              {
+                name: "Computes perfect subtree node count (2^h - 1 or left + right + 1)",
+                test: (code) => /(1\s*<<|pow\s*\(|\*\s*2|\+\s*1)/.test(code)
+              },
+              {
+                name: "Tracks running maximum via pointer parameter (*maxSize)",
+                test: (code) => /\*maxSize|\*maxH/.test(code) && /return\s+maxSize|return\s+\(1\s*<</.test(code)
+              }
+            ],
+            en: "A naive top-down check runs in O(n^2). Using bottom-up post-order recursion, each node visits its children once: NULL returns height 0; if both children return valid equal heights (lh != -1 && lh == rh), the current subtree is perfect of height h = lh + 1 and size (1 << h) - 1. Otherwise return -1 to propagate imperfection upward in O(n) total time. (To answer the k-th largest variant, push each valid size into an array instead of tracking only the max, then sort descending and return sizes[k-1].)",
+            zh: "自底向上后序递归可在 O(n) 单次遍历内解决：空节点返回高度 0；若左右子树均合法（≠ -1）且高度相等，则当前子树是高度为 h = lh + 1、节点数为 (1 << h) - 1 的完美二叉树，更新 *maxSize 并返回 h；否则返回 -1 向上传递不完美状态。（若题目改为求第 k 大，只需把每个合法 size 存入数组，降序排序后返回 sizes[k-1]。）",
+            refCode: `static int PerfectHeightHelper(struct BinaryNode* node, int* maxSize) {
+    if (node == NULL) {
+        return 0; // UBC CPSC 259: empty tree height = 0
+    }
+
+    int leftH  = PerfectHeightHelper(node->left, maxSize);
+    int rightH = PerfectHeightHelper(node->right, maxSize);
+
+    if (leftH != -1 && rightH != -1 && leftH == rightH) {
+        int h = leftH + 1;
+        int size = (1 << h) - 1; // 2^h - 1 nodes
+        if (size > *maxSize) {
+            *maxSize = size;
+        }
+        return h;
+    }
+    return -1; // Subtree rooted at node is NOT perfect
+}
+
+int LargestPerfectSubtreeSize(struct BinaryNode* root) {
+    int maxSize = 0;
+    PerfectHeightHelper(root, &maxSize);
+    return maxSize;
+}`
+          },
+          {
+            params: "style = C99 Binary Tree + Array Collection, inspiration = LC 3319 K-th Largest Perfect Subtree",
+            prompt: `
+              <p class="mb-2"><strong>Programming Question 2 (K-th Largest Perfect Binary Subtree in C):</strong></p>
+              <p class="mb-2">Given the <span class="mono-inline">root</span> of a binary tree (at most 2000 nodes) and an integer <span class="mono-inline">k ≥ 1</span>, return the <strong>size (number of nodes)</strong> of the <strong>k-th largest perfect binary subtree</strong> (counting duplicates separately), or <span class="mono-inline">-1</span> if fewer than <span class="mono-inline">k</span> perfect binary subtrees exist.</p>
+              <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-700">
+                <li>Follow UBC CPSC 259 conventions: empty tree height = 0, leaf height = 1 (size 1).</li>
+                <li>Collect all perfect subtree sizes in an O(n) post-order pass, sort descending, and return the <span class="mono-inline">(k-1)</span>-th element.</li>
+              </ul>
+            `,
+            starterCode: `#include <stdlib.h>
+
+struct BinaryNode {
+    int data;
+    struct BinaryNode* left;
+    struct BinaryNode* right;
+};
+
+static int CollectPerfect(struct BinaryNode* node, int* sizes, int* count) {
+    // Instructions: Bottom-up check; append (1 << h) - 1 to sizes[(*count)++]
+    return -1;
+}
+
+int KthLargestPerfectSubtree(struct BinaryNode* root, int k) {
+    int sizes[2000];
+    int count = 0;
+    CollectPerfect(root, sizes, &count);
+    // Instructions: If k <= 0 || k > count return -1; sort sizes descending and return sizes[k - 1]
+    return -1;
+}`,
+            expectedSummary: "Bottom-up O(n) post-order helper collecting all valid perfect subtree sizes (2^h - 1) into sizes[], checking k > count -> -1, sorting descending, and returning sizes[k - 1].",
+            checks: [
+              {
+                name: "NULL base case returning 0",
+                test: (code) => /if\s*\([^)]*(node|root)\s*==\s*NULL|if\s*\([^)]*!(node|root)/.test(code) && /return\s+0\s*;/.test(code)
+              },
+              {
+                name: "Post-order recursion on left and right subtrees",
+                test: (code) => /->left/.test(code) && /->right/.test(code)
+              },
+              {
+                name: "Validates equal non-negative heights and appends size to array",
+                test: (code) => /==/.test(code) && /sizes\s*\[/.test(code)
+              },
+              {
+                name: "Guards k > count (or k <= 0) returning -1",
+                test: (code) => /k\s*>\s*count|count\s*<\s*k/.test(code) && /return\s+-1\s*;/.test(code)
+              },
+              {
+                name: "Sorts collected sizes descending and returns sizes[k - 1]",
+                test: (code) => /(qsort|for\s*\()/.test(code) && /sizes\s*\[\s*k\s*-\s*1\s*\]/.test(code)
+              }
+            ],
+            en: "Collect all perfect subtree sizes in O(n) via bottom-up post-order recursion (returning height h on perfect subtrees and -1 otherwise). If count < k, return -1; otherwise sort sizes in descending order using qsort (O(n log n)) and return sizes[k - 1].",
+            zh: "先通过 O(n) 后序递归收集所有完美子树的节点数 (1 << h) - 1 存入数组 sizes；若收集数量 count < k 则返回 -1，否则降序排序（如 qsort）并返回 sizes[k - 1]。",
+            refCode: `static int cmpDesc(const void* a, const void* b) {
+    int va = *(const int*)a;
+    int vb = *(const int*)b;
+    return (vb > va) - (vb < va);
+}
+
+static int CollectPerfect(struct BinaryNode* node, int* sizes, int* count) {
+    if (node == NULL) {
+        return 0;
+    }
+    int leftH  = CollectPerfect(node->left, sizes, count);
+    int rightH = CollectPerfect(node->right, sizes, count);
+
+    if (leftH != -1 && rightH != -1 && leftH == rightH) {
+        int h = leftH + 1;
+        sizes[(*count)++] = (1 << h) - 1;
+        return h;
+    }
+    return -1;
+}
+
+int KthLargestPerfectSubtree(struct BinaryNode* root, int k) {
+    if (k <= 0) return -1;
+    int sizes[2000];
+    int count = 0;
+    CollectPerfect(root, sizes, &count);
+    if (k > count) return -1;
+    qsort(sizes, count, sizeof(int), cmpDesc);
+    return sizes[k - 1];
+}`
+          }
+        ]
+      }
+    ];
+
+    // Application State
+    let state = {
+      currentIdx: 0,
+      timerSeconds: 130 * 60,
+      timerRunning: false,
+      questions: QUESTIONS.map((q) => ({
+        variantIdx: 0,
+        answer: q.type === "code" ? q.variants[0].starterCode : "",
+        status: "unanswered", // unanswered | saved | correct | partial | incorrect
+        score: 0,
+        graded: false,
+        history: [], // array of { variantIdx, pct }
+        rubricResults: null
+      }))
+    };
+
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.questions) && parsed.questions.length === QUESTIONS.length) {
+          state = parsed;
+          state.timerRunning = false;
+        }
+      } catch (e) {
+        // Ignore storage errors in sandboxed iframes
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById("timer-display");
+      el.textContent = formatTime(state.timerSeconds);
+      if (state.timerSeconds <= 600) {
+        el.classList.remove("text-amber-300");
+        el.classList.add("text-rose-400");
+      } else {
+        el.classList.remove("text-rose-400");
+        el.classList.add("text-amber-300");
+      }
+      document.getElementById("timer-toggle-btn").textContent = state.timerRunning ? "Pause" : "Start";
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        state.timerRunning = false;
+      } else {
+        state.timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds -= 1;
+            updateTimerDisplay();
+            saveState();
+          } else {
+            clearInterval(timerInterval);
+            state.timerRunning = false;
+            updateTimerDisplay();
+          }
+        }, 1000);
+      }
+      updateTimerDisplay();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      state.timerRunning = false;
+      state.timerSeconds = 130 * 60;
+      updateTimerDisplay();
+      saveState();
+    }
+
+    function toggleOverview() {
+      const panel = document.getElementById("overview-panel");
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) {
+        renderOverviewTable();
+      }
+    }
+
+    function toggleVariantParams() {
+      const box = document.getElementById("variant-params-box");
+      const arrow = document.getElementById("variant-arrow");
+      box.classList.toggle("hidden");
+      arrow.innerHTML = box.classList.contains("hidden") ? "&#9656;" : "&#9662;";
+    }
+
+    function toggleRefCode() {
+      const pre = document.getElementById("feedback-ref-code");
+      const btn = document.getElementById("btn-toggle-ref");
+      pre.classList.toggle("hidden");
+      btn.textContent = pre.classList.contains("hidden")
+        ? "Show Complete Annotated C Reference Solution"
+        : "Hide Reference Solution";
+    }
+
+    function getCurrentQ() {
+      return QUESTIONS[state.currentIdx];
+    }
+
+    function getCurrentQState() {
+      return state.questions[state.currentIdx];
+    }
+
+    function getCurrentVariant() {
+      const q = getCurrentQ();
+      const qs = getCurrentQState();
+      return q.variants[qs.variantIdx];
+    }
+
+    function renderQuestion() {
+      const q = getCurrentQ();
+      const qs = getCurrentQState();
+      const v = getCurrentVariant();
+
+      document.getElementById("q-header-title").textContent = `Question #${q.qid}`;
+      document.getElementById("q-topic-badge").textContent = q.topic;
+      document.getElementById("q-type-badge").textContent =
+        q.type === "mcq" ? "Multiple Choice" : q.type === "short" ? "Short Answer" : "C Programming";
+      document.getElementById("q-points-badge").textContent = `Weight: ${q.weight} pt${q.weight > 1 ? "s" : ""}`;
+
+      document.getElementById("variant-params-box").textContent = `Variant ${qs.variantIdx + 1} / ${q.variants.length} — ${v.params}`;
+      document.getElementById("q-prompt").innerHTML = v.prompt;
+      document.getElementById("save-toast").textContent = "";
+
+      const inputArea = document.getElementById("q-input-area");
+      inputArea.innerHTML = "";
+
+      if (q.type === "mcq") {
+        const letters = ["a", "b", "c", "d"];
+        const list = document.createElement("div");
+        list.className = "space-y-2.5";
+        v.options.forEach((optText, idx) => {
+          const isSelected = String(qs.answer) === String(idx);
+          let extraClass = "";
+          if (qs.graded) {
+            if (idx === v.answerIndex) extraClass = "pl-option-correct";
+            else if (isSelected && idx !== v.answerIndex) extraClass = "pl-option-wrong";
+          } else if (isSelected) {
+            extraClass = "pl-option-selected";
+          }
+
+          const label = document.createElement("label");
+          label.className = `pl-option flex items-start gap-3 p-3 cursor-pointer text-sm sm:text-[15px] ${extraClass}`;
+          label.innerHTML = `
+            <input type="radio" name="mcq_opt" value="${idx}" class="mt-1 accent-blue-600" ${isSelected ? "checked" : ""} />
+            <span class="font-bold text-slate-700 shrink-0">(${letters[idx]})</span>
+            <span class="text-slate-900 leading-snug">${optText}</span>
+          `;
+          label.querySelector("input").addEventListener("change", () => {
+            qs.answer = String(idx);
+            if (!qs.graded) qs.status = "saved";
+            saveState();
+            renderQuestion();
+            renderSidebar();
+          });
+          list.appendChild(label);
+        });
+        inputArea.appendChild(list);
+      } else if (q.type === "short") {
+        const wrap = document.createElement("div");
+        wrap.className = "max-w-md";
+        wrap.innerHTML = `
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Your Answer:</label>
+          <input id="short-answer-input" type="text" value="${escapeHtml(qs.answer)}" placeholder="${escapeHtml(v.placeholder || "Enter your answer")}"
+            class="w-full px-3 py-2 border border-slate-300 rounded font-mono text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+        `;
+        const inp = wrap.querySelector("input");
+        inp.addEventListener("input", (e) => {
+          qs.answer = e.target.value;
+          if (!qs.graded && qs.answer.trim() !== "") qs.status = "saved";
+          saveState();
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") handleSaveAndGrade();
+        });
+        inputArea.appendChild(wrap);
+      } else if (q.type === "code") {
+        const wrap = document.createElement("div");
+        wrap.className = "space-y-2";
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-slate-600">
+            <span class="font-semibold">C99 Code Editor (<span class="font-mono">solution.c</span>)</span>
+            <button type="button" onclick="resetStarterCode()" class="text-sky-700 hover:underline">Reset starter code</button>
+          </div>
+          <textarea id="code-answer-input" rows="15" spellcheck="false"
+            class="w-full p-3.5 bg-slate-900 text-slate-100 border border-slate-700 rounded text-xs sm:text-sm code-editor focus:outline-none focus:ring-2 focus:ring-blue-500">${escapeHtml(qs.answer)}</textarea>
+          <p class="text-[11px] text-slate-500">Tip: Press <span class="mono-inline">Tab</span> to insert 4 spaces. Click <strong>Save &amp; Grade</strong> to run the 5-point structural, pointer-safety &amp; edge-case rubric grader.</p>
+        `;
+        const ta = wrap.querySelector("textarea");
+        ta.addEventListener("input", (e) => {
+          qs.answer = e.target.value;
+          if (!qs.graded) qs.status = "saved";
+          saveState();
+        });
+        ta.addEventListener("keydown", (e) => {
+          if (e.key === "Tab") {
+            e.preventDefault();
+            const start = ta.selectionStart;
+            const end = ta.selectionEnd;
+            ta.value = ta.value.substring(0, start) + "    " + ta.value.substring(end);
+            ta.selectionStart = ta.selectionEnd = start + 4;
+            qs.answer = ta.value;
+            saveState();
+          }
+        });
+        inputArea.appendChild(wrap);
+      }
+
+      renderFeedback();
+      renderSidebar();
+    }
+
+    function resetStarterCode() {
+      const qs = getCurrentQState();
+      const v = getCurrentVariant();
+      qs.answer = v.starterCode;
+      qs.graded = false;
+      qs.status = "unanswered";
+      qs.score = 0;
+      qs.rubricResults = null;
+      saveState();
+      renderQuestion();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function evaluateQuestion(qIdx) {
+      const q = QUESTIONS[qIdx];
+      const qs = state.questions[qIdx];
+      const v = q.variants[qs.variantIdx];
+
+      if (q.type === "mcq") {
+        if (qs.answer === "") return false;
+        const isCorrect = Number(qs.answer) === v.answerIndex;
+        qs.graded = true;
+        qs.score = isCorrect ? 1 : 0;
+        qs.status = isCorrect ? "correct" : "incorrect";
+        qs.history.push({ variantIdx: qs.variantIdx, pct: isCorrect ? 100 : 0 });
+        return true;
+      }
+
+      if (q.type === "short") {
+        const raw = (qs.answer || "").trim();
+        if (raw === "") return false;
+        let normalized = raw.replace(/\s+/g, "");
+        if (v.normalizeArray) {
+          normalized = normalized.replace(/^\[|\]$/g, "");
+        }
+        const isCorrect = v.accept.some((acc) => acc.toLowerCase() === normalized.toLowerCase());
+        qs.graded = true;
+        qs.score = isCorrect ? 1 : 0;
+        qs.status = isCorrect ? "correct" : "incorrect";
+        qs.history.push({ variantIdx: qs.variantIdx, pct: isCorrect ? 100 : 0 });
+        return true;
+      }
+
+      if (q.type === "code") {
+        const code = (qs.answer || "").trim();
+        if (code === "") return false;
+        const results = v.checks.map((chk) => ({
+          name: chk.name,
+          passed: chk.test(code)
+        }));
+        const passedCount = results.filter((r) => r.passed).length;
+        const ratio = passedCount / results.length;
+        qs.graded = true;
+        qs.score = ratio;
+        qs.rubricResults = results;
+        qs.status = ratio === 1 ? "correct" : ratio > 0 ? "partial" : "incorrect";
+        qs.history.push({ variantIdx: qs.variantIdx, pct: Math.round(ratio * 100) });
+        return true;
+      }
+      return false;
+    }
+
+    function handleSaveOnly() {
+      const qs = getCurrentQState();
+      if ((qs.answer || "").trim() !== "") {
+        if (!qs.graded) qs.status = "saved";
+        document.getElementById("save-toast").textContent = "Saved locally.";
+      } else {
+        document.getElementById("save-toast").textContent = "Nothing to save yet.";
+      }
+      saveState();
+      renderSidebar();
+    }
+
+    function handleSaveAndGrade() {
+      const ok = evaluateQuestion(state.currentIdx);
+      if (!ok) {
+        document.getElementById("save-toast").textContent = "Please enter or select an answer first.";
+        return;
+      }
+      saveState();
+      renderQuestion();
+      if (!document.getElementById("overview-panel").classList.contains("hidden")) {
+        renderOverviewTable();
+      }
+    }
+
+    function handleTryNewVariant() {
+      const q = getCurrentQ();
+      const qs = getCurrentQState();
+      qs.variantIdx = (qs.variantIdx + 1) % q.variants.length;
+      qs.answer = q.type === "code" ? q.variants[qs.variantIdx].starterCode : "";
+      qs.graded = false;
+      qs.status = "unanswered";
+      qs.score = 0;
+      qs.rubricResults = null;
+      saveState();
+      renderQuestion();
+    }
+
+    function renderFeedback() {
+      const q = getCurrentQ();
+      const qs = getCurrentQState();
+      const v = getCurrentVariant();
+      const card = document.getElementById("feedback-card");
+
+      if (!qs.graded) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+
+      const header = document.getElementById("feedback-header");
+      const title = document.getElementById("feedback-title");
+      const pill = document.getElementById("feedback-score-pill");
+      const pct = Math.round(qs.score * 100);
+
+      header.classList.remove("bg-[#198754]", "bg-[#dc3545]", "bg-[#d97706]");
+      if (qs.status === "correct") {
+        header.classList.add("bg-[#198754]");
+        title.textContent = "Correct!";
+      } else if (qs.status === "partial") {
+        header.classList.add("bg-[#d97706]");
+        title.textContent = "Partially Correct";
+      } else {
+        header.classList.add("bg-[#dc3545]");
+        title.textContent = "Incorrect!";
+      }
+      pill.textContent = `${pct}%`;
+
+      if (q.type === "mcq") {
+        document.getElementById("feedback-expected").textContent = v.options[v.answerIndex];
+      } else if (q.type === "short") {
+        document.getElementById("feedback-expected").textContent = v.answer;
+      } else {
+        document.getElementById("feedback-expected").textContent = v.expectedSummary;
+      }
+
+      const rubricEl = document.getElementById("feedback-rubric");
+      if (q.type === "code" && Array.isArray(qs.rubricResults)) {
+        rubricEl.classList.remove("hidden");
+        rubricEl.innerHTML = `<div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Automated C Rubric Checks:</div>` +
+          qs.rubricResults.map((r) => `
+            <div class="flex items-center gap-2 text-xs px-2.5 py-1.5 rounded border ${r.passed ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-800"}">
+              <span class="font-bold">${r.passed ? "PASS" : "FAIL"}</span>
+              <span>${escapeHtml(r.name)}</span>
+            </div>
+          `).join("");
+      } else {
+        rubricEl.classList.add("hidden");
+      }
+
+      document.getElementById("feedback-en").textContent = v.en;
+      document.getElementById("feedback-zh").textContent = v.zh;
+
+      const refWrap = document.getElementById("feedback-ref-code-wrap");
+      const refPre = document.getElementById("feedback-ref-code");
+      const refBtn = document.getElementById("btn-toggle-ref");
+      if (q.type === "code" && v.refCode) {
+        refWrap.classList.remove("hidden");
+        refPre.textContent = v.refCode;
+        refPre.classList.add("hidden");
+        refBtn.textContent = "Show Complete Annotated C Reference Solution";
+      } else {
+        refWrap.classList.add("hidden");
+      }
+    }
+
+    function renderSidebar() {
+      const q = getCurrentQ();
+      const qs = getCurrentQState();
+
+      document.getElementById("sidebar-topic-header").textContent = q.topic;
+      document.getElementById("sidebar-q-header").textContent = `Question #${q.qid}`;
+      document.getElementById("sidebar-qid").textContent = q.qid;
+      document.getElementById("sidebar-grid-label").textContent = `QUESTIONS (${state.currentIdx + 1} / ${QUESTIONS.length})`;
+
+      const answeredCount = state.questions.filter((s) => s.status !== "unanswered").length;
+      document.getElementById("sidebar-answered").textContent = `${answeredCount} / ${QUESTIONS.length}`;
+
+      let earnedWeight = 0;
+      let totalWeight = 0;
+      QUESTIONS.forEach((item, i) => {
+        totalWeight += item.weight;
+        earnedWeight += state.questions[i].score * item.weight;
+      });
+      const totalPct = Math.round((earnedWeight / totalWeight) * 100);
+      document.getElementById("sidebar-score-bar").style.width = `${totalPct}%`;
+      document.getElementById("sidebar-score-text").textContent = `${totalPct}%`;
+
+      // Variant History Pills
+      const pillsEl = document.getElementById("sidebar-variants-pills");
+      if (qs.history.length === 0) {
+        pillsEl.innerHTML = `<span class="text-xs text-slate-400 italic">No graded attempts yet</span>`;
+      } else {
+        pillsEl.innerHTML = qs.history.map((h) => {
+          const cls = h.pct === 100 ? "bg-[#198754]" : h.pct > 0 ? "bg-[#d97706]" : "bg-[#dc3545]";
+          return `<span class="text-xs font-bold text-white px-2 py-0.5 rounded ${cls}">${h.pct}%</span>`;
+        }).join("");
+      }
+
+      // Status Badge
+      const badge = document.getElementById("sidebar-status-badge");
+      const statusMap = {
+        unanswered: ["bg-slate-200 text-slate-700", "unanswered"],
+        saved: ["bg-sky-100 text-sky-800", "saved"],
+        correct: ["bg-[#198754] text-white", "correct"],
+        partial: ["bg-[#d97706] text-white", "partial"],
+        incorrect: ["bg-[#dc3545] text-white", "incorrect"]
+      };
+      const [cls, text] = statusMap[qs.status] || statusMap.unanswered;
+      badge.className = `text-xs font-bold px-2.5 py-0.5 rounded ${cls}`;
+      badge.textContent = text;
+
+      // Prev / Next buttons
+      document.getElementById("btn-prev-q").disabled = state.currentIdx === 0;
+      document.getElementById("btn-next-q").disabled = state.currentIdx === QUESTIONS.length - 1;
+
+      // 1-18 Grid
+      const grid = document.getElementById("question-grid");
+      grid.innerHTML = "";
+      QUESTIONS.forEach((item, idx) => {
+        const s = state.questions[idx];
+        const btn = document.createElement("button");
+        let colorCls = "bg-white text-slate-700 border-slate-300 hover:bg-slate-100";
+        if (s.status === "correct") colorCls = "bg-emerald-500 text-white border-emerald-600";
+        else if (s.status === "partial") colorCls = "bg-amber-400 text-slate-900 border-amber-500";
+        else if (s.status === "incorrect") colorCls = "bg-rose-500 text-white border-rose-600";
+        else if (s.status === "saved") colorCls = "bg-sky-100 text-sky-900 border-sky-300";
+
+        const activeCls = idx === state.currentIdx ? "ring-2 ring-blue-600 ring-offset-1 font-bold" : "";
+        btn.className = `h-8 rounded border text-xs transition ${colorCls} ${activeCls}`;
+        btn.textContent = item.index;
+        btn.title = `Q${item.index}: ${item.topic}`;
+        btn.onclick = () => {
+          state.currentIdx = idx;
+          saveState();
+          renderQuestion();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function navigateQuestion(delta) {
+      const next = state.currentIdx + delta;
+      if (next >= 0 && next < QUESTIONS.length) {
+        state.currentIdx = next;
+        saveState();
+        renderQuestion();
+      }
+    }
+
+    function renderOverviewTable() {
+      const tbody = document.getElementById("overview-table-body");
+      let gradedCount = 0;
+      let earnedWeight = 0;
+      let totalWeight = 0;
+
+      tbody.innerHTML = QUESTIONS.map((q, idx) => {
+        const qs = state.questions[idx];
+        if (qs.graded) gradedCount += 1;
+        totalWeight += q.weight;
+        earnedWeight += qs.score * q.weight;
+        const pct = Math.round(qs.score * 100);
+        const typeLabel = q.type === "mcq" ? "MCQ" : q.type === "short" ? "Short Answer" : "C Programming";
+        return `
+          <tr class="hover:bg-slate-50 cursor-pointer" onclick="jumpFromOverview(${idx})">
+            <td class="py-2 px-3 font-semibold text-blue-700">Q${q.index}</td>
+            <td class="py-2 px-3 font-mono text-xs">#${q.qid}</td>
+            <td class="py-2 px-3">${q.topic}</td>
+            <td class="py-2 px-3 text-slate-600">${typeLabel}</td>
+            <td class="py-2 px-3"><span class="capitalize text-xs font-semibold">${qs.status}</span></td>
+            <td class="py-2 px-3 text-right font-mono">${qs.graded ? pct + "%" : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const totalPct = Math.round((earnedWeight / totalWeight) * 100);
+      document.getElementById("overview-score-summary").textContent =
+        `${gradedCount} / ${QUESTIONS.length} Graded · ${totalPct}% Weighted Score`;
+    }
+
+    function jumpFromOverview(idx) {
+      state.currentIdx = idx;
+      document.getElementById("overview-panel").classList.add("hidden");
+      saveState();
+      renderQuestion();
+    }
+
+    function gradeAllSaved() {
+      QUESTIONS.forEach((_, idx) => {
+        const qs = state.questions[idx];
+        if (!qs.graded && (qs.answer || "").trim() !== "") {
+          evaluateQuestion(idx);
+        }
+      });
+      saveState();
+      renderQuestion();
+      renderOverviewTable();
+    }
+
+    function resetAllProgress() {
+      state.questions = QUESTIONS.map((q) => ({
+        variantIdx: 0,
+        answer: q.type === "code" ? q.variants[0].starterCode : "",
+        status: "unanswered",
+        score: 0,
+        graded: false,
+        history: [],
+        rubricResults: null
+      }));
+      state.currentIdx = 0;
+      resetTimer();
+      saveState();
+      renderQuestion();
+      renderOverviewTable();
+    }
+
+    // Boot
+    loadState();
+    updateTimerDisplay();
+    renderQuestion();
+  </script>
+</body>
+</html>
