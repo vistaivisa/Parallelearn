@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPSC 259 Final Programming Bank | ParallelLearn</title>
+<style>
+:root {
+  --pl-dark: #212529;
+  --pl-primary: #0d6efd;
+  --pl-primary-hover: #0b5ed7;
+  --pl-secondary: #6c757d;
+  --pl-info: #0dcaf0;
+  --pl-success: #198754;
+  --pl-danger: #dc3545;
+  --pl-warning: #ffc107;
+  --pl-bg: #f8f9fa;
+  --pl-card: #ffffff;
+  --pl-border: #dee2e6;
+  --pl-text: #212529;
+  --pl-muted: #6c757d;
+  --pl-radius: 0.375rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.5;
+  color: var(--pl-text);
+  background: var(--pl-bg);
+}
+code {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875em;
+  background: #e9ecef;
+  padding: 0.15em 0.38em;
+  border-radius: 4px;
+  color: #b02a37;
+}
+pre.code-block {
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.86rem;
+  background: #f1f3f5;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+  color: #1e293b;
+  line-height: 1.45;
+}
+
+/* Navbar */
+.navbar {
+  background: var(--pl-dark);
+  color: #fff;
+  padding: 0.55rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.nav-left { display: flex; align-items: center; gap: 1.1rem; flex-wrap: wrap; }
+.nav-brand {
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nav-course { color: rgba(255,255,255,0.75); font-size: 0.92rem; }
+.nav-link {
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  font-size: 0.92rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+.nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
+.nav-right { display: flex; align-items: center; gap: 0.65rem; }
+.pill {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+/* Main container */
+.main-wrap {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+/* Cards */
+.card {
+  background: var(--pl-card);
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  overflow: hidden;
+}
+.card-header {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--pl-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.card-header.bg-primary { background: var(--pl-primary); color: #fff; border-bottom-color: var(--pl-primary); }
+.card-header.bg-light { background: #f8f9fa; color: var(--pl-text); }
+.card-body { padding: 1.1rem 1.2rem; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--pl-radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  text-decoration: none;
+}
+.btn-primary { background: var(--pl-primary); color: #fff; }
+.btn-primary:hover { background: var(--pl-primary-hover); }
+.btn-info { background: var(--pl-info); color: #000; }
+.btn-info:hover { background: #31d2f2; }
+.btn-outline-secondary { background: #fff; color: var(--pl-secondary); border-color: var(--pl-border); }
+.btn-outline-secondary:hover { background: #e9ecef; color: var(--pl-text); }
+.btn-outline-danger { background: #fff; color: var(--pl-danger); border-color: #f1aeb5; }
+.btn-outline-danger:hover { background: #dc3545; color: #fff; }
+.btn-sm { padding: 0.28rem 0.65rem; font-size: 0.83rem; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  padding: 0.22em 0.55em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 4px;
+  line-height: 1.2;
+}
+.badge-secondary { background: #e9ecef; color: #495057; }
+.badge-primary { background: #cfe2ff; color: #084298; }
+.badge-success { background: #d1e7dd; color: #0f5132; }
+.badge-danger { background: #f8d7da; color: #842029; }
+.badge-warning { background: #fff3cd; color: #664d03; }
+.badge-dark { background: rgba(255,255,255,0.22); color: #fff; }
+
+/* Welcome View */
+.welcome-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.filter-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.filter-btn {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--pl-border);
+  background: #fff;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.86rem;
+  color: var(--pl-text);
+}
+.filter-btn.active { background: var(--pl-primary); color: #fff; border-color: var(--pl-primary); }
+
+table.pl-table { width: 100%; border-collapse: collapse; }
+table.pl-table th, table.pl-table td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--pl-border);
+  text-align: left;
+  vertical-align: middle;
+}
+table.pl-table th { background: #f8f9fa; font-weight: 600; font-size: 0.86rem; color: #495057; }
+table.pl-table tbody tr:hover { background: #f1f5f9; }
+table.pl-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Focus Mode Two-Column Grid */
+.focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .focus-grid { grid-template-columns: 1fr; }
+}
+
+/* Code Editor */
+.editor-wrap {
+  border: 1px solid #ced4da;
+  border-radius: var(--pl-radius);
+  overflow: hidden;
+  margin: 0.9rem 0;
+  background: #1e242b;
+}
+.editor-bar {
+  background: #2b323b;
+  color: #cbd5e1;
+  padding: 0.4rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.editor-textarea {
+  width: 100%;
+  min-height: 300px;
+  background: #1e242b;
+  color: #f8fafc;
+  border: 0;
+  padding: 0.85rem 1rem;
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  tab-size: 4;
+}
+
+.action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+/* Hint box */
+details.hint-box {
+  margin: 0.75rem 0;
+  background: #f8f9fa;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  padding: 0.5rem 0.85rem;
+  font-size: 0.9rem;
+}
+details.hint-box summary { cursor: pointer; font-weight: 600; color: #0a58ca; }
+details.hint-box p { margin: 0.5rem 0 0; }
+
+/* Progress Bar */
+.pl-progress {
+  height: 10px;
+  background: #e9ecef;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.45rem 0 0.75rem;
+}
+.pl-progress-bar {
+  height: 100%;
+  background: var(--pl-success);
+  transition: width 0.25s ease;
+}
+
+/* Sidebar Jump Grid */
+.q-jump-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+.q-jump-btn {
+  padding: 0.38rem 0;
+  border: 1px solid var(--pl-border);
+  border-radius: 4px;
+  background: #fff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.q-jump-btn.st-pass { background: #d1e7dd; border-color: #a3cfbb; color: #0f5132; }
+.q-jump-btn.st-partial { background: #fff3cd; border-color: #ffe69c; color: #664d03; }
+.q-jump-btn.st-fail { background: #f8d7da; border-color: #f1aeb5; color: #842029; }
+.q-jump-btn.active { box-shadow: 0 0 0 2.5px var(--pl-primary); border-color: var(--pl-primary); }
+
+/* Grading Feedback */
+.grade-banner {
+  padding: 0.75rem 1rem;
+  border-radius: var(--pl-radius);
+  font-weight: 600;
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.grade-banner.pass { background: #d1e7dd; color: #0f5132; border: 1px solid #a3cfbb; }
+.grade-banner.partial { background: #fff3cd; color: #664d03; border: 1px solid #ffe69c; }
+.grade-banner.fail { background: #f8d7da; color: #842029; border: 1px solid #f1aeb5; }
+
+.test-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.test-table th, .test-table td {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--pl-border);
+  vertical-align: top;
+}
+.test-table th { background: #f8f9fa; }
+.mono-pre {
+  margin: 0;
+  font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.78rem;
+  white-space: pre;
+  line-height: 1.3;
+  max-height: 170px;
+  overflow: auto;
+}
+.err-msg { color: #b02a37; font-weight: 600; font-size: 0.82rem; margin-top: 0.25rem; }
+
+.sol-box {
+  border-top: 1px solid var(--pl-border);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+.bilingual-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 720px) { .bilingual-box { grid-template-columns: 1fr; } }
+.lang-card {
+  background: #f8f9fa;
+  border: 1px solid var(--pl-border);
+  border-radius: var(--pl-radius);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.88rem;
+}
+.lang-card h4 { margin: 0 0 0.35rem; font-size: 0.84rem; color: #495057; text-transform: uppercase; letter-spacing: 0.03em; }
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.87rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid #f1f3f5;
+}
+.meta-row:last-child { border-bottom: 0; }
+
+.footer {
+  text-align: center;
+  padding: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--pl-muted);
+  border-top: 1px solid var(--pl-border);
+  background: #fff;
+}
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-left">
+    <a class="nav-brand" id="navHome">ParallelLearn</a>
+    <span class="nav-course">CPSC 259 · Final Exam Programming Bank</span>
+    <a class="nav-link active" id="navAssessments">Assessments</a>
+  </div>
+  <div class="nav-right">
+    <span class="pill" id="navScorePill">Score: 0 / 160 (0%)</span>
+  </div>
+</nav>
+
+<main class="main-wrap">
+  <!-- VIEW 1: ASSESSMENTS WELCOME -->
+  <section id="welcomeView">
+    <div class="welcome-toolbar">
+      <div>
+        <h2 style="margin:0 0 0.2rem;font-size:1.35rem;">Final Programming Practice — Linked Lists &amp; Perfect Binary Subtrees</h2>
+        <div style="color:var(--pl-muted);font-size:0.88rem;">
+          Aligned with CPSC 259 Final Notes (LC 21, LC 143, LC 3319 &amp; C99 Pointer / Memory Pruning Variants)
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="btnStartFirst">▶ Start / Continue</button>
+        <button class="btn btn-outline-danger btn-sm" id="btnResetAll">↻ Reset All Progress</button>
+      </div>
+    </div>
+
+    <div class="welcome-toolbar" style="margin-bottom:0.85rem;">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-cat="ALL">All Questions (10)</button>
+        <button class="filter-btn" data-cat="Linked Lists">Linked Lists (5)</button>
+        <button class="filter-btn" data-cat="Perfect Binary Subtrees">Perfect Binary Subtrees (5)</button>
+      </div>
+      <div style="font-size:0.85rem;color:var(--pl-muted);">
+        Browser C99 Autograder · Detects Memory Leaks, Use-After-Free, Illegal <code>malloc</code> &amp; Cycles
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-primary">
+        <span>Programming Questions</span>
+        <span class="badge badge-dark" id="welcomeSummaryBadge">0 / 10 Solved</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="pl-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">ID</th>
+              <th>Question</th>
+              <th style="width:190px;">Topic</th>
+              <th style="width:90px;">Value</th>
+              <th style="width:120px;">Best Score</th>
+              <th style="width:90px;">Attempts</th>
+              <th style="width:100px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="welcomeTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: FOCUS MODE -->
+  <section id="focusView" class="hidden">
+    <div class="focus-grid">
+      <!-- Left Column -->
+      <div>
+        <div class="card">
+          <div class="card-header bg-primary">
+            <span id="qCardTitle">Q1 · MergeSortedSLL</span>
+            <span class="badge badge-dark" id="qCardPoints">16 pts</span>
+          </div>
+          <div class="card-body">
+            <div id="qPrompt"></div>
+
+            <details class="hint-box" id="qHintBox">
+              <summary>💡 Hint (Click to expand)</summary>
+              <p id="qHintText"></p>
+            </details>
+
+            <div class="editor-wrap">
+              <div class="editor-bar">
+                <span id="editorFilename">solution.c</span>
+                <div style="display:flex;gap:0.45rem;">
+                  <button class="btn btn-sm btn-outline-secondary" style="background:#374151;color:#e5e7eb;border-color:#4b5563;padding:0.15rem 0.5rem;font-size:0.78rem;" id="btnResetStarter">Reset Starter</button>
+                </div>
+              </div>
+              <textarea id="codeEditor" class="editor-textarea" spellcheck="false"></textarea>
+            </div>
+
+            <div class="action-bar">
+              <button class="btn btn-primary" id="btnGrade">✓ Save &amp; Grade</button>
+              <button class="btn btn-info" id="btnSaveOnly">Save only</button>
+              <button class="btn btn-outline-secondary" id="btnToggleSolution">Show Reference Solution</button>
+              <span id="saveToast" style="font-size:0.84rem;color:var(--pl-success);font-weight:500;"></span>
+            </div>
+
+            <!-- Grading Output -->
+            <div id="gradeResultArea" class="hidden" style="margin-top:1.1rem;"></div>
+
+            <!-- Reference Solution -->
+            <div id="solutionArea" class="sol-box hidden">
+              <h3 style="margin:0 0 0.5rem;font-size:1rem;">Reference C99 Solution</h3>
+              <pre class="code-block" id="solCodeBlock"></pre>
+              <div class="bilingual-box">
+                <div class="lang-card">
+                  <h4>English Explanation</h4>
+                  <div id="solExplainEn"></div>
+                </div>
+                <div class="lang-card">
+                  <h4>中文解析</h4>
+                  <div id="solExplainCn"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div>
+        <div class="card">
+          <div class="card-header bg-light">
+            <span>Assessment Overview</span>
+            <button class="btn btn-sm btn-outline-secondary" id="btnBackList">← All</button>
+          </div>
+          <div class="card-body">
+            <div class="meta-row">
+              <span>Total Score</span>
+              <strong id="sideTotalScore">0 / 160</strong>
+            </div>
+            <div class="pl-progress">
+              <div class="pl-progress-bar" id="sideProgressBar" style="width:0%;"></div>
+            </div>
+            <div class="meta-row">
+              <span>Question ID</span>
+              <code id="sideQid">#000000</code>
+            </div>
+            <div class="meta-row">
+              <span>Topic</span>
+              <span id="sideTopic" style="font-weight:500;">—</span>
+            </div>
+            <div class="meta-row">
+              <span>Best Score</span>
+              <span id="sideBestBadge">—</span>
+            </div>
+            <div class="meta-row">
+              <span>Attempts</span>
+              <span id="sideAttempts">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header bg-light"><span>Question Navigation</span></div>
+          <div class="card-body">
+            <div style="display:flex;gap:0.5rem;">
+              <button class="btn btn-outline-secondary btn-sm" style="flex:1;" id="btnPrev">← Previous</button>
+              <button class="btn btn-outline-secondary btn-sm" style="flex:1;" id="btnNext">Next →</button>
+            </div>
+            <div class="q-jump-grid" id="qJumpGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  ParallelLearn · UBC CPSC 259 Final Exam C99 Programming Practice (Offline Single-File Autograder)
+</footer>
+
+<script>
+const QUESTIONS = [{"id": "Q1", "title": "MergeSortedSLL (LC 21 Style)", "category": "Linked Lists", "kind": "sll_merge", "funcName": "MergeSortedSLL", "filename": "merge_sorted_sll.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given two singly-linked lists <code>l1</code> and <code>l2</code> whose nodes are sorted in <strong>non-decreasing (ascending) order</strong>, merge them in place into a single sorted singly-linked list and return a pointer to its new head.</p>\n<pre class=\"code-block\">typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;</pre>\n<p><strong>Function Signature:</strong> <code>Node* MergeSortedSLL(Node* l1, Node* l2)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code> / <code>free</code>:</strong> Reuse all original nodes in place by rewiring <code>next</code> pointers only.</li>\n  <li><strong>Edge Cases:</strong> Either or both lists may be <code>NULL</code>.</li>\n  <li><strong>Stability &amp; Order:</strong> The returned list must contain every node from <code>l1</code> and <code>l2</code> in ascending order, ending with <code>NULL</code>.</li>\n</ul>", "hint": "Handle empty-list base cases first (<code>if (l1 == NULL) return l2;</code> and <code>if (l2 == NULL) return l1;</code>). Then use an <code>if</code> statement to pick the smaller front node as <code>head</code> (and <code>tail = head</code>), advance that list pointer, loop while both lists are non-NULL, and finally attach the remaining list.", "starterCode": "#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node* next;\n} Node;\n\nNode* MergeSortedSLL(Node* l1, Node* l2) {\n    // Complete your in-place merge below (no malloc/free)\n    return NULL;\n}\n", "solutionCode": "Node* MergeSortedSLL(Node* l1, Node* l2) {\n    if (l1 == NULL) return l2;\n    if (l2 == NULL) return l1;\n\n    Node* head;\n    if (l1->data <= l2->data) {\n        head = l1;\n        l1 = l1->next;\n    } else {\n        head = l2;\n        l2 = l2->next;\n    }\n\n    Node* tail = head;\n    while (l1 != NULL && l2 != NULL) {\n        if (l1->data <= l2->data) {\n            tail->next = l1;\n            l1 = l1->next;\n        } else {\n            tail->next = l2;\n            l2 = l2->next;\n        }\n        tail = tail->next;\n    }\n    tail->next = (l1 != NULL) ? l1 : l2;\n    return head;\n}", "explainEn": "Check empty lists first so both <code>l1</code> and <code>l2</code> are guaranteed non-NULL. Explicitly initialize <code>head</code> to the smaller front node and set <code>tail = head</code>. Repeatedly link the smaller front node to <code>tail->next</code> and advance both pointers. Once either list ends, attach the non-NULL remainder in O(1) time and return <code>head</code>. Time: O(n + m), Extra Space: O(1).", "explainCn": "严格对齐课件无哨兵风格：先判空（任一链表为空直接返回另一条），再用 <code>if</code> 比较确定新表头 <code>head</code> 并令 <code>tail = head</code>，同时推进对应链表指针。循环中不断把较小节点接到 <code>tail->next</code>，跳出循环后直接接上剩余非空链表并返回 <code>head</code>。全程不调用 <code>malloc</code>，时间 O(n+m)，空间 O(1)。", "tests": [{"name": "Both empty", "l1": [], "l2": [], "exp": []}, {"name": "First empty", "l1": [], "l2": [1, 3, 5], "exp": [1, 3, 5]}, {"name": "Second empty", "l1": [2, 4], "l2": [], "exp": [2, 4]}, {"name": "Interleaved equal length", "l1": [1, 3, 5], "l2": [2, 4, 6], "exp": [1, 2, 3, 4, 5, 6]}, {"name": "Duplicates & unequal lengths", "l1": [1, 2, 4, 9], "l2": [1, 3, 4], "exp": [1, 1, 2, 3, 4, 4, 9]}, {"name": "Disjoint ranges (negative values)", "l1": [-10, -5, 0], "l2": [1, 2, 100], "exp": [-10, -5, 0, 1, 2, 100]}]}, {"id": "Q2", "title": "ReorderList (LC 143 Style)", "category": "Linked Lists", "kind": "sll_single", "funcName": "ReorderList", "filename": "reorder_list.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given the head of a singly-linked list <code>L0 → L1 → L2 → … → Ln-1 → Ln</code>, reorder the nodes <strong>in place</strong> into:</p>\n<p style=\"text-align:center;font-family:monospace;font-weight:600;\">L0 → Ln → L1 → Ln-1 → L2 → Ln-2 → …</p>\n<p>Return a pointer to the head of the reordered list.</p>\n<pre class=\"code-block\">typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;</pre>\n<p><strong>Function Signature:</strong> <code>Node* ReorderList(Node* head)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code> / <code>free</code>:</strong> You must rewire node pointers in place (do not just overwrite <code>data</code> or allocate an array).</li>\n  <li><strong>No Cycles:</strong> Ensure the final node's <code>next</code> pointer is <code>NULL</code>.</li>\n  <li><strong>Edge Cases:</strong> Empty list (<code>NULL</code>), 1-node, and 2-node lists must work safely.</li>\n</ul>", "hint": "Classic 3-step O(n) / O(1)-space pipeline: (1) Find the middle using slow/fast pointers and split the list into two halves (set <code>slow->next = NULL</code>); (2) Reverse the second half in place; (3) Alternately merge the first half and reversed second half.", "starterCode": "#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node* next;\n} Node;\n\nNode* ReorderList(Node* head) {\n    // Step 1: Find middle and split\n    // Step 2: Reverse second half\n    // Step 3: Interleave both halves\n    return head;\n}\n", "solutionCode": "Node* ReorderList(Node* head) {\n    if (head == NULL || head->next == NULL) return head;\n\n    Node* slow = head;\n    Node* fast = head;\n    while (fast->next != NULL && fast->next->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n\n    Node* second = slow->next;\n    slow->next = NULL;\n\n    Node* prev = NULL;\n    Node* curr = second;\n    while (curr != NULL) {\n        Node* nxt = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = nxt;\n    }\n    second = prev;\n\n    Node* first = head;\n    while (second != NULL) {\n        Node* fNext = first->next;\n        Node* sNext = second->next;\n        first->next = second;\n        second->next = fNext;\n        first = fNext;\n        second = sNext;\n    }\n    return head;\n}", "explainEn": "Split the list in half using slow/fast pointers (stopping at the end of the first half so <code>slow->next = NULL</code> cleanly breaks the link). Reverse the second half iteratively with <code>prev/curr/nxt</code>. Finally, weave nodes from <code>second</code> between nodes of <code>first</code>. Time: O(n), Space: O(1).", "explainCn": "经典三步法：① 快慢指针找中点，令 <code>slow->next = NULL</code> 断开前后两半；② 原地反转后半段链表；③ 将反转后的后半段交替穿插进前半段。注意断开中点防止成环，时间 O(n)，空间 O(1)。", "tests": [{"name": "Empty list", "in": [], "exp": []}, {"name": "Single node", "in": [42], "exp": [42]}, {"name": "Two nodes", "in": [1, 2], "exp": [1, 2]}, {"name": "Even length (4 nodes)", "in": [1, 2, 3, 4], "exp": [1, 4, 2, 3]}, {"name": "Odd length (5 nodes)", "in": [1, 2, 3, 4, 5], "exp": [1, 5, 2, 4, 3]}, {"name": "Longer list (7 nodes)", "in": [10, 20, 30, 40, 50, 60, 70], "exp": [10, 70, 20, 60, 30, 50, 40]}]}, {"id": "Q3", "title": "MergeAlternating (Zip Interleave)", "category": "Linked Lists", "kind": "sll_merge", "funcName": "MergeAlternating", "filename": "merge_alternating.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given two singly-linked lists <code>l1</code> and <code>l2</code>, interleave their nodes alternately starting with <code>l1</code>: <code>l1[0] → l2[0] → l1[1] → l2[1] → …</code>. If one list is longer, append its remaining nodes to the end. Return the head of the merged list.</p>\n<pre class=\"code-block\">typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;</pre>\n<p><strong>Function Signature:</strong> <code>Node* MergeAlternating(Node* l1, Node* l2)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code> / <code>free</code>:</strong> Rewire existing nodes in place only.</li>\n  <li><strong>No Sorting:</strong> Do NOT compare <code>data</code> values; strictly alternate positions.</li>\n  <li><strong>Edge Cases:</strong> Either or both lists may be <code>NULL</code>.</li>\n</ul>", "hint": "If either list is <code>NULL</code>, return the other. Otherwise start with <code>Node* head = l1; Node* tail = l1; l1 = l1->next;</code>. Then while both <code>l1</code> and <code>l2</code> are non-NULL, append one node from <code>l2</code> followed by one node from <code>l1</code>, and finally attach whichever remainder is non-NULL.", "starterCode": "#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node* next;\n} Node;\n\nNode* MergeAlternating(Node* l1, Node* l2) {\n    // Complete your implementation below\n    return NULL;\n}\n", "solutionCode": "Node* MergeAlternating(Node* l1, Node* l2) {\n    if (l1 == NULL) return l2;\n    if (l2 == NULL) return l1;\n\n    Node* head = l1;\n    Node* tail = l1;\n    l1 = l1->next;\n\n    while (l1 != NULL && l2 != NULL) {\n        tail->next = l2;\n        l2 = l2->next;\n        tail = tail->next;\n\n        tail->next = l1;\n        l1 = l1->next;\n        tail = tail->next;\n    }\n    if (l2 != NULL) {\n        tail->next = l2;\n    } else {\n        tail->next = l1;\n    }\n    return head;\n}", "explainEn": "After handling empty inputs, anchor <code>head</code> and <code>tail</code> at the first node of <code>l1</code> and advance <code>l1</code>. In each loop iteration, append one node from <code>l2</code> and then one node from <code>l1</code>. When the loop ends, attach any remaining nodes (checking <code>l2</code> first since the last attached node came from <code>l1</code>) and return <code>head</code>.", "explainCn": "无哨兵写法：先判空，直接让 <code>head</code> 和 <code>tail</code> 指向 <code>l1</code> 的首节点并把 <code>l1</code> 后移一格。循环中交替先接 <code>l2</code> 当前节点、再接 <code>l1</code> 当前节点；循环结束后把剩余非空部分直接挂到 <code>tail->next</code>（优先判断 <code>l2</code>，因为刚才最后接的是 <code>l1</code> 的节点），最后返回 <code>head</code>。", "tests": [{"name": "Both empty", "l1": [], "l2": [], "exp": []}, {"name": "l1 empty", "l1": [], "l2": [7, 8], "exp": [7, 8]}, {"name": "l2 empty", "l1": [1, 2], "l2": [], "exp": [1, 2]}, {"name": "Equal length", "l1": [1, 3, 5], "l2": [2, 4, 6], "exp": [1, 2, 3, 4, 5, 6]}, {"name": "l1 longer", "l1": [10, 20, 30, 40], "l2": [1, 2], "exp": [10, 1, 20, 2, 30, 40]}, {"name": "l2 longer", "l1": [9], "l2": [1, 2, 3, 4], "exp": [9, 1, 2, 3, 4]}]}, {"id": "Q4", "title": "MergeSortedUnique (Merge + free Duplicates)", "category": "Linked Lists", "kind": "sll_merge", "funcName": "MergeSortedUnique", "filename": "merge_sorted_unique.c", "points": 16, "allowMalloc": false, "expectFree": true, "prompt": "\n<p>Given two ascending sorted singly-linked lists <code>l1</code> and <code>l2</code> (which may contain duplicates both within a list and across lists), merge them in place into a single <strong>strictly increasing</strong> list containing only <strong>unique</strong> values, and return its new head.</p>\n<pre class=\"code-block\">typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;</pre>\n<p><strong>Function Signature:</strong> <code>Node* MergeSortedUnique(Node* l1, Node* l2)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code>:</strong> Reuse surviving nodes in place.</li>\n  <li><strong>Must <code>free()</code> Duplicates:</strong> Every discarded duplicate node MUST be freed with <code>free()</code>. No memory leaks and no Use-After-Free!</li>\n  <li><strong>Proper Termination:</strong> Ensure the last surviving node's <code>next</code> is <code>NULL</code>.</li>\n</ul>", "hint": "Maintain <code>Node* head = NULL;</code> and <code>Node* tail = NULL;</code>. In each step, pop the smaller front node <code>pick</code> from <code>l1</code> or <code>l2</code> (advance its list pointer first!). If <code>head == NULL</code>, initialize <code>head = tail = pick; tail->next = NULL;</code>; else if <code>tail->data == pick->data</code>, call <code>free(pick)</code>; otherwise append <code>pick</code> and set <code>tail->next = NULL</code>.", "starterCode": "#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node* next;\n} Node;\n\nNode* MergeSortedUnique(Node* l1, Node* l2) {\n    // Complete your implementation below (free duplicate nodes!)\n    return NULL;\n}\n", "solutionCode": "Node* MergeSortedUnique(Node* l1, Node* l2) {\n    Node* head = NULL;\n    Node* tail = NULL;\n\n    while (l1 != NULL || l2 != NULL) {\n        Node* pick;\n        if (l2 == NULL || (l1 != NULL && l1->data <= l2->data)) {\n            pick = l1;\n            l1 = l1->next;\n        } else {\n            pick = l2;\n            l2 = l2->next;\n        }\n\n        if (head == NULL) {\n            head = pick;\n            tail = pick;\n            tail->next = NULL;\n        } else if (tail->data == pick->data) {\n            free(pick);\n        } else {\n            tail->next = pick;\n            tail = pick;\n            tail->next = NULL;\n        }\n    }\n    return head;\n}", "explainEn": "Track <code>head</code> and <code>tail</code> starting at <code>NULL</code>. Always advance <code>l1</code> or <code>l2</code> BEFORE deciding whether to free <code>pick</code>, preventing Use-After-Free. For the very first node (<code>head == NULL</code>), initialize both <code>head</code> and <code>tail</code>. For subsequent nodes, free duplicates when <code>tail->data == pick->data</code>, otherwise append and set <code>tail->next = NULL</code> so no dangling pointer remains.", "explainCn": "无哨兵写法：用 <code>head = NULL</code> 与 <code>tail = NULL</code> 追踪结果链表。每次先选出较小节点 <code>pick</code> 并立即推进原链表指针（防 Use-After-Free）；若 <code>head == NULL</code> 则将其作为首节点，否则与 <code>tail->data</code> 比对——相等就 <code>free(pick)</code>，不等则接到 <code>tail->next</code> 并立刻置 <code>tail->next = NULL</code>，杜绝悬空指针与内存泄漏。", "tests": [{"name": "Both empty", "l1": [], "l2": [], "exp": []}, {"name": "All identical values", "l1": [5, 5, 5], "l2": [5, 5], "exp": [5]}, {"name": "Duplicates within one list", "l1": [1, 1, 2, 3, 3], "l2": [], "exp": [1, 2, 3]}, {"name": "Cross-list duplicates", "l1": [1, 2, 4, 6], "l2": [2, 4, 5, 6], "exp": [1, 2, 4, 5, 6]}, {"name": "No duplicates", "l1": [1, 4, 7], "l2": [2, 5, 8], "exp": [1, 2, 4, 5, 7, 8]}, {"name": "Negative & trailing dups", "l1": [-3, -3, 0, 9, 9], "l2": [-3, 0, 1, 9], "exp": [-3, 0, 1, 9]}]}, {"id": "Q5", "title": "MergeToDescending (Front-Insert Variant)", "category": "Linked Lists", "kind": "sll_merge", "funcName": "MergeToDescending", "filename": "merge_to_descending.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given two singly-linked lists <code>l1</code> and <code>l2</code> sorted in <strong>ascending</strong> order, merge them in place into a single singly-linked list sorted in <strong>descending (non-increasing)</strong> order, and return its new head.</p>\n<pre class=\"code-block\">typedef struct Node {\n    int data;\n    struct Node* next;\n} Node;</pre>\n<p><strong>Function Signature:</strong> <code>Node* MergeToDescending(Node* l1, Node* l2)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code> / <code>free</code>:</strong> Rewire existing nodes in place.</li>\n  <li><strong>Single-Pass O(n + m) Time, O(1) Space:</strong> Do not allocate arrays or sort after merging.</li>\n</ul>", "hint": "Every time you pick the smaller front node from <code>l1</code> or <code>l2</code>, insert it at the <strong>front</strong> of your result list <code>res</code> (<code>pick->next = res; res = pick;</code>). Smallest elements end up at the tail, largest at the head!", "starterCode": "#include <stdlib.h>\n\ntypedef struct Node {\n    int data;\n    struct Node* next;\n} Node;\n\nNode* MergeToDescending(Node* l1, Node* l2) {\n    // Complete your implementation below\n    return NULL;\n}\n", "solutionCode": "Node* MergeToDescending(Node* l1, Node* l2) {\n    Node* res = NULL;\n    while (l1 != NULL || l2 != NULL) {\n        Node* pick;\n        if (l2 == NULL || (l1 != NULL && l1->data <= l2->data)) {\n            pick = l1;\n            l1 = l1->next;\n        } else {\n            pick = l2;\n            l2 = l2->next;\n        }\n        pick->next = res;\n        res = pick;\n    }\n    return res;\n}", "explainEn": "Picking the smaller node at each step yields elements in ascending order; pushing each onto the front of <code>res</code> (like a stack) naturally reverses them into descending order in a single O(n + m) pass with O(1) extra space.", "explainCn": "每次从两条升序链表头部取出较小的节点，直接采用<strong>头插法</strong>（<code>pick->next = res; res = pick;</code>）插入结果链表头部；先取出的最小元素沉到表尾，后取出的最大元素浮到表头，一趟 O(n+m) 即得降序链表。", "tests": [{"name": "Both empty", "l1": [], "l2": [], "exp": []}, {"name": "One list empty", "l1": [1, 2, 3], "l2": [], "exp": [3, 2, 1]}, {"name": "Equal lengths", "l1": [1, 3, 5], "l2": [2, 4, 6], "exp": [6, 5, 4, 3, 2, 1]}, {"name": "Duplicates included", "l1": [1, 4, 4], "l2": [2, 4, 9], "exp": [9, 4, 4, 4, 2, 1]}, {"name": "Single nodes", "l1": [5], "l2": [10], "exp": [10, 5]}]}, {"id": "Q6", "title": "LargestPerfectSubtreeRoot (Return BinaryNode*)", "category": "Perfect Binary Subtrees", "kind": "tree_node_ptr", "funcName": "LargestPerfectSubtreeRoot", "filename": "largest_perfect_root.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given a binary tree <code>root</code>, find the <strong>largest perfect binary subtree</strong> (by node count / height) contained within it, and return a pointer to the <strong>root node</strong> of that perfect subtree.</p>\n<pre class=\"code-block\">typedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;</pre>\n<p><strong>Function Signature:</strong> <code>BinaryNode* LargestPerfectSubtreeRoot(BinaryNode* root)</code></p>\n<p><strong>Definitions &amp; Strict Requirements:</strong></p>\n<ul>\n  <li><strong>Perfect Binary Tree:</strong> Every internal node has exactly 2 children, and all leaves are at the same depth (CPSC 259 height convention: empty = 0, single leaf = 1, 3-node perfect = 2, 7-node perfect = 3).</li>\n  <li><strong>Tie-Breaking:</strong> If multiple perfect subtrees share the maximum size, return the one visited <strong>first in pre-order</strong> (parent before left before right).</li>\n  <li><strong>Read-Only:</strong> Do NOT modify, <code>malloc</code>, or <code>free</code> any nodes. Return <code>NULL</code> if <code>root == NULL</code>.</li>\n</ul>", "hint": "Write a helper <code>int PerfectHeight(BinaryNode* nd)</code> that returns the height if <code>nd</code> is a perfect binary tree, or <code>-1</code> otherwise. Then compare <code>root</code>, <code>LargestPerfectSubtreeRoot(root->left)</code>, and <code>LargestPerfectSubtreeRoot(root->right)</code> using strict <code>&gt;</code> to preserve pre-order tie-breaking.", "starterCode": "#include <stdlib.h>\n\ntypedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;\n\nBinaryNode* LargestPerfectSubtreeRoot(BinaryNode* root) {\n    // Complete your implementation below\n    return NULL;\n}\n", "solutionCode": "int PerfectHeight(BinaryNode* nd) {\n    if (nd == NULL) return 0;\n    int lh = PerfectHeight(nd->left);\n    int rh = PerfectHeight(nd->right);\n    if (lh == -1 || rh == -1 || lh != rh) return -1;\n    return lh + 1;\n}\n\nBinaryNode* LargestPerfectSubtreeRoot(BinaryNode* root) {\n    if (root == NULL) return NULL;\n    int curH = PerfectHeight(root);\n    BinaryNode* best = (curH > 0) ? root : NULL;\n    int bestH = (curH > 0) ? curH : 0;\n\n    BinaryNode* leftBest = LargestPerfectSubtreeRoot(root->left);\n    if (leftBest != NULL) {\n        int lh = PerfectHeight(leftBest);\n        if (lh > bestH) {\n            bestH = lh;\n            best = leftBest;\n        }\n    }\n    BinaryNode* rightBest = LargestPerfectSubtreeRoot(root->right);\n    if (rightBest != NULL) {\n        int rh = PerfectHeight(rightBest);\n        if (rh > bestH) {\n            bestH = rh;\n            best = rightBest;\n        }\n    }\n    return best;\n}", "explainEn": "<code>PerfectHeight(nd)</code> checks bottom-up whether both subtrees are perfect and have identical height; if so, it returns <code>lh + 1</code>, else <code>-1</code>. In <code>LargestPerfectSubtreeRoot</code>, we evaluate <code>root</code>, then left, then right, updating <code>best</code> only on strict improvement (<code>&gt;</code>), which guarantees pre-order tie-breaking and returns the actual original <code>BinaryNode*</code>.", "explainCn": "先写辅助函数 <code>PerfectHeight(nd)</code>：若子树是完美二叉树则返回其高度（空树 0、单叶 1），否则返回 <code>-1</code>。主函数按前序顺序依次检查当前根、左子树最优根、右子树最优根，仅在严格大于 <code>bestH</code> 时更新，从而在并列最大时保证返回前序最先遇到的 <code>BinaryNode*</code> 指针。", "tests": [{"name": "Empty tree", "tree": null, "expVal": null}, {"name": "Single node (h=1)", "tree": [10, null, null], "expVal": 10}, {"name": "Whole tree is perfect (h=2)", "tree": [5, [3, null, null], [8, null, null]], "expVal": 5}, {"name": "Right subtree is perfect (h=2)", "tree": [1, [2, [4, null, null], null], [3, [6, null, null], [7, null, null]]], "expVal": 3}, {"name": "Tie of two h=2 subtrees (pre-order left wins)", "tree": [10, [5, [2, null, null], [7, null, null]], [20, [15, [12, null, null], [18, null, null]], null]], "expVal": 5}, {"name": "Skewed chain (only leaf is perfect)", "tree": [1, null, [2, null, [3, null, null]]], "expVal": 3}]}, {"id": "Q7", "title": "KthLargestPerfectSize (LC 3319 Exact)", "category": "Perfect Binary Subtrees", "kind": "tree_int_k", "funcName": "KthLargestPerfectSize", "filename": "kth_largest_perfect_size.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given the root of a binary tree and an integer <code>k</code> (1-indexed), return the <strong>size (number of nodes)</strong> of the <code>k</code>-th largest <strong>perfect binary subtree</strong> in the tree. If fewer than <code>k</code> perfect binary subtrees exist, return <code>-1</code>.</p>\n<pre class=\"code-block\">typedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;</pre>\n<p><strong>Function Signature:</strong> <code>int KthLargestPerfectSize(BinaryNode* root, int k)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>Duplicates Count Separately:</strong> For example, if a tree has perfect subtrees of sizes <code>{7, 3, 3, 1, 1, 1, 1}</code>, then <code>k=1 → 7</code>, <code>k=2 → 3</code>, <code>k=3 → 3</code>, <code>k=4 → 1</code>.</li>\n  <li><strong>No <code>malloc</code> / <code>free</code>:</strong> Do not modify the tree. You may declare a file-scope buffer (e.g. <code>int sizes[2000]; int nSizes;</code>) and reset <code>nSizes = 0;</code> at the start of <code>KthLargestPerfectSize</code>.</li>\n  <li><strong>Edge Cases:</strong> Empty tree or <code>k &lt;= 0</code> or <code>k &gt; count</code> returns <code>-1</code>.</li>\n</ul>", "hint": "Write a post-order helper <code>CollectPerfect(BinaryNode* nd)</code> that returns the size of the perfect subtree rooted at <code>nd</code> (or <code>-1</code> if not perfect). When both children return the same valid size <code>s &gt;= 0</code>, the current subtree has size <code>2 * s + 1</code>; append it to <code>sizes[nSizes++]</code>. Finally sort <code>sizes</code> in descending order and return <code>sizes[k - 1]</code>.", "starterCode": "#include <stdlib.h>\n\ntypedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;\n\n/* Tip: you may use file-scope array sizes[] and nSizes, reset in KthLargestPerfectSize */\nint KthLargestPerfectSize(BinaryNode* root, int k) {\n    // Complete your implementation below\n    return -1;\n}\n", "solutionCode": "int sizes[2000];\nint nSizes = 0;\n\nint CollectPerfect(BinaryNode* nd) {\n    if (nd == NULL) return 0;\n    int ls = CollectPerfect(nd->left);\n    int rs = CollectPerfect(nd->right);\n    if (ls == -1 || rs == -1 || ls != rs) return -1;\n    int sz = ls + rs + 1;\n    sizes[nSizes] = sz;\n    nSizes = nSizes + 1;\n    return sz;\n}\n\nint KthLargestPerfectSize(BinaryNode* root, int k) {\n    nSizes = 0;\n    CollectPerfect(root);\n    if (k < 1 || k > nSizes) return -1;\n\n    for (int i = 0; i < nSizes - 1; i++) {\n        for (int j = i + 1; j < nSizes; j++) {\n            if (sizes[j] > sizes[i]) {\n                int tmp = sizes[i];\n                sizes[i] = sizes[j];\n                sizes[j] = tmp;\n            }\n        }\n    }\n    return sizes[k - 1];\n}", "explainEn": "Because every perfect binary tree of height h has size 2<sup>h</sup> - 1, a node forms a perfect subtree if and only if both children are perfect and have the exact same size (empty = 0). Post-order traversal computes every perfect subtree's size in O(n) time and records it in <code>sizes[]</code>. Sorting descending yields the k-th largest at index <code>k - 1</code>.", "explainCn": "完美二叉树的节点数满足：左右子树同为完美二叉树且节点数相等（空树为 0），则当前子树节点数为 <code>ls + rs + 1</code>。通过后序遍历 <code>CollectPerfect</code> 在 O(n) 内把所有完美子树的节点数收集到 <code>sizes[]</code> 中，降序排序后返回 <code>sizes[k - 1]</code>（越界则返回 <code>-1</code>）。", "tests": [{"name": "Empty tree (k=1)", "tree": null, "k": 1, "exp": -1}, {"name": "Single node (k=1)", "tree": [5, null, null], "k": 1, "exp": 1}, {"name": "Single node (k=2 out of range)", "tree": [5, null, null], "k": 2, "exp": -1}, {"name": "Perfect h=3 tree, k=2 (sizes: 7,3,3,1,1,1,1)", "tree": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]], "k": 2, "exp": 3}, {"name": "Perfect h=3 tree, k=4", "tree": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]], "k": 4, "exp": 1}, {"name": "LC 3319 Example 1 (k=2 -> 3)", "tree": [5, [3, [5, [1, null, null], [8, null, null]], [2, null, null]], [6, [5, [6, null, null], [8, null, null]], [7, null, null]]], "k": 2, "exp": 3}, {"name": "Imperfect root with one h=2 subtree (k=1 -> 3)", "tree": [1, [2, null, null], [3, [4, null, null], [5, null, null]]], "k": 1, "exp": 3}]}, {"id": "Q8", "title": "CountPerfectSubtrees (Height >= minHeight)", "category": "Perfect Binary Subtrees", "kind": "tree_int_k", "funcName": "CountPerfectSubtrees", "filename": "count_perfect_subtrees.c", "points": 16, "allowMalloc": false, "expectFree": false, "prompt": "\n<p>Given a binary tree <code>root</code> and an integer <code>minHeight</code>, return the total number of subtrees rooted at nodes in <code>root</code> that are <strong>perfect binary trees</strong> with height <code>&gt;= minHeight</code>.</p>\n<pre class=\"code-block\">typedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;</pre>\n<p><strong>Function Signature:</strong> <code>int CountPerfectSubtrees(BinaryNode* root, int minHeight)</code></p>\n<p><strong>Notes:</strong></p>\n<ul>\n  <li><strong>Height Convention:</strong> Empty tree has height <code>0</code>; a single leaf has height <code>1</code>; a 3-node perfect tree has height <code>2</code>.</li>\n  <li><strong>Nested Subtrees Count:</strong> A perfect tree of height 3 contains 1 perfect subtree of height 3, 2 of height 2, and 4 of height 1 (so for <code>minHeight = 2</code>, the count is <code>3</code>).</li>\n  <li><strong>Read-Only:</strong> Do not modify, <code>malloc</code>, or <code>free</code> any nodes.</li>\n</ul>", "hint": "Use a <code>PerfectHeight(nd)</code> helper returning height (or <code>-1</code> if not perfect). At each node, contribute <code>(PerfectHeight(root) &gt;= minHeight ? 1 : 0)</code> plus recursive counts on <code>root->left</code> and <code>root->right</code>.", "starterCode": "#include <stdlib.h>\n\ntypedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;\n\nint CountPerfectSubtrees(BinaryNode* root, int minHeight) {\n    // Complete your implementation below\n    return 0;\n}\n", "solutionCode": "int PerfectHeight(BinaryNode* nd) {\n    if (nd == NULL) return 0;\n    int lh = PerfectHeight(nd->left);\n    int rh = PerfectHeight(nd->right);\n    if (lh == -1 || rh == -1 || lh != rh) return -1;\n    return lh + 1;\n}\n\nint CountPerfectSubtrees(BinaryNode* root, int minHeight) {\n    if (root == NULL) return 0;\n    int h = PerfectHeight(root);\n    int here = (h >= minHeight) ? 1 : 0;\n    return here + CountPerfectSubtrees(root->left, minHeight)\n                + CountPerfectSubtrees(root->right, minHeight);\n}", "explainEn": "Check whether the subtree rooted at <code>root</code> is perfect with height at least <code>minHeight</code>, then sum that indicator (0 or 1) with the recursive counts from the left and right subtrees.", "explainCn": "利用 <code>PerfectHeight</code> 判断当前节点为根的子树是否是高度 <code>>= minHeight</code> 的完美二叉树，若满足则计 1，否则计 0，再加上左右子树的递归计数之和。", "tests": [{"name": "Empty tree (minHeight=1)", "tree": null, "k": 1, "exp": 0}, {"name": "Perfect h=3, minHeight=1 (all 7 nodes)", "tree": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]], "k": 1, "exp": 7}, {"name": "Perfect h=3, minHeight=2 (1 of h=3 + 2 of h=2)", "tree": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]], "k": 2, "exp": 3}, {"name": "Perfect h=3, minHeight=3", "tree": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]], "k": 3, "exp": 1}, {"name": "Mixed tree, minHeight=2", "tree": [10, [5, [2, null, null], [7, null, null]], [15, null, [20, [18, null, null], [25, null, null]]]], "k": 2, "exp": 2}, {"name": "Skewed chain, minHeight=2 (none)", "tree": [1, [2, [3, null, null], null], null], "k": 2, "exp": 0}]}, {"id": "Q9", "title": "DeletePerfectSubtrees (Prune & Return BinaryNode*)", "category": "Perfect Binary Subtrees", "kind": "tree_mutate_k", "funcName": "DeletePerfectSubtrees", "filename": "delete_perfect_subtrees.c", "points": 16, "allowMalloc": false, "expectFree": true, "prompt": "\n<p>Given a binary tree (or BST) <code>root</code> and an integer <code>minHeight</code>, traverse <strong>top-down</strong>: if the subtree rooted at a node is a <strong>perfect binary tree</strong> with height <code>&gt;= minHeight</code>, deallocate that <strong>entire subtree</strong> using <code>free()</code> and remove it (returning <code>NULL</code> to its parent). Otherwise, keep the node and recursively prune its left and right subtrees. Return the new root pointer.</p>\n<pre class=\"code-block\">typedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;</pre>\n<p><strong>Function Signature:</strong> <code>BinaryNode* DeletePerfectSubtrees(BinaryNode* root, int minHeight)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code>:</strong> Reuse surviving nodes in place.</li>\n  <li><strong>No Memory Leaks / No Use-After-Free:</strong> Every removed node in a deleted perfect subtree MUST be freed in <strong>post-order</strong> (write a helper <code>void FreeTree(BinaryNode* nd)</code>).</li>\n  <li><strong>Pointer Reattachment:</strong> Always assign <code>root->left = DeletePerfectSubtrees(root->left, minHeight);</code> and similarly for <code>root->right</code>.</li>\n</ul>", "hint": "Write two helpers: <code>FreeTree(nd)</code> (post-order free) and <code>PerfectHeight(nd)</code>. In <code>DeletePerfectSubtrees</code>, check <code>if (PerfectHeight(root) &gt;= minHeight)</code> FIRST; if true, call <code>FreeTree(root); return NULL;</code>. Otherwise recurse on left and right and return <code>root</code>.", "starterCode": "#include <stdlib.h>\n\ntypedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;\n\nBinaryNode* DeletePerfectSubtrees(BinaryNode* root, int minHeight) {\n    // Complete your implementation below (free removed subtrees in post-order!)\n    return root;\n}\n", "solutionCode": "void FreeTree(BinaryNode* nd) {\n    if (nd == NULL) return;\n    FreeTree(nd->left);\n    FreeTree(nd->right);\n    free(nd);\n}\n\nint PerfectHeight(BinaryNode* nd) {\n    if (nd == NULL) return 0;\n    int lh = PerfectHeight(nd->left);\n    int rh = PerfectHeight(nd->right);\n    if (lh == -1 || rh == -1 || lh != rh) return -1;\n    return lh + 1;\n}\n\nBinaryNode* DeletePerfectSubtrees(BinaryNode* root, int minHeight) {\n    if (root == NULL) return NULL;\n    int h = PerfectHeight(root);\n    if (h >= minHeight) {\n        FreeTree(root);\n        return NULL;\n    }\n    root->left = DeletePerfectSubtrees(root->left, minHeight);\n    root->right = DeletePerfectSubtrees(root->right, minHeight);\n    return root;\n}", "explainEn": "Check top-down whether <code>root</code> itself is a perfect subtree of height &gt;= <code>minHeight</code>. If yes, post-order free the entire subtree with <code>FreeTree(root)</code> and return <code>NULL</code> so the parent's pointer is updated. Otherwise, recursively prune both children and return <code>root</code>.", "explainCn": "先写后序释放辅助函数 <code>FreeTree</code> 与完美高度检查 <code>PerfectHeight</code>。主函数自顶向下判断：若当前整棵子树已是高度 <code>>= minHeight</code> 的完美二叉树，直接 <code>FreeTree(root)</code> 并返回 <code>NULL</code>；否则递归修剪左右子树并用返回值更新 <code>root->left</code> 与 <code>root->right</code>。", "tests": [{"name": "Empty tree", "tree": null, "k": 2, "exp": null}, {"name": "Whole tree is perfect h=2 (minHeight=2 -> NULL)", "tree": [5, [3, null, null], [8, null, null]], "k": 2, "exp": null}, {"name": "Delete right perfect h=2 subtree, keep left", "tree": [10, [5, [2, null, null], null], [20, [15, null, null], [25, null, null]]], "k": 2, "exp": [10, [5, [2, null, null], null], null]}, {"name": "Delete both h=2 subtrees under non-perfect root", "tree": [10, [5, [2, null, null], [7, null, null]], [20, null, [25, [22, null, null], [30, null, null]]]], "k": 2, "exp": [10, null, [20, null, null]]}, {"name": "minHeight=1 deletes all leaves (top-down)", "tree": [1, [2, null, null], null], "k": 1, "exp": [1, null, null]}, {"name": "No subtree reaches minHeight=3 (unchanged)", "tree": [10, [5, [2, null, null], [7, null, null]], [15, null, null]], "k": 3, "exp": [10, [5, [2, null, null], [7, null, null]], [15, null, null]]}]}, {"id": "Q10", "title": "TrimToPerfect (Prune to Largest Perfect Tree at Root)", "category": "Perfect Binary Subtrees", "kind": "tree_mutate", "funcName": "TrimToPerfect", "filename": "trim_to_perfect.c", "points": 16, "allowMalloc": false, "expectFree": true, "prompt": "\n<p>Given any binary tree (or BST) <code>root</code>, prune it in place so that only the <strong>largest perfect binary tree rooted at the original <code>root</code></strong> remains. All nodes deeper than that perfect height MUST be deallocated using <code>free()</code>. Return <code>root</code> (or <code>NULL</code> if empty).</p>\n<pre class=\"code-block\">typedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;</pre>\n<p><strong>Function Signature:</strong> <code>BinaryNode* TrimToPerfect(BinaryNode* root)</code></p>\n<p><strong>Strict Requirements:</strong></p>\n<ul>\n  <li><strong>No <code>malloc</code>:</strong> Reuse all surviving nodes in place.</li>\n  <li><strong>No Memory Leaks / No Use-After-Free:</strong> Every pruned node MUST be freed in post-order.</li>\n  <li><strong>Key Insight:</strong> A perfect binary tree rooted at <code>root</code> can extend only as deep as the <strong>shortest path from <code>root</code> to a <code>NULL</code> child</strong> (i.e., <code>MinHeight(root)</code>).</li>\n</ul>", "hint": "Compute <code>int h = MinHeight(root);</code> where <code>MinHeight(NULL) = 0</code> and <code>MinHeight(nd) = 1 + min(MinHeight(left), MinHeight(right))</code>. Then write <code>TrimToHeight(nd, h)</code>: if <code>h &lt;= 0</code>, call <code>FreeTree(nd); return NULL;</code>; otherwise recurse with <code>h - 1</code>.", "starterCode": "#include <stdlib.h>\n\ntypedef struct BinaryNode {\n    int data;\n    struct BinaryNode* left;\n    struct BinaryNode* right;\n} BinaryNode;\n\nBinaryNode* TrimToPerfect(BinaryNode* root) {\n    // Complete your implementation below (free excess nodes!)\n    return root;\n}\n", "solutionCode": "void FreeTree(BinaryNode* nd) {\n    if (nd == NULL) return;\n    FreeTree(nd->left);\n    FreeTree(nd->right);\n    free(nd);\n}\n\nint MinHeight(BinaryNode* nd) {\n    if (nd == NULL) return 0;\n    int lh = MinHeight(nd->left);\n    int rh = MinHeight(nd->right);\n    return 1 + (lh < rh ? lh : rh);\n}\n\nBinaryNode* TrimToHeight(BinaryNode* nd, int h) {\n    if (nd == NULL) return NULL;\n    if (h <= 0) {\n        FreeTree(nd);\n        return NULL;\n    }\n    nd->left = TrimToHeight(nd->left, h - 1);\n    nd->right = TrimToHeight(nd->right, h - 1);\n    return nd;\n}\n\nBinaryNode* TrimToPerfect(BinaryNode* root) {\n    int h = MinHeight(root);\n    return TrimToHeight(root, h);\n}", "explainEn": "Because every level of a perfect binary tree must be completely filled, the maximum perfect height anchored at <code>root</code> equals <code>MinHeight(root)</code>. Once <code>h</code> is known, <code>TrimToHeight(nd, h)</code> keeps the top <code>h</code> levels and post-order frees all subtrees starting at depth <code>h + 1</code>.", "explainCn": "以原根节点为根能构成的最大完美二叉树，其高度等于从根到最近 <code>NULL</code> 空位的最小高度 <code>MinHeight(root)</code>。先算出 <code>h</code>，再用 <code>TrimToHeight(nd, h)</code> 保留前 <code>h</code> 层，并将所有深度超出的子树通过后序 <code>FreeTree</code> 彻底释放。", "tests": [{"name": "Empty tree", "tree": null, "exp": null}, {"name": "Single node", "tree": [7, null, null], "exp": [7, null, null]}, {"name": "Root missing right child (trims to h=1)", "tree": [10, [5, [2, null, null], [7, null, null]], null], "exp": [10, null, null]}, {"name": "Already perfect h=2 (unchanged)", "tree": [10, [5, null, null], [15, null, null]], "exp": [10, [5, null, null], [15, null, null]]}, {"name": "Asymmetric BST trims to perfect h=2", "tree": [10, [5, [2, [1, null, null], null], [7, null, null]], [15, [12, null, null], null]], "exp": [10, [5, null, null], [15, null, null]]}, {"name": "Perfect h=3 with extra depth-4 tail", "tree": [4, [2, [1, [0, null, null], null], [3, null, null]], [6, [5, null, null], [7, null, [9, null, null]]]], "exp": [4, [2, [1, null, null], [3, null, null]], [6, [5, null, null], [7, null, null]]]}]}];
+const STORAGE_KEY = 'pl_cpsc259_final_coding_v1';
+
+let state = loadState();
+let currentIdx = 0;
+let activeFilter = 'ALL';
+
+function defaultState() {
+  const qids = {};
+  const used = new Set();
+  QUESTIONS.forEach(q => {
+    let id;
+    do { id = String(Math.floor(Math.random() * 1000000)).padStart(6, '0'); } while (used.has(id));
+    used.add(id);
+    qids[q.id] = id;
+  });
+  return { qids, code: {}, bestPts: {}, attempts: {}, lastResult: {} };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const def = defaultState();
+    return {
+      qids: Object.assign(def.qids, parsed.qids || {}),
+      code: parsed.code || {},
+      bestPts: parsed.bestPts || {},
+      attempts: parsed.attempts || {},
+      lastResult: {}
+    };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      qids: state.qids,
+      code: state.code,
+      bestPts: state.bestPts,
+      attempts: state.attempts
+    }));
+  } catch {}
+}
+
+/* =========================================================================
+   BROWSER C99-TO-JS TRANSPILER & MEMORY-TRACKED SANDBOX
+   ========================================================================= */
+function transpileCtoJS(src) {
+  let code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  code = code.replace(/^\s*#.*$/gm, '');
+  code = code.replace(/typedef\s+struct\s+\w*\s*\{[\s\S]*?\}\s*\w+\s*;/g, '');
+  // Forward declarations
+  code = code.replace(
+    /^\s*(?:static\s+)?(?:const\s+)?(?:struct\s+)?(?:BinaryNode|Node|int|void|char|double|float)\s*\*?\s+\w+\s*\([^;{}]*\)\s*;/gm,
+    ''
+  );
+  // C pointer casts & sizeof
+  code = code.replace(/\(\s*(?:struct\s+)?(?:BinaryNode|Node|int|void|char)\s*\*\s*\)/g, '');
+  code = code.replace(/sizeof\s*\([^)]*\)/g, '24');
+
+  // Function definitions
+  code = code.replace(
+    /(?:static\s+)?(?:const\s+)?(?:struct\s+)?(?:BinaryNode|Node|int|void|char|double|float)(?:\s*\*+\s*|\s+)([A-Za-z_]\w*)\s*\(([^)]*)\)\s*\{/g,
+    (_, fname, params) => {
+      const cleanParams = params.trim() === '' || params.trim() === 'void'
+        ? ''
+        : params.split(',').map(p => {
+            const m = p.trim().match(/([A-Za-z_]\w*)\s*(?:\[\s*\])?$/);
+            return m ? m[1] : p.trim();
+          }).join(', ');
+      return `function ${fname}(${cleanParams}) {\n  if (++__steps > 80000) throw new Error("Infinite loop / Stack Overflow detected");`;
+    }
+  );
+
+  // Stack struct declarations (without *)
+  code = code.replace(
+    /\b(?:struct\s+)?Node\s+([A-Za-z_]\w*)(?:\s*=\s*\{[^}]*\})?\s*;/g,
+    'let $1 = { __stack: true, data: 0, next: null };'
+  );
+  code = code.replace(
+    /\b(?:struct\s+)?BinaryNode\s+([A-Za-z_]\w*)(?:\s*=\s*\{[^}]*\})?\s*;/g,
+    'let $1 = { __stack: true, data: 0, left: null, right: null };'
+  );
+
+  // Fixed-size int arrays
+  code = code.replace(
+    /\b(?:static\s+)?int\s+([A-Za-z_]\w*)\s*\[\s*([^\]]+)\s*\]\s*;/g,
+    'let $1 = new Array($2).fill(0);'
+  );
+
+  // for (int i = ...
+  code = code.replace(/\bfor\s*\(\s*(?:int|size_t)\s+/g, 'for (let ');
+
+  // Local / file-scope variable declarations
+  code = code.replace(
+    /\b(?:static\s+)?(?:const\s+)?(?:struct\s+)?(?:BinaryNode|Node|int|char|double|float)(?:\s*\*+\s*|\s+)(\*?\s*[A-Za-z_]\w*(?:\s*=\s*[^;]+)?(?:\s*,\s*\*?\s*[A-Za-z_]\w*(?:\s*=\s*[^;]+)?)*)\s*;/g,
+    (_, decls) => {
+      const fixed = decls.replace(/(^|,)\s*\*+\s*([A-Za-z_]\w*)/g, '$1 $2');
+      return `let ${fixed};`;
+    }
+  );
+
+  // Address-of stack variable &dummy -> dummy (not &&)
+  code = code.replace(/(?<![&\w])&([A-Za-z_]\w*)/g, '$1');
+  code = code.replace(/->/g, '.');
+  code = code.replace(/\bNULL\b/g, 'null');
+  code = code.replace(/\bTRUE\b/g, '1');
+  code = code.replace(/\bFALSE\b/g, '0');
+  code = code.replace(/\bfree\s*\(/g, '__free(');
+  code = code.replace(/\bmalloc\s*\(/g, '__malloc(');
+  return code;
+}
+
+// Heap tracker using JS Proxy to catch Use-After-Free & Double Free
+function createSandbox(allowMalloc) {
+  const allocated = new Set();
+  const freed = new Set();
+  let mallocCount = 0;
+  let nextId = 1;
+
+  function wrapNode(raw) {
+    raw.__id = nextId++;
+    const proxy = new Proxy(raw, {
+      get(target, prop) {
+        if (prop === '__raw') return target;
+        if (prop === '__id') return target.__id;
+        if (prop === '__isFreed') return freed.has(target.__id);
+        if (freed.has(target.__id)) {
+          throw new Error(`Use-After-Free: accessed "${String(prop)}" on freed node (data=${target.data})`);
+        }
+        return target[prop];
+      },
+      set(target, prop, val) {
+        if (freed.has(target.__id)) {
+          throw new Error(`Use-After-Free: modified "${String(prop)}" on freed node (data=${target.data})`);
+        }
+        target[prop] = val;
+        return true;
+      }
+    });
+    allocated.add(targetId(proxy));
+    return proxy;
+  }
+
+  function targetId(p) { return p.__id; }
+
+  function buildList(arr) {
+    let head = null, tail = null;
+    for (const v of arr) {
+      const nd = wrapNode({ data: v, next: null });
+      if (!head) { head = nd; tail = nd; }
+      else { tail.__raw.next = nd; tail = nd; }
+    }
+    return head;
+  }
+
+  function buildTree(spec) {
+    if (!spec) return null;
+    const [val, l, r] = spec;
+    return wrapNode({ data: val, left: buildTree(l), right: buildTree(r) });
+  }
+
+  function __free(nd) {
+    if (nd === null || nd === undefined) return;
+    if (nd.__stack) throw new Error('Invalid free(): attempted to free stack-allocated variable');
+    if (!nd.__id) throw new Error('Invalid free(): non-node pointer');
+    if (freed.has(nd.__id)) throw new Error(`Double free() detected on node (data=${nd.__raw.data})`);
+    freed.add(nd.__id);
+  }
+
+  function __malloc(sz) {
+    mallocCount++;
+    if (!allowMalloc) throw new Error('Illegal malloc(): this question requires in-place pointer manipulation (no malloc)');
+    return wrapNode({ data: 0, next: null, left: null, right: null });
+  }
+
+  return {
+    allocated, freed, wrapNode, buildList, buildTree, __free, __malloc,
+    getMallocCount: () => mallocCount
+  };
+}
+
+function readListSafe(head, maxLen = 500) {
+  const vals = [];
+  const seen = new Set();
+  let cur = head;
+  while (cur !== null && cur !== undefined) {
+    if (cur.__stack) throw new Error('Returned pointer references stack sentinel dummy node!');
+    if (cur.__isFreed) throw new Error(`Dangling pointer in result: node (data=${cur.__raw.data}) was freed!`);
+    if (seen.has(cur.__id)) throw new Error('Cycle detected in returned linked list!');
+    seen.add(cur.__id);
+    vals.push(cur.__raw.data);
+    if (vals.length > maxLen) throw new Error('Returned list exceeded maximum length');
+    cur = cur.__raw.next;
+  }
+  return { vals, reachableIds: seen };
+}
+
+function readTreeSafe(root) {
+  const reachable = new Set();
+  function walk(nd) {
+    if (nd === null || nd === undefined) return null;
+    if (nd.__stack) throw new Error('Returned tree references stack variable!');
+    if (nd.__isFreed) throw new Error(`Dangling pointer in tree: node (data=${nd.__raw.data}) was freed!`);
+    if (reachable.has(nd.__id)) throw new Error('Cycle / shared node detected in returned tree!');
+    reachable.add(nd.__id);
+    return [nd.__raw.data, walk(nd.__raw.left), walk(nd.__raw.right)];
+  }
+  const spec = walk(root);
+  return { spec, reachableIds: reachable };
+}
+
+function formatList(arr) {
+  return arr.length ? arr.join(' → ') + ' → NULL' : 'NULL';
+}
+
+function formatAsciiTree(spec, depth = 0, lines = []) {
+  if (!spec) return depth === 0 ? '(empty / NULL)' : lines.join('\n');
+  const [val, l, r] = spec;
+  if (r) formatAsciiTree(r, depth + 1, lines);
+  lines.push('    '.repeat(depth) + val);
+  if (l) formatAsciiTree(l, depth + 1, lines);
+  return lines.join('\n');
+}
+
+function treesEqual(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  return a[0] === b[0] && treesEqual(a[1], b[1]) && treesEqual(a[2], b[2]);
+}
+
+function runQuestionTests(q, userCode) {
+  let jsBody;
+  try {
+    jsBody = transpileCtoJS(userCode);
+  } catch (e) {
+    return { compileError: 'Transpile error: ' + e.message, results: [], passed: 0, total: q.tests.length };
+  }
+
+  let factory;
+  try {
+    factory = new Function('__free', '__malloc', `
+      let __steps = 0;
+      ${jsBody}
+      if (typeof ${q.funcName} !== 'function') {
+        throw new Error('Function "${q.funcName}" is not defined.');
+      }
+      return ${q.funcName};
+    `);
+  } catch (e) {
+    return { compileError: 'C Syntax / Parse Error: ' + e.message, results: [], passed: 0, total: q.tests.length };
+  }
+
+  const results = [];
+  let passed = 0;
+
+  for (const tc of q.tests) {
+    const sb = createSandbox(q.allowMalloc);
+    let ok = false, err = '', actualStr = '', expectedStr = '', inputStr = '';
+    try {
+      const fn = factory(sb.__free, sb.__malloc);
+
+      if (q.kind === 'sll_merge') {
+        inputStr = `l1: ${formatList(tc.l1)}\nl2: ${formatList(tc.l2)}`;
+        expectedStr = formatList(tc.exp);
+        const l1 = sb.buildList(tc.l1);
+        const l2 = sb.buildList(tc.l2);
+        const out = fn(l1, l2);
+        const { vals, reachableIds } = readListSafe(out);
+        actualStr = formatList(vals);
+        const leaked = [...sb.allocated].filter(id => !reachableIds.has(id) && !sb.freed.has(id)).length;
+        if (JSON.stringify(vals) !== JSON.stringify(tc.exp)) {
+          err = 'Output list values do not match expected.';
+        } else if (leaked > 0) {
+          err = `Memory leak: ${leaked} removed node(s) were not freed!`;
+        } else if (!q.expectFree && sb.freed.size > 0) {
+          err = `Unexpected free(): ${sb.freed.size} node(s) were freed.`;
+        } else {
+          ok = true;
+        }
+      } else if (q.kind === 'sll_single') {
+        inputStr = formatList(tc.in);
+        expectedStr = formatList(tc.exp);
+        const head = sb.buildList(tc.in);
+        const out = fn(head);
+        const { vals, reachableIds } = readListSafe(out);
+        actualStr = formatList(vals);
+        const leaked = [...sb.allocated].filter(id => !reachableIds.has(id) && !sb.freed.has(id)).length;
+        if (JSON.stringify(vals) !== JSON.stringify(tc.exp)) {
+          err = 'Reordered list values do not match expected.';
+        } else if (leaked > 0) {
+          err = `Memory leak / lost nodes: ${leaked} node(s) missing from returned list!`;
+        } else {
+          ok = true;
+        }
+      } else if (q.kind === 'tree_node_ptr') {
+        inputStr = formatAsciiTree(tc.tree);
+        expectedStr = tc.expVal === null ? 'NULL' : `Node*(data=${tc.expVal})`;
+        const root = sb.buildTree(tc.tree);
+        const out = fn(root);
+        if (out === null || out === undefined) {
+          actualStr = 'NULL';
+          if (tc.expVal === null) ok = true;
+          else err = 'Returned NULL instead of target BinaryNode*.';
+        } else {
+          if (!out.__id || !sb.allocated.has(out.__id)) {
+            actualStr = String(out);
+            err = 'Did not return an original BinaryNode* from the input tree.';
+          } else {
+            actualStr = `Node*(data=${out.__raw.data})`;
+            if (sb.freed.size > 0) err = 'Tree is read-only; do not call free().';
+            else if (out.__raw.data !== tc.expVal) err = `Returned wrong node (data=${out.__raw.data}, expected ${tc.expVal}).`;
+            else ok = true;
+          }
+        }
+      } else if (q.kind === 'tree_int_k') {
+        inputStr = `k / minHeight = ${tc.k}\n${formatAsciiTree(tc.tree)}`;
+        expectedStr = String(tc.exp);
+        const root = sb.buildTree(tc.tree);
+        const out = fn(root, tc.k);
+        actualStr = String(out);
+        if (sb.freed.size > 0) err = 'Tree is read-only; do not call free().';
+        else if (out !== tc.exp) err = `Returned ${out}, expected ${tc.exp}.`;
+        else ok = true;
+      } else if (q.kind === 'tree_mutate_k' || q.kind === 'tree_mutate') {
+        inputStr = (q.kind === 'tree_mutate_k' ? `minHeight = ${tc.k}\n` : '') + formatAsciiTree(tc.tree);
+        expectedStr = formatAsciiTree(tc.exp);
+        const root = sb.buildTree(tc.tree);
+        const out = q.kind === 'tree_mutate_k' ? fn(root, tc.k) : fn(root);
+        const { spec, reachableIds } = readTreeSafe(out);
+        actualStr = formatAsciiTree(spec);
+        const leaked = [...sb.allocated].filter(id => !reachableIds.has(id) && !sb.freed.has(id)).length;
+        if (!treesEqual(spec, tc.exp)) {
+          err = 'Resulting tree structure does not match expected.';
+        } else if (leaked > 0) {
+          err = `Memory leak: ${leaked} pruned node(s) were not freed with free()!`;
+        } else {
+          ok = true;
+        }
+      }
+    } catch (e) {
+      err = e.message;
+      if (!actualStr) actualStr = '(Runtime Error)';
+    }
+
+    if (ok) passed++;
+    results.push({ name: tc.name, ok, err, inputStr, expectedStr, actualStr });
+  }
+
+  return { compileError: null, results, passed, total: q.tests.length };
+}
+
+/* =========================================================================
+   UI RENDERING
+   ========================================================================= */
+function getTotalPoints() {
+  const max = QUESTIONS.reduce((s, q) => s + q.points, 0);
+  const got = QUESTIONS.reduce((s, q) => s + (state.bestPts[q.id] || 0), 0);
+  const solved = QUESTIONS.filter(q => (state.bestPts[q.id] || 0) === q.points).length;
+  return { got, max, solved };
+}
+
+function updateTopBar() {
+  const { got, max, solved } = getTotalPoints();
+  const pct = max ? Math.round((got / max) * 100) : 0;
+  document.getElementById('navScorePill').textContent = `Score: ${got} / ${max} (${pct}%)`;
+  document.getElementById('welcomeSummaryBadge').textContent = `${solved} / ${QUESTIONS.length} Solved`;
+  document.getElementById('sideTotalScore').textContent = `${got} / ${max} (${pct}%)`;
+  document.getElementById('sideProgressBar').style.width = `${pct}%`;
+}
+
+function scoreBadgeHtml(q) {
+  const att = state.attempts[q.id] || 0;
+  const pts = state.bestPts[q.id] || 0;
+  if (att === 0) return '<span class="badge badge-secondary">unanswered</span>';
+  const pct = Math.round((pts / q.points) * 100);
+  if (pct === 100) return `<span class="badge badge-success">100% (${pts}/${q.points})</span>`;
+  if (pct > 0) return `<span class="badge badge-warning">${pct}% (${pts}/${q.points})</span>`;
+  return `<span class="badge badge-danger">0% (0/${q.points})</span>`;
+}
+
+function renderWelcome() {
+  updateTopBar();
+  const tbody = document.getElementById('welcomeTableBody');
+  tbody.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    if (activeFilter !== 'ALL' && q.category !== activeFilter) return;
+    const tr = document.createElement('tr');
+    const catCls = q.category === 'Linked Lists' ? 'badge-primary' : 'badge-secondary';
+    tr.innerHTML = `
+      <td><strong>${q.id}</strong></td>
+      <td><a href="#" data-idx="${idx}" style="font-weight:600;color:#0a58ca;text-decoration:none;">${q.title}</a></td>
+      <td><span class="badge ${catCls}">${q.category}</span></td>
+      <td>${q.points} pts</td>
+      <td>${scoreBadgeHtml(q)}</td>
+      <td>${state.attempts[q.id] || 0}</td>
+      <td><button class="btn btn-sm btn-primary" data-idx="${idx}">Open</button></td>
+    `;
+    tr.querySelectorAll('[data-idx]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openQuestion(idx);
+      });
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function showView(view) {
+  document.getElementById('welcomeView').classList.toggle('hidden', view !== 'welcome');
+  document.getElementById('focusView').classList.toggle('hidden', view !== 'focus');
+  document.getElementById('navAssessments').classList.toggle('active', view === 'welcome');
+  if (view === 'welcome') renderWelcome();
+}
+
+function renderJumpGrid() {
+  const grid = document.getElementById('qJumpGrid');
+  grid.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-jump-btn';
+    const att = state.attempts[q.id] || 0;
+    const pts = state.bestPts[q.id] || 0;
+    if (att > 0) {
+      if (pts === q.points) btn.classList.add('st-pass');
+      else if (pts > 0) btn.classList.add('st-partial');
+      else btn.classList.add('st-fail');
+    }
+    if (idx === currentIdx) btn.classList.add('active');
+    btn.textContent = q.id;
+    btn.title = q.title;
+    btn.addEventListener('click', () => openQuestion(idx));
+    grid.appendChild(btn);
+  });
+}
+
+function openQuestion(idx) {
+  currentIdx = idx;
+  const q = QUESTIONS[idx];
+  showView('focus');
+  updateTopBar();
+
+  document.getElementById('qCardTitle').textContent = `${q.id} · ${q.title}`;
+  document.getElementById('qCardPoints').textContent = `${q.points} pts`;
+  document.getElementById('qPrompt').innerHTML = q.prompt;
+  document.getElementById('qHintText').innerHTML = q.hint;
+  document.getElementById('qHintBox').open = false;
+  document.getElementById('editorFilename').textContent = q.filename;
+  document.getElementById('codeEditor').value = state.code[q.id] !== undefined ? state.code[q.id] : q.starterCode;
+  document.getElementById('saveToast').textContent = '';
+
+  document.getElementById('sideQid').textContent = '#' + state.qids[q.id];
+  document.getElementById('sideTopic').textContent = q.category;
+  document.getElementById('sideBestBadge').innerHTML = scoreBadgeHtml(q);
+  document.getElementById('sideAttempts').textContent = state.attempts[q.id] || 0;
+
+  document.getElementById('btnPrev').disabled = (idx === 0);
+  document.getElementById('btnNext').disabled = (idx === QUESTIONS.length - 1);
+
+  // Solution box reset
+  document.getElementById('solutionArea').classList.add('hidden');
+  document.getElementById('btnToggleSolution').textContent = 'Show Reference Solution';
+  document.getElementById('solCodeBlock').textContent = q.solutionCode;
+  document.getElementById('solExplainEn').innerHTML = q.explainEn;
+  document.getElementById('solExplainCn').innerHTML = q.explainCn;
+
+  // Previous grade result if present in session
+  const prevRes = state.lastResult[q.id];
+  if (prevRes) renderGradeResult(q, prevRes);
+  else document.getElementById('gradeResultArea').classList.add('hidden');
+
+  renderJumpGrid();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderGradeResult(q, res) {
+  const area = document.getElementById('gradeResultArea');
+  area.classList.remove('hidden');
+
+  if (res.compileError) {
+    area.innerHTML = `<div class="grade-banner fail"><span>✖ ${escHtml(res.compileError)}</span><span>0 / ${q.points} pts</span></div>`;
+    return;
+  }
+
+  const earned = Math.round((res.passed / res.total) * q.points);
+  const cls = res.passed === res.total ? 'pass' : (res.passed > 0 ? 'partial' : 'fail');
+  const icon = res.passed === res.total ? '✓ All Tests Passed!' : (res.passed > 0 ? '⚠ Partial Credit' : '✖ Tests Failed');
+
+  let rows = '';
+  res.results.forEach((r, i) => {
+    const st = r.ok
+      ? '<span class="badge badge-success">PASS</span>'
+      : `<span class="badge badge-danger">FAIL</span><div class="err-msg">${escHtml(r.err)}</div>`;
+    rows += `
+      <tr>
+        <td><strong>#${i + 1}</strong> ${escHtml(r.name)}</td>
+        <td><pre class="mono-pre">${escHtml(r.inputStr)}</pre></td>
+        <td><pre class="mono-pre">${escHtml(r.expectedStr)}</pre></td>
+        <td><pre class="mono-pre">${escHtml(r.actualStr)}</pre></td>
+        <td>${st}</td>
+      </tr>
+    `;
+  });
+
+  area.innerHTML = `
+    <div class="grade-banner ${cls}">
+      <span>${icon} (${res.passed} / ${res.total} test cases passed)</span>
+      <span>Score: ${earned} / ${q.points} pts</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="test-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">Test Case</th>
+            <th style="width:22%;">Input</th>
+            <th style="width:22%;">Expected</th>
+            <th style="width:22%;">Your Output</th>
+            <th style="width:16%;">Status</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// Event Listeners
+document.getElementById('navHome').addEventListener('click', () => showView('welcome'));
+document.getElementById('navAssessments').addEventListener('click', () => showView('welcome'));
+document.getElementById('btnBackList').addEventListener('click', () => showView('welcome'));
+document.getElementById('btnStartFirst').addEventListener('click', () => openQuestion(currentIdx));
+
+document.getElementById('btnResetAll').addEventListener('click', () => {
+  if (!confirm('Reset all saved code, scores, and attempts?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  saveState();
+  renderWelcome();
+});
+
+document.querySelectorAll('#filterGroup .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#filterGroup .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    renderWelcome();
+  });
+});
+
+const editor = document.getElementById('codeEditor');
+editor.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart, end = editor.selectionEnd;
+    editor.value = editor.value.substring(0, s) + '    ' + editor.value.substring(end);
+    editor.selectionStart = editor.selectionEnd = s + 4;
+  } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('btnGrade').click();
+  }
+});
+
+document.getElementById('btnResetStarter').addEventListener('click', () => {
+  const q = QUESTIONS[currentIdx];
+  editor.value = q.starterCode;
+  state.code[q.id] = q.starterCode;
+  saveState();
+  document.getElementById('saveToast').textContent = 'Reset to starter code.';
+});
+
+document.getElementById('btnSaveOnly').addEventListener('click', () => {
+  const q = QUESTIONS[currentIdx];
+  state.code[q.id] = editor.value;
+  saveState();
+  document.getElementById('saveToast').textContent = '✓ Saved locally';
+});
+
+document.getElementById('btnGrade').addEventListener('click', () => {
+  const q = QUESTIONS[currentIdx];
+  const src = editor.value;
+  state.code[q.id] = src;
+  state.attempts[q.id] = (state.attempts[q.id] || 0) + 1;
+
+  const res = runQuestionTests(q, src);
+  state.lastResult[q.id] = res;
+  const earned = res.compileError ? 0 : Math.round((res.passed / res.total) * q.points);
+  state.bestPts[q.id] = Math.max(state.bestPts[q.id] || 0, earned);
+  saveState();
+
+  renderGradeResult(q, res);
+  document.getElementById('sideBestBadge').innerHTML = scoreBadgeHtml(q);
+  document.getElementById('sideAttempts').textContent = state.attempts[q.id];
+  document.getElementById('saveToast').textContent = '';
+  updateTopBar();
+  renderJumpGrid();
+});
+
+document.getElementById('btnToggleSolution').addEventListener('click', () => {
+  const box = document.getElementById('solutionArea');
+  const hidden = box.classList.toggle('hidden');
+  document.getElementById('btnToggleSolution').textContent = hidden ? 'Show Reference Solution' : 'Hide Reference Solution';
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (currentIdx > 0) openQuestion(currentIdx - 1);
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (currentIdx < QUESTIONS.length - 1) openQuestion(currentIdx + 1);
+});
+
+// Initialize
+renderWelcome();
+</script>
+</body>
+</html>
