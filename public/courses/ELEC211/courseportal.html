@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELEC 211 / MATH 264 | ParallelLearn Course Portal</title>
+  <style>
+    :root {
+      --pl-dark: #212529;
+      --pl-primary: #0d6efd;
+      --pl-bg: #f8f9fa;
+      --pl-card: #ffffff;
+      --pl-border: #dee2e6;
+      --pl-success: #198754;
+      --pl-danger: #dc3545;
+      --pl-purple: #6f42c1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--pl-bg);
+      color: #212529;
+      line-height: 1.5;
+    }
+    .pl-navbar {
+      background: var(--pl-dark);
+      color: #fff;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+    .pl-nav-left { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .pl-brand { font-size: 1.2rem; font-weight: 600; color: #fff; text-decoration: none; }
+    .pl-nav-link {
+      color: rgba(255,255,255,0.82);
+      text-decoration: none;
+      font-size: 0.93rem;
+      padding: 0.22rem 0.5rem;
+      border-radius: 0.3rem;
+    }
+    .pl-nav-link:hover, .pl-nav-link.active { color: #fff; background: rgba(255,255,255,0.14); }
+    .pl-container { max-width: 1320px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .pl-banner {
+      background: #e7f1ff;
+      border: 1px solid #b6d4fe;
+      color: #084298;
+      padding: 1rem 1.2rem;
+      border-radius: 0.375rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .pl-banner-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .pl-btn-sm {
+      background: #fff;
+      color: #0d6efd;
+      border: 1px solid #b6d4fe;
+      border-radius: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .pl-btn-sm:hover { background: #0d6efd; color: #fff; }
+    .pl-progress-wrap {
+      width: 100%;
+      height: 0.55rem;
+      background: #cfe2ff;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+    .pl-progress-fill { height: 100%; background: var(--pl-success); width: 0%; transition: width 0.3s ease; }
+
+    .ref-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.25rem;
+    }
+    .ref-link {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.8rem 1rem;
+      background: #fff;
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .ref-link:hover { border-color: var(--pl-primary); box-shadow: 0 3px 10px rgba(13,110,253,0.09); }
+    .ref-link-title { font-weight: 700; font-size: 0.92rem; color: #0d6efd; }
+    .ref-link-sub { font-size: 0.8rem; color: #6c757d; }
+
+    .pl-card {
+      background: var(--pl-card);
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .pl-card-header {
+      padding: 0.8rem 1.15rem;
+      background: #f1f3f5;
+      border-bottom: 1px solid var(--pl-border);
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .collapsible-header { cursor: pointer; user-select: none; transition: background 0.15s; }
+    .collapsible-header:hover { background: #e9ecef; }
+    .stage-title-wrap { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .collapse-arrow { display: inline-block; width: 0.9rem; text-align: center; transition: transform 0.18s ease; color: #495057; }
+    .pl-card.is-collapsed .collapse-arrow { transform: rotate(-90deg); }
+    .pl-card.is-collapsed .pl-card-body { display: none; }
+    .pl-card.is-collapsed .pl-card-header { border-bottom: none; }
+    .pl-card-body { padding: 1.15rem; }
+
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.95rem; }
+    .portal-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      padding: 0.95rem 1rem;
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .portal-card:hover {
+      border-color: var(--pl-primary);
+      box-shadow: 0 4px 12px rgba(13,110,253,0.1);
+      transform: translateY(-2px);
+    }
+    .portal-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+    .portal-card-title { font-weight: 700; font-size: 0.97rem; color: #0d6efd; }
+    .portal-type-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.14rem 0.5rem;
+      border-radius: 999px;
+      background: #e9ecef;
+      color: #495057;
+      white-space: nowrap;
+    }
+    .portal-type-tag.tag-exam { background: #f8d7da; color: #842029; }
+    .portal-type-tag.tag-design { background: #ede9fe; color: #5b21b6; }
+    .portal-type-tag.tag-trainer { background: #fff3cd; color: #664d03; }
+    .portal-card-desc { font-size: 0.84rem; color: #6c757d; margin-bottom: 0.6rem; line-height: 1.45; }
+    .portal-card-status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #495057;
+      background: #f8f9fa;
+      padding: 0.22rem 0.55rem;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .portal-card.is-locked-upcoming { background: #f8f9fa; border-style: dashed; cursor: not-allowed; opacity: 0.88; }
+    .portal-card.is-locked-upcoming:hover { border-color: var(--pl-border); box-shadow: none; transform: none; }
+    .portal-card.is-locked-upcoming .portal-card-title { color: #6c757d; }
+    .portal-sched-tag {
+      display: inline-block;
+      margin-left: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #0a58ca;
+      background: #e7f1ff;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+    }
+    .portal-sched-tag.is-upcoming { color: #664d03; background: #fff3cd; }
+
+    .res-group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.95rem; }
+    .res-group-card {
+      border: 1px solid var(--pl-border);
+      border-radius: 0.375rem;
+      padding: 0.9rem 1rem;
+      background: #fcfcfd;
+    }
+    .res-group-title { font-weight: 700; font-size: 0.93rem; color: #212529; margin-bottom: 0.5rem; }
+    .res-group-list { margin: 0; padding-left: 1.15rem; font-size: 0.86rem; }
+    .res-group-list li { margin-bottom: 0.38rem; }
+    .res-group-list a { color: #0d6efd; text-decoration: none; font-weight: 500; }
+    .res-group-list a:hover { text-decoration: underline; }
+
+    @media (max-width: 768px) {
+      .portal-grid, .res-group-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="pl-navbar">
+    <div class="pl-nav-left">
+      <a class="pl-brand" href="/dashboard.html">ParallelLearn</a>
+      <a class="pl-nav-link active" href="./courseportal.html">ELEC 211 / MATH 264</a>
+      <a class="pl-nav-link" href="/dashboard.html">Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="pl-container">
+    <div class="pl-banner">
+      <div style="flex:1;min-width:260px;">
+        <div><strong>ELEC 211 / MATH 264 — Vector Calculus &amp; Electromagnetics</strong> | CLP-4 Aligned Practice Modules, EM Applications, Video Lectures &amp; Timed Mock Exam</div>
+        <div style="font-size:0.84rem;margin-top:0.25rem;color:#0a58ca;" id="overall-progress-text">Overall progress: 0 / 8 modules started</div>
+        <div class="pl-progress-wrap"><div class="pl-progress-fill" id="overall-progress-bar"></div></div>
+      </div>
+      <div class="pl-banner-actions">
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(false)">Expand All</button>
+        <button class="pl-btn-sm" type="button" onclick="setAllStages(true)">Collapse All</button>
+      </div>
+    </div>
+
+    <div class="ref-strip">
+      <a class="ref-link" href="https://personal.math.ubc.ca/~CLP/CLP4/clp_4_vc/clp_4_vc.html" target="_blank" rel="noopener noreferrer">
+        <span class="ref-link-title">CLP-4 Vector Calculus Online (PreTeXt)</span>
+        <span class="ref-link-sub">Full interactive UBC textbook + Stage 1/2/3 problems with hints &amp; solutions</span>
+      </a>
+      <a class="ref-link" href="https://personal.math.ubc.ca/~CLP/CLP4/clp_4_vc_text.pdf" target="_blank" rel="noopener noreferrer">
+        <span class="ref-link-title">CLP-4 Official Textbook PDF</span>
+        <span class="ref-link-sub">Direct PDF download of UBC CLP-4 Vector Calculus (Chapters 1-5)</span>
+      </a>
+      <a class="ref-link" href="https://personal.math.ubc.ca/~CLP/CLP4/clp_4_vc_problems.pdf" target="_blank" rel="noopener noreferrer">
+        <span class="ref-link-title">CLP-4 Official Problems Book PDF</span>
+        <span class="ref-link-sub">Stage 1 (concept), Stage 2 (technique), Stage 3 (exam synthesis) + full solutions</span>
+      </a>
+      <a class="ref-link" href="https://www.math.ubc.ca/undergraduate/advising-and-resources/exams/past-exams" target="_blank" rel="noopener noreferrer">
+        <span class="ref-link-title">UBC MATH 317 Past Exams Archive</span>
+        <span class="ref-link-sub">Official past finals (2004-2016) ideal for Divergence &amp; Stokes Theorem drills</span>
+      </a>
+    </div>
+
+    <div class="pl-card" id="stage_0"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 1: Space Curves, Vector Fields &amp; Potentials (CLP-4 Ch 1-2)</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Curve parametrization, arc length ds, gradient, line integrals &amp; electrostatic potential</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="01_Curves_and_Vector_Fields/01_Space_Curves_and_Arc_Length.html" data-cid="01_space_curves" data-skey="pl_elec211_01_space_curves"><div class="portal-card-head"><span class="portal-card-title">Module 01: Space Curves, Parametrization &amp; Arc Length (CLP-4 Ch 1)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (13 pts) - Curve parametrization r(t), tangent vectors, arc length element ds, scalar line integrals, and line-charge / wire-current geometry.</div><div class="portal-card-status" id="st_01_space_curves">Not started</div></a><a class="portal-card" href="01_Curves_and_Vector_Fields/02_Vector_Fields_Line_Integrals_and_Potentials.html" data-cid="02_vector_fields" data-skey="pl_elec211_02_vector_fields"><div class="portal-card-head"><span class="portal-card-title">Module 02: Vector Fields, Line Integrals &amp; Potentials (CLP-4 Ch 2)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (12 pts) - Gradient fields, vector line integrals, conservative field tests, scalar potentials, and electrostatic potential difference.</div><div class="portal-card-status" id="st_02_vector_fields">Not started</div></a></div></div></div>
+    <div class="pl-card" id="stage_1"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 2: Surface Integrals, Coordinates &amp; Gauss's Law (CLP-4 Ch 3)</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Cylindrical/spherical dS &amp; dV, vector flux integrals &amp; symmetric Gauss's Law</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="02_Surface_Integrals_and_Flux/03_Cylindrical_Spherical_Coordinates_and_dS.html" data-cid="03_coords_ds" data-skey="pl_elec211_03_coords_ds"><div class="portal-card-head"><span class="portal-card-title">Module 03: Cylindrical/Spherical Coordinates &amp; Surface Elements dS (CLP-4 Ch 3)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (13 pts) - Coordinate conversions, volume elements dV, surface parametrization, and vector surface area elements dS on cylinders, spheres, and graphs.</div><div class="portal-card-status" id="st_03_coords_ds">Not started</div></a><a class="portal-card" href="02_Surface_Integrals_and_Flux/04_Flux_Integrals_and_Gauss_Law.html" data-cid="04_flux_gauss" data-skey="pl_elec211_04_flux_gauss"><div class="portal-card-head"><span class="portal-card-title">Module 04: Vector Flux Integrals &amp; Gauss's Law (CLP-4 Ch 3)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (12 pts) - Oriented flux integrals over planes, cylinders, spheres, and paraboloids, plus symmetric Gauss's Law applications in electrostatics.</div><div class="portal-card-status" id="st_04_flux_gauss">Not started</div></a></div></div></div>
+    <div class="pl-card" id="stage_2"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 3: Integral Theorems &amp; Maxwell's Equations (CLP-4 Ch 4)</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Divergence Theorem, Green's Theorem, Stokes' Theorem, Ampere's &amp; Faraday's Laws</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="03_Integral_Theorems_and_EM/05_Divergence_and_Divergence_Theorem.html" data-cid="05_divergence_theorem" data-skey="pl_elec211_05_divergence_theorem"><div class="portal-card-head"><span class="portal-card-title">Module 05: Divergence &amp; The Divergence Theorem (CLP-4 Ch 4.2)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (13 pts) - Divergence in Cartesian/cylindrical/spherical coordinates, Gauss's Divergence Theorem, closing open surfaces, and differential Gauss's Law.</div><div class="portal-card-status" id="st_05_divergence_theorem">Not started</div></a><a class="portal-card" href="03_Integral_Theorems_and_EM/06_Curl_Greens_and_Stokes_Theorem.html" data-cid="06_stokes_curl" data-skey="pl_elec211_06_stokes_curl"><div class="portal-card-head"><span class="portal-card-title">Module 06: Curl, Green's Theorem &amp; Stokes' Theorem (CLP-4 Ch 4)</span><span class="portal-type-tag ">Topic Practice</span></div><div class="portal-card-desc">8 Questions (13 pts) - Curl operator, Green's Theorem in 2D, Stokes' Theorem, surface replacement trick, and Ampere's / Faraday's Laws.</div><div class="portal-card-status" id="st_06_stokes_curl">Not started</div></a></div></div></div>
+    <div class="pl-card" id="stage_3"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Stage 4: Conceptual Mastery &amp; Timed Comprehensive Mock Exam (CLP-4 Ch 5+)</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">High-yield T/F/? concept traps and 90-minute cumulative exam</span></div><div class="pl-card-body"><div class="portal-grid"><a class="portal-card" href="04_Conceptual_and_Mock_Exam/07_Vector_Calculus_Conceptual_TF.html" data-cid="07_conceptual_tf" data-skey="pl_elec211_07_conceptual_tf"><div class="portal-card-head"><span class="portal-card-title">Module 07: Vector Calculus Conceptual Mastery (CLP-4 Ch 5 T/F/?)</span><span class="portal-type-tag tag-trainer">Conceptual Drill</span></div><div class="portal-card-desc">10 Questions (10 pts) - High-yield conceptual traps covering domain topology, conservative fields, curl/divergence identities, orientation, and theorem hypotheses.</div><div class="portal-card-status" id="st_07_conceptual_tf">Not started</div></a><a class="portal-card" href="04_Conceptual_and_Mock_Exam/08_MATH264_ELEC211_Mock_Exam.html" data-cid="08_mock_exam" data-skey="pl_elec211_08_mock_exam"><div class="portal-card-head"><span class="portal-card-title">MATH 264 / ELEC 211 Comprehensive Mock Exam (90 Minutes)</span><span class="portal-type-tag tag-exam">Timed Exam (90m)</span></div><div class="portal-card-desc">10 Questions (17 pts) - Cumulative timed assessment covering space curves, conservative potentials, spherical/cylindrical surface integrals, Divergence Theorem, Stokes' Theorem, and Maxwell's equations.</div><div class="portal-card-status" id="st_08_mock_exam">Not started</div></a></div></div></div>
+    <div class="pl-card" id="stage_resources"><div class="pl-card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" onclick="toggleStage(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleStage(this);}"><span class="stage-title-wrap"><span class="collapse-arrow">&#9662;</span> Curated Video Lectures, Textbooks &amp; Problem Banks</span><span style="font-size:0.84rem;font-weight:500;color:#6c757d;">Direct links for self-study and exam preparation</span></div><div class="pl-card-body"><div class="res-group-grid"><div class="res-group-card"><div class="res-group-title">Core YouTube Video Lectures (Vector Calculus)</div><ul class="res-group-list"><li><a href="https://www.youtube.com/watch?v=tGVnBAHLApA" target="_blank" rel="noopener noreferrer">Professor Leonard: Calculus III Full Playlist</a> <span style="color:#6c757d;font-size:0.82rem;">- Watch the last 4-5 lectures (Flux, Divergence, Stokes)</span></li><li><a href="https://www.youtube.com/watch?v=rB83DpBJQsE" target="_blank" rel="noopener noreferrer">3Blue1Brown: Divergence and Curl (The Language of Maxwell's Equations)</a> <span style="color:#6c757d;font-size:0.82rem;">- Must-watch visual intuition</span></li><li><a href="https://www.youtube.com/results?search_query=Trefor+Bazett+Vector+Calculus+playlist" target="_blank" rel="noopener noreferrer">Dr. Trefor Bazett: Vector Calculus Playlist</a> <span style="color:#6c757d;font-size:0.82rem;">- Concise Canadian university style</span></li><li><a href="https://www.youtube.com/@MichelvanBiezen/playlists" target="_blank" rel="noopener noreferrer">Michel van Biezen: Electromagnetism &amp; Vector Calculus</a> <span style="color:#6c757d;font-size:0.82rem;">- Gauss's Law &amp; Ampere's Law worked examples</span></li><li><a href="https://www.youtube.com/watch?v=2ACR_9Rw1RQ" target="_blank" rel="noopener noreferrer">Avery Cheng: UBC ELEC 211 &amp; MATH 264 Course Advice</a> <span style="color:#6c757d;font-size:0.82rem;">- UBC upper-year strategy</span></li></ul></div><div class="res-group-card"><div class="res-group-title">UBC Official Outlines, Repos &amp; Problem Banks</div><ul class="res-group-list"><li><a href="https://github.com/arechnitzer/CLP4" target="_blank" rel="noopener noreferrer">CLP-4 GitHub Source Repository (arechnitzer/CLP4)</a> <span style="color:#6c757d;font-size:0.82rem;">- LaTeX &amp; PreTeXt source</span></li><li><a href="https://oldwww.math.ubc.ca/php/MathNet/courseinfo.php?session=2023W&amp;t=outline&amp;name=264:202" target="_blank" rel="noopener noreferrer">MATH 264 / ELEC 211 Combined Course Outline</a> <span style="color:#6c757d;font-size:0.82rem;">- Weekly schedule &amp; exam policy</span></li><li><a href="https://personal.math.ubc.ca/~cwsei/math264.html" target="_blank" rel="noopener noreferrer">CWSEI MATH 264 Official Learning Goals</a> <span style="color:#6c757d;font-size:0.82rem;">- Exam objectives checklist</span></li><li><a href="https://github.com/openwebwork/webwork-open-problem-library/tree/master/Contrib/UBC/ELEC/Electromagnetism" target="_blank" rel="noopener noreferrer">UBC OpenWeBWorK Electromagnetism Library</a> <span style="color:#6c757d;font-size:0.82rem;">- Open-source UBC EM problems</span></li><li><a href="https://github.com/raymond212/formula-sheets" target="_blank" rel="noopener noreferrer">UBC Formula Sheets (MATH 317 &amp; PHYS 301)</a> <span style="color:#6c757d;font-size:0.82rem;">- Coordinate operators &amp; identities</span></li></ul></div></div></div></div>
+  </main>
+
+  <script>
+    function toggleStage(headerEl) {
+      var card = headerEl.closest('.pl-card');
+      if (!card) return;
+      var collapsed = card.classList.toggle('is-collapsed');
+      headerEl.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+    function setAllStages(collapse) {
+      document.querySelectorAll('.pl-card[id^="stage_"]').forEach(function (card) {
+        card.classList.toggle('is-collapsed', collapse);
+        var hdr = card.querySelector('.collapsible-header');
+        if (hdr) hdr.setAttribute('aria-expanded', collapse ? 'false' : 'true');
+      });
+    }
+
+    (async function () {
+      var fmtTime = function (iso) {
+        var d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleString('en-US', {
+          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+        });
+      };
+      var normPath = function (p) {
+        try { p = decodeURIComponent(p); } catch (e) {}
+        return p.replace(/^\.\//, '').replace(/^\//, '').toLowerCase();
+      };
+
+      var metaByHref = new Map();
+      try {
+        var res = await fetch('/courses/manifest.json', { cache: 'no-store' });
+        if (res.ok) {
+          var data = await res.json();
+          (data.courses || []).forEach(function (course) {
+            (course.items || []).forEach(function (item) {
+              var key = normPath(item.href || '');
+              if (key) metaByHref.set(key, item);
+            });
+          });
+        }
+      } catch (e) {}
+
+      var now = Date.now();
+      var cards = Array.from(document.querySelectorAll('.portal-card'));
+      var startedCount = 0;
+
+      cards.forEach(function (card) {
+        var cid = card.getAttribute('data-cid');
+        var skey = card.getAttribute('data-skey');
+        var rawHref = card.getAttribute('href') || '';
+        var fullKey = normPath('ELEC211/' + rawHref);
+        var meta = metaByHref.get(fullKey);
+
+        var releaseAt = meta && meta.releaseAt ? meta.releaseAt : null;
+        var retractAt = meta && meta.retractAt ? meta.retractAt : null;
+        var canPreview = Boolean(meta && meta.canPreview);
+        var isUpcoming = Boolean(releaseAt && now < Date.parse(releaseAt));
+        var isClosed = Boolean(retractAt && now >= Date.parse(retractAt));
+
+        if (isClosed && !canPreview) {
+          card.remove();
+          return;
+        }
+
+        var schedText = '';
+        if (isClosed) schedText = 'Closed ' + fmtTime(retractAt);
+        else if (isUpcoming && retractAt) schedText = 'Opens ' + fmtTime(releaseAt) + ' - Closes ' + fmtTime(retractAt);
+        else if (isUpcoming) schedText = 'Opens ' + fmtTime(releaseAt);
+        else if (retractAt) schedText = 'Closes ' + fmtTime(retractAt);
+
+        if (schedText) {
+          var headRow = card.querySelector('.portal-card-head');
+          if (headRow && !headRow.querySelector('.portal-sched-tag')) {
+            var tag = document.createElement('span');
+            tag.className = 'portal-sched-tag' + (isUpcoming ? ' is-upcoming' : '');
+            tag.textContent = schedText;
+            headRow.append(tag);
+          }
+        }
+
+        if (isUpcoming && !canPreview) {
+          card.classList.add('is-locked-upcoming');
+          card.setAttribute('aria-disabled', 'true');
+          card.addEventListener('click', function (ev) { ev.preventDefault(); });
+        }
+
+        try {
+          if (!skey) return;
+          var raw = localStorage.getItem(skey);
+          if (!raw) return;
+          var st = JSON.parse(raw);
+          var el = document.getElementById('st_' + cid);
+          if (!st || !el) return;
+
+          if (Array.isArray(st.questions)) {
+            var done = st.questions.filter(function (q) { return q.status !== 'unanswered'; }).length;
+            var total = st.questions.length;
+            var earned = Math.round(st.questions.reduce(function (a, q) { return a + (Number(q.score) || 0); }, 0) * 10) / 10;
+            if (done > 0) startedCount++;
+            if (st.examSubmitted || (done === total && total > 0)) {
+              el.textContent = 'Completed (' + done + '/' + total + ' items, ' + earned + ' pts)';
+              el.style.background = '#d1e7dd';
+              el.style.color = '#0f5132';
+            } else if (done > 0) {
+              el.textContent = 'In Progress (' + done + '/' + total + ' answered)';
+              el.style.background = '#fff3cd';
+              el.style.color = '#664d03';
+            }
+          }
+        } catch (e) {}
+      });
+
+      var totalMods = cards.length;
+      var pct = totalMods > 0 ? Math.round((startedCount / totalMods) * 100) : 0;
+      var txt = document.getElementById('overall-progress-text');
+      var bar = document.getElementById('overall-progress-bar');
+      if (txt) txt.textContent = 'Overall progress: ' + startedCount + ' / ' + totalMods + ' modules started (' + pct + '%)';
+      if (bar) bar.style.width = pct + '%';
+    })();
+  </script>
+  <script defer src="/js/pl-navbar.js"></script>
+</body>
+</html>
